@@ -1,5 +1,8 @@
 .app-shell {
-  min-height: 100vh;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 480px;
+  overflow: hidden;
   display: grid;
   grid-template-columns: 150px minmax(0, 1fr);
   grid-template-rows: 60px minmax(0, 1fr);
@@ -62,12 +65,15 @@
 }
 .main-area {
   min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   padding: 18px 20px;
 }
 .workspace {
   display: flex;
+  min-width: 0;
   flex: 1;
   min-height: 0;
   flex-direction: column;
@@ -92,6 +98,7 @@
 }
 .studio-layout {
   display: grid;
+  min-width: 0;
   grid-template-columns: minmax(0, 1fr) 245px;
   gap: 12px;
   flex: 1;
@@ -99,6 +106,7 @@
 }
 .stage-column,
 .inspector {
+  min-height: 0;
   border: 1px solid var(--line);
   background: var(--panel);
   min-width: 0;
@@ -122,8 +130,10 @@
   font-size: 9px;
 }
 .stage-wrap {
-  flex: 1;
-  min-height: 280px;
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: hidden;
   display: grid;
   place-items: center;
   padding: 20px;
@@ -131,8 +141,10 @@
 }
 .scene-canvas {
   display: block;
-  width: min(100%, 1000px);
+  width: auto;
   height: auto;
+  max-width: 100%;
+  max-height: 100%;
   aspect-ratio: 16/9;
   border: 1px solid #343b33;
   background: #0d100d;
