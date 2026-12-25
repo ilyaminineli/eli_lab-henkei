@@ -7,7 +7,7 @@ function createFieldLabel(text) {
 }
 function createInput(type, value, key) {
   const input = document.createElement("input");
-  input.className = type === "color" ? "color-field" : "text-field";
+  input.className = type === "color" ? "color-field" : type === "checkbox" ? "preset-checkbox" : "text-field";
   input.type = type;
   input.dataset.presetKey = key;
   if (type === "checkbox") input.checked = Boolean(value);
