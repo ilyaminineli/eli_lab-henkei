@@ -15,15 +15,16 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 ## Milestones
 
 ### H0 — Foundation and architecture
-- [ ] Versioned project schema and validation.
-- [ ] Application shell and five-workspace navigation.
-- [ ] IndexedDB local persistence and portable JSON project files.
-- [ ] Bounded undo/redo history.
-- [ ] Event bus and module/workspace registries.
-- [ ] Architecture, project-format, workspace and philosophy documentation.
-- [ ] Automated core tests.
+- [x] Versioned project schema and validation.
+- [x] Application shell and five-workspace navigation.
+- [x] IndexedDB local persistence and portable JSON project files.
+- [x] Bounded undo/redo history.
+- [x] Event bus and module/workspace registries.
+- [x] Architecture, project-format, workspace and philosophy documentation.
+- [x] Automated core tests (10 tests).
+- [ ] Browser smoke test for local launch, autosave/restore and JSON import/export.
 
-**Exit:** Local launch; create/restore/import/export a project; five workspace routes; core tests pass.
+**Exit:** Local launch; create/restore/import/export a project; five workspace routes; core tests pass. Browser smoke test remains outstanding.
 
 ### H1 — Scene Studio
 - [ ] Composition canvas and coordinate system.
