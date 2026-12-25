@@ -3,13 +3,11 @@ export const modularGrid = Object.freeze({
   name: "Modular Grid",
   category: "geometry",
   description: "A proportional grid with adjustable rows, columns and margins.",
-  defaults: { width: 1600, height: 900, margin: 64, columns: 8, rows: 4 },
+  defaults: { width: 1600, height: 900, margin: 64 },
   parameters: {
     width: { type: "number", min: 320, max: 7680 },
     height: { type: "number", min: 180, max: 4320 },
     margin: { type: "number", min: 0, max: 480 },
-    columns: { type: "number", min: 2, max: 24, step: 1 },
-    rows: { type: "number", min: 2, max: 16, step: 1 }
   },
   palette: { ink: "#dfe6dc", muted: "#77847a" },
   elements: [
