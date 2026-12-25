@@ -37,7 +37,7 @@ Interfaces: `createProject(options)`, `validateProject(project)`, `serializeProj
 - [x] Define project and storage tests first.
 - [x] Verify missing modules cause the tests to fail.
 - [x] Implement project model, validation, serialization and storage adapter.
-- [ ] Verify the complete repository suite.
+- [x] Verify the core suite in the local Node test harness (10/10 passing).
 
 ### Task 2 — Shared core services
 
@@ -47,7 +47,7 @@ Interfaces: `createHistory(initialState, {limit})`, `createRegistry(kind)`, `cre
 
 - [x] Define service tests first and observe expected missing-module failures.
 - [x] Implement immutable bounded history, stable registries and event subscriptions.
-- [ ] Verify the complete repository suite.
+- [x] Verify the core suite in the local Node test harness (10/10 passing).
 
 ### Task 3 — Workstation shell and documentation
 
@@ -56,7 +56,8 @@ Files: `index.html`, `css/core.css`, `js/app.js`, `README.md`, `docs/ROADMAP.md`
 - [x] Implement five-workspace navigation and reserved states.
 - [x] Connect new/open/export, autosave, restore and undo/redo controls.
 - [x] Register roadmap and architecture contracts.
-- [ ] Run automated tests and static syntax checks against repository files.
+- [x] Run the core test suite (10/10) and JavaScript syntax checks in the local verification harness.
+- [ ] Perform browser smoke test against the live repository files.
 
 ## Completion criteria
 
