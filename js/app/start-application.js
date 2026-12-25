@@ -15,11 +15,13 @@ export function startApplication(){
   catch(error){store={load:async()=>null,save:async()=>{throw error;}};}
 
   let sceneWorkspace;
+  let scheduleSave;
   const session=createProjectSession(createProject(),(project,history)=>{
     renderProjectControls(project,history);
     sceneWorkspace?.render();
+    scheduleSave?.();
   });
-  const scheduleSave=createProjectAutosave({getProject:session.getProject,store});
+  scheduleSave=createProjectAutosave({getProject:session.getProject,store});
   sceneWorkspace=bindSceneWorkspace({getProject:session.getProject,setProject:session.commitProject});
 
   bindProjectControls({
