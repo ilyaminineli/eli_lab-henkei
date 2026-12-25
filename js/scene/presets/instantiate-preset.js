@@ -1,0 +1,81 @@
+import { createId } from "../../shared/id/create-id.js";
+import { validatePreset } from "./validate-preset.js";
+import { resolvePresetValue } from "./resolve-preset-value.js";
+function calculateMetrics(parameters) {
+  const width = Number(parameters.width);
+  const height = Number(parameters.height);
+  const margin = Number(parameters.margin ?? parameters.inset ?? 0);
+  const mark = Number(parameters.mark ?? 0);
+  const innerWidth = Math.max(0, width - margin * 2);
+  const innerHeight = Math.max(0, height - margin * 2);
+  const fieldWidth = innerWidth / 2;
+  const fieldHeight = innerHeight / 2;
+  return {
+    width, height, margin, inset: margin, mark,
+    "right-margin": width - margin,
+    "bottom-margin": height - margin,
+    "right-inset": width - margin,
+    "right-inset-mark": width - margin - mark,
+    "bottom-inset": height - margin,
+    "bottom-inset-mark": height - margin - mark,
+    "inset+mark": margin + mark,
+    "right-inset+mark": width - margin + mark,
+    "bottom-inset+mark": height - margin + mark,
+    "center-x": width / 2,
+    "center-y": height / 2,
+    "inner-width": innerWidth,
+    "inner-height": innerHeight,
+    "field-width": fieldWidth,
+    "field-height": fieldHeight,
+    "field-right": margin + fieldWidth,
+    "field-bottom": margin + fieldHeight,
+    "center-radius": Math.min(fieldWidth, fieldHeight) * 0.32,
+    "center-radius-small": Math.min(fieldWidth, fieldHeight) * 0.12,
+    "top-rule": margin,
+    "index-y": margin + 36,
+    "title-y": height / 2 + Number(parameters.fontSize ?? 80) / 3,
+    "subtitle-rule": height / 2 + Number(parameters.fontSize ?? 80) / 1.2,
+    "subtitle-y": height / 2 + Number(parameters.fontSize ?? 80) / 1.2 + 42,
+    "right-inset-mark": width - margin - mark,
+    "bottom-inset-mark": height - margin - mark,
+    "inset+mark": margin + mark
+  };
+}
+function resolveElement(element, parameters, palette, metrics) {
+  const resolved = {};
+  for (const [key, value] of Object.entries(element)) {
+    if (key === "when") continue;
+    if (key === "points") {
+      resolved.points = value.map((point) => ({
+        x: resolvePresetValue(point.x, parameters, palette, metrics),
+        y: resolvePresetValue(point.y, parameters, palette, metrics)
+      }));
+    } else resolved[key] = resolvePresetValue(value, parameters, palette, metrics);
+  }
+  return resolved;
+}
+export function instantiatePreset(preset, options = {}) {
+  validatePreset(preset);
+  const parameters = { ...preset.defaults, ...(options.parameters ?? {}) };
+  const palette = { ...preset.palette, ...(options.palette ?? {}) };
+  const metrics = calculateMetrics(parameters);
+  const elements = preset.elements
+    .filter((element) => !element.when || Boolean(parameters[element.when]))
+    .map((element) => resolveElement(element, parameters, palette, metrics));
+  return {
+    id: createId("layer"),
+    type: "vector",
+    presetId: preset.id,
+    name: options.name ?? preset.name,
+    x: Number(options.x ?? 0),
+    y: Number(options.y ?? 0),
+    width: metrics.width,
+    height: metrics.height,
+    opacity: 1,
+    visible: true,
+    locked: false,
+    parameters,
+    palette,
+    elements
+  };
+}
