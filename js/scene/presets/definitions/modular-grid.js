@@ -2,7 +2,7 @@ export const modularGrid = Object.freeze({
   id: "modular-grid",
   name: "Modular Grid",
   category: "geometry",
-  description: "A proportional grid with adjustable rows, columns and margins.",
+  description: "A fixed eight-column, four-row proportional grid with adjustable margins.",
   defaults: { width: 1600, height: 900, margin: 64 },
   parameters: {
     width: { type: "number", min: 320, max: 7680 },
@@ -19,8 +19,8 @@ export const modularGrid = Object.freeze({
     { type: "line", x1: "$margin+innerWidth*5/8", y1: "$margin", x2: "$margin+innerWidth*5/8", y2: "$bottom-margin", stroke: "$muted", strokeWidth: 1 },
     { type: "line", x1: "$margin+innerWidth*3/4", y1: "$margin", x2: "$margin+innerWidth*3/4", y2: "$bottom-margin", stroke: "$muted", strokeWidth: 1 },
     { type: "line", x1: "$margin+innerWidth*7/8", y1: "$margin", x2: "$margin+innerWidth*7/8", y2: "$bottom-margin", stroke: "$muted", strokeWidth: 1 },
-    { type: "line", x1: "$margin", y1: "$margin+$inner-height/4", x2: "$right-margin", y2: "$margin+$inner-height/4", stroke: "$muted", strokeWidth: 1 },
-    { type: "line", x1: "$margin", y1: "$margin+$inner-height/2", x2: "$right-margin", y2: "$margin+$inner-height/2", stroke: "$muted", strokeWidth: 1 },
-    { type: "line", x1: "$margin", y1: "$margin+$inner-height*3/4", x2: "$right-margin", y2: "$margin+$inner-height*3/4", stroke: "$muted", strokeWidth: 1 }
+    { type: "line", x1: "$margin", y1: "$margin+innerHeight/4", x2: "$right-margin", y2: "$margin+innerHeight/4", stroke: "$muted", strokeWidth: 1 },
+    { type: "line", x1: "$margin", y1: "$margin+innerHeight/2", x2: "$right-margin", y2: "$margin+innerHeight/2", stroke: "$muted", strokeWidth: 1 },
+    { type: "line", x1: "$margin", y1: "$margin+innerHeight*3/4", x2: "$right-margin", y2: "$margin+innerHeight*3/4", stroke: "$muted", strokeWidth: 1 }
   ]
 });
