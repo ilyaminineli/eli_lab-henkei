@@ -10,8 +10,8 @@ export function updatePresetLayer(layer, preset, changes = {}) {
   return {
     ...next,
     id: layer.id,
-    width: layer.width,
-    height: layer.height,
+    width: next.sourceWidth,
+    height: next.sourceHeight,
     sourceWidth: next.sourceWidth,
     sourceHeight: next.sourceHeight,
     opacity: layer.opacity,
