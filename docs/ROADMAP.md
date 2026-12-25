@@ -27,8 +27,10 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 **Exit:** Local launch; create/restore/import/export a project; five workspace routes; core tests pass. Browser smoke test remains outstanding.
 
 ### H1 — Scene Studio
-- [ ] Composition canvas and coordinate system.
-- [ ] Layer model, selection and inspector.
+- [x] Composition canvas and coordinate system (SVG viewBox and project dimensions).
+- [x] Layer model, selection and basic property inspector.
+- [x] SVG primitive rendering (rectangle, ellipse and text).
+- [x] Immutable layer add, update, remove and reorder operations.
 - [ ] SVG preset browser and parameterized vector elements.
 - [ ] External image import and source records.
 - [ ] Composition dimensions and aspect-ratio presets.
