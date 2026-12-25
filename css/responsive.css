@@ -61,3 +61,10 @@
     display: none;
   }
 }
+
+@media (max-width: 640px) {
+  .scene-actions .quiet-select {
+    flex: 1 1 100px;
+    max-width: none;
+  }
+}
