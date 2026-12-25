@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Registered · **Current milestone:** H0 — Foundation and architecture
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current milestone:** H1 — Scene Studio
 
 ## Product direction
 
