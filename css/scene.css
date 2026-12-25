@@ -10,3 +10,14 @@
 .stage-column {
   overflow: hidden;
 }
+
+.inspector {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.stage-wrap {
+  contain: size layout paint;
+}
+.stage-column {
+  min-height: 0;
+}
