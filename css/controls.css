@@ -160,3 +160,27 @@
   margin: 0 11px;
   accent-color: var(--accent);
 }
+
+.top-actions #save-project {
+  min-width: 54px;
+}
+.top-actions #save-status[data-state="unsaved"] {
+  color: var(--accent);
+}
+.top-actions #save-status[data-state="error"] {
+  color: var(--danger);
+}
+.quiet-button:hover,
+.icon-button:hover,
+.quiet-select:hover {
+  border-color: var(--line-strong);
+  background: var(--panel-raised);
+}
+.primary-button:hover {
+  border-color: var(--accent);
+  background: #253126;
+}
+.text-field:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
