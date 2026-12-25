@@ -1,4 +1,5 @@
 import { query } from "../../shared/dom/query.js";
+import { renderPresetControls } from "./render-preset-controls.js";
 export function renderLayerInspector(inspector, layer) {
   inspector.hidden = !layer;
   if (!layer) return;
@@ -9,4 +10,5 @@ export function renderLayerInspector(inspector, layer) {
     input.disabled = layer.type === "text" && key === "height";
   }
   query("#layer-fill").value = layer.fill ?? "#d9ddd2";
+  renderPresetControls(query("#preset-parameters"), layer);
 }
