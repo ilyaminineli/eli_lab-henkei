@@ -8,8 +8,15 @@ export function bindProjectControls({
   createNewProject,
   history,
   renderHeader,
-  scheduleSave,
+  saveProject,
 }) {
+  query("#save-project").addEventListener("click", async () => {
+    try {
+      await saveProject();
+    } catch (error) {
+      console.error(error);
+    }
+  });
   query("#project-name").addEventListener("change", (event) =>
     setProject({
       ...getProject(),
@@ -25,7 +32,7 @@ export function bindProjectControls({
     restoreProject(history.redo());
   });
   query("#new-project").addEventListener("click", () => {
-    if (confirm("Create a new project? The current project remains saved."))
+    if (confirm("Create a new project? Unsaved changes will be discarded."))
       createNewProject();
   });
   query("#export-project").addEventListener("click", () => {
