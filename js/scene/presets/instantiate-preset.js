@@ -68,6 +68,8 @@ export function instantiatePreset(preset, options = {}) {
     y: Number(options.y ?? 0),
     width: metrics.width,
     height: metrics.height,
+    sourceWidth: metrics.width,
+    sourceHeight: metrics.height,
     opacity: 1,
     visible: true,
     locked: false,
