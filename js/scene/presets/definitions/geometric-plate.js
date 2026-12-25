@@ -3,7 +3,7 @@ export const geometricPlate = Object.freeze({
   name: "Geometric Plate",
   category: "geometry",
   description: "Layered geometric fields with a strict orthogonal grid and a single muted accent.",
-  defaults: { width: 1200, height: 1200, margin: 96, rotation: 0, density: 3 },
+  defaults: { width: 1200, height: 1200, margin: 96 },
   parameters: {
     width: { type: "number", min: 320, max: 4320 },
     height: { type: "number", min: 320, max: 4320 },
