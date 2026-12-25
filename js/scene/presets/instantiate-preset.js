@@ -1,6 +1,7 @@
 import { createId } from "../../shared/id/create-id.js";
 import { validatePreset } from "./validate-preset.js";
 import { resolvePresetValue } from "./resolve-preset-value.js";
+import { validatePresetParameters } from "./validate-preset-parameters.js";
 function calculateMetrics(parameters) {
   const width = Number(parameters.width);
   const height = Number(parameters.height);
@@ -54,6 +55,7 @@ function resolveElement(element, parameters, palette, metrics) {
 export function instantiatePreset(preset, options = {}) {
   validatePreset(preset);
   const parameters = { ...preset.defaults, ...(options.parameters ?? {}) };
+  validatePresetParameters(preset, parameters);
   const palette = { ...preset.palette, ...(options.palette ?? {}) };
   const metrics = calculateMetrics(parameters);
   const elements = preset.elements
