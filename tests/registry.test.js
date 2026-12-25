@@ -1,1 +1,18 @@
-import test from "node:test";import assert from "node:assert/strict";import{createRegistry}from"../js/core/registry.js";test("registers and retrieves modules by stable id",()=>{const r=createRegistry("workspace");const d={id:"scene",label:"Scene"};r.register(d);assert.deepEqual(r.get("scene"),d);assert.deepEqual(r.list(),[d]);});test("rejects duplicate and invalid registrations",()=>{const r=createRegistry("workspace");r.register({id:"scene"});assert.throws(()=>r.register({id:"scene"}),/already registered/i);assert.throws(()=>r.register({label:"Missing id"}),/id/i);});
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createRegistry } from "../js/core/registry.js";
+
+test("registers and retrieves modules by stable id", () => {
+  const registry = createRegistry("workspace");
+  const descriptor = { id: "scene", label: "Scene" };
+  registry.register(descriptor);
+  assert.equal(registry.get("scene"), descriptor);
+  assert.deepEqual(registry.list(), [descriptor]);
+});
+
+test("rejects duplicate and invalid registrations", () => {
+  const registry = createRegistry("workspace");
+  registry.register({ id: "scene" });
+  assert.throws(() => registry.register({ id: "scene" }), /already registered/i);
+  assert.throws(() => registry.register({ label: "Missing id" }), /id/i);
+});
