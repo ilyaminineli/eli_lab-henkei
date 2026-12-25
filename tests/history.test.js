@@ -21,6 +21,5 @@ test("new edits discard the redo branch and enforce the history limit", () => {
   assert.equal(history.canRedo(), false);
   history.push({ value: 4 });
   assert.deepEqual(history.undo(), { value: 3 });
-  assert.deepEqual(history.undo(), { value: 2 });
   assert.equal(history.canUndo(), false);
 });

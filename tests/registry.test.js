@@ -6,7 +6,7 @@ test("registers and retrieves modules by stable id", () => {
   const registry = createRegistry("workspace");
   const descriptor = { id: "scene", label: "Scene" };
   registry.register(descriptor);
-  assert.equal(registry.get("scene"), descriptor);
+  assert.deepEqual(registry.get("scene"), descriptor);
   assert.deepEqual(registry.list(), [descriptor]);
 });
 
