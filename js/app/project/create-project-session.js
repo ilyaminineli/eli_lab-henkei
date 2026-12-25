@@ -4,24 +4,28 @@ import { createHistory } from "../../core/history/create-history.js";
 import { ensureProjectScene } from "./ensure-project-scene.js";
 export function createProjectSession(initialProject, onChange = () => {}) {
   let project = ensureProjectScene(clone(initialProject)),
-    history = createHistory(project);
+    history = createHistory(project),
+    revision = 0;
   function getProject() {
     return clone(project);
   }
   function commitProject(next) {
     project = clone(next);
+    revision += 1;
     history.push(project);
     onChange(project, history);
     return getProject();
   }
   function replaceProject(next) {
     project = ensureProjectScene(clone(next));
+    revision += 1;
     history.clear(project);
     onChange(project, history);
     return getProject();
   }
   function restoreProject(next) {
     project = clone(next);
+    revision += 1;
     onChange(project, history);
     return getProject();
   }
@@ -36,6 +40,7 @@ export function createProjectSession(initialProject, onChange = () => {}) {
   }
   return Object.freeze({
     getProject,
+    getRevision: () => revision,
     commitProject,
     replaceProject,
     restoreProject,
