@@ -24,3 +24,20 @@ test("instantiates editable vector layers with independent parameters and palett
 test("rejects malformed preset definitions", () => {
   assert.throws(() => validatePreset({ id: "bad", name: "Bad", elements: [{ type: "script" }] }), /unsupported preset element/i);
 });
+
+test("rejects preset parameters outside their declared ranges", () => {
+  assert.throws(() => instantiatePreset(getPreset("geometric-plate"), {
+    parameters: { margin: 2 }
+  }), /below minimum/i);
+});
+test("all built-in presets instantiate without unresolved parameter tokens", () => {
+  for (const { id } of listPresets()) {
+    const layer = instantiatePreset(getPreset(id));
+    assert.ok(layer.elements.length > 0);
+    for (const element of layer.elements) {
+      for (const value of Object.values(element)) {
+        if (typeof value === "string") assert.equal(value.startsWith("$"), false);
+      }
+    }
+  }
+});
