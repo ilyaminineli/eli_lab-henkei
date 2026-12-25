@@ -7,7 +7,7 @@ This register tracks projects explicitly identified as part of the HENKEI integr
 | Repository | Intended contribution / review target | Status |
 |---|---|---|
 | [jihanki-site](https://github.com/ilyaminineli/jihanki-site) | Archive-oriented composition, media handling, spatial presentation and interaction patterns. | Candidate — inspect modules before extraction |
-| [eli_lab-test-hub](https://github.com/ilyaminineli/eli_lab-test-hub) | Test organization, validation workflows and reusable quality tooling. | Candidate — tooling review |
+| [eli_lab-test-hub](https://github.com/ilyaminineli/eli_lab-test-hub) | Visual language and rendering approach: scene plates, independent visual studios, deterministic frame evaluation, analogue film transport, gate weave, grain, dust, scratches, registration drift and shared preview/export rendering. | Candidate — visual/render architecture review |
 | [eli_lab-channel-cover-creator](https://github.com/ilyaminineli/eli_lab-channel-cover-creator) | Cover/layout composition, typography and export-oriented design controls. | Candidate — SCENE preset study |
 | [eli_lab-mv-titler](https://github.com/ilyaminineli/eli_lab-mv-titler) | Motion-title construction, typography, timing and title animation. | Candidate — SCENE/MOTION study |
 | [eli_lab-av-translator](https://github.com/ilyaminineli/eli_lab-av-translator) | Audio-visual signal processing, generators, palettes and performance-oriented visual behavior. | Candidate — MATERIAL/MOTION study |
@@ -37,6 +37,11 @@ These repositories are known parts of the wider ELI LAB toolchain. They are reco
 | [eli_lab-new-year-site](https://github.com/ilyaminineli/eli_lab-new-year-site) | Interactive web composition and animation patterns. | Review later |
 | [eli_lab-youtube](https://github.com/ilyaminineli/eli_lab-youtube) | Archive-oriented publishing metadata and output workflows. | Review later |
 | [eli_lab-image-reconciler](https://github.com/ilyaminineli/eli_lab-image-reconciler) | Media integrity and source reconciliation patterns. | Review later |
+| [eli_lab-mv-titler](https://github.com/ilyaminineli/eli_lab-mv-titler) | Video title authoring and motion graphics. | Review later |
+| [eli_lab-av-translator](https://github.com/ilyaminineli/eli_lab-av-translator) | Live audiovisual transformation and visual generators. | Review later |
+| [eli_lab-official](https://github.com/ilyaminineli/eli_lab-official) | Portfolio/site presentation patterns. | Review later |
+| [eli_lab-math-cover-generator](https://github.com/ilyaminineli/eli_lab-math-cover-generator) | Mathematical cover composition and generative layout. | Review later |
+| [eli_lab-mv-titler](https://github.com/ilyaminineli/eli_lab-mv-titler) | Video title authoring and motion graphics. | Review later |
 | [text-to-ust](https://github.com/ilyaminineli/text-to-ust) | Text-to-music event conversion; possible timing interchange research. | Review later |
 
 ## Porting contract
