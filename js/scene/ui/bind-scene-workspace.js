@@ -5,6 +5,7 @@ import { handleAddPreset } from "./handle-add-preset.js";
 import { handleRemoveLayer } from "./handle-remove-layer.js";
 import { handleReorderLayer } from "./handle-reorder-layer.js";
 import { handleLayerPropertyChange } from "./handle-layer-property-change.js";
+import { handlePresetChange } from "./handle-preset-change.js";
 export function bindSceneWorkspace({ getProject, setProject }) {
   let selectedLayerId = null;
   const svg = query("#scene-svg"),
@@ -81,6 +82,29 @@ export function bindSceneWorkspace({ getProject, setProject }) {
       });
       render();
     });
+  query("#preset-parameters").addEventListener("change", (event) => {
+    const input = event.target.closest("[data-preset-key]");
+    if (!input || !selectedLayerId) return;
+    const value = input.type === "checkbox"
+      ? input.checked
+      : input.type === "number"
+        ? Number(input.value)
+        : input.value;
+    try {
+      handlePresetChange({
+        project: getProject(),
+        setProject,
+        layerId: selectedLayerId,
+        key: input.dataset.presetKey,
+        value
+      });
+      input.setCustomValidity("");
+      render();
+    } catch (error) {
+      input.setCustomValidity(error.message);
+      input.reportValidity();
+    }
+  });
   svg.addEventListener("click", (event) => {
     const target = event.target.closest("[data-layer-id]");
     if (target) selectLayer(target.dataset.layerId);
