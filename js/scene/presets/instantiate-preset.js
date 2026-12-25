@@ -19,8 +19,6 @@ function calculateMetrics(parameters) {
     "bottom-inset": height - margin,
     "bottom-inset-mark": height - margin - mark,
     "inset+mark": margin + mark,
-    "right-inset+mark": width - margin + mark,
-    "bottom-inset+mark": height - margin + mark,
     "center-x": width / 2,
     "center-y": height / 2,
     "inner-width": innerWidth,
@@ -35,10 +33,7 @@ function calculateMetrics(parameters) {
     "index-y": margin + 36,
     "title-y": height / 2 + Number(parameters.fontSize ?? 80) / 3,
     "subtitle-rule": height / 2 + Number(parameters.fontSize ?? 80) / 1.2,
-    "subtitle-y": height / 2 + Number(parameters.fontSize ?? 80) / 1.2 + 42,
-    "right-inset-mark": width - margin - mark,
-    "bottom-inset-mark": height - margin - mark,
-    "inset+mark": margin + mark
+    "subtitle-y": height / 2 + Number(parameters.fontSize ?? 80) / 1.2 + 42
   };
 }
 function resolveElement(element, parameters, palette, metrics) {
@@ -52,6 +47,8 @@ function resolveElement(element, parameters, palette, metrics) {
       }));
     } else resolved[key] = resolvePresetValue(value, parameters, palette, metrics);
   }
+  if (!resolved.role && element.fill === "$ink") resolved.role = "ink-fill";
+  if (!resolved.role && element.stroke === "$ink") resolved.role = "ink-stroke";
   return resolved;
 }
 export function instantiatePreset(preset, options = {}) {
@@ -74,6 +71,7 @@ export function instantiatePreset(preset, options = {}) {
     opacity: 1,
     visible: true,
     locked: false,
+    fill: palette.ink ?? "#d9ddd2",
     parameters,
     palette,
     elements
