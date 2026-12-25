@@ -18,7 +18,7 @@ All workspaces share one versioned project model.
 
 ## Development
 
-See [Development Roadmap](docs/ROADMAP.md). H0 foundation is implemented; H1 Scene Studio is underway. See [module boundaries](docs/MODULE_BOUNDARIES.md) for the single-responsibility file policy.
+See [Development Roadmap](docs/ROADMAP.md), [Repository Register](docs/REPOSITORY_REGISTER.md), H0 foundation is implemented; H1 Scene Studio is underway. See [module boundaries](docs/MODULE_BOUNDARIES.md) for the single-responsibility file policy.
 
 ## Run locally
 
