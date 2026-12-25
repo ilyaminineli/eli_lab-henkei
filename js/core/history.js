@@ -1,1 +1,1 @@
-export{createHistory}from"./history/create-history.js";
+export { createHistory } from "./history/create-history.js";

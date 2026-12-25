@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createProject, validateProject, serializeProject, parseProject } from "../js/core/project.js";
+import {
+  createProject,
+  validateProject,
+  serializeProject,
+  parseProject,
+} from "../js/core/project.js";
 
 test("creates a versioned project with stable empty collections", () => {
   const project = createProject({ name: "First Eikyotan" });
@@ -13,7 +18,10 @@ test("creates a versioned project with stable empty collections", () => {
 });
 
 test("rejects unsupported schema versions and malformed projects", () => {
-  assert.throws(() => validateProject({ schemaVersion: 99 }), /schema version/i);
+  assert.throws(
+    () => validateProject({ schemaVersion: 99 }),
+    /schema version/i,
+  );
   assert.throws(() => validateProject({ schemaVersion: 1, id: "" }), /id/i);
 });
 

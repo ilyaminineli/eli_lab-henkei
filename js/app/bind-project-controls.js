@@ -1,1 +1,58 @@
-import{query}from"../shared/dom/query.js";import{parseProject,serializeProject}from"../core/project.js";export function bindProjectControls({getProject,setProject,replaceProject,restoreProject,createNewProject,history,renderHeader,scheduleSave}){query("#project-name").addEventListener("change",event=>setProject({...getProject(),name:event.target.value.trim()||"Untitled Eikyotan"}));query("#undo-button").addEventListener("click",()=>{if(!history.canUndo())return;restoreProject(history.undo());});query("#redo-button").addEventListener("click",()=>{if(!history.canRedo())return;restoreProject(history.redo());});query("#new-project").addEventListener("click",()=>{if(confirm("Create a new project? The current project remains saved."))createNewProject();});query("#export-project").addEventListener("click",()=>{const blob=new Blob([serializeProject(getProject())],{type:"application/json"}),url=URL.createObjectURL(blob),anchor=document.createElement("a");anchor.href=url;anchor.download=(getProject().name.replace(/[^a-z0-9-_]+/gi,"-").toLowerCase()||"henkei-project")+".henkei.json";anchor.click();URL.revokeObjectURL(url);});query("#import-project").addEventListener("click",()=>query("#project-file").click());query("#project-file").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;try{replaceProject(parseProject(await file.text()));}catch(error){query("#save-status").textContent="OPEN FAILED · "+error.message;}event.target.value="";});}
+import { query } from "../shared/dom/query.js";
+import { parseProject, serializeProject } from "../core/project.js";
+export function bindProjectControls({
+  getProject,
+  setProject,
+  replaceProject,
+  restoreProject,
+  createNewProject,
+  history,
+  renderHeader,
+  scheduleSave,
+}) {
+  query("#project-name").addEventListener("change", (event) =>
+    setProject({
+      ...getProject(),
+      name: event.target.value.trim() || "Untitled Eikyotan",
+    }),
+  );
+  query("#undo-button").addEventListener("click", () => {
+    if (!history.canUndo()) return;
+    restoreProject(history.undo());
+  });
+  query("#redo-button").addEventListener("click", () => {
+    if (!history.canRedo()) return;
+    restoreProject(history.redo());
+  });
+  query("#new-project").addEventListener("click", () => {
+    if (confirm("Create a new project? The current project remains saved."))
+      createNewProject();
+  });
+  query("#export-project").addEventListener("click", () => {
+    const blob = new Blob([serializeProject(getProject())], {
+        type: "application/json",
+      }),
+      url = URL.createObjectURL(blob),
+      anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download =
+      (getProject()
+        .name.replace(/[^a-z0-9-_]+/gi, "-")
+        .toLowerCase() || "henkei-project") + ".henkei.json";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  });
+  query("#import-project").addEventListener("click", () =>
+    query("#project-file").click(),
+  );
+  query("#project-file").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      replaceProject(parseProject(await file.text()));
+    } catch (error) {
+      query("#save-status").textContent = "OPEN FAILED · " + error.message;
+    }
+    event.target.value = "";
+  });
+}

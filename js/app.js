@@ -1,1 +1,2 @@
-import{startApplication}from"./app/start-application.js";startApplication();
+import { startApplication } from "./app/start-application.js";
+startApplication();

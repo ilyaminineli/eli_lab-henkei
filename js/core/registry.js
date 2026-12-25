@@ -1,1 +1,1 @@
-export{createRegistry}from"./registry/create-registry.js";
+export { createRegistry } from "./registry/create-registry.js";

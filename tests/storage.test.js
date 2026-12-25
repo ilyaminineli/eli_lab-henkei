@@ -5,9 +5,15 @@ import { createProjectStore } from "../js/core/storage.js";
 function memoryStorage() {
   const values = new Map();
   return {
-    async get(key) { return values.get(key) ?? null; },
-    async set(key, value) { values.set(key, structuredClone(value)); },
-    async delete(key) { values.delete(key); }
+    async get(key) {
+      return values.get(key) ?? null;
+    },
+    async set(key, value) {
+      values.set(key, structuredClone(value));
+    },
+    async delete(key) {
+      values.delete(key);
+    },
   };
 }
 

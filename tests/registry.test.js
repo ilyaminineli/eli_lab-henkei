@@ -13,6 +13,9 @@ test("registers and retrieves modules by stable id", () => {
 test("rejects duplicate and invalid registrations", () => {
   const registry = createRegistry("workspace");
   registry.register({ id: "scene" });
-  assert.throws(() => registry.register({ id: "scene" }), /already registered/i);
+  assert.throws(
+    () => registry.register({ id: "scene" }),
+    /already registered/i,
+  );
   assert.throws(() => registry.register({ label: "Missing id" }), /id/i);
 });

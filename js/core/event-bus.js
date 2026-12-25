@@ -1,1 +1,1 @@
-export{createEventBus}from"./events/create-event-bus.js";
+export { createEventBus } from "./events/create-event-bus.js";

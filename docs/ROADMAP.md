@@ -15,6 +15,7 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 ## Milestones
 
 ### H0 — Foundation and architecture
+
 - [x] Versioned project schema and validation.
 - [x] Application shell and five-workspace navigation.
 - [x] IndexedDB local persistence and portable JSON project files.
@@ -27,6 +28,7 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 **Exit:** Local launch; create/restore/import/export a project; five workspace routes; core tests pass. Browser smoke test remains outstanding.
 
 ### H1 — Scene Studio
+
 - [x] Composition canvas and coordinate system (SVG viewBox and project dimensions).
 - [x] Layer model, selection and basic property inspector.
 - [x] SVG primitive rendering (rectangle, ellipse and text).
@@ -37,6 +39,7 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 - [ ] PNG export through the canonical renderer.
 
 ### H2 — Transformation Engine
+
 - [ ] Frame/time model and keyframes.
 - [ ] Interpolation and easing.
 - [ ] Motion presets and procedural transforms.
@@ -44,6 +47,7 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 - [ ] Deterministic frame evaluation and playback.
 
 ### H3 — Analog Material Engine
+
 - [ ] Video and image-sequence sources.
 - [ ] Non-destructive effect stack.
 - [ ] Source-specific grain, photocopy and surface treatments.
@@ -51,6 +55,7 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 - [ ] Masks, mattes and compositing.
 
 ### H4 — Video Editor
+
 - [ ] Multitrack timeline.
 - [ ] Video, image, image-sequence and audio clips.
 - [ ] Frame-accurate trim, split and placement.
@@ -58,6 +63,7 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 - [ ] Transitions, markers and synchronization.
 
 ### H5 — Rendering and Delivery
+
 - [ ] Deterministic render queue and frame-sequence export.
 - [ ] WebCodecs video export where supported.
 - [ ] Tested fallback encoding path.
@@ -65,6 +71,7 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 - [ ] Render cancellation, recovery and diagnostics.
 
 ### H6 — Eikyotan Production Environment
+
 - [ ] Integrated visual-family presets.
 - [ ] Expanded SVG and Japanese typography systems.
 - [ ] Advanced experimental compositing.

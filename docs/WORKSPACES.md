@@ -1,12 +1,12 @@
 # HENKEI — Workspace Contracts
 
-| ID | Workspace | Owns | Milestone |
-|---|---|---|---|
-| `scene` | SCENE | Composition, layers, SVG elements and arrangement | H1 |
-| `motion` | MOTION | Keyframes, interpolation and procedural movement | H2 |
-| `material` | MATERIAL | Source media, surface processing and effect stacks | H3 |
-| `edit` | EDIT | Clips, tracks, transitions and synchronization | H4 |
-| `output` | OUTPUT | Render queue, encoding and delivery | H5 |
+| ID         | Workspace | Owns                                               | Milestone |
+| ---------- | --------- | -------------------------------------------------- | --------- |
+| `scene`    | SCENE     | Composition, layers, SVG elements and arrangement  | H1        |
+| `motion`   | MOTION    | Keyframes, interpolation and procedural movement   | H2        |
+| `material` | MATERIAL  | Source media, surface processing and effect stacks | H3        |
+| `edit`     | EDIT      | Clips, tracks, transitions and synchronization     | H4        |
+| `output`   | OUTPUT    | Render queue, encoding and delivery                | H5        |
 
 ## Registration contract
 

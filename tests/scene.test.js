@@ -35,10 +35,20 @@ test("updates and removes a layer without mutating the source scene", () => {
 });
 
 test("reorders layers immutably and clamps at stack boundaries", () => {
-  const first = createLayer("rect"), second = createLayer("ellipse");
+  const first = createLayer("rect"),
+    second = createLayer("ellipse");
   const scene = addLayer(addLayer(createScene(), first), second);
   const raised = reorderLayer(scene, first.id, 1);
-  assert.deepEqual(raised.layers.map(layer => layer.id), [second.id, first.id]);
-  assert.deepEqual(reorderLayer(raised, first.id, 1).layers.map(layer => layer.id), [second.id, first.id]);
-  assert.deepEqual(scene.layers.map(layer => layer.id), [first.id, second.id]);
+  assert.deepEqual(
+    raised.layers.map((layer) => layer.id),
+    [second.id, first.id],
+  );
+  assert.deepEqual(
+    reorderLayer(raised, first.id, 1).layers.map((layer) => layer.id),
+    [second.id, first.id],
+  );
+  assert.deepEqual(
+    scene.layers.map((layer) => layer.id),
+    [first.id, second.id],
+  );
 });

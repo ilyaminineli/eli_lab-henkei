@@ -1,1 +1,30 @@
-:root{color-scheme:dark;--bg:#090a09;--panel:#101210;--panel-raised:#151815;--line:#30352f;--text:#e7e8df;--muted:#858b80;--accent:#78c994;--font:"Bahnschrift","Arial Narrow",Arial,sans-serif;font-family:var(--font)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);min-width:320px;font-size:12px;letter-spacing:.035em}button,input{font:inherit}button{color:inherit}
+:root {
+  color-scheme: dark;
+  --bg: #090a09;
+  --panel: #101210;
+  --panel-raised: #151815;
+  --line: #30352f;
+  --text: #e7e8df;
+  --muted: #858b80;
+  --accent: #78c994;
+  --font: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+  font-family: var(--font);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  min-width: 320px;
+  font-size: 12px;
+  letter-spacing: 0.035em;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  color: inherit;
+}

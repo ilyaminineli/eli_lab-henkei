@@ -1,1 +1,3 @@
-export function clone(value){return structuredClone(value);}
+export function clone(value) {
+  return structuredClone(value);
+}

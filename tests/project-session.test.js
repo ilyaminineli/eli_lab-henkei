@@ -5,7 +5,9 @@ import { createProjectSession } from "../js/app/project/create-project-session.j
 
 test("session creates an initial scene and emits committed changes", () => {
   const changes = [];
-  const session = createProjectSession(createProject(), project => changes.push(project));
+  const session = createProjectSession(createProject(), (project) =>
+    changes.push(project),
+  );
   assert.equal(session.getProject().scenes.length, 1);
   session.commitProject({ ...session.getProject(), name: "Study" });
   assert.equal(session.getProject().name, "Study");

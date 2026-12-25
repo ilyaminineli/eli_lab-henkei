@@ -1,1 +1,3 @@
-export function setHidden(element,hidden){element.hidden=Boolean(hidden);}
+export function setHidden(element, hidden) {
+  element.hidden = Boolean(hidden);
+}
