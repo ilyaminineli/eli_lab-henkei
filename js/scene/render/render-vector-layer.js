@@ -21,14 +21,16 @@ function renderElement(element, layer) {
   return node;
 }
 export function renderVectorLayer(layer, selected = false) {
+  const scaleX = layer.width / (layer.sourceWidth ?? layer.width);
+  const scaleY = layer.height / (layer.sourceHeight ?? layer.height);
   const group = createSvgNode("g", {
-    transform: "translate(" + layer.x + " " + layer.y + ")",
+    transform: "translate(" + layer.x + " " + layer.y + ") scale(" + scaleX + " " + scaleY + ")",
     opacity: layer.opacity
   });
   for (const element of layer.elements ?? []) group.append(renderElement(element, layer));
   if (selected) {
     group.append(createSvgNode("rect", {
-      x: 0, y: 0, width: layer.width, height: layer.height,
+      x: 0, y: 0, width: layer.sourceWidth ?? layer.width, height: layer.sourceHeight ?? layer.height,
       fill: "none", stroke: "#78c994", "stroke-width": 2,
       "vector-effect": "non-scaling-stroke", "pointer-events": "none"
     }));
