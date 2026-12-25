@@ -31,6 +31,7 @@ export function startApplication() {
   });
   const saveProject = createProjectSaveAction({
     getProject: session.getProject,
+    getRevision: session.getRevision,
     store,
     onStatus: (status) => {
       query("#save-status").textContent = status;
