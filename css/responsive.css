@@ -8,6 +8,8 @@
 }
 @media (max-width: 640px) {
   .app-shell {
+    height: 100dvh;
+    min-height: 0;
     grid-template-columns: 1fr;
     grid-template-rows: 54px auto minmax(0, 1fr);
   }
@@ -32,6 +34,7 @@
   }
   .main-area {
     grid-row: 3;
+    min-height: 0;
     padding: 10px;
   }
   .workspace-heading {
@@ -40,13 +43,15 @@
   }
   .studio-layout {
     grid-template-columns: 1fr;
+    grid-template-rows: minmax(240px, 1fr) minmax(260px, 0.8fr);
+    overflow: auto;
   }
   .stage-wrap {
-    min-height: 220px;
+    min-height: 0;
     padding: 8px;
   }
   .inspector {
-    min-height: 360px;
+    min-height: 0;
   }
   .scene-actions {
     width: 100%;
