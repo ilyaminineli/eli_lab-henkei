@@ -13,6 +13,9 @@ function calculateMetrics(parameters) {
   const fieldHeight = innerHeight / 2;
   return {
     width, height, margin, inset: margin, mark,
+    centerX: width / 2, centerY: height / 2,
+    innerWidth, innerHeight, rightMargin: width - margin,
+    bottomMargin: height - margin,
     "right-margin": width - margin,
     "bottom-margin": height - margin,
     "right-inset": width - margin,
