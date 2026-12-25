@@ -1,6 +1,7 @@
 import { query } from "../../shared/dom/query.js";
 import { renderSceneWorkspace } from "./render-scene-workspace.js";
 import { handleAddLayer } from "./handle-add-layer.js";
+import { handleAddPreset } from "./handle-add-preset.js";
 import { handleRemoveLayer } from "./handle-remove-layer.js";
 import { handleReorderLayer } from "./handle-reorder-layer.js";
 import { handleLayerPropertyChange } from "./handle-layer-property-change.js";
@@ -36,6 +37,17 @@ export function bindSceneWorkspace({ getProject, setProject }) {
       });
       render();
     });
+  query("#add-preset").addEventListener("click", () => {
+    const presetId = query("#scene-preset").value;
+    if (!presetId) return;
+    handleAddPreset({
+      presetId,
+      project: getProject(),
+      setProject,
+      onSelect: selectLayer
+    });
+    render();
+  });
   query("#delete-layer").addEventListener("click", () => {
     handleRemoveLayer({
       project: getProject(),
