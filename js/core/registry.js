@@ -1,1 +1,1 @@
-export function createRegistry(kind="module"){const entries=new Map();return Object.freeze({register(d){if(!d||typeof d.id!=="string"||!d.id.trim())throw new TypeError(`${kind} descriptor requires a non-empty id.`);if(entries.has(d.id))throw new Error(`${kind} "${d.id}" is already registered.`);entries.set(d.id,Object.freeze({...d}));return entries.get(d.id);},get:id=>entries.get(id)??null,list:()=>[...entries.values()],has:id=>entries.has(id)});}
+export{createRegistry}from"./registry/create-registry.js";
