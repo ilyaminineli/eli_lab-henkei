@@ -2,7 +2,8 @@ import { createSvgNode } from "./create-svg-node.js";
 const allowedAttributes = new Set([
   "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry",
   "width", "height", "fill", "stroke", "stroke-width", "opacity",
-  "font-size", "font-weight", "letter-spacing", "text-anchor"
+  "font-size", "font-weight", "letter-spacing", "text-anchor",
+  "stroke-dasharray", "stroke-linecap", "stroke-linejoin"
 ]);
 function renderElement(element, layer) {
   const tag = element.type === "circle" ? "circle" : element.type;
