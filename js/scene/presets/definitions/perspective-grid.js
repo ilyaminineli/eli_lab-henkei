@@ -3,12 +3,11 @@ export const perspectiveGrid = Object.freeze({
   name: "Perspective Grid",
   category: "geometry",
   description: "An orthographic field with converging perspective guides.",
-  defaults: { width: 1600, height: 900, horizon: 0.48, divisions: 8 },
+  defaults: { width: 1600, height: 900, horizon: 0.48 },
   parameters: {
     width: { type: "number", min: 640, max: 7680 },
     height: { type: "number", min: 360, max: 4320 },
     horizon: { type: "number", min: 0.2, max: 0.8 },
-    divisions: { type: "number", min: 4, max: 16, step: 1 }
   },
   palette: { ink: "#e6ebe4", muted: "#77847a" },
   elements: [
