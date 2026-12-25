@@ -8,9 +8,7 @@ export const geometricPlate = Object.freeze({
     width: { type: "number", min: 320, max: 4320 },
     height: { type: "number", min: 320, max: 4320 },
     margin: { type: "number", min: 24, max: 480 },
-    rotation: { type: "number", min: 0, max: 270, step: 90 },
-    density: { type: "number", min: 1, max: 6 }
-  },
+   },
   palette: { ink: "#d9ddd2", paper: "#171a17", accent: "#8e9b8a", muted: "#596158" },
   elements: [
     { type: "rect", x: 0, y: 0, width: "$width", height: "$height", fill: "$paper" },
