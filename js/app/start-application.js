@@ -5,7 +5,7 @@ import { bindWorkspaceNavigation } from "./bind-workspace-navigation.js";
 import { bindSceneWorkspace } from "../scene/ui/bind-scene-workspace.js";
 import { createProjectSession } from "./project/create-project-session.js";
 import { renderProjectControls } from "./ui/render-project-controls.js";
-import { createProjectAutosave } from "./persistence/create-project-autosave.js";
+import { createProjectSaveAction } from "./persistence/create-project-save-action.js";
 import { restoreLastProject } from "./persistence/restore-last-project.js";
 import { query } from "../shared/dom/query.js";
 
@@ -23,15 +23,19 @@ export function startApplication() {
   }
 
   let sceneWorkspace;
-  let scheduleSave;
   const session = createProjectSession(createProject(), (project, history) => {
     renderProjectControls(project, history);
     sceneWorkspace?.render();
-    scheduleSave?.();
+    query("#save-status").textContent = "UNSAVED";
+    query("#save-status").dataset.state = "unsaved";
   });
-  scheduleSave = createProjectAutosave({
+  const saveProject = createProjectSaveAction({
     getProject: session.getProject,
     store,
+    onStatus: (status) => {
+      query("#save-status").textContent = status;
+      query("#save-status").dataset.state = status === "SAVE ERROR" ? "error" : status === "SAVED" ? "saved" : "unsaved";
+    }
   });
   sceneWorkspace = bindSceneWorkspace({
     getProject: session.getProject,
@@ -47,15 +51,21 @@ export function startApplication() {
     history: session.getHistory(),
     renderHeader: () =>
       renderProjectControls(session.getProject(), session.getHistory()),
-    scheduleSave,
+    saveProject,
   });
   bindWorkspaceNavigation();
 
   async function restore() {
     try {
       const saved = await restoreLastProject(store);
-      if (saved) session.replaceProject(saved);
-      else scheduleSave();
+      if (saved) {
+        session.replaceProject(saved);
+        query("#save-status").textContent = "SAVED";
+        query("#save-status").dataset.state = "saved";
+      } else {
+        query("#save-status").textContent = "UNSAVED";
+        query("#save-status").dataset.state = "unsaved";
+      }
     } catch (error) {
       query("#save-status").textContent = "LOCAL STORAGE ERROR";
       console.error(error);
