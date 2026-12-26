@@ -292,3 +292,15 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Contracts: immutable render context wraps canonical frame identity/timing/dimensions and explicit backend/palette/seed inputs. Effect descriptors are versioned JSON-compatible data with stable instance identity, enabled state, order, optional seed and parameter object. Stack normalization validates IDs and stable-sorts effects.
 - Known limitations: the effect registry/executor is not implemented; no Test Hub effect has been generalized or attached to native project layers yet. Existing scene rendering remains unchanged.
 - Next exact task: RF1 — implement deterministic phase/easing/seed utilities plus a registry/executor for render effects, integrate `createRenderContext` into `renderProjectFrame`, and prove the existing 36-scene frame fixtures remain deterministic and unchanged.
+
+
+## Session handoff — 2026-12-26 (RF1 deterministic core and effect executor)
+
+- Starting implementation SHA: `9ddee8a43719720e0afff41c7be01af1ab610c95`
+- Ending implementation SHA: `f04256446ce070508f5912362d906e2bf1f8e5a5`
+- Milestone / atomic task: RF1 — deterministic render utilities, backend-aware context, runtime effect registry and ordered effect executor.
+- Files changed: `js/render/core/deterministic-time.js`; `js/render/core/seeded-random.js`; `js/render/effects/create-render-effect-registry.js`; `js/render/effects/render-effect-stack.js`; `js/scene/render/render-project-frame.js`; `tests/render-foundation-contracts.test.js`; `tests/project-frame-evaluation.test.js`.
+- Tests/build/browser checks: CI [#284](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932486840) passed 88/88 tests and JavaScript syntax checks. Follow-up CI [#285](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932556672) includes explicit assertions that the render context reaches the layer renderer; it was queued at handoff. No browser QA was run.
+- Architecture: one canonical frame context is wrapped in a backend-aware immutable render context; effect data is serializable and separate from runtime effect functions. The executor is synchronous and seeded; no DOM, wall clock, RAF or unseeded randomness is introduced.
+- Known limitations: effect registry is not yet populated with Test Hub visual effects; no native project effect stack is persisted or shown in MATERIAL yet. The current scene-frame renderer remains unchanged.
+- Next exact task: complete RF1 golden-frame fixture baseline for representative source scenes and all 36 at the four target ratios; then start RF2 by extracting the analogue effects (grain, dust, scratches, gate weave, registration drift, exposure line, light leak, haze, vignette and paper veil) into independent registered implementations without changing source draw order or scene output.

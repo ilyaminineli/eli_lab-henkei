@@ -87,9 +87,11 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [x] Record source provenance and preserve original scene/preset identities.
 
 ### RF1 — Shared render core
-- [ ] Generalize deterministic time/loop/easing/seed helpers without adding wall-clock or scheduler dependencies.
-- [ ] Define a backend-neutral render context that can feed the current SVG scene composition and Canvas-based source renderers.
-- [ ] Add deterministic renderer fixtures and test utilities.
+- [x] Generalize deterministic loop phase, loop time and easing helpers without wall-clock or scheduler dependencies.
+- [x] Add isolated seeded-random streams and deterministic seed derivation.
+- [x] Define an immutable backend-aware render context wrapping canonical project-frame identity, timing, dimensions, palette and seed.
+- [x] Add a runtime effect registry and stable-order synchronous effect-stack executor; project files retain descriptors, not executable functions.
+- [ ] Add golden deterministic renderer fixtures and reusable test utilities.
 - [ ] Prove the existing 36 scene frames remain unchanged for identical inputs.
 
 ### RF2 — Analogue effect pipeline (highest priority)
@@ -156,3 +158,15 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - These are contracts only; no generic effect has been extracted or applied yet. Existing scene rendering is unchanged.
 
 **RF1 next:** add deterministic phase/easing/seed utilities and a renderer/effect registry/executor. Integrate the new render context into the canonical render entry point without changing existing scene-frame output.
+
+
+## RF1 implementation checkpoint — 2026-12-26
+
+- Added `js/render/core/deterministic-time.js` with wrapped loop phase/time and named easing functions (linear, smoothstep, ease-in, ease-out, ease-in-out and back-out).
+- Added `js/render/core/seeded-random.js` with isolated Mulberry32 streams and FNV-1a seed derivation for independent effect instances.
+- Added `js/render/effects/create-render-effect-registry.js` and `render-effect-stack.js`. Runtime definitions declare version, supported backends, parameter validation and synchronous render functions. Disabled effects are skipped; enabled effects are validated and executed by stable stack order.
+- Integrated `createRenderContext` into `renderProjectFrame` and pass it through the existing scene/layer render path. Existing scene-frame drawing code is unchanged.
+- CI [#284](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932486840) passed 88/88 tests and JavaScript syntax checks. A follow-up assertion verifying the render context reaches the layer renderer is in CI [#285](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932556672), which was still queued at this checkpoint.
+- No Test Hub visual effect has been extracted into the generic registry yet.
+
+**RF1 remaining:** add golden source-equivalence fixtures for the 36 scene frames and confirm the follow-up context hand-off test. Then RF2 begins with extracting the shared analogue treatments as independent effect implementations, preserving source draw order and frame appearance.
