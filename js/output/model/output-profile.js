@@ -152,7 +152,21 @@ export function updateOutputProfile(profile, patch, project) {
     next.audio = audio;
     next.alpha = patch.alpha ?? patch.format !== "webm-video";
     next.encoder = { ...defaultEncoder(patch.format, audio), ...(patch.encoder ?? {}) };
-  } else if (patch.audio != null && next.format === "webm-video") {
+    if (!patch.frameRange && patch.format === "svg-still") {
+      next.frameRange = {
+        startFrame: profile.frameRange.startFrame,
+        endFrameExclusive: profile.frameRange.startFrame + 1,
+      };
+    } else if (!patch.frameRange && profile.format === "svg-still") {
+      next.frameRange = {
+        startFrame: 0,
+        endFrameExclusive: Math.max(1, Number(project?.timeline?.durationFrames) || 1),
+      };
+    }
+  } else if (patch.encoder) {
+    next.encoder = { ...profile.encoder, ...patch.encoder };
+  }
+  if (patch.audio != null && next.format === "webm-video") {
     next.encoder = {
       ...next.encoder,
       audioCodec: patch.audio ? "opus" : null,
