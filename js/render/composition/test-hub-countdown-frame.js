@@ -594,9 +594,9 @@ export function renderTestHubCountdownFrame(ctx, dimensions, options = {}) {
   if (preset.layout === "jihanki" && sequence.introProgress >= 0) {
     drawJihankiSequence(ctx, W, H, "intro", sequence.introProgress, palette);
   }
-  ctx.restore();
   applyStage("post-composition");
   applyStage("finish");
+  ctx.restore();
   return Object.freeze({
     presetId, paletteId, layout: preset.layout, display: preset.display,
     width: W, height: H, timeSeconds, remainingSeconds: remaining,
