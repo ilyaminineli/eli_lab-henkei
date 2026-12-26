@@ -109,6 +109,6 @@ test("Countdown native layer round-trips explicit target timezone and sequence p
   invalid.scenes[0].layers[0].parameters.timeZone = "Mars/Olympus";
   assert.throws(() => validateProject(invalid), /IANA timezone/);
   const invalidTarget = structuredClone(project);
-  invalidTarget.scenes[0].layers[0].parameters.targetEpochMs = Number.NaN;
+  invalidTarget.scenes[0].layers[0].parameters.targetEpochMs = "not-a-timestamp";
   assert.throws(() => validateProject(invalidTarget), /targetEpochMs/);
 });
