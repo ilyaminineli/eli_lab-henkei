@@ -1,6 +1,8 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Foundation hardening · **Current milestone:** H0 — Shared editor foundation
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current milestone:** H1 — Scene Studio
+
+H0 is treated as a usable baseline for parallel development, not a release-complete milestone. Remaining integrity, browser QA and theme cleanup tasks stay in the maintenance lane; they do not block H1–H5 work.
 
 ## H0 — Shared foundation
 
@@ -22,9 +24,12 @@
 - [ ] Unified searchable object/asset browser (presets, guides, vectors, images, materials and generated objects).
 - [x] Dedicated SCENES workspace with the complete 36-entry Test Hub scene preset registry and original five groups.
 - [ ] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
+- [x] Adapt composition presets to the active document dimensions and aspect ratio at insertion.
+- [x] Display the document frame boundary, corner marks and 5% safe-area guide in the canvas.
 - [ ] Grouping, clipping, masks and non-destructive effects.
 - [x] Full transform UI with bounds, resize/rotation handles and frame alignment presets.
 - [ ] Canvas zoom, pan and fit-to-document.
+- [ ] Layer visibility and lock controls.
 - [ ] Object metadata, lock/visibility and guide semantics.
 - [ ] PNG and SVG export through the canonical renderer.
 
