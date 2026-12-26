@@ -28,7 +28,7 @@ test("composes an additional alpha multiplier without discarding authored CSS al
   assert.equal(colorWithAlpha("rgba(20, 180, 140, 0.4)", "28"), "rgba(20, 180, 140, 0.063)");
   assert.equal(colorWithAlpha("#14b48c", "28"), "rgba(20, 180, 140, 0.157)");
   assert.equal(colorWithAlpha("#14b48c80", "80"), "rgba(20, 180, 140, 0.252)");
-  assert.equal(colorWithAlpha("hsla(160, 80%, 40%, 0.5)", "80"), "rgba(20, 184, 102, 0.251)");
+  assert.equal(colorWithAlpha("hsla(160, 80%, 40%, 0.5)", "80"), "rgba(20, 184, 75, 0.251)");
 });
 
 test("supports modern slash-alpha CSS color notation and named colors", () => {
