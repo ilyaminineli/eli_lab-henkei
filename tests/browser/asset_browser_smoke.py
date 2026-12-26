@@ -39,7 +39,16 @@ def main() -> None:
             browser = playwright.chromium.launch()
             page = browser.new_page(viewport={"width": 1365, "height": 900})
             errors: list[str] = []
+            console_messages: list[str] = []
+            failed_requests: list[str] = []
             page.on("pageerror", lambda error: errors.append(str(error)))
+            page.on(
+                "console",
+                lambda message: console_messages.append(f"{message.type}: {message.text}"),
+            )
+            page.on("requestfailed", lambda request: failed_requests.append(
+                f"{request.url}: {request.failure}"
+            ))
             page.goto(BASE_URL, wait_until="networkidle")
             page.locator("#asset-browser").wait_for()
 
@@ -59,6 +68,12 @@ def main() -> None:
                 )
             except Exception:
                 print("Browser initialization errors:", errors)
+                print("Browser console:", console_messages)
+                print("Failed requests:", failed_requests)
+                print("App module response:", page.evaluate(
+                    "fetch('./js/app.js').then(async (r) => ({status:r.status,type:r.headers.get('content-type'),body:(await r.text()).slice(0,120)}))"
+                ))
+                print("Document ready state:", page.evaluate("document.readyState"))
                 print(
                     "Category container:",
                     page.locator("#asset-browser-categories").inner_html(),
