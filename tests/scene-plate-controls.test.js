@@ -12,8 +12,8 @@ function projectWithPlates() {
   const project = createProject({ settings: { width: 1440, height: 1080, fps: 24 } });
   const scene = createScene({ width: 1440, height: 1080 });
   scene.layers.push(
-    createScenePlateLayer("winter-archive", { grainSeed: 12 }),
-    createScenePlateLayer("winter-archive", { grainSeed: 34 }),
+    createScenePlateLayer("winter-archive", { grainSeed: 12, fps: 24 }),
+    createScenePlateLayer("winter-archive", { grainSeed: 34, fps: 24 }),
   );
   project.scenes.push(scene);
   return project;
