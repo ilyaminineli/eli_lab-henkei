@@ -317,3 +317,16 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Architecture: `js/render/` now contains immutable render context, deterministic timing/easing/seed utilities, serializable effect descriptors, runtime registry and synchronous ordered executor. `renderProjectFrame` creates and propagates the context. Existing scene drawing is unchanged.
 - Known limitations: the registry has no Test Hub effect implementations yet; effect stacks are not yet persisted on project layers or exposed in MATERIAL. Titles, Logo, Countdown and Texts remain unported.
 - Next exact task: RF2.1 — extract the source's analogue finish from `js/scene/render/test-hub-scene-frame.js` into registered effect modules. Start with grain, dust/scratches and light leak/vignette; preserve the original composition order and make the existing 144 command-trace fixtures pass unchanged. Keep scene-specific snow/fog and architecture in the scene compositor unless the source audit proves they are reusable effects.
+
+
+## Session handoff — 2026-12-26 (RF2.1 — reusable scene finish effects)
+
+- Starting `main` SHA: `1719b52382a127986e426087a436025707744a32`
+- Ending `main` SHA: `eb943f13b1cd43d106c0ea78889e45b3dcdf8d44`
+- Milestone / atomic task: RF2.1 — introduce staged effect execution and extract the Test Hub scene analogue finish into reusable registered effects.
+- Files changed: `js/render/effects/create-render-effect-descriptor.js`; `js/render/effects/normalize-render-effect-stack.js`; `js/render/effects/render-effect-stack.js`; new `js/render/effects/canvas2d/test-hub-analogue-effects.js`; `js/scene/render/test-hub-scene-frame.js`; `tests/render-foundation-contracts.test.js`; `tests/test-hub-scene-frame.test.js`; `docs/RENDER_ENGINE_PORT_PLAN.md`; `docs/ROADMAP.md`; this handoff.
+- Tests/build/browser checks: GitHub Actions [#298](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51933569857) passed 95/95 tests and all JavaScript syntax checks. All 144 scene/ratio command traces still match their captured baseline. No browser visual QA was run.
+- Architecture: effects now declare one of five stages — underlay, pre-composition, post-composition, finish or transition. Stage order is deterministic; local effect order and authored ties remain stable. Render-time resources are injected separately from serializable effect descriptors.
+- Extracted effects: dust/scratches, light leak, film grain, paper veil, vignette and frame edge. The scene compositor still owns architecture, environmental snow/fog, background composition, gate movement, and transition capture. The existing grain texture factory remains injected and cached by the scene adapter.
+- Known limitations: effect descriptors are not yet persisted on project layers/shared adjustment layers or exposed in MATERIAL. The current test proves HENKEI command-trace preservation, not pixel parity against Test Hub's original browser output.
+- Next exact task: RF2.2 — extract gate weave and reusable optical haze/registration treatments into the pre-composition and underlay stages, retaining scene-specific snow/fog and scene architecture in the compositor and keeping all 144 command-trace fixtures unchanged.
