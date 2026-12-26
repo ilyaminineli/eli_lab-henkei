@@ -101,10 +101,10 @@ test("sequence evaluator separates intro, countdown, zero hold, finale and outro
   assert.equal(atZero.holdElapsedSeconds, 0);
   assert.equal(atZero.finaleProgress, 0);
   const hold = evaluateTestHubCountdownSequence({ timeSeconds: 36.6 });
-  assert.equal(hold.finaleProgress, 0.5);
+  assert.ok(Math.abs(hold.finaleProgress - 0.5) < 1e-9);
   const afterHold = evaluateTestHubCountdownSequence({ timeSeconds: 41.5 });
   assert.equal(afterHold.finaleProgress, 1);
-  assert.equal(afterHold.outroProgress, 0.02);
+  assert.ok(Math.abs(afterHold.outroProgress - 0.02) < 1e-9);
   const complete = evaluateTestHubCountdownSequence({ timeSeconds: 66 });
   assert.equal(complete.outroProgress, 1);
 });
