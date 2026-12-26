@@ -153,8 +153,9 @@ def main() -> None:
             )
             imported_entry.wait_for()
             assert imported_entry.inner_text() == "BROWSER-SMOKE.PNG"
-            imported_entry.click()
             assert page.locator("#layer-list .layer-row").count() == 2
+            imported_entry.click()
+            assert page.locator("#layer-list .layer-row").count() == 3
 
             # Verify the compact/mobile layout stays within the viewport.
             page.set_viewport_size({"width": 390, "height": 844})
