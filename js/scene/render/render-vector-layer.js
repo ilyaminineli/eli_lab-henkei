@@ -54,7 +54,7 @@ export function renderVectorLayer(layer, selected = false) {
       layer.x +
       " " +
       layer.y +
-      ") scale(" +
+      ") rotate(" + Number(layer.rotation ?? 0) + " " + (layer.sourceWidth ?? layer.width) / 2 + " " + (layer.sourceHeight ?? layer.height) / 2 + ") scale(" +
       scaleX +
       " " +
       scaleY +
@@ -71,7 +71,7 @@ export function renderVectorLayer(layer, selected = false) {
         width: layer.sourceWidth ?? layer.width,
         height: layer.sourceHeight ?? layer.height,
         fill: "none",
-        stroke: "#78c994",
+        stroke: "var(--selection)",
         "stroke-width": 2,
         "vector-effect": "non-scaling-stroke",
         "pointer-events": "none",
