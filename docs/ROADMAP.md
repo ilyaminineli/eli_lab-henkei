@@ -22,7 +22,7 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
   - [x] Port Texts renderer and track/reveal layouts.
   - [x] Keep three text tracks, five layouts, five ink palettes, six reveal modes and track typography independently configurable.
   - [x] Integrate composition renderers as native project layers with ELIHK v1 round-trip, per-type inspectors, SCENE preview and OUTPUT SVG rendering.
-- [ ] RF4 — Countdown and shared render delivery.
+- [x] RF4 — Countdown and shared render delivery (native renderer and persistent output profile metadata; PNG/WebM exporters remain planned).
 - [ ] RF5 — Coverage audit, regression verification and return to H1–H6.
 
 ## H0 — Shared foundation
