@@ -148,6 +148,7 @@ export function renderScenePlateControls(
     smartObject && editingSmartObjectId && smartObject.id === editingSmartObjectId,
   );
   document.documentElement.dataset.scenePlateControlsMode = sourceEditing ? "source" : "instance";
+  document.documentElement.dataset.scenePlateControlsSourceId = editingSmartObjectId ?? "none";
   document.documentElement.dataset.scenePlateControlsLayer = layer.id ?? "none";
   const descriptor = testHubScenePresets.find((item) => item.id === layer.sourceSceneId);
   const settings = sourceEditing ? smartObject.defaults : linked?.settings ?? layer;

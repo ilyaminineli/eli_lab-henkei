@@ -197,6 +197,10 @@ def main() -> None:
                 + str(page.locator("html").get_attribute("data-scene-workspace-source-id"))
                 + " | inspector="
                 + str(page.locator("html").get_attribute("data-scene-inspector-layer-type"))
+                + " | inspectorSource="
+                + str(page.locator("html").get_attribute("data-scene-inspector-source-id"))
+                + " | controlsSource="
+                + str(page.locator("html").get_attribute("data-scene-plate-controls-source-id"))
                 + " | controls="
                 + str(page.locator("html").get_attribute("data-scene-plate-controls-mode"))
                 + " | layer="
