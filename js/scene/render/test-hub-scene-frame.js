@@ -6,6 +6,7 @@
 // cached grain texture; preview and export can call the same function.
 import { renderTestHubSceneArchitecture } from "./test-hub-scene-architecture.js";
 import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
+import { getTestHubPalette } from "../../material/palettes/test-hub-palettes.js";
 
 const sceneKinds = new Set(testHubScenePresets.map((scene) => scene.kind));
 const snowKinds = new Set([
@@ -146,13 +147,20 @@ export function renderTestHubSceneFrame(
       throw new RangeError("Transition requires a previous frame and progress from 0 to 1");
     }
   }
+  const paletteRoles = typeof palette === "string" ? getTestHubPalette(palette) : palette;
+  if (typeof palette === "string" && !paletteRoles) {
+    throw new RangeError("Unknown Test Hub palette: " + palette);
+  }
+  if (!paletteRoles || typeof paletteRoles !== "object" || Array.isArray(paletteRoles)) {
+    throw new TypeError("Palette must be a registered palette id or a role override object");
+  }
   const s = {
     ...descriptor,
-    accent: palette.accent ?? descriptor.accent,
-    sky: palette.background ?? palette.sky ?? descriptor.sky,
+    accent: paletteRoles.accent ?? descriptor.accent,
+    sky: paletteRoles.background ?? paletteRoles.sky ?? descriptor.sky,
   };
-  const middle = palette.glow ?? palette.middle ?? "#171a17";
-  const shade = palette.shade ?? "#090c0b";
+  const middle = paletteRoles.glow ?? paletteRoles.middle ?? "#171a17";
+  const shade = paletteRoles.shade ?? "#090c0b";
   const progress = ((timeSeconds % loopSeconds) + loopSeconds) % loopSeconds / loopSeconds;
   const t = progress * TAU;
   const gate = Math.sin(t) * 2.2;
