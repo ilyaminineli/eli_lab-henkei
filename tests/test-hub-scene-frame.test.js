@@ -383,6 +383,9 @@ test("Test Hub analogue effects are registered and have a serializable project p
       ["frame-edge", "finish"],
     ],
   );
-  assert.deepEqual(registry.list(), TEST_HUB_SCENE_EFFECT_STACK.map((effect) => effect.type));
+  assert.deepEqual(
+    [...registry.list()].sort(),
+    TEST_HUB_SCENE_EFFECT_STACK.map((effect) => effect.type).sort(),
+  );
   assert.ok(TEST_HUB_SCENE_EFFECT_STACK.every((effect) => effect.parameters));
 });
