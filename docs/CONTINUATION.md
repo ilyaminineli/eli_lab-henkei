@@ -1,0 +1,173 @@
+# HENKEI — Cross-Chat Continuation Protocol
+
+**Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
+**Working branch:** `main` only  
+**This file is the handoff entry point for every new ChatGPT conversation.**
+
+## Mandatory start-of-session procedure
+
+Before changing code, an assistant continuing this project must:
+
+1. Read this file, `docs/ROADMAP.md`, `docs/REPOSITORY_REGISTER.md`, `docs/WORKSPACES.md`, `docs/FOUNDATION_STATUS.md`, and the relevant port plan.
+2. Inspect the current `main` HEAD and working tree state. Never assume the SHA in an old chat is current.
+3. Inspect the actual source repository files for the milestone being worked on. Do not reconstruct source functionality from summaries or names.
+4. Check existing implementations and tests before adding modules. Extend HENKEI's shared project model; do not create a second app or private state model.
+5. Continue the first incomplete acceptance item in the current milestone. Do not jump ahead because another source repository looks interesting.
+6. Work on `main`; do not create branches, rewrite history, force-push, or replace the architecture.
+7. After implementation, run the available tests and syntax/build checks. Inspect the diff and relevant runtime flows. Never claim browser verification unless a browser test was actually run.
+8. Update this file and the relevant roadmap/port plan with completed items, exact commit SHA, test results, and the next atomic task.
+
+If repository access or tool execution is unavailable, provide a ready-to-apply implementation or precise blocker. Do not invent a successful change.
+
+## Product and architecture invariants
+
+- HENKEI is one local-first mixed-media composition and motion workstation.
+- ELIHK is the canonical native project format and the shared persistent project model.
+- Existing workspaces are views over one project, not independent applications.
+- Keep source assets and provenance recoverable; avoid baking effects or flattening editable content.
+- Preview and export must evaluate the same canonical state at an explicit frame/time.
+- Scene plates are text-free backgrounds. Titles, subtitles, captions and other text remain independent editable layers/tracks.
+- Port reusable algorithms, data, rendering primitives and workflows—not duplicate application shells, app-specific DOM, or private state.
+- Keep all new persistent fields schema-versioned and backward-compatible; preserve unknown extension fields.
+- Respect source licenses and bundled font/media/glyph licenses before copying assets.
+
+## Current project state at last handoff
+
+The exact current state must be re-read from `main`; this list is a navigation aid, not authority over the repository.
+
+- H0 shared foundation exists: project model, ELIHK, scene graph, assets, transforms, snapping, workspace shell.
+- Six workspaces exist: SCENE, SCENES, MOTION, MATERIAL, EDIT, OUTPUT.
+- SCENES has a metadata/palette registry for the 36 original Test Hub scene identities. This is not the original renderer.
+- Seven Test Hub semantic palettes are represented.
+- Composition presets are sized from the active document at insertion using shared dimension parameters. This is an initial scaling pass, not yet intelligent layout adaptation for every aspect ratio.
+- A visible frame-range readout was added to the SCENE workspace. It reports document start/end/total frames/FPS; editable in/out points and playhead remain future work.
+- Alignment controls live in Properties; rotation snapping is configurable and Alt bypasses snapping.
+- Test Hub's actual canvas renderer is still not ported into HENKEI as a native deterministic renderer.
+- Subtitle styling, title animation, character rigs, procedural generators, multitrack edit and final video export are not complete merely because their source repos are registered.
+
+## Active execution order
+
+Work in small, integrated milestones. Each item must be implemented and verified before moving to the next.
+
+### H1 — Native Scene Studio
+
+**H1.1 Source extraction**
+- Inspect `eli_lab-test-hub/index.html` and its scene-rendering script in full.
+- Extract the original 36 scene descriptors and every scene drawing branch; preserve their geometry and scene identity.
+- Extract the actual drawing helpers, palettes, temporal parameters, transitions and analogue movement. Record source line/function boundaries and dependencies.
+- Do not approximate or replace original scenes with generic gradients/shapes.
+- Remove DOM selectors, UI state, wall-clock assumptions and export-specific side effects from the renderer. Inject an explicit descriptor, dimensions, frame/time, palette and deterministic seed.
+- Preserve the text-free scene-plate contract.
+
+**H1.2 Native renderer**
+- Implement a pure deterministic renderer usable by both preview and export.
+- Support arbitrary document dimensions/aspect ratios. Recompose scene geometry using explicit layout rules; avoid blind non-uniform stretching.
+- Add a native `scene-plate` layer/source type to the shared scene graph and ELIHK serialization.
+- Store source scene ID, renderer version, parameters, palette overrides, seed, duration/timebase and transform. Multiple instances must be independent.
+- Add SCENES insertion, selection, parameter editing and multiple-instance support.
+- Add deterministic frame snapshots/tests at 16:9, 4:3, 1:1 and 9:16.
+- Confirm save/load round-trip and preview/export pixel equivalence for the same frame.
+
+**H1.3 Composition adaptation**
+- Audit every composition preset and title recipe individually.
+- Define per-preset responsive layout strategy: anchor-based, proportional, safe-area, typographic reflow or explicit alternate composition.
+- Ensure title text remains inside safe areas and maintains hierarchy at portrait/square/landscape.
+- Add tests that validate geometry and safe-area bounds at all supported aspect ratios.
+
+### H2 — Shared Motion and Typography
+
+**H2.1 Frame engine**
+- Implement project frame/timebase, current frame, playback range, playhead, deterministic evaluation, keyframes, interpolation and easing.
+- Keep frame range, editable in/out range and playback position as distinct concepts.
+- Make the visible frame ruler interactive only when its model and operations are implemented.
+
+**H2.2 Titles and logo motion**
+- Inspect `eli_lab-mv-titler` and Test Hub Titles/Logo source.
+- Port title composition recipes, text layout, SVG artwork handling, logo motion studies and reveal behaviours as native editable layers/presets.
+- Retain source SVG geometry as assets; don't flatten into bitmaps.
+- Separate content, typography, layout, palette, animation and timing parameters.
+
+**H2.3 Japanese typography**
+- Inspect `eli_lab-kanji-animator` and MV Titler's Japanese text/furigana implementation.
+- Port glyph/vector assets only after license review.
+- Support Japanese line breaking, ruby/furigana, glyph sequences and deterministic transparent sequence output.
+- Ensure Japanese font fallback and glyph coverage are tested; do not silently substitute incompatible fonts.
+
+**H2.4 Character and face rigs**
+- Inspect `eli_lab-character-design` and `eli_lab-face-rig`.
+- Port geometry contracts, modular components, facial elements, phoneme shapes and pose sequences as editable vector/rigger objects.
+- Preserve the source's geometry standards and front/side/back/reference semantics where applicable.
+
+### H3 — Material and Generative Visuals
+
+- Port Test Hub analogue transport as non-destructive deterministic effects: grain, dust, scratches, gate weave, registration drift, exposure line and light leak.
+- Inspect AVTranslator's visual grammar, generators, modulation, composition, audio analysis and performance controls.
+- Inspect Waveforming, Math Cover Generator and Pattern Generator for scalar fields, coupled methods, waveform-driven geometry and repeatable pattern systems.
+- Use explicit seeds and deterministic frame evaluation. Keep audio-reactive inputs abstracted behind a source/automation contract.
+- Do not port Python/Qt application shells into the browser runtime.
+
+### H4 — Edit and Subtitles
+
+- Implement multitrack timeline model, clips, trim/split, transitions and synchronization.
+- Inspect MV Titler parser, renderer, subtitle fixtures and Japanese ruby/furigana.
+- Implement editable subtitle cues and style presets: font, weight, size, fill, outline, shadow, background, placement, margins, line spacing, reveal, per-cue overrides and word emphasis/karaoke timing.
+- Support SRT/VTT/ASS import/export. Keep cue data separate from rendered output.
+- Render subtitles through the same canonical frame renderer; ensure preview and export match.
+
+### H5 — Output
+
+- Deterministic render queue, stills, transparent PNG sequences, video, audio muxing and recovery.
+- Shared output profiles and validation.
+- Export captions/subtitles as sidecar files or burn-in.
+- Add regression tests for project round-trip and deterministic output.
+
+### H6 — Integration and performance
+
+- Review JIHANKI/archive provenance, asset integrity, spatial presentation and metadata patterns.
+- Review MIDI Sequencer/Reawarp timing, event and modulation models.
+- Review Multimedia Framework for asset validation, production pipeline and workspace patterns.
+- Integrate only capabilities that fit HENKEI's purpose and architecture.
+
+## Repository source map
+
+See `docs/REPOSITORY_REGISTER.md` for the full list. Core references:
+
+- Test Hub: https://github.com/ilyaminineli/eli_lab-test-hub
+- MV Titler: https://github.com/ilyaminineli/eli_lab-mv-titler
+- Kanji Animator: https://github.com/ilyaminineli/eli_lab-kanji-animator
+- Character Design: https://github.com/ilyaminineli/eli_lab-character-design
+- Face Rig: https://github.com/ilyaminineli/eli_lab-face-rig
+- AVTranslator: https://github.com/ilyaminineli/eli_lab-av-translator
+- Waveforming: https://github.com/ilyaminineli/eli_lab-waveforming
+- Math Cover Generator: https://github.com/ilyaminineli/eli_lab-math-cover-generator
+- Reawarp: https://github.com/ilyaminineli/eli_lab-reawarp
+- Multimedia Framework: https://github.com/ilyaminineli/eli_lab-multimedia-framework
+- MIDI Sequencer: https://github.com/ilyaminineli/eli_lab-midi-sequencer
+- JIHANKI: https://github.com/ilyaminineli/jihanki-site
+
+## Definition of done for each atomic task
+
+A task is not complete until:
+- The native HENKEI workflow is connected to the existing project/session and workspace navigation.
+- Data persists correctly through ELIHK save/load.
+- No source app DOM, duplicate project state or hidden global dependency has leaked into the implementation.
+- Unit tests cover important algorithms and edge cases.
+- Existing tests pass.
+- The UI reflects actual capability and does not advertise placeholders as working tools.
+- Relevant docs, roadmap and this handoff are updated.
+- The exact commit SHA and verification evidence are recorded.
+
+## Session handoff record
+
+At the end of every session, append a concise entry:
+
+- Date:
+- Starting `main` SHA:
+- Ending `main` SHA:
+- Milestone / atomic task:
+- Files changed:
+- Tests/build/browser checks and results:
+- Known limitations or blockers:
+- Next exact task:
+
+Never write “continue with the rest” as the only next step. Name the next concrete source file/module and expected deliverable.
