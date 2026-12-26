@@ -48,7 +48,7 @@ test("ELIHK v1 round-trips scene-plate source, timing, palette and extension fie
     grainSeed: 1234,
     parameters: { loopSeconds: 18, futureParameter: { enabled: true } },
   });
-  plate.futureRendererField = { retained: true };
+  project.scenes[0].layers[0].futureRendererField = { retained: true };
   project.extensions["future.scene-plate"] = { enabled: true };
   const restored = parseNativeProject(serializeNativeProject(project));
   const restoredPlate = restored.scenes[0].layers[0];
