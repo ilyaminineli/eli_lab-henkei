@@ -1,5 +1,31 @@
 const NON_VISUAL = new Set(["defs", "clipPath", "mask", "pattern", "marker", "linearGradient", "radialGradient", "filter", "symbol", "metadata", "title", "desc", "style", "script"]);
 
+function sanitizeMeasurementClone(root) {
+  const removed = [];
+  for (const element of root.querySelectorAll("script, foreignObject, animate, animateMotion, animateTransform, set")) {
+    removed.push(element.localName);
+    element.remove();
+  }
+  for (const element of [root, ...root.querySelectorAll("*")]) {
+    for (const attribute of [...element.attributes]) {
+      const name = attribute.name.toLowerCase();
+      const value = attribute.value.trim();
+      if (name.startsWith("on")) {
+        element.removeAttribute(attribute.name);
+        removed.push("event-handler");
+      } else if ((name === "href" || name.endsWith(":href")) &&
+        value && !value.startsWith("#") && !/^data:image\\/(png|jpeg|gif|webp);base64,/i.test(value)) {
+        element.removeAttribute(attribute.name);
+        removed.push("external-reference");
+      } else if ((name === "style" && /url\\(\\s*['"]?(?!#|data:image\\/)/i.test(value))) {
+        element.removeAttribute(attribute.name);
+        removed.push("external-style-resource");
+      }
+    }
+  }
+  return removed;
+}
+
 function unsupportedFeatures(root) {
   const features = [];
   for (const element of root.querySelectorAll("*")) {
@@ -32,10 +58,11 @@ export function measureSvgDom(source, { documentRef = globalThis.document } = {}
     pointerEvents: "none",
   });
   const svg = documentRef.importNode(sourceRoot, true);
+  const removedFeatures = sanitizeMeasurementClone(svg);
   host.appendChild(svg);
   documentRef.body.appendChild(host);
   try {
-    const unsupported = unsupportedFeatures(svg);
+    const unsupported = [...unsupportedFeatures(svg), ...removedFeatures];
     let rect;
     try {
       rect = svg.getBBox({ fill: true, stroke: true, markers: true, clipped: false });
