@@ -521,10 +521,11 @@ Never write “continue with the rest” as the only next step. Name the next co
 ## Session handoff — 2026-12-26 (H1 — intrinsic asset geometry)
 
 - Starting inspected `main` SHA: `77c269476cd2719a450fe79e9a61f455eb82b5bd`.
+- Ending verified implementation SHA: `261b51323eb460289c127e8b674ef9cdbdac74cc` (the documentation update advances `main`).
 - Milestone: persist intrinsic dimensions for imported raster and SVG assets; use those dimensions for correct initial placement and retain them in ELIHK v1.
 - Added `js/core/assets/resolve-svg-intrinsic-dimensions.js` and `js/scene/ui/decode-raster-dimensions.js`. Raster decoding uses `createImageBitmap` with a DOM image fallback; SVG dimensions are extracted only after sanitization.
 - Canonical asset metadata is optional `intrinsic: { width, height, viewBox? }`. Legacy records remain valid. Project validation checks the metadata shape; native serialization already retains it without a format-version bump.
 - `createImageLayer` now fits assets inside 80% of the active document, preserves source aspect ratio, does not upscale, centers by default and respects explicit geometry overrides. Both file import and asset-library insertion pass active document dimensions.
 - Added `tests/asset-intrinsic-geometry.test.js` for SVG unit/viewBox parsing, raster decode and fallback, landscape/portrait/square placement, explicit overrides and ELIHK round-trip.
-- Verification pending: run GitHub Actions on the resulting commit; update this handoff with the actual result and final SHA.
+- Verification: GitHub Actions [#661](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51961425844) passed **206/206 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test. The run was green on implementation commit `261b51323eb460289c127e8b674ef9cdbdac74cc`.
 - Next: integrate `resolve-layer-bounds.js` into selection/hit-testing/snapping/resize; keep unsupported geometry explicitly incomplete. Do not start the floating object-library overlay until manipulation uses the shared geometry contract.
