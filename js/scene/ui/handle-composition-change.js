@@ -10,7 +10,7 @@ function setPath(target, path, value) {
     throw new RangeError("Unsupported composition property path.");
   }
   let current = target;
-  for (const part of parts.slice(1, -1)) {
+  for (const part of parts.slice(0, -1)) {
     if (!current[part] || typeof current[part] !== "object" || Array.isArray(current[part])) current[part] = {};
     current = current[part];
   }
