@@ -270,4 +270,13 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests/build/browser checks: documentation-only change; no implementation tests run. Latest implementation baseline remains CI #276 (78/78 tests and syntax checks).
 - Architecture decision: build a reusable `js/render/` foundation around deterministic project-frame evaluation, composition and non-destructive effect stacks. Keep `js/scene/render/` as the HENKEI scene/layer integration boundary. Port renderer capabilities, not Test Hub's app shell, DOM controller, UI state or second project model.
 - Scope: Scenes (36), analogue transport, palettes, Titles, Logo, Countdown and Texts. Keep Japanese typography implementation anchored to MV Titler. Face rigs remain out of scope.
-- Next exact task: complete RF0 source-to-native inventory. Inspect the full Test Hub scene/title/logo/countdown/text renderer functions and record exact function boundaries, inputs, state dependencies and effect overlaps in `docs/RENDER_ENGINE_PORT_PLAN.md`; then define the shared render/effect descriptor contracts before extracting RF1/RF2 modules.
+- Next exact task: define the shared render-input and effect-descriptor contracts in `js/render/core/` and `js/render/effects/` from the completed source inventory. The contract must support explicit project frame/time/FPS/dimensions, deterministic seed, semantic palette roles, effect ordering, per-effect parameters and backend context without DOM or scheduler dependencies.
+
+
+## Session handoff — 2026-12-26 (RF0 source inventory)
+
+- Source revision audited: `eli_lab-test-hub/main` `d80bde3a96b93b471aefdedfcf63a8e6f8550ee3`.
+- HENKEI planning baseline: `34476188579822628c9435ab46403e5b1bbe71de`.
+- Completed: mapped the source line boundaries for Scenes, Logo, Titles, Countdown and Texts; identified reusable drawing/easing/layout/sequence functions, DOM/scheduler/storage dependencies, export-only APIs, source data registries and SVG artwork assets. Added the source-to-native table and runtime dependency audit to `docs/RENDER_ENGINE_PORT_PLAN.md`.
+- RF0 source inventory and provenance items are complete. Shared render-input/effect descriptor contracts remain pending.
+- Next exact task: define backend-aware but deterministic render context and serializable effect descriptor contracts. Do not extract a generic analogue stack until effect inputs/order and scene-renderer compatibility are explicit.

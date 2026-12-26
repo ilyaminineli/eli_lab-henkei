@@ -25,6 +25,32 @@ The intended result is a renderer foundation that every HENKEI workspace can use
 
 All ported capabilities must operate on HENKEI's one ELIHK project and canonical project-frame context. Workspace UI remains native HENKEI UI.
 
+
+## Source-to-native extraction map
+
+**Audited source revision:** `eli_lab-test-hub/main` at `d80bde3a96b93b471aefdedfcf63a8e6f8550ee3`. The renderer code is embedded in `index.html`; line ranges below are from that revision and should be refreshed if the source changes.
+
+| Desk / module | Source boundaries | Render functions / reusable algorithms | App-bound responsibilities to exclude | HENKEI status |
+|---|---:|---|---|---|
+| Scenes | `index.html:3704–6290` | `polygon`, `line`, `circle`, `rect` (3954–3992); `paperTexture` (4003); `drawArchitecture` (4031); full composition `draw` (5916); transition capture in `selectScene` (6096) | scene selector, wall-clock `draw(now)`, RAF loop, tab visibility, MediaRecorder export (6116 onward) | 36 architectures + full deterministic scene frame already in HENKEI; analogue finish still coupled to this renderer |
+| Logo | `index.html:6291–6933` | `draw` (6360), `drawSolid` (6409), ten-mode selector `setMode` (6600); WebM EBML mux helpers (6665–6804) are delivery, not visual composition | DOM controls, elapsed-time controller, pause/replay, WebCodecs/MediaRecorder and mux orchestration | Not ported |
+| Titles | `index.html:6934–8030` | Reiwa date formatter (6984); easing (7078–7084); text fit (7096); SVG sanitization/loading (7105–7201); aspect/layout (7241, 7489); background (7251); SVG motion (7306); screen finish (7523); full frame `draw` (7634) | title form bindings, upload controls, live clock, RAF and WebM recording | Not ported as native editable title capability; SVG sanitization exists in HENKEI asset import |
+| Countdown | `index.html:8031–9622` | duration/date parsing (8145–8330); background/frame (8334–8408); analog (8417), digital (8552), CRT (8648), progress (8677), analog finish (8725), fireworks (8818), sequence/finale (8936–9019) | target/date form state, localStorage saved ranges, command-string UI, wall-clock preview and recording | Not ported |
+| Texts | `index.html:9623–10430` | easing (9652–9657); line wrapping/tracking (9712–9778); ground/frame (9779–9863); track layout/reveals (9864); ink treatments (9979–9984); full frame `draw` (9985) | speech-sample buttons, DOM controls, scene selector synchronization via UI, RAF and WebM recording | Not ported |
+| Shared data | `render/studio_themes.py`, `render/svg_presets.py`, `render/title_presets.json`, `render/title_scenes.json`, `render/countdown_presets.json`, `render/countdown_scenes.json` | Seven semantic palettes; nine SVG motion names; five title recipes; eight countdown recipes; scene/config payloads | Python import layer and CLI parsing | HENKEI already has seven scene palettes; remaining data registries not ported |
+| Artwork | `assets/logo/source/eli_lab-logo.svg`, `assets/logo/parts/0.svg–5.svg` | Original editable vector paths and six components | Standalone logo desk file selection | Not yet registered as HENKEI project assets |
+
+### Cross-cutting runtime dependencies found
+
+- Scenes, Logo, Titles and Texts use `performance.now()` and `requestAnimationFrame()` for interactive preview. Countdown additionally uses `Date.now()` for its live target preview.
+- Countdown persists saved ranges through `localStorage`.
+- Scene/Text backgrounds are synchronized through UI controls, not a shared project reference contract.
+- Multiple desks repeat grain/noise generation, dust/scratch movement, gate weave, registration, light leak, vignette and/or CRT finishing. Their parameters and compositing order are not yet unified.
+- Browser exports use different combinations of `canvas.captureStream`, `MediaRecorder` and `VideoEncoder`; these belong in OUTPUT adapters, not renderer modules.
+- The scene renderer is already deterministic in HENKEI. Other desks need explicit frame/time inputs and seeded variation before they can be registered as canonical renderers.
+
+**Data inventory:** five title composition presets (`broadcast-slate`, `jihanki-terminal`, `archive-plate`, `identity-signal`, `new-year-jihanki`); eight countdown presets (`signal-digital`, `jihanki-terminal`, `new-year-jihanki`, `split-flap`, `archive-timecode`, `analog-broadcast`, `analog-classic`, `new-year-jihanki-clock`); one configured title scene and one configured countdown scene in the source data files. Logo has ten motion studies; Texts has five layouts and six primary-track reveal behaviours.
+
 ## Target architecture
 
 Keep the existing SVG object editor and shared project model. Build a reusable renderer/effect foundation alongside it:
