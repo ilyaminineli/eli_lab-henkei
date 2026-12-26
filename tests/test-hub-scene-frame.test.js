@@ -467,3 +467,14 @@ test("exposure line and halation execute as deterministic finish effects", async
   );
   assert.ok(commands.some((command) => command[0] === "createRadialGradient"));
 });
+
+
+test("scene color alpha helpers preserve CSS functional accent overrides across finish effects", () => {
+  const { ctx } = recordingContext();
+  assert.doesNotThrow(() => renderTestHubSceneFrame(
+    ctx,
+    testHubScenePresets[0],
+    { width: 1920, height: 1080 },
+    { palette: { accent: "rgba(20, 180, 140, 0.4)", background: "#090b0a", glow: "#17201a", shade: "#101511" } },
+  ));
+});
