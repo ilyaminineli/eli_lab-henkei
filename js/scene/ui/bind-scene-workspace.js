@@ -5,7 +5,8 @@ import { handleAddCompositionLayer } from "./handle-add-composition-layer.js";
 import { handleCompositionChange } from "./handle-composition-change.js";
 import { handleAddPreset } from "./handle-add-preset.js";
 import { handleImportImage } from "./handle-import-image.js";
-import { renderAssetOptions } from "./render-asset-options.js";
+import { renderAssetOptions, filterAssetOptions } from "./render-asset-options.js";
+import { handleAddScenePlate } from "./handle-add-scene-plate.js";
 import { handleAddAsset } from "./handle-add-asset.js";
 import { handleRemoveLayer } from "./handle-remove-layer.js";
 import { handleReorderLayer } from "./handle-reorder-layer.js";
@@ -51,7 +52,9 @@ export function bindSceneWorkspace({
       scenePlateRenderer,
       compositionRenderer,
     });
-    renderAssetOptions(query("#scene-preset"), project.assets);
+    const objectSelect = query("#scene-preset");
+    renderAssetOptions(objectSelect, project.assets);
+    filterAssetOptions(objectSelect, query("#asset-browser-search").value);
     query("#delete-layer").disabled = !selectedLayerId;
     renderTransformControls(svg, layerFor(project, selectedLayerId));
   };
@@ -90,6 +93,9 @@ export function bindSceneWorkspace({
     );
     render();
   };
+  query("#asset-browser-search").addEventListener("input", (event) => {
+    filterAssetOptions(query("#scene-preset"), event.target.value);
+  });
   query("#add-preset").addEventListener("click", () => {
     const presetId = query("#scene-preset").value;
     if (!presetId) return;
@@ -108,6 +114,8 @@ export function bindSceneWorkspace({
         setProject,
         onSelect: selectLayer,
       });
+    else if (presetId.startsWith("scene:"))
+      handleAddScenePlate({ sceneId: presetId.slice(6), project, setProject, onSelect: selectLayer });
     else if (presetId.startsWith("asset:"))
       handleAddAsset({
         assetId: presetId.slice(6),
