@@ -230,6 +230,71 @@ function renderRegistrationDrift({ surface: ctx, context, parameters }) {
   ctx.globalAlpha = 1;
 }
 
+
+function renderScanlines({ surface: ctx, context, parameters }) {
+  const { width: W, height: H } = frameMetrics(context, "scanlines");
+  ctx.globalAlpha = parameters.opacity;
+  ctx.fillStyle = parameters.color;
+  for (let y = parameters.startOffset; y < H; y += parameters.spacing) {
+    ctx.fillRect(0, y, W, parameters.lineHeight);
+  }
+  ctx.globalAlpha = 1;
+}
+
+function renderScreenReflection({ surface: ctx, context, parameters }) {
+  const { width: W, height: H } = frameMetrics(context, "screen-reflection");
+  const reflection = ctx.createLinearGradient(
+    W * parameters.startX,
+    0,
+    W * parameters.endX,
+    H * parameters.verticalReach,
+  );
+  addStops(reflection, [
+    [0, parameters.color + parameters.startOpacityHex],
+    [parameters.midpoint, parameters.color + parameters.midOpacityHex],
+    [1, parameters.color + "00"],
+  ]);
+  ctx.fillStyle = reflection;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function renderExposureLine({ surface: ctx, context, parameters }) {
+  const { width: W, height: H, progress } = frameMetrics(context, "exposure-line");
+  const y = H * (parameters.startRatio + parameters.travelRatio * progress);
+  ctx.globalAlpha = parameters.opacity;
+  ctx.fillStyle = parameters.color;
+  ctx.fillRect(
+    W * parameters.horizontalMargin,
+    y,
+    W * (1 - parameters.horizontalMargin * 2),
+    parameters.lineHeight,
+  );
+  ctx.globalAlpha = 1;
+}
+
+function renderHalation({ surface: ctx, context, parameters }) {
+  const { width: W, height: H } = frameMetrics(context, "halation");
+  const radius = Math.min(
+    H * parameters.heightRadiusRatio,
+    W * parameters.widthRadiusRatio,
+  );
+  const halo = ctx.createRadialGradient(
+    W * parameters.centerX,
+    H * parameters.centerY,
+    radius * parameters.innerRadiusScale,
+    W * parameters.centerX,
+    H * parameters.centerY,
+    radius * parameters.outerRadiusScale,
+  );
+  addStops(halo, [
+    [0, "#00000000"],
+    [parameters.midpoint, parameters.color + parameters.opacityHex],
+    [1, "#00000000"],
+  ]);
+  ctx.fillStyle = halo;
+  ctx.fillRect(0, 0, W, H);
+}
+
 export function createTestHubAnalogueEffectRegistry() {
   return createRenderEffectRegistry([
     {
@@ -469,6 +534,120 @@ export function createTestHubAnalogueEffectRegistry() {
         );
       },
       render: renderRegistrationDrift,
+    },
+    {
+      type: "scanlines",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            spacing: 4,
+            lineHeight: 1,
+            startOffset: 0,
+            opacity: 0.13,
+            color: "#000000",
+          },
+          (value) => {
+            finiteRange(value, "spacing", 0.1, 1000);
+            finiteRange(value, "lineHeight", 0.1, 100);
+            finiteRange(value, "startOffset", 0, 1000);
+            finiteRange(value, "opacity", 0, 1);
+            validateHexColor(value.color, "color");
+          },
+        );
+      },
+      render: renderScanlines,
+    },
+    {
+      type: "screen-reflection",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            startX: 0.08,
+            endX: 0.82,
+            verticalReach: 1,
+            midpoint: 0.32,
+            color: "#ffffff",
+            startOpacityHex: "09",
+            midOpacityHex: "02",
+          },
+          (value) => {
+            finiteRange(value, "startX", -2, 2);
+            finiteRange(value, "endX", -2, 2);
+            finiteRange(value, "verticalReach", 0.001, 4);
+            finiteRange(value, "midpoint", 0.001, 0.999);
+            validateHexColor(value.color, "color");
+            validateOpacityHex(value.startOpacityHex, "startOpacityHex");
+            validateOpacityHex(value.midOpacityHex, "midOpacityHex");
+          },
+        );
+      },
+      render: renderScreenReflection,
+    },
+    {
+      type: "exposure-line",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            startRatio: 0.12,
+            travelRatio: 0.76,
+            horizontalMargin: 0.035,
+            lineHeight: 1,
+            opacity: 0.12,
+            color: "#e6d5ad",
+          },
+          (value) => {
+            finiteRange(value, "startRatio", -2, 2);
+            finiteRange(value, "travelRatio", 0, 4);
+            finiteRange(value, "horizontalMargin", 0, 0.5);
+            finiteRange(value, "lineHeight", 0.1, 100);
+            finiteRange(value, "opacity", 0, 1);
+            validateHexColor(value.color, "color");
+          },
+        );
+      },
+      render: renderExposureLine,
+    },
+    {
+      type: "halation",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            centerX: 0.5,
+            centerY: 0.485,
+            heightRadiusRatio: 0.205,
+            widthRadiusRatio: 0.22,
+            innerRadiusScale: 0.65,
+            outerRadiusScale: 2.15,
+            midpoint: 0.55,
+            color: "#ffb25c",
+            opacityHex: "0b",
+          },
+          (value) => {
+            finiteRange(value, "centerX", -2, 2);
+            finiteRange(value, "centerY", -2, 2);
+            finiteRange(value, "heightRadiusRatio", 0.001, 2);
+            finiteRange(value, "widthRadiusRatio", 0.001, 2);
+            finiteRange(value, "innerRadiusScale", 0, 4);
+            finiteRange(value, "outerRadiusScale", 0.001, 8);
+            finiteRange(value, "midpoint", 0.001, 0.999);
+            validateHexColor(value.color, "color");
+            validateOpacityHex(value.opacityHex, "opacityHex");
+          },
+        );
+      },
+      render: renderHalation,
     },
   ]);
 }
