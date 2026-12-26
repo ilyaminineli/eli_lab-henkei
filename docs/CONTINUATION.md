@@ -330,3 +330,16 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Extracted effects: dust/scratches, light leak, film grain, paper veil, vignette and frame edge. The scene compositor still owns architecture, environmental snow/fog, background composition, gate movement, and transition capture. The existing grain texture factory remains injected and cached by the scene adapter.
 - Known limitations: effect descriptors are not yet persisted on project layers/shared adjustment layers or exposed in MATERIAL. The current test proves HENKEI command-trace preservation, not pixel parity against Test Hub's original browser output.
 - Next exact task: RF2.2 — extract gate weave and reusable optical haze/registration treatments into the pre-composition and underlay stages, retaining scene-specific snow/fog and scene architecture in the compositor and keeping all 144 command-trace fixtures unchanged.
+
+
+## Session handoff — 2026-12-26 (RF2.2 — staged gate weave and optical underlay)
+
+- Starting `main` SHA: `efc44cce15f9c2a145946dc6ea25f8e6ad3b5873`
+- Ending implementation SHA: `33d00e8df9d0eec7c9dd528842f58aacec17d47e`
+- Milestone / atomic task: RF2.2 — extract gate weave, optical haze and registration drift into reusable staged effects.
+- Files changed: `js/render/effects/canvas2d/test-hub-analogue-effects.js`; `js/render/effects/create-render-effect-descriptor.js`; `js/scene/render/test-hub-scene-frame.js`; `tests/test-hub-scene-frame.test.js`; `docs/RENDER_ENGINE_PORT_PLAN.md`; `docs/ROADMAP.md`; this handoff.
+- Tests/build/browser checks: GitHub Actions [#306](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51937365486) passed unit tests and all JavaScript syntax checks. The 144 scene/ratio command-trace fixture remains unchanged.
+- Extracted effects: `gate-weave` (pre-composition), `optical-haze` (underlay), `registration-drift` (underlay). Source draw order is retained. Environmental snow/fog remain scene-specific. The fog gradient helper remains in the scene compositor.
+- Pipeline stage order: pre-composition → underlay → post-composition → finish → transition.
+- Limitations: no browser visual QA; no pixel comparison against Test Hub original; no project-level effect stack persistence or MATERIAL controls yet.
+- Next exact task: RF2.3 — inspect the native project/layer model, validation, ELIHK persistence and MATERIAL workspace, then define where effect stacks belong without duplicating project state or render entry points. Consider per-layer stacks and shared adjustment layers only if both fit existing architecture.
