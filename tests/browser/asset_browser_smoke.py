@@ -131,6 +131,32 @@ def main() -> None:
             )
             assert palette_control.input_value() == "nonbinary"
 
+            # Open the linked Test Hub source, edit a shared color/pass, then
+            # return to the placed instance and author an instance-only color.
+            page.locator(
+                '#preset-parameters [data-smart-object-action="open"]'
+            ).click()
+            source_color = page.locator(
+                '#preset-parameters input[data-smart-object-key="paletteOverrides.accent"].scene-color-text'
+            )
+            assert source_color.count() == 1
+            source_color.fill("rgba(20, 180, 140, 0.4)")
+            source_pass = page.locator(
+                '#preset-parameters input[data-smart-object-key="passes.architecture.visible"]'
+            )
+            assert source_pass.count() == 1
+            source_pass.uncheck()
+            page.locator(
+                '#preset-parameters [data-smart-object-action="back"]'
+            ).click()
+            instance_color = page.locator(
+                '#preset-parameters input[data-scene-plate-key="paletteOverrides.accent"].scene-color-text'
+            )
+            assert instance_color.count() == 1
+            instance_color.fill("#aabbcc")
+            assert instance_color.input_value() == "#aabbcc"
+
+
             # Import through the real hidden file input; the library must derive
             # its imported entry from the canonical project asset collection.
             png = base64.b64decode(

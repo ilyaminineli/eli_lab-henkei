@@ -65,16 +65,17 @@ test("source edits propagate to linked instances while instance palette override
     project, setProject, layerId: second.id,
     key: "paletteOverrides.accent", value: "#fedcba",
   }));
-  // The first instance keeps its pre-link legacy color as an explicit override.
-  assert.equal(resolveTestHubSceneSmartObject(project, first).settings.paletteOverrides.accent, "#123456");
-  assert.equal(resolveTestHubSceneSmartObject(project, second).settings.paletteOverrides.accent, "#fedcba");
+  // Resolve the newly committed immutable layer records, not stale pre-update references.
+  const [updatedFirst, updatedSecond] = project.scenes[0].layers;
+  assert.equal(resolveTestHubSceneSmartObject(project, updatedFirst).settings.paletteOverrides.accent, "#123456");
+  assert.equal(resolveTestHubSceneSmartObject(project, updatedSecond).settings.paletteOverrides.accent, "#fedcba");
 
   project = apply(project, (setProject) => handleSmartObjectChange({
     project, setProject, smartObjectId: sourceId,
     key: "paletteOverrides.accent", value: "#112233",
   }));
-  assert.equal(resolveTestHubSceneSmartObject(project, first).settings.paletteOverrides.accent, "#123456");
-  assert.equal(resolveTestHubSceneSmartObject(project, second).settings.paletteOverrides.accent, "#fedcba");
+  assert.equal(resolveTestHubSceneSmartObject(project, project.scenes[0].layers[0]).settings.paletteOverrides.accent, "#123456");
+  assert.equal(resolveTestHubSceneSmartObject(project, project.scenes[0].layers[1]).settings.paletteOverrides.accent, "#fedcba");
 });
 
 test("original source exposes pass visibility, opacity and blend mode as shared defaults", () => {
