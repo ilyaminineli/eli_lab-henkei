@@ -16,7 +16,7 @@ function createRecordingContext() {
     },
     set(target, key, value) {
       target[key] = value;
-      commands.push(["set", String(key), value]);
+      commands.push(["set", String(key), value === gradient ? "[gradient]" : value]);
       return true;
     },
   });
