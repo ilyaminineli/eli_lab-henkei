@@ -25,6 +25,10 @@ The resolver returns transformed visual/effect axis-aligned bounds and rotated c
 
 The report is diagnostic groundwork, not an import-size gate or repair workflow. Browser decoding, image dimensions, duplicate-content hashing, SVG sanitization re-audit and missing-source recovery remain separate future work.
 
+### Project diagnostics
+
+`inspectProject(project)` provides a read-only structural report for future project-open, migration and recovery flows. It validates the current ELIHK model, counts scenes/layers/assets and detects duplicate scene/layer identities with stable issue codes. It does not repair, migrate, rewrite or reject projects on its own; callers decide how to present diagnostics.
+
 ## Integration boundaries
 
 - No production UI is added.
@@ -35,4 +39,4 @@ The report is diagnostic groundwork, not an import-size gate or repair workflow.
 
 ## Verification
 
-Node unit tests cover rotated bounds, frame/source separation, effect expansion, malformed geometry, asset size estimates, reference accounting, missing references and immutability.
+Node unit tests cover rotated bounds, frame/source separation, effect expansion, malformed geometry, asset size estimates, reference accounting, missing references, duplicate identities and project immutability.
