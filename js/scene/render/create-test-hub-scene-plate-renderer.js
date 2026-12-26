@@ -187,6 +187,7 @@ export function createTestHubScenePlateRenderer({
           timeSeconds,
           loopSeconds,
           palette,
+          paletteOverrides: settings.paletteOverrides ?? {},
           grainTexture: grainFor(grainSeed),
           effects: layer.effects ?? null,
           scenePasses: settings.passes ?? null,

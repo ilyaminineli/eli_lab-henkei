@@ -154,3 +154,27 @@ test("scene source pass opacity and blend mode are evaluated by the deterministi
   assert.ok(commands.some((item) => item[0] === "set" && item[1] === "globalAlpha" && item[2] === 0.35));
   assert.ok(commands.some((item) => item[0] === "set" && item[1] === "globalCompositeOperation" && item[2] === "screen"));
 });
+
+test("manual paper and secondary colors reach their scene atmosphere treatments without changing registered palette defaults", () => {
+  const winter = recordingContext();
+  renderTestHubSceneFrame(
+    winter.ctx,
+    testHubScenePresets.find((item) => item.kind === "archive"),
+    { width: 800, height: 450 },
+    { palette: "nonbinary", paletteOverrides: { paper: "#123456" } },
+  );
+  assert.ok(winter.commands.some(
+    (item) => item[0] === "set" && item[1] === "strokeStyle" && item[2] === "#123456",
+  ));
+
+  const coast = recordingContext();
+  renderTestHubSceneFrame(
+    coast.ctx,
+    testHubScenePresets.find((item) => item.kind === "coast"),
+    { width: 800, height: 450 },
+    { palette: "nonbinary", paletteOverrides: { secondary: "#abcdef" } },
+  );
+  assert.ok(coast.commands.some(
+    (item) => item[0] === "addColorStop" && item[2] === "#abcdef",
+  ));
+});

@@ -150,6 +150,7 @@ export function renderTestHubSceneFrame(
     timeSeconds = 0,
     loopSeconds = 24,
     palette = {},
+    paletteOverrides = {},
     grainTexture = null,
     transition = null,
     effects = null,
@@ -207,6 +208,13 @@ export function renderTestHubSceneFrame(
     throw new TypeError(
       "Palette must be a registered palette id or a role override object",
     );
+  }
+  if (
+    !paletteOverrides ||
+    typeof paletteOverrides !== "object" ||
+    Array.isArray(paletteOverrides)
+  ) {
+    throw new TypeError("Scene color overrides must be an object");
   }
   const s = {
     ...descriptor,
@@ -295,7 +303,7 @@ export function renderTestHubSceneFrame(
           y,
           1 + (i % 3) * 0.7,
           null,
-          paletteRoles.paper ?? "#e5e7df",
+          paletteOverrides.paper ?? "#e5e7df",
           1,
         );
       }
@@ -306,7 +314,7 @@ export function renderTestHubSceneFrame(
     if (fogKinds.has(s.kind)) {
       ctx.save();
       ctx.globalCompositeOperation = "screen";
-      const secondary = paletteRoles.secondary;
+      const secondary = paletteOverrides.secondary;
       for (let band = 0; band < 3; band++) {
         const fy = H * (0.48 + band * 0.12) + Math.sin(t + band) * 18;
         const fog = ctx.createLinearGradient(0, fy - 70, 0, fy + 70);
