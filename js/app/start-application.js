@@ -13,6 +13,7 @@ import { bindTheme } from "./bind-theme.js";
 import { bindTestHubSceneLibrary } from "../scene/ui/bind-test-hub-scene-library.js";
 import { createTestHubScenePlateRenderer } from "../scene/render/create-test-hub-scene-plate-renderer.js";
 import { bindOutputWorkspace } from "../output/bind-output-workspace.js";
+import { bindMaterialWorkspace } from "../material/ui/bind-material-workspace.js";
 import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
 export function startApplication() {
   let store;
@@ -26,11 +27,12 @@ export function startApplication() {
       },
     };
   }
-  let sceneWorkspace, outputWorkspace;
+  let sceneWorkspace, outputWorkspace, materialWorkspace;
   const session = createProjectSession(createProject(), (project, history) => {
     renderProjectControls(project, history);
     sceneWorkspace?.render();
     outputWorkspace?.render();
+    materialWorkspace?.render();
     query("#save-status").textContent = "UNSAVED";
     query("#save-status").dataset.state = "unsaved";
   });
@@ -57,6 +59,12 @@ export function startApplication() {
     getProject: session.getProject,
     setProject: session.commitProject,
     scenePlateRenderer,
+    onSelectionChange: () => materialWorkspace?.render(),
+  });
+  materialWorkspace = bindMaterialWorkspace({
+    getProject: session.getProject,
+    setProject: session.commitProject,
+    getSelectedLayer: sceneWorkspace.getSelectedLayer,
   });
   bindProjectControls({
     getProject: session.getProject,
