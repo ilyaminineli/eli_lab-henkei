@@ -168,3 +168,19 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 This remains an isolated foundation capability. It does not change the production workspace, render path, ELIHK schema or asset lifecycle.
 
 **Next:** add a read-only asset inspection facade composing the media-kind and geometry-provider registries for each project asset; report source/visual bounds and confidence explicitly, without persisting measurement output or changing imported placement.
+
+
+## Future foundation — asset inspection facade (2026-12-26)
+
+- [x] Add inspectProjectMediaAssets(project, options) as an asynchronous, read-only facade over the existing media and geometry registries.
+- [x] Identify each asset by MIME type and filename extension, retaining unknown and mismatch states rather than silently guessing.
+- [x] Report provider identity, source bounds, visible-content bounds, effect bounds, viewport and aspect ratio where available.
+- [x] Separate source-bound confidence from visible-bound confidence and preserve partial, approximate, incomplete, failed and not-applicable outcomes.
+- [x] Isolate decoder/measurement failures per asset so one malformed asset does not stop the project scan.
+- [x] Add injected raster/SVG adapter, non-geometric media, mismatch and immutability coverage.
+
+Verification: HENKEI CI #675 passed 225/225 Node tests and JavaScript syntax checks. Its Chromium smoke test failed at the existing smart-object source editor return-to-instance assertion (tests/browser/asset_browser_smoke.py:189); no UI/browser code was changed by this facade task.
+
+This remains an isolated foundation capability. It does not change the production workspace, render path, ELIHK schema or asset lifecycle.
+
+**Next:** fix the smart-object source editor Back to Instance restoration so the existing browser smoke assertion sees the instance-level inspector controls again.
