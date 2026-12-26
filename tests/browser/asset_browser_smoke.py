@@ -149,11 +149,13 @@ def main() -> None:
             assert source_pass.count() == 1
             assert source_pass.inner_text() == "VISIBLE"
             assert source_pass.get_attribute("aria-pressed") == "true"
+            assert source_pass.get_attribute("data-action-handler") == "handleSmartObjectAction"
             source_pass.click()
             source_pass = page.locator(
                 '#preset-parameters [data-smart-object-action="toggle-pass"][data-pass-id="architecture"]'
             )
             assert not dialogs, f"Unexpected browser dialog: {dialogs}"
+            assert page.locator("html").get_attribute("data-last-smart-object-action") == "toggle-pass"
             assert source_pass.get_attribute("aria-pressed") == "false"
             assert source_pass.inner_text() == "HIDDEN", (
                 f"Pass toggle did not persist: text={source_pass.inner_text()!r}, "

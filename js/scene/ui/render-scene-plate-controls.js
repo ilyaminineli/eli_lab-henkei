@@ -22,8 +22,12 @@ function button(text, action, onAction = () => {}, detail = {}) {
   node.type = "button";
   node.className = "quiet-button";
   node.dataset.smartObjectAction = action;
+  node.dataset.actionHandler = onAction.name || "anonymous";
   node.textContent = text;
-  node.addEventListener("click", () => onAction({ actionName: action, element: node, ...detail }));
+  node.addEventListener("click", () => {
+    document.documentElement.dataset.lastSmartObjectAction = action;
+    onAction({ actionName: action, element: node, ...detail });
+  });
   return node;
 }
 function field(type, value, key, sourceEditing, options = {}) {
