@@ -17,12 +17,12 @@ const DEFAULT_PARAMETERS = Object.freeze({
     transparentBackground: true,
   }),
   text: Object.freeze({
-    layoutId: "archive", paletteId: "signal", backdrop: "transparent", reveal: "fade",
-    alignment: "left", position: 50, scale: 1, grain: 0, frame: "corners",
+    layoutId: "archive", paletteId: "paper", backdrop: "transparent", reveal: "register",
+    alignment: "left", position: 61, scale: 1, grain: 0.42, frame: "full",
     tracks: {
-      kicker: { text: "" },
-      primary: { text: "TEXT" },
-      secondary: { text: "" },
+      kicker: { text: "NEW YEAR / 2027" },
+      primary: { text: "Happy New Year, my friends." },
+      secondary: { text: "あけましておめでとうございます" },
     },
   }),
 });
