@@ -32,6 +32,15 @@ This is the working register of repositories and creative tools mentioned across
 | [eli_lab-image-reconciler](https://github.com/ilyaminineli/eli_lab-image-reconciler)           | Media integrity and source reconciliation patterns.                                                                                                                                                                               | Review                                            |
 | [sonicpi_eli_lab](https://github.com/ilyaminineli/sonicpi_eli_lab)                             | Generative audio, Sonic Pi and OSC-driven performance systems.                                                                                                                                                                    | Review                                            |
 
+## External UI reference libraries
+
+| Reference | What to study | HENKEI use | Status |
+| --- | --- | --- | --- |
+| [VibeUI](https://vibeui.online/) | Categorized UI layout prompts across navigation, dashboards, onboarding, forms, content and utility patterns. | Compare composition, hierarchy, panel layouts and interaction ideas. | Reference; evaluate examples individually |
+| [VibePrompts](https://vibeprompts.dev/) | UI prompt and Tailwind-oriented component/layout examples across application workflows. | Study concrete component structures and responsive interaction patterns; reimplement natively. | Reference; evaluate examples individually |
+
+These are pattern libraries, not source applications to port. See [`UI_REFERENCES.md`](UI_REFERENCES.md) for adaptation rules and review criteria.
+
 ## Other repositories and creative data
 
 These are tracked to avoid losing project provenance. They are not presumed to be HENKEI code ports.
