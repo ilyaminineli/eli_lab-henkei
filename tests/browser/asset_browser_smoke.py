@@ -1,0 +1,148 @@
+from __future__ import annotations
+
+import base64
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+PORT = 4173
+BASE_URL = f"http://127.0.0.1:{PORT}/"
+
+
+def wait_for_server(process: subprocess.Popen) -> None:
+    for _ in range(60):
+        if process.poll() is not None:
+            raise RuntimeError("Static server exited before becoming ready.")
+        try:
+            urllib.request.urlopen(BASE_URL, timeout=1).close()
+            return
+        except Exception:
+            time.sleep(0.25)
+    raise TimeoutError("Static server did not become ready.")
+
+
+def main() -> None:
+    server = subprocess.Popen(
+        [sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
+        cwd=ROOT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        wait_for_server(server)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1365, "height": 900})
+            errors: list[str] = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(BASE_URL, wait_until="networkidle")
+            page.locator("#asset-browser").wait_for()
+
+            details = page.locator("#asset-browser")
+            summary = details.locator("summary")
+            if details.evaluate("(node) => node.open"):
+                summary.click()
+            assert not details.evaluate("(node) => node.open")
+            summary.click()
+            assert details.evaluate("(node) => node.open")
+
+            categories = page.locator("#asset-browser-categories button")
+            assert categories.count() >= 8
+            scene_category = page.locator(
+                '#asset-browser-categories button[data-category="SCENE PLATES"]'
+            )
+            scene_category.focus()
+            page.keyboard.press("Enter")
+            assert page.evaluate(
+                "() => document.activeElement?.dataset.category"
+            ) == "SCENE PLATES"
+            assert scene_category.get_attribute("aria-pressed") == "true"
+
+            search = page.locator("#asset-browser-search")
+            search.fill("winter")
+            entries = page.locator("#asset-browser-items button")
+            assert entries.count() == 1
+            assert entries.first.inner_text() == "WINTER ARCHIVE"
+            entries.first.focus()
+            page.keyboard.press("Enter")
+            assert page.evaluate(
+                "() => document.activeElement?.dataset.assetValue"
+            ) == "scene:winter-archive"
+            assert page.locator("#layer-list .layer-row").count() == 1
+
+            palette_category = page.locator(
+                '#asset-browser-categories button[data-category="MATERIAL / PALETTES"]'
+            )
+            palette_category.click()
+            search.fill("nonbinary")
+            palette_entry = page.locator(
+                '#asset-browser-items button[data-asset-value="material:palette:nonbinary"]'
+            )
+            assert palette_entry.count() == 1
+            palette_entry.click()
+            palette_control = page.locator(
+                '#preset-parameters [data-scene-plate-key="paletteId"]'
+            )
+            assert palette_control.input_value() == "nonbinary"
+
+            # Import through the real hidden file input; the library must derive
+            # its imported entry from the canonical project asset collection.
+            png = base64.b64decode(
+                "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR4nGNgYAAAAAMAASsJTYQAAAAASUVORK5CYII="
+            )
+            page.locator("#image-file").set_input_files(
+                {
+                    "name": "browser-smoke.png",
+                    "mimeType": "image/png",
+                    "buffer": png,
+                }
+            )
+            imported_category = page.locator(
+                '#asset-browser-categories button[data-category="IMPORTED"]'
+            )
+            imported_category.click()
+            search.fill("browser-smoke")
+            imported_entry = page.locator(
+                '#asset-browser-items button[data-asset-value^="asset:"]'
+            )
+            imported_entry.wait_for()
+            assert imported_entry.inner_text() == "BROWSER-SMOKE.PNG"
+            imported_entry.click()
+            assert page.locator("#layer-list .layer-row").count() == 2
+
+            # Verify the compact/mobile layout stays within the viewport.
+            page.set_viewport_size({"width": 390, "height": 844})
+            search.fill("")
+            page.evaluate("window.scrollTo(0, 0)")
+            bounds = page.locator(
+                "#asset-browser-search, #asset-browser-categories, #asset-browser-items"
+            ).evaluate_all(
+                "(nodes) => nodes.map((node) => { const r = node.getBoundingClientRect(); return {left:r.left,right:r.right,width:r.width}; })"
+            )
+            for rect in bounds:
+                assert rect["left"] >= -1, rect
+                assert rect["right"] <= 391, rect
+            assert page.locator("#asset-browser-items").evaluate(
+                "(node) => getComputedStyle(node).gridTemplateColumns.split(' ').length"
+            ) == 2
+
+            summary.click()
+            assert not details.evaluate("(node) => node.open")
+            assert not errors, "Browser console errors: " + "; ".join(errors)
+            browser.close()
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait(timeout=5)
+
+
+if __name__ == "__main__":
+    main()
