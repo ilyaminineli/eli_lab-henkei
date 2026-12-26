@@ -35,18 +35,21 @@ function normalizeGeometry(result, providerId) {
     ? Object.freeze({ x: value.x, y: value.y, width: value.width, height: value.height })
     : null;
 
+  const sourceBounds = bounds(result.sourceBounds);
+  const visualBounds = bounds(result.visualBounds);
+  const effectBounds = bounds(result.effectBounds);
   return Object.freeze({
     providerId,
     status: result.complete === false
       ? "incomplete"
       : result.approximate === true
         ? "approximate"
-        : !result.visualBounds && result.alphaEmpty !== true
+        : !visualBounds && result.alphaEmpty !== true
           ? "partial"
           : "measured",
-    sourceBounds: bounds(result.sourceBounds),
-    visualBounds: bounds(result.visualBounds),
-    effectBounds: bounds(result.effectBounds),
+    sourceBounds,
+    visualBounds,
+    effectBounds,
     viewport: result.viewport && Number.isFinite(result.viewport.width) &&
       Number.isFinite(result.viewport.height)
       ? Object.freeze({ width: result.viewport.width, height: result.viewport.height })
@@ -109,7 +112,7 @@ export async function inspectProjectMediaAssets(project, {
 
   const assets = [];
   const issues = [];
-  let recognized = 0, measured = 0, incomplete = 0, notApplicable = 0;
+  let recognized = 0, measured = 0, incomplete = 0, approximate = 0, partial = 0, notApplicable = 0;
 
   for (const asset of project.assets) {
     const assetId = typeof asset?.id === "string" ? asset.id : null;
@@ -169,14 +172,14 @@ export async function inspectProjectMediaAssets(project, {
             unsupported: [...geometry.unsupported],
           });
         } else if (geometry.status === "approximate") {
-          incomplete += 1;
+          approximate += 1;
           assetIssues.push({
             code: "geometry-measurement-approximate",
             severity: "info",
             message: "Visible bounds rely on approximate measurement.",
           });
         } else if (geometry.status === "partial") {
-          incomplete += 1;
+          partial += 1;
           assetIssues.push({
             code: "visual-bounds-unavailable",
             severity: "info",
@@ -241,6 +244,8 @@ export async function inspectProjectMediaAssets(project, {
     unknown: assets.length - recognized,
     geometryMeasured: measured,
     geometryIncomplete: incomplete,
+    geometryApproximate: approximate,
+    geometryPartial: partial,
     geometryNotApplicable: notApplicable,
     geometryFailed: assets.filter((asset) => asset.geometry.status === "failed").length,
     warnings: issues.filter((issue) => issue.severity === "warning").length,
@@ -249,6 +254,7 @@ export async function inspectProjectMediaAssets(project, {
 
   return Object.freeze({
     complete: summary.unknown === 0 && summary.geometryIncomplete === 0 &&
+      summary.geometryApproximate === 0 && summary.geometryPartial === 0 &&
       summary.geometryFailed === 0,
     summary,
     assets: Object.freeze(assets),
