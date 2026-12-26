@@ -25,7 +25,7 @@ function setup(renderers = {}) {
   };
   const renderer = createTestHubCompositionRenderer({
     createCanvas, createSvgNode: svgNode, createPath: (data) => ({ data }),
-    renderers: Object.fromEntries(["logo", "title", "text"].map((type) => [
+    renderers: Object.fromEntries(["logo", "title", "text", "countdown"].map((type) => [
       type, (...args) => calls.push({ type, args }),
     ])),
     resolveArtwork: (assetId) => ({ id: "decoded:" + assetId, width: 600, height: 240 }),
@@ -35,7 +35,7 @@ function setup(renderers = {}) {
 
 test("native composition adapter dispatches each composition type into the shared SVG layer path", () => {
   const { renderer, calls, canvases } = setup();
-  for (const type of ["logo", "title", "text"]) {
+  for (const type of ["logo", "title", "text", "countdown"]) {
     const layer = createCompositionLayer(type, { width: 1280, height: 720 });
     const node = renderer(layer, true, { frameContext: { frame: 0, fps: 30 } }, []);
     assert.equal(node.tag, "g");
@@ -43,10 +43,11 @@ test("native composition adapter dispatches each composition type into the share
     assert.equal(node.children.length, 2);
     assert.equal(node.children[0].tag, "image");
   }
-  assert.deepEqual(calls.map((call) => call.type), ["logo", "title", "text"]);
-  assert.equal(canvases.length, 4);
+  assert.deepEqual(calls.map((call) => call.type), ["logo", "title", "text", "countdown"]);
+  assert.equal(canvases.length, 6);
   assert.equal(calls[0].args[1].length, 6);
   assert.equal(calls[0].args[3].transparentBackground, true);
+  assert.equal(calls[3].args[2].timeSeconds, 0);
 });
 
 test("composition adapter evaluates explicit local frame time and respects start/duration", () => {
