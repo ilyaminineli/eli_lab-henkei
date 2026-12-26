@@ -32,7 +32,7 @@
 - The SCENES workspace inserts native `scene-plate` layers into the shared project. The existing SCENE SVG renderer displays a cached PNG frame produced by the deterministic Canvas renderer; instances retain independent IDs and shared transform/selection behaviour.
 - Scene plates have native palette/loop/seed controls. `evaluateProjectFrame` resolves an immutable frame context from the shared project timebase and scene dimensions; `renderProjectFrame` is the canonical project-to-SVG composition entry point. SCENE and OUTPUT SVG still-frame export use it. The playhead defaults to frame 0 until MOTION implements transport.
 
-## Port sequence
+## Revised execution priority — RF renderer foundation\n\nThe next phase is no longer another isolated scene/export feature. Complete the reusable rendering foundation described in [RENDER_ENGINE_PORT_PLAN.md](RENDER_ENGINE_PORT_PLAN.md): deterministic core, shared non-destructive analogue effects, then Titles/Logo/Texts/Countdown render capabilities. HENKEI remains the host application and shared ELIHK project; do not port Test Hub's standalone UI or Python/Playwright app-driving layer. After RF5, resume H1–H6.\n\n## Port sequence
 
 ### S1 — Scene plate renderer
 

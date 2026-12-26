@@ -258,3 +258,16 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Architecture: OUTPUT creates an offscreen SVG, calls `renderProjectFrame({ project, sceneId, frame })`, serializes the result and downloads it. Editor frame/safe-area guides and the empty-scene placeholder are excluded from delivery. No duplicate layer renderer or output-only project state was added.
 - Known limitations: SVG still-frame only. PNG raster export, image sequences, video, audio muxing and browser verification remain incomplete. MOTION playback still defaults to the project frame fallback (frame 0 unless a frame is supplied).
 - Next exact task: implement PNG still-frame export by rasterizing the SVG produced by the same `renderProjectFrame` path at the selected scene's exact dimensions. Inject image decode, canvas creation and download adapters so it remains testable without browser globals; do not add a second project/layer renderer.
+
+
+## Session handoff — 2026-12-26 (priority reset: complete Test Hub renderer port)
+
+- Starting `main` SHA: `0928795aa91be058c1da56c46ab2bf8d79676c5f`
+- Ending planning SHA: `[pending]`
+- Milestone / atomic task: RF0 planning — reset execution priority from incremental OUTPUT work to a complete reusable Test Hub renderer/effects port.
+- Source audit: Test Hub has five rendering desks (Scenes, Titles, Logo, Countdown, Texts). Their browser renderers are embedded in `index.html` across the source script regions; Python/Playwright scripts are delivery automation, not a runtime to port. Analogue finish is repeated across desks and must become shared, parameterized effects.
+- Files changed: `docs/RENDER_ENGINE_PORT_PLAN.md`; `docs/ROADMAP.md`; `docs/CONTINUATION.md`; `docs/TEST_HUB_PORT_PLAN.md`.
+- Tests/build/browser checks: documentation-only change; no implementation tests run. Latest implementation baseline remains CI #276 (78/78 tests and syntax checks).
+- Architecture decision: build a reusable `js/render/` foundation around deterministic project-frame evaluation, composition and non-destructive effect stacks. Keep `js/scene/render/` as the HENKEI scene/layer integration boundary. Port renderer capabilities, not Test Hub's app shell, DOM controller, UI state or second project model.
+- Scope: Scenes (36), analogue transport, palettes, Titles, Logo, Countdown and Texts. Keep Japanese typography implementation anchored to MV Titler. Face rigs remain out of scope.
+- Next exact task: complete RF0 source-to-native inventory. Inspect the full Test Hub scene/title/logo/countdown/text renderer functions and record exact function boundaries, inputs, state dependencies and effect overlaps in `docs/RENDER_ENGINE_PORT_PLAN.md`; then define the shared render/effect descriptor contracts before extracting RF1/RF2 modules.

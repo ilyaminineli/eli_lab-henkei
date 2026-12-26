@@ -1,10 +1,10 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current milestone:** H1 — Native Scene Studio / H2 — Motion Engine
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** RF — Test Hub Renderer Foundation Port (enabling track before resuming H1–H6)
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. Remaining integrity, browser QA and theme cleanup tasks stay in the maintenance lane; they do not block H1–H5 work.
 
-## H0 — Shared foundation
+## RF — Test Hub Renderer Foundation Port (temporary enabling track)\n\nThe immediate priority is to complete the reusable Test Hub rendering/effects foundation in `js/render/` before returning to feature milestones. This ports rendering capabilities, not the Test Hub application UI. See [RENDER_ENGINE_PORT_PLAN.md](RENDER_ENGINE_PORT_PLAN.md) for the source inventory, target architecture, phases and acceptance gates. RF5 closes this track and returns execution to the first incomplete HENKEI milestone item.\n\n- [ ] RF0 — Source inventory and shared render/effect contracts.\n- [ ] RF1 — Shared deterministic render core.\n- [ ] RF2 — Reusable non-destructive analogue effect pipeline.\n- [ ] RF3 — Titles, Logo and Texts composition/motion capabilities.\n- [ ] RF4 — Countdown and shared render delivery.\n- [ ] RF5 — Coverage audit, regression verification and return to H1–H6.\n\n## H0 — Shared foundation
 
 - [x] Six-workspace application shell and navigation (SCENE, SCENES, MOTION, MATERIAL, EDIT, OUTPUT).
 - [x] ELIHK v1 native JSON identity and import/export path, retaining legacy JSON import.
