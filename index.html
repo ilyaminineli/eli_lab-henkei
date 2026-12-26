@@ -442,6 +442,46 @@
                   <input id="output-frame" class="text-field" type="number" min="0" step="1" value="0" />
                 </label>
               </div>
+              <section class="output-profile-panel" aria-label="Output profile">
+                <div class="output-profile-header">
+                  <label for="output-profile-select">OUTPUT PROFILE
+                    <select id="output-profile-select" class="text-field"></select>
+                  </label>
+                  <button id="output-profile-new" type="button">NEW</button>
+                  <button id="output-profile-delete" type="button">DELETE</button>
+                </div>
+                <div class="output-profile-grid">
+                  <label for="output-profile-name">NAME<input id="output-profile-name" class="text-field" type="text" maxlength="80" /></label>
+                  <label for="output-profile-format">FORMAT
+                    <select id="output-profile-format" class="text-field">
+                      <option value="svg-still">SVG STILL</option>
+                      <option value="png-sequence">PNG SEQUENCE</option>
+                      <option value="webm-video">WEBM VIDEO</option>
+                    </select>
+                  </label>
+                  <label for="output-profile-fps">FPS<input id="output-profile-fps" class="text-field" type="number" min="1" max="240" step="0.001" /></label>
+                  <label for="output-profile-width">WIDTH<input id="output-profile-width" class="text-field" type="number" min="1" step="1" /></label>
+                  <label for="output-profile-height">HEIGHT<input id="output-profile-height" class="text-field" type="number" min="1" step="1" /></label>
+                  <label for="output-profile-color-space">COLOR SPACE<input id="output-profile-color-space" class="text-field" type="text" /></label>
+                  <label for="output-profile-start">START FRAME<input id="output-profile-start" class="text-field" type="number" min="0" step="1" /></label>
+                  <label for="output-profile-end">END FRAME (EXCLUSIVE)<input id="output-profile-end" class="text-field" type="number" min="1" step="1" /></label>
+                  <label>FRAME COUNT<output id="output-profile-frame-count">—</output></label>
+                  <label>DURATION / SECONDS<output id="output-profile-duration">—</output></label>
+                  <label for="output-profile-alpha">ALPHA<input id="output-profile-alpha" type="checkbox" /></label>
+                  <label for="output-profile-audio">AUDIO<input id="output-profile-audio" type="checkbox" /></label>
+                </div>
+                <div class="output-encoder-grid">
+                  <label>ENCODER STATUS<output id="output-profile-encoder-status">—</output></label>
+                  <label for="output-profile-container">CONTAINER<input id="output-profile-container" class="text-field" type="text" readonly /></label>
+                  <label for="output-profile-mime">MIME TYPE<input id="output-profile-mime" class="text-field" type="text" readonly /></label>
+                  <label for="output-profile-video-codec">VIDEO CODEC<input id="output-profile-video-codec" class="text-field" type="text" /></label>
+                  <label for="output-profile-audio-codec">AUDIO CODEC<input id="output-profile-audio-codec" class="text-field" type="text" /></label>
+                  <label for="output-profile-video-bitrate">VIDEO BITRATE / BPS<input id="output-profile-video-bitrate" class="text-field" type="number" min="1" step="1" /></label>
+                  <label for="output-profile-audio-bitrate">AUDIO BITRATE / BPS<input id="output-profile-audio-bitrate" class="text-field" type="number" min="1" step="1" /></label>
+                </div>
+                <button id="output-profile-save" class="primary-button" type="button">SAVE PROFILE</button>
+                <p id="output-profile-note" class="output-profile-note">Profiles preserve timing and encoder targets. Only SVG still export is currently available.</p>
+              </section>
               <button id="output-export-svg" class="primary-button">EXPORT SVG FRAME</button>
               <p id="output-status" role="status" aria-live="polite">Uses the canonical SCENE frame renderer. Editor guides are excluded.</p>
             </section>
