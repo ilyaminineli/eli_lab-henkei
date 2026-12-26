@@ -5,10 +5,10 @@ import { TEST_HUB_TEXT_LAYOUTS } from "../presets/test-hub-text-layouts.js";
 
 export const TEST_HUB_TEXT_DURATION_SECONDS = 8;
 export const TEST_HUB_TEXT_REVEALS = Object.freeze([
-  "register", "raster", "type", "mechanical", "slide", "fade",
+  "register", "raster", "type", "mechanical", "slide", "dissolve",
 ]);
 export const TEST_HUB_TEXT_BACKDROPS = Object.freeze([
-  "signal", "paper", "oxide", "scene", "transparent",
+  "archive", "paper", "oxide", "scene", "transparent",
 ]);
 export const TEST_HUB_TEXT_ALIGNMENTS = Object.freeze(["left", "center", "right"]);
 
@@ -31,14 +31,14 @@ function validate(ctx, dimensions, options) {
   const durationSeconds = options.durationSeconds ?? TEST_HUB_TEXT_DURATION_SECONDS;
   const timeSeconds = options.timeSeconds ?? 0;
   const layoutId = options.layoutId ?? "archive";
-  const paletteId = options.paletteId ?? "signal";
-  const backdrop = options.backdrop ?? "signal";
-  const reveal = options.reveal ?? "fade";
+  const paletteId = options.paletteId ?? "paper";
+  const backdrop = options.backdrop ?? "transparent";
+  const reveal = options.reveal ?? "register";
   const alignment = options.alignment ?? "left";
-  const position = options.position ?? 50;
+  const position = options.position ?? 61;
   const scale = options.scale ?? 1;
-  const grain = options.grain ?? 0.35;
-  const frame = options.frame ?? "corners";
+  const grain = options.grain ?? 0.42;
+  const frame = options.frame ?? "full";
   if (!Number.isFinite(durationSeconds) || durationSeconds < 2 || durationSeconds > 120) {
     throw new RangeError("Text durationSeconds must be between 2 and 120");
   }
