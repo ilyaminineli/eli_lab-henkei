@@ -18,7 +18,9 @@ All workspaces share one versioned project model.
 
 ## Development
 
-See the [Development Roadmap](docs/ROADMAP.md), [Repository Register](docs/REPOSITORY_REGISTER.md) and [Visual Language](docs/VISUAL_LANGUAGE.md). H0 foundation is implemented; H1 Scene Studio is underway. See [module boundaries](docs/MODULE_BOUNDARIES.md) for the single-responsibility file policy.
+See the [Development Roadmap](docs/ROADMAP.md), [Repository Register](docs/REPOSITORY_REGISTER.md) and [Visual Language](docs/VISUAL_LANGUAGE.md).
+
+Projects are saved explicitly with **SAVE**; editing marks the current project as unsaved. The SCENE object library currently includes composition plates, frames, crop/target marks, modular and perspective grids, film gates, labels and torn-paper shapes. H0 foundation is implemented; H1 Scene Studio is underway. See [module boundaries](docs/MODULE_BOUNDARIES.md) for the single-responsibility file policy.
 
 ## Run locally
 
