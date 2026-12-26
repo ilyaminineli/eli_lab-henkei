@@ -35,12 +35,17 @@ OUTPUT stores named delivery profiles in the canonical project session. Profiles
 
 ## Geometry contract
 
-`js/scene/transform/resolve-layer-bounds.js` is the pure, non-mutating starting point for shared geometry. It returns four distinct local concepts (`source`, `frame`, `visual`, `effect`), corresponding axis-aligned document-space bounds after layer rotation, and completeness flags. The stable transform frame remains authoritative for move/resize/rotation; content bounds must never silently replace it.
+`js/scene/transform/resolve-layer-bounds.js` is the shared, non-mutating geometry contract. It separates source bounds, stable transform frame, visual bounds and effect bounds, and exposes document-space AABBs after rotation. The stable frame remains authoritative for move/resize/rotation; content bounds never silently replace the authored transform frame.
 
-The current resolver calculates primitive and common vector element geometry (rect, ellipse, circle, line, polygon and conservative text estimates), expands vector strokes and known numeric effect reach, uses intrinsic asset dimensions when supplied, and keeps full-document scene-plate/composition frames. It accepts an injected text metric provider. Unsupported vector path geometry, renderer-dependent transparent composition content and unrecognized effect reach are explicitly marked incomplete and fall back conservatively; this is not yet a complete paint-bounds engine.
+The resolver reads canonical `asset.intrinsic` width/height/viewBox data, calculates aspect-fit image viewport bounds, handles primitive and supported vector geometry/strokes, accepts injected text metrics and renderer-provided composition content bounds, and keeps incomplete raster-alpha, path/curve, text and unknown-effect bounds explicitly marked. Image viewport bounds are not mislabeled as opaque-pixel bounds.
 
-Next: persist decoded raster dimensions and parsed SVG width/height/viewBox in canonical asset records, fit new placements to a sensible maximum without distorting source aspect, then add exact path/SVG and renderer-provided text/composition content bounds. After geometry is integrated into controls, rotate selection handles, resize in local axes and choose a consistent frame/visual snapping policy. Optional raster alpha trim remains metadata and must never destructively crop source pixels.
+Selection outlines and all transform handles rotate with the layer. Resize deltas are inverse-rotated into local axes and preserve the opposite anchor in document space; snapping compares rotated document-space frame AABBs. SVG-native pointer targeting remains the fine shape test, with the shared resolver as a conservative content-bounds gate. Exact SVG path/curve bounds, browser-measured text, raster alpha bounds, clipping/masks and complete effect reach remain open.
 
 ## Typography integration
 
 MV Titler's subtitle cues, generated ruby, font references and motion settings become shared project data. TYPE is a candidate authoring view; EDIT remains the canonical multitrack timeline. Original cue text must remain separate from generated ruby/furigana and rendered glyph output.
+
+
+## Editable source and preset instances
+
+“Open original” is a reusable source-editing operation, not a scene-only feature. Test Hub scene plates, native compositions and registered vector presets are all preset-backed creative objects and must expose their editable source from Properties. The shared source model must preserve source identity, editable parameters/components, palette and renderer metadata; each placed instance keeps its own transform and local overrides. Editing an original updates linked instances through the canonical project session, while instance overrides remain independent. Returning from source editing restores the selected instance context. Do not flatten a preset into SVG/PNG or mutate a global in-memory registry as a substitute for project-persistent source data. ELIHK round-trip and legacy projects without linked source records must remain compatible.

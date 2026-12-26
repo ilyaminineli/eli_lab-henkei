@@ -20,6 +20,7 @@ import { handleScenePlateChange } from "./handle-scene-plate-change.js";
 import { handleSmartObjectChange } from "./handle-smart-object-change.js";
 import { resolveTestHubSceneSmartObject } from "../model/create-test-hub-smart-object.js";
 import { dragLayer } from "../transform/drag-layer.js";
+import { hitTestLayer } from "../transform/hit-test-layer.js";
 import { resizeLayer } from "../transform/resize-layer.js";
 import { rotateLayer } from "../transform/rotate-layer.js";
 import { alignLayer } from "../transform/align-layer.js";
@@ -425,8 +426,12 @@ export function bindSceneWorkspace({
     if (!id) return;
     const project = getProject(),
       scene = sceneFor(project),
-      layer = layerFor(project, id);
+      layer = layerFor(project, id),
+      location = point(event);
     if (!layer || layer.locked) return;
+    if (!handle && !hitTestLayer(layer, location, {
+      asset: project.assets?.find((asset) => asset.id === layer.assetId) ?? null,
+    })) return;
     if (selectedLayerId !== id) {
       selectedLayerId = id;
       render();
@@ -466,6 +471,7 @@ export function bindSceneWorkspace({
         layers: scene.layers,
         documentWidth: scene.width,
         documentHeight: scene.height,
+        assets: gesture.project.assets,
         threshold: 8 / screenScale,
       });
       layer = snapped.transform;
@@ -502,6 +508,7 @@ export function bindSceneWorkspace({
         layers: scene.layers,
         documentWidth: scene.width,
         documentHeight: scene.height,
+        assets: state.project.assets,
         threshold: 8 / screenScale,
       }).transform;
     } else if (state.kind === "resize")
@@ -523,7 +530,12 @@ export function bindSceneWorkspace({
   });
   svg.addEventListener("click", (event) => {
     const target = event.target.closest("[data-layer-id]");
-    if (target) selectLayer(target.dataset.layerId);
+    if (!target) return;
+    const project = getProject();
+    const layer = layerFor(project, target.dataset.layerId);
+    if (layer && hitTestLayer(layer, point(event), {
+      asset: project.assets?.find((asset) => asset.id === layer.assetId) ?? null,
+    })) selectLayer(layer.id);
   });
   render();
   return Object.freeze({

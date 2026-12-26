@@ -180,3 +180,19 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - New imported or re-added instances preserve source aspect ratio, fit within 80% of the active document, avoid upscaling and start centered. Explicit placement overrides remain supported.
 - Added tests for SVG metadata parsing, raster decoder fallback, landscape/portrait/square placement, explicit transforms and ELIHK native round-trip compatibility.
 - CI [#688](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51961425844) passed **206/206 Node tests**, syntax checks and the Chromium browser smoke test.
+
+
+## H1 progress — integrated rotated geometry (2026-12-26)
+
+- Connected the shared bounds resolver to hit-testing, transform controls, resize and snapping rather than leaving it as an isolated utility.
+- Selection outlines and resize/rotation handles now rotate with the object. Pointer deltas are inverse-rotated into object-local axes; the opposite edge/corner remains anchored in document space, including aspect-locked resizing.
+- Smart alignment uses each visible object's rotated document-space frame AABB. It snaps the stable transform frame, not uncertain paint/effect bounds.
+- Resolver asset lookup now matches canonical `asset.intrinsic` data. It computes an aspect-fit image viewport but leaves raster alpha/content bounds explicitly incomplete.
+- Added an optional renderer-provided visual-bounds hook for compositions. Unknown path/text/effect bounds continue to use conservative fallbacks.
+- Added regression tests for local-axis resize, fixed anchors, rotated snapping, inverse-rotation hit testing and canonical intrinsic asset metadata.
+
+## Source editing contract clarification (2026-12-26)
+
+- “Open original” is a shared capability for preset-backed source objects, not a special scene-plate button. Test Hub scenes, compositions and vector presets must expose editable source definitions from Properties.
+- Linked source edits propagate to all instances; per-instance overrides and transforms remain local. The source definition and links must be persistent ELIHK project data, not global-registry mutation or flattened media.
+- Next task: generalize the current scene-only smart-object model to vector presets and compositions while preserving existing scene-source behaviour and legacy project compatibility.
