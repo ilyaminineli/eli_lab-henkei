@@ -18,9 +18,9 @@ All workspaces share one versioned project model.
 
 ## Development
 
-See the [Development Roadmap](docs/ROADMAP.md), [Repository Register](docs/REPOSITORY_REGISTER.md) and [Visual Language](docs/VISUAL_LANGUAGE.md), and [Editor UI Contract](docs/EDITOR_UI.md).
+See the [Development Roadmap](docs/ROADMAP.md), [Architecture](docs/ARCHITECTURE.md), [Workspace Contracts](docs/WORKSPACES.md), [Theme Foundation](docs/THEME.md), [Native Project Format](docs/PROJECT_FORMAT.md), [Foundation Status](docs/FOUNDATION_STATUS.md), [Repository Register](docs/REPOSITORY_REGISTER.md), [Visual Language](docs/VISUAL_LANGUAGE.md) and [Editor UI Contract](docs/EDITOR_UI.md).
 
-Projects are saved explicitly with **SAVE**; editing marks the current project as unsaved. The SCENE object library currently includes composition plates, frames, crop/target marks, modular and perspective grids, film gates, labels and torn-paper shapes. H0 foundation is implemented; H1 Scene Studio is underway. See [module boundaries](docs/MODULE_BOUNDARIES.md) for the single-responsibility file policy.
+Projects are saved explicitly with **SAVE**; editing marks the current project as unsaved. The SCENE insertion library combines reusable vector objects with imported raster and SVG assets. Native projects use the versioned, inspectable `.elihk` JSON format; legacy `.json` projects remain importable. Document dimensions, aspect ratios, dark/light themes and snapped object movement are part of the shared foundation. The other workspaces have draft layouts while their engines remain under development. H0 is still open: resize/rotation handles, visible smart guides, asset integrity and browser-level smoke tests remain. See [module boundaries](docs/MODULE_BOUNDARIES.md) for the single-responsibility file policy.
 
 ## Run locally
 
