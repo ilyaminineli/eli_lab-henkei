@@ -1,3 +1,5 @@
+import { TEST_HUB_COUNTDOWN_DEFAULTS } from "./test-hub-countdown-presets.js";
+
 export const TEST_HUB_COUNTDOWN_SCENES = Object.freeze({
   "new-year-2027": Object.freeze({
     label: "NEW YEAR 2027",
@@ -13,5 +15,17 @@ export const TEST_HUB_COUNTDOWN_SCENES = Object.freeze({
     showTarget: true,
     aspect: "16:9",
     fps: 30,
+  }),
+});
+
+export const TEST_HUB_COUNTDOWN_SCENE_TEMPLATES = Object.freeze({
+  custom: Object.freeze({ label: "Custom", parameters: Object.freeze({}) }),
+  "new-year-2027": Object.freeze({
+    label: "Source / New Year 2027",
+    parameters: Object.freeze({ ...TEST_HUB_COUNTDOWN_SCENES["new-year-2027"] }),
+  }),
+  "new-year-jihanki-clock": Object.freeze({
+    label: "JIHANKI / Analog New Year",
+    parameters: Object.freeze({ ...TEST_HUB_COUNTDOWN_DEFAULTS }),
   }),
 });
