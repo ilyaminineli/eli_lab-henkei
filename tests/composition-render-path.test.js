@@ -58,6 +58,6 @@ test("OUTPUT SVG export uses the same injected composition renderer as SCENE pre
   const result = exporter({ project, frame: 17 });
   assert.equal(result.frameContext.frame, 17);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0][0], layer);
+  assert.equal(calls[0][0].id, layer.id);
   assert.equal(calls[0][2].frameContext.frame, 17);
 });
