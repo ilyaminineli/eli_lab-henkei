@@ -19,7 +19,8 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - [ ] RF3 — Titles, Logo and Texts composition/motion capabilities.
   - [x] Port the ten-mode Logo renderer and retain editable SVG source assets.
   - [x] Port Titles renderer and five title presets; seven palettes and independent title/SVG motion.
-  - [ ] Port Texts renderer and track/reveal layouts.
+  - [x] Port Texts renderer and track/reveal layouts.
+  - [x] Keep three text tracks, five layouts, five ink palettes, six reveal modes and track typography independently configurable.
   - [ ] Integrate composition renderers as native project layers.
 - [ ] RF4 — Countdown and shared render delivery.
 - [ ] RF5 — Coverage audit, regression verification and return to H1–H6.
