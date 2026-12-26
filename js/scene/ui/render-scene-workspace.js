@@ -15,6 +15,17 @@ export function renderSceneWorkspace({
   const scene = getActiveScene(project);
   if (!scene) return;
   renderScene(svg, scene, selectedLayerId, project.assets);
+  const frameCount = Math.max(1, Math.floor(Number(project.timeline?.durationFrames) || 1));
+  const fps = Math.max(1, Number(project.settings?.fps) || 30);
+  const pad = (value) => String(value).padStart(4, "0");
+  const rangeCount = document.querySelector("#frame-range-count");
+  const rangeStart = document.querySelector("#frame-range-start");
+  const rangeEnd = document.querySelector("#frame-range-end");
+  const rangeFps = document.querySelector("#frame-range-fps");
+  if (rangeCount) rangeCount.textContent = `${pad(1)}—${pad(frameCount)} / ${frameCount} FRAMES`;
+  if (rangeStart) rangeStart.textContent = `START ${pad(1)}`;
+  if (rangeEnd) rangeEnd.textContent = `END ${pad(frameCount)}`;
+  if (rangeFps) rangeFps.textContent = `${fps} FPS`;
   renderLayerList({ list, empty, scene, selectedLayerId, onSelect });
   renderLayerInspector(inspector, findLayer(scene, selectedLayerId));
 }
