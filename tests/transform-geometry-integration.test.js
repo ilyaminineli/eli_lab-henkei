@@ -10,7 +10,7 @@ function rotatePoint(layer,point) {
   return {x:center.x+dx*Math.cos(a)-dy*Math.sin(a),y:center.y+dx*Math.sin(a)+dy*Math.cos(a)};
 }
 test("rotated edge resize uses local axis and fixes opposite anchor",()=>{
-  const layer={id:"rot",type:"rect",x:10,y:20,width:100,height:50,rotation:90},before=rotatePoint(layer,{x:10,y:25});
+  const layer={id:"rot",type:"rect",x:10,y:20,width:100,height:50,rotation:90},before=rotatePoint(layer,{x:0,y:25});
   const next=resizeLayer(layer,"e",{x:0,y:20}),after=rotatePoint(next,{x:0,y:next.height/2});
   assert.equal(next.width,120); assert.equal(next.height,50);
   assert.ok(Math.abs(after.x-before.x)<1e-8&&Math.abs(after.y-before.y)<1e-8);
@@ -27,7 +27,7 @@ test("unrotated west resize holds the opposite edge",()=>{
 });
 test("snapping aligns rotated frame AABBs",()=>{
   const moving={id:"moving",type:"rect",x:10,y:10,width:100,height:50,rotation:90};
-  const peer={id:"peer",type:"rect",x:100,y:-20,width:60,height:120,rotation:0};
+  const peer={id:"peer",type:"rect",x:100,y:-100,width:60,height:120,rotation:0};
   const result=snapTransform(moving,{objects:[peer],canvas:false,threshold:16});
   assert.equal(result.transform.x,25); assert.equal(result.transform.y,10);
   assert.deepEqual(result.guides,[{axis:"x",position:100}]);
