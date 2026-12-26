@@ -210,3 +210,16 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - HENKEI CI [#740](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51964237225) passed **219/219 Node tests**, syntax checks and the Chromium object-library browser smoke test.
 - [ ] Extend the same editable-source workflow to native Test Hub composition presets. Composition transforms, timeline placement and per-instance overrides must remain separate from editable source defaults.
 - [ ] Keep “Open original” consistent across scene-source presets, vector/object presets and native compositions. Do not flatten source definitions into media or use a mutable global registry as project state.
+
+
+## H1 progress — editable native composition originals (2026-12-26)
+
+- [x] Add project-persistent source records for native Test Hub Logo, Title, Text and Countdown compositions, identified by composition type and renderer version.
+- [x] Link newly inserted composition layers to the shared source and migrate older unlinked layers without losing their current values.
+- [x] Expose OPEN ORIGINAL / BACK TO INSTANCE for compositions. The original exposes editable parameter defaults and source effect-stack JSON.
+- [x] Keep each instance's transform, start frame, FPS/timebase, custom parameters and explicit duration override independent.
+- [x] Resolve composition source + instance overrides before rendering. Update effective layer snapshots for existing timeline/render readers after source or instance edits.
+- [x] Validate source identity, renderer identity/version, source defaults/effects and effective linked instances; preserve ELIHK round-trip.
+- [x] Add regression tests for migration, propagation, local override isolation, source-effect editing and duration derivation across per-instance FPS.
+- HENKEI CI [#757](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51965205816) passed **224/224 Node tests**, syntax checks and the Chromium object-library browser smoke test.
+- Follow-up: add browser smoke coverage for OPEN ORIGINAL / BACK TO INSTANCE on vector and composition instances, then revisit nested scene source editing and source-schema migration/versioning.
