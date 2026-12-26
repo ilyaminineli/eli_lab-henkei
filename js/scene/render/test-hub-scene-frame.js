@@ -10,7 +10,7 @@ import { getTestHubPalette } from "../../material/palettes/test-hub-palettes.js"
 import { renderEffectStack } from "../../render/effects/render-effect-stack.js";
 import { createTestHubAnalogueEffectRegistry } from "../../render/effects/canvas2d/test-hub-analogue-effects.js";
 import { TEST_HUB_SCENE_EFFECT_STACK } from "../../render/presets/test-hub-scene-effects.js";
-import { colorWithAlpha } from "./color-with-alpha.js";
+import { colorWithAlpha } from "../../render/core/color-with-alpha.js";
 
 const sceneKinds = new Set(testHubScenePresets.map((scene) => scene.kind));
 const snowKinds = new Set([
