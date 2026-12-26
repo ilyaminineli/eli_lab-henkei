@@ -162,7 +162,8 @@ export function renderTestHubTitleFrame(ctx,dimensions,options={}) {
   const effects=options.effects??[],effectContext={backend:"canvas2d",width:W,height:H,phase:sec,progress:phase,seed:options.seed??0,palette:{accent:theme.accent},sourceId:"test-hub-title"};
   const applyStage=(stage)=>{if(effects.length)renderEffectStack({surface:ctx,effects,context:effectContext,registry:options.effectRegistry??registry,stage,resources:options.resources??{}});};
   ctx.save();ctx.translate(Math.sin(phase*Math.PI*2)*1.2,Math.cos(phase*Math.PI*2)*.75);applyStage("pre-composition");
-  background(ctx,W,H,theme);layoutFrame(ctx,W,H,layout,theme);applyStage("underlay");
+  if (!options.transparentBackground) background(ctx,W,H,theme);
+  layoutFrame(ctx,W,H,layout,theme);applyStage("underlay");
   const enter=out((sec-.05)/.7),leave=1-smooth((sec-(durationSeconds-.8))/.8),alpha=enter*leave;
   const titleX=centered?W*.5:W*.13,align=centered?"center":"left",maxWidth=centered?W*.84:W*.68,left=centered?W*.08:W*.13;
   const titleY=hasArtwork?H*(centered?.555:.57):H*(centered?.445:.47);
