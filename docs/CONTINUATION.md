@@ -453,3 +453,13 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests: HENKEI [CI #501](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51944223551) passed **159/159 tests** and JavaScript syntax checks. Coverage includes all Countdown presets/ratios, deterministic sequence boundaries, Japanese era/timezone labels, native composition validation/round-trip, target timestamp parsing, profile metadata consistency/round-trip and adapter dispatch.
 - No browser visual QA. Continue on `main`; do not create branches.
 - RF4 complete. Next exact task: RF5 — audit source-to-native coverage and omissions; verify every renderer family and effect from explicit frame inputs; reconcile H1–H6 and return to the first incomplete HENKEI milestone.
+
+## Session handoff — 2026-12-26 (RF5 audit complete; H1 resumed)
+
+- RF5 source coverage matrix: `docs/TEST_HUB_COVERAGE_MATRIX.md`. It maps Scene Plates, 13 analogue effects, Logo, Titles, Texts, Countdown, native composition integration and OUTPUT; lists deliberate omissions and verification limits.
+- Retained source scene data: `assets/sources/test-hub/title-scenes.json` and `countdown-scenes.json`. Title native factory defaults now use `new-year-address-2027`. Countdown inspector offers both the source 10-minute `new-year-2027` template and the HENKEI JIHANKI analogue-clock template. Source null target time is resolved to an explicit UTC epoch for deterministic playback.
+- Added a static regression test proving renderer modules/adapters/effect executor contain no wall-clock, unseeded randomness, DOM, RAF, storage, MediaRecorder or timer dependencies.
+- Latest verification: HENKEI [CI #528](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51945227963) passed **163/163 tests** and JavaScript syntax checks.
+- RF0–RF5 are complete. Coverage matrix explicitly records remaining gaps: no browser visual QA/pixel parity, no profile-driven SVG export, no PNG/WebM/audio exporters, no imported artwork UI, no advanced Japanese ruby/vertical typography, and MATERIAL effect editing remains scene-plate-only.
+- Roadmap reconciliation: H2 Test Hub title/logo/countdown port is complete; H3 Test Hub analogue transport is complete; H1 scene renderer insertion is implemented but preview/export parity and ratio audit remain open; H5 output profiles exist as metadata but executable delivery remains open. Current `docs/ROADMAP.md` defines H1–H5 only; no H6 is present.
+- **Next task:** H1 — unified searchable object/asset browser. Before implementation, inspect current SCENES preset insertion, asset/library model, MATERIAL source selection and shared workspace panel architecture. Do not create a parallel browser or duplicate asset state. Continue on `main`.
