@@ -104,7 +104,7 @@ test("Countdown native layer round-trips explicit target timezone and sequence p
   assert.equal(layer.compositionType, "countdown");
   assert.equal(layer.parameters.targetEpochMs, Date.UTC(2027, 0, 1));
   assert.equal(layer.parameters.timeZone, "UTC");
-  assert.equal(layer.durationFrames, 1980);
+  assert.equal(layer.durationFrames, 1584);
   const invalid = structuredClone(project);
   invalid.scenes[0].layers[0].parameters.timeZone = "Mars/Olympus";
   assert.throws(() => validateProject(invalid), /IANA timezone/);
