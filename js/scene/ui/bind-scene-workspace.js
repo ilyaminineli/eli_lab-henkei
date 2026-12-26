@@ -44,6 +44,8 @@ export function bindSceneWorkspace({
     list = query("#layer-list"),
     empty = query("#layer-empty"),
     inspector = query("#layer-inspector");
+  let rendering = false;
+  let renderQueued = false;
   let activeBrowserCategory = "ALL";
   const objectSelect = query("#scene-preset");
   const addButton = query("#add-preset");
@@ -65,26 +67,41 @@ export function bindSceneWorkspace({
   const layerFor = (project, id) =>
     sceneFor(project)?.layers.find((item) => item.id === id);
   const render = () => {
-    document.documentElement.dataset.sceneRenderSourceId = editingSmartObjectId ?? "none";
-    const project = getProject();
-    renderSceneWorkspace({
-      project,
-      svg,
-      list,
-      empty,
-      inspector,
-      selectedLayerId,
-      onSelect: selectLayer,
-      scenePlateRenderer,
-      compositionRenderer,
-      editingSmartObjectId,
-      onSmartObjectAction: handleSmartObjectAction,
-    });
-    renderAssetOptions(objectSelect, project.assets);
-    filterAssetOptions(objectSelect, query("#asset-browser-search").value);
-    renderBrowser();
-    query("#delete-layer").disabled = !selectedLayerId;
-    renderTransformControls(svg, layerFor(project, selectedLayerId));
+    // Replacing a focused inspector control can synchronously dispatch blur/change.
+    // Coalesce that re-entrant render instead of mutating the same subtree twice.
+    if (rendering) {
+      renderQueued = true;
+      return;
+    }
+    rendering = true;
+    try {
+      document.documentElement.dataset.sceneRenderSourceId = editingSmartObjectId ?? "none";
+      const project = getProject();
+      renderSceneWorkspace({
+        project,
+        svg,
+        list,
+        empty,
+        inspector,
+        selectedLayerId,
+        onSelect: selectLayer,
+        scenePlateRenderer,
+        compositionRenderer,
+        editingSmartObjectId,
+        onSmartObjectAction: handleSmartObjectAction,
+      });
+      renderAssetOptions(objectSelect, project.assets);
+      filterAssetOptions(objectSelect, query("#asset-browser-search").value);
+      renderBrowser();
+      query("#delete-layer").disabled = !selectedLayerId;
+      renderTransformControls(svg, layerFor(project, selectedLayerId));
+    } finally {
+      rendering = false;
+      if (renderQueued) {
+        renderQueued = false;
+        queueMicrotask(render);
+      }
+    }
   };
   const getSelectedLayer = () =>
     layerFor(getProject(), selectedLayerId) ?? null;
