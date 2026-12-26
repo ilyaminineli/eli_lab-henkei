@@ -1,4 +1,5 @@
 import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
+import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
 
 const LOGO_MODES = ["lock", "trace", "phase", "drift", "orbit", "comet", "raster", "fragment", "cascade", "identity"];
 const LOGO_PALETTES = ["paper", "signal", "oxide"];
@@ -61,6 +62,9 @@ export function renderCompositionControls(container, layer) {
   const p = layer.parameters ?? {};
   section(container, "TEST HUB / " + layer.compositionType.toUpperCase() + " COMPOSITION");
   if (layer.compositionType === "countdown") {
+    field(container, "SCENE TEMPLATE", "parameters.sceneTemplateId", p.sceneTemplateId ?? "new-year-jihanki-clock", {
+      options: Object.keys(TEST_HUB_COUNTDOWN_SCENE_TEMPLATES),
+    });
     field(container, "PRESET", "parameters.presetId", p.presetId ?? "new-year-jihanki-clock", {
       options: Object.keys(TEST_HUB_COUNTDOWN_PRESETS),
     });
