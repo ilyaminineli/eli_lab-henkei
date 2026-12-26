@@ -181,10 +181,17 @@ def main() -> None:
             assert back_button.get_attribute("data-action-handler") == "handleSmartObjectAction"
             back_button.evaluate("node => node.click()")
             assert page.locator("html").get_attribute("data-last-smart-object-action") == "back"
+            assert page.locator("html").get_attribute("data-smart-object-last-callback") == "back"
+            assert page.locator("html").get_attribute("data-smart-object-editor-mode") == "instance"
             instance_color = page.locator(
                 '#preset-parameters input[data-scene-plate-key="paletteOverrides.accent"].scene-color-text'
             )
-            assert instance_color.count() == 1
+            assert instance_color.count() == 1, (
+                "Instance controls did not return: "
+                + page.locator("#preset-parameters").inner_text()
+                + " | mode="
+                + str(page.locator("html").get_attribute("data-smart-object-editor-mode"))
+            )
             instance_color.fill("#aabbcc")
             assert instance_color.input_value() == "#aabbcc"
 

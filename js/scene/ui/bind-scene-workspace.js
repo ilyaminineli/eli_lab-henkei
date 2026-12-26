@@ -285,6 +285,9 @@ export function bindSceneWorkspace({
         alert(error.message);
       }
     }
+    document.documentElement.dataset.smartObjectEditorMode =
+      editingSmartObjectId ? "source" : "instance";
+    document.documentElement.dataset.smartObjectLastCallback = actionName;
     render();
   };
   query("#preset-parameters").addEventListener("change", (event) => {
