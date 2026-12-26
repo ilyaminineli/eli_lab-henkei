@@ -139,8 +139,8 @@ export function colorWithAlpha(color, alphaHex) {
   if (hex) {
     let digits = hex[1];
     if (digits.length <= 4) digits = [...digits].map((part) => part + part).join("");
-    const rgb = digits.slice(0, 6).toLowerCase();
-    if (digits.length === 6) return "#" + rgb + alphaText.toLowerCase();
+    const rgb = digits.slice(0, 6);
+    if (digits.length === 6) return "#" + rgb + alphaText;
     const baseAlpha = Number.parseInt(digits.slice(6, 8), 16) / 255;
     const multiplier = Number.parseInt(alphaText, 16) / 255;
     const combined = Math.round(baseAlpha * multiplier * 255)
