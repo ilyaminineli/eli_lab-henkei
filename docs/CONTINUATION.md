@@ -596,3 +596,14 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Merged capabilities: read-only project/asset/media/readiness diagnostics; raster/SVG/vector/preset/renderer/typography geometry measurement providers; media-family registry; rational-time, coordinate-space, generic effect-stack, renderer-registry and cancellable job-runner contracts; Smart Object Inspector lifecycle restoration; Test Hub Texts CSS-alpha correction.
 - Adoption boundary: provider-based geometry is not the production selection/snapping/resize resolver. `js/scene/transform/resolve-layer-bounds.js` remains authoritative. The generic registries and diagnostics are not connected to project-open UI, repair flows, production timeline or renderer dispatch.
 - Next exact task: unify the provider geometry result contract with the production transform resolver without creating a second authority; then add browser-level OPEN ORIGINAL / BACK TO INSTANCE coverage for vector presets and compositions.
+
+
+## Mainline SVG measurement hardening — 2026-12-26
+
+- Reviewed the newly merged SVG DOM measurement provider and found that stylesheet nodes, inline styles and escaped CSS URL tokens could bypass the original external-resource filtering.
+- Hardened `sanitizeSvgMeasurementClone`: remove stylesheet/link nodes, inline style attributes, event handlers, animation/active content, external hrefs and `xml:base`; reject URL-bearing presentation attributes except simple same-document fragment URLs. Keep embedded raster data images, but reject nested SVG data images.
+- The original SVG asset remains untouched. Removed features are reported as unsupported, so measurement is marked incomplete rather than pretending the stripped styling/resources were measured exactly.
+- Added regression coverage in `tests/geometry-providers.test.js` for CSS-escaped URL references, external and local URLs, stylesheet/style removal, external hrefs and safe raster data URLs.
+- Implementation commit: `a6c49c8999fb93bb2d3eebd91d2c4893be073235`.
+- Verification: GitHub Actions [#51968765415](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51968765415) passed **274/274 Node tests**, JavaScript syntax checks and Chromium browser smoke.
+- Next task remains geometry contract convergence: integrate provider measurements behind the production `js/scene/transform/resolve-layer-bounds.js` authority, rather than creating another transform-bounds path.

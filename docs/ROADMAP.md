@@ -244,7 +244,9 @@ The provider-based geometry package is an opt-in measurement layer. Reconcile it
 - [x] Keep the provider geometry package, diagnostics, rational-time, coordinate-space, generic effect-stack, renderer-registry and job-runner APIs opt-in until their contracts are reconciled with existing consumers.
 - [x] Restore Smart Object Inspector instance controls after source editing, with a scoped change guard and inspector-preservation path.
 - [x] Apply the existing alpha-composition helper to the Test Hub Texts renderer and add regression coverage.
-- [x] Verify the merged `main` commit `8237fc81e338a64f7ba8f03517fbff026a676fe2`: GitHub Actions [#51967606655](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51967606655) passed **273/273 Node tests**, JavaScript syntax checks and the Chromium asset-browser smoke test.
+- [x] Harden browser SVG measurement clones against external CSS/resource loads, including CSS-escaped URL tokens; add regression tests for stylesheet removal and safe local/raster references.
+- [x] Verify the merged `main` commit `8237fc81e338a64f7ba8f03517fbff026a676fe2`: GitHub Actions [#51967606655](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51967606655) passed **273/273 Node tests**, syntax checks and Chromium browser smoke.
+- [x] Verify the post-merge SVG measurement hardening at `a6c49c8999fb93bb2d3eebd91d2c4893be073235`: GitHub Actions [#51968765415](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51968765415) passed **274/274 Node tests**, syntax checks and Chromium browser smoke.
 
 ### Remaining adoption work
 
