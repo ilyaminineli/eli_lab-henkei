@@ -28,7 +28,11 @@ function linkedCompositionProject() {
     createCompositionLayer("title", {
       width: 1920, height: 1080, fps: 30,
       x: 120, y: 80,
-      parameters: { titleText: "INSTANCE TITLE", durationSeconds: 15 },
+      parameters: {
+        titleText: "INSTANCE TITLE",
+        subtitleText: "SOURCE SUBTITLE",
+        durationSeconds: 15,
+      },
     }),
   );
   project.scenes.push(scene);
@@ -129,7 +133,7 @@ test("countdown source edits preserve per-instance timebase and derive duration 
   }));
   const [first, second] = next.scenes[0].layers;
   assert.equal(resolveCompositionSmartObject(next, first).layer.durationFrames, 2304);
-  assert.equal(resolveCompositionSmartObject(next, second).layer.durationFrames, 5940);
+  assert.equal(resolveCompositionSmartObject(next, second).layer.durationFrames, 7560);
   assert.equal(resolveCompositionSmartObject(next, first).layer.timebase.fps, 24);
   assert.equal(resolveCompositionSmartObject(next, second).layer.timebase.fps, 60);
 });
