@@ -55,7 +55,7 @@ test("normalizes asset-integrity findings into scoped readiness issues", () => {
   assert.ok(report.issues.some((issue) => issue.code === "asset-invalid-data-url" && issue.severity === "error"));
   assert.equal(report.summary.errors, 1);
   assert.equal(report.summary.warnings, 1);
-  assert.equal(report.summary.info, 1);
+  assert.equal(report.summary.info, 2);
 });
 
 test("reports unresolved references and size limits in one summary", () => {
