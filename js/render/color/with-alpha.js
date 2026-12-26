@@ -76,7 +76,7 @@ export function withAlpha(color, alphaHex) {
     const rgb = simpleHex[1].length === 3
       ? [...simpleHex[1]].map((part) => part + part).join("")
       : simpleHex[1];
-    return "#" + rgb + String(alphaHex).toLowerCase();
+    return "#" + rgb + String(alphaHex);
   }
   const parsed = parseColor(color);
   if (!parsed) return "color-mix(in srgb, " + String(color).trim() + " " + (factor * 100) + "%, transparent)";
