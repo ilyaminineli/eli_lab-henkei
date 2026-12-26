@@ -1,0 +1,52 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { colorWithAlpha } from "../js/scene/render/color-with-alpha.js";
+import { testHubScenePresets } from "../js/scene/scenes/test-hub-scene-presets.js";
+import { renderTestHubSceneArchitecture } from "../js/scene/render/test-hub-scene-architecture.js";
+
+function recordingContext() {
+  const commands = [];
+  const gradient = { addColorStop: (...args) => commands.push(["addColorStop", ...args]) };
+  const ctx = new Proxy({}, {
+    get(target, key) {
+      if (key in target) return target[key];
+      return (...args) => {
+        commands.push([String(key), ...args]);
+        if (String(key).startsWith("create") && String(key).endsWith("Gradient")) return gradient;
+      };
+    },
+    set(target, key, value) {
+      target[key] = value;
+      commands.push(["set", String(key), value]);
+      return true;
+    },
+  });
+  return { ctx, commands };
+}
+
+test("composes an additional alpha multiplier without discarding authored CSS alpha", () => {
+  assert.equal(colorWithAlpha("rgba(20, 180, 140, 0.4)", "28"), "rgba(20, 180, 140, 0.063)");
+  assert.equal(colorWithAlpha("#14b48c", "28"), "rgba(20, 180, 140, 0.157)");
+  assert.equal(colorWithAlpha("#14b48c80", "80"), "rgba(20, 180, 140, 0.252)");
+  assert.equal(colorWithAlpha("hsla(160, 80%, 40%, 0.5)", "80"), "rgba(20, 184, 102, 0.251)");
+});
+
+test("supports modern slash-alpha CSS color notation and named colors", () => {
+  assert.equal(colorWithAlpha("rgb(20 180 140 / 40%)", "ff"), "rgba(20, 180, 140, 0.4)");
+  assert.equal(colorWithAlpha("red", "80"), "rgba(255, 0, 0, 0.502)");
+});
+
+test("Test Hub scene architecture renders with translucent CSS accent colors", () => {
+  const { ctx, commands } = recordingContext();
+  renderTestHubSceneArchitecture(
+    ctx,
+    { ...testHubScenePresets[0], accent: "rgba(20, 180, 140, 0.4)" },
+    { width: 800, height: 450 },
+    { timeSeconds: 1.5, loopSeconds: 24, progress: 0.25 },
+  );
+  const colorValues = commands.flat(Infinity).filter((value) =>
+    typeof value === "string" && value.startsWith("rgba("),
+  );
+  assert.ok(colorValues.length > 0);
+  assert.ok(colorValues.every((value) => /^rgba\([^)]*\)$/.test(value)), colorValues.join("; "));
+});
