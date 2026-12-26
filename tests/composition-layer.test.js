@@ -65,6 +65,7 @@ test("ELIHK v1 round-trips independent composition content, timing, effects and 
 test("composition factory and project validator reject unsupported or non-serializable state", () => {
   assert.throws(() => createCompositionLayer("missing"), /Unknown Test Hub composition type/);
   assert.throws(() => createCompositionLayer("logo", { width: 0 }), /width/);
+  assert.throws(() => createCompositionLayer("text", { parameters: { durationSeconds: 121 } }), /durationSeconds/);
   assert.throws(() => createCompositionLayer("text", { parameters: { callback() {} } }), /structuredClone|could not be cloned/i);
   const { project } = projectWithComposition("logo");
   const invalid = structuredClone(project);
