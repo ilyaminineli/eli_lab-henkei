@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createProject } from "../js/core/project/create-project.js";
 import { createScene } from "../js/scene/model/create-scene.js";
 import { createScenePlateLayer } from "../js/scene/model/create-scene-plate-layer.js";
+import { serializeNativeProject } from "../js/core/project/serialize-native-project.js";
+import { parseNativeProject } from "../js/core/project/parse-native-project.js";
 import {
   handleScenePlateChange,
   isScenePlateColor,
@@ -42,6 +44,12 @@ test("scene-plate palette, loop and seed edits persist to the selected native la
   assert.equal(result.layer.durationFrames, 900);
   assert.equal(result.layer.grainSeed, 4294967295);
   assert.equal(result.project.scenes[0].layers[1].grainSeed, 34);
+  const restored = parseNativeProject(serializeNativeProject(result.project));
+  const restoredLayer = restored.scenes[0].layers[0];
+  assert.equal(restoredLayer.paletteId, "nonbinary");
+  assert.equal(restoredLayer.parameters.loopSeconds, 37.5);
+  assert.equal(restoredLayer.durationFrames, 900);
+  assert.equal(restoredLayer.grainSeed, 4294967295);
 });
 
 test("palette role overrides accept CSS colours and can be reset to source defaults", () => {
