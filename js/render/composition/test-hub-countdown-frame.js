@@ -222,7 +222,7 @@ function drawAnalog(ctx, W, H, remaining, total, preset, palette, targetEpochMs,
   const progress = clamp((total - remaining) / Math.max(1, total));
   const clockEpoch = targetEpochMs - total * 1000 + Math.min(countdownElapsedSeconds, total) * 1000;
   const clock = zonedClockParts(clockEpoch, timeZone);
-  const phase = timeSeconds - Math.floor(timeSeconds);
+  const phase = ((clockEpoch % 1000) + 1000) % 1000 / 1000;
   const sec = clock.second + phase;
   const mins = clock.minute + sec / 60;
   const hours = (clock.hour % 12) + mins / 60;
@@ -341,7 +341,7 @@ function crt(ctx, W, H) {
   ctx.fillStyle = reflection; ctx.fillRect(0, 0, W, H);
   const vignette = ctx.createRadialGradient(W * 0.5, H * 0.48, Math.min(W, H) * 0.18, W * 0.5, H * 0.48, Math.max(W, H) * 0.76);
   vignette.addColorStop(0, "rgba(0,0,0,0)");
-  vignette.addColorStop(1, "rgba(0,0,0,.36)");
+  vignette.addColorStop(1, "rgba(0,0,0,.38)");
   ctx.fillStyle = vignette; ctx.fillRect(0, 0, W, H);
   ctx.restore();
 }
