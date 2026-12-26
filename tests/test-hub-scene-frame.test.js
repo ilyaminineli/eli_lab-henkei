@@ -363,26 +363,26 @@ test("all 36 Test Hub scene frames match the captured source baseline at four ra
 });
 
 
-test("Test Hub analogue finishes are registered as independent finish-stage effects", async () => {
-  const { createTestHubAnalogueEffectRegistry, createTestHubSceneFinishEffectStack } =
+test("Test Hub analogue effects are registered and have a serializable project preset", async () => {
+  const { createTestHubAnalogueEffectRegistry } =
     await import("../js/render/effects/canvas2d/test-hub-analogue-effects.js");
-  const effects = createTestHubSceneFinishEffectStack();
+  const { TEST_HUB_SCENE_EFFECT_STACK } =
+    await import("../js/render/presets/test-hub-scene-effects.js");
   const registry = createTestHubAnalogueEffectRegistry();
   assert.deepEqual(
-    effects.map((effect) => effect.type),
-    ["dust-scratches", "light-leak", "film-grain", "paper-veil", "vignette", "frame-edge"],
+    TEST_HUB_SCENE_EFFECT_STACK.map((effect) => [effect.type, effect.stage]),
+    [
+      ["gate-weave", "pre-composition"],
+      ["optical-haze", "underlay"],
+      ["registration-drift", "underlay"],
+      ["dust-scratches", "finish"],
+      ["light-leak", "finish"],
+      ["film-grain", "finish"],
+      ["paper-veil", "finish"],
+      ["vignette", "finish"],
+      ["frame-edge", "finish"],
+    ],
   );
-  assert.ok(effects.every((effect) => effect.stage === "finish"));
-  const { createTestHubScenePreCompositionEffectStack, createTestHubSceneUnderlayEffectStack } =
-    await import("../js/render/effects/canvas2d/test-hub-analogue-effects.js");
-  const preComposition = createTestHubScenePreCompositionEffectStack();
-  const underlay = createTestHubSceneUnderlayEffectStack();
-  assert.deepEqual(preComposition.map((effect) => effect.type), ["gate-weave"]);
-  assert.deepEqual(underlay.map((effect) => effect.type), ["optical-haze", "registration-drift"]);
-  assert.equal(preComposition[0].stage, "pre-composition");
-  assert.ok(underlay.every((effect) => effect.stage === "underlay"));
-  assert.deepEqual(
-    registry.list(),
-    ["dust-scratches", "light-leak", "film-grain", "paper-veil", "vignette", "frame-edge", "gate-weave", "optical-haze", "registration-drift"],
-  );
+  assert.deepEqual(registry.list(), TEST_HUB_SCENE_EFFECT_STACK.map((effect) => effect.type));
+  assert.ok(TEST_HUB_SCENE_EFFECT_STACK.every((effect) => effect.parameters));
 });
