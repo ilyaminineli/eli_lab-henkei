@@ -192,3 +192,5 @@
 
 .alignment-controls{display:flex;gap:2px;align-items:center;border-left:1px solid var(--line);padding-left:5px}.alignment-controls .quiet-button{min-width:25px;padding:0 5px}.alignment-controls [data-align-frame="center"]{padding:0 8px}
 .transform-handle{cursor:crosshair}.transform-handle[data-transform-handle="rotate"]{cursor:grab}
+
+.smart-guide{stroke:var(--accent);stroke-width:1;stroke-dasharray:5 4;opacity:.9;vector-effect:non-scaling-stroke;pointer-events:none}
