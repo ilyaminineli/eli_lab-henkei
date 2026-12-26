@@ -1,50 +1,50 @@
 # HENKEI — Architecture
 
-## Runtime
+## Shared project model
 
-Static HTML/CSS/JavaScript using native ES modules. No application server, build step or remote runtime dependency is required.
+The project is the only persistent source of truth. Workspaces operate on the same project and do not keep private creative-state copies.
+
+- Document settings define the composition coordinate space, frame rate and color space.
+- Assets retain original source data and stable identity.
+- Scenes contain placed objects that reference assets by ID.
+- The timeline owns frame-based tracks and later keyframe/clip data.
+- Extensions preserve namespaced data added by future modules.
+
+A placed object separates its source from its transform. Native vector geometry, imported SVG, raster images and generated materials use the same placement contract: position, dimensions, rotation, opacity, visibility and lock state. Source-specific properties remain on the source/object definition.
 
 ## Dependency direction
 
-`shared → core → domain → app`. Lower layers never import higher layers. DOM access belongs to UI adapters. Project/domain logic remains pure and independently testable.
+`shared → core → domain → app`
 
-## Module granularity
+- `shared`: IDs, cloning and DOM primitives.
+- `core`: project validation/migration, native serialization, assets, storage, history, event bus and registries.
+- `domain`: scene, object, transform, material, motion and timeline behavior.
+- `app`: workspace composition, controls, persistence orchestration and shell.
 
-- One exported function or one cohesive class per implementation module.
-- Micro-operations with independent meaning, reuse or tests live in their own files (for example ID creation, DOM querying, project validation and SVG node creation).
-- No catch-all `utils.js` or monolithic service files.
-- Barrel files are compatibility/public entry points only; implementation stays in focused leaf modules.
-- Tests mirror module ownership and test behavior at the smallest useful boundary.
-- Do not split meaningless private expressions merely to increase file count; the boundary must have a stable responsibility and contract.
+Domain modules must not depend on workspace UI. Rendering consumes project data and asset records but does not mutate them.
 
-## Ownership boundaries
+## Native project
 
-- `shared`: generic clone, ID and isolated DOM primitives.
-- `core/project`: project factory, validation, parsing and serialization.
-- `core/history`: bounded immutable history.
-- `core/storage`: IndexedDB adapter and project-store facade.
-- `core/events`, `core/registry`: event subscriptions and descriptor registration.
-- `scene/model`: scene/layer factories and immutable layer operations.
-- `scene/render`: SVG node creation and deterministic scene rendering.
-- `scene/ui`: DOM bindings and transient selection state.
-- `app`: startup, project controls and workspace routing.
+ELIHK v1 is versioned UTF-8 JSON with a dedicated file extension. Asset source data is embedded as data URLs for portability. Runtime resources (decoded images, DOM nodes, object URLs, workers and GPU handles) are reconstructed and never serialized.
 
-A module must not reach into another module's private DOM or state. Prefer direct calls within a domain; use named events only for genuinely decoupled cross-domain notifications.
+Legacy .henkei.json files remain importable. Migration is explicit and separate from validation.
 
-## Project and runtime state
+## Transform and snapping
 
-Serializable state includes identity, settings, source asset records, scenes, timeline data and extension namespaces. Runtime-only state includes DOM nodes, decoded media, object URLs, workers, animation clocks, caches, canvas contexts and GPU resources. Runtime resources are reconstructed after project load.
+Transform math is independent of pointer events and SVG. Dragging converts screen coordinates through the SVG transform matrix into document coordinates. Snapping evaluates canvas edges/center, peer object bounds/centers and an optional grid. The same transform operations must later serve numeric controls, handles, keyboard nudging and animation.
 
-## Scene and rendering contract
+## Rendering
 
-A scene owns dimensions and an ordered layer array. Layer data contains stable IDs, type, transform and source-specific properties. The SVG renderer evaluates the ordered model into SVG nodes; it does not mutate the project. The same scene model will later feed the canonical frame renderer used by preview and export.
+SCENE preview, MOTION evaluation, EDIT playback and OUTPUT rendering must consume the same canonical scene/object model. SVG is the current renderer, not the definition of the project format. Source objects should remain renderer-agnostic.
 
-Canonical future interface: `renderFrame(project, timestamp, renderContext)`. A frame is evaluated from project data and timestamp without depending on previously rendered frames. Playback optimization must not change export interpretation.
+## Theme and UI state
 
-## Persistence
-
-IndexedDB is the primary browser-local project store. Portable project JSON is the interchange format. Binary asset bundling is deferred. Runtime handles are never serialized.
+Theme tokens are application presentation settings, not project settings. The project does not change when the user switches dark/light mode. Selection, zoom, panel arrangement and transport state are transient workspace state unless explicitly promoted to project data.
 
 ## Performance and integrity
 
-Effects remain non-destructive. Source assets remain recoverable. Migrations are explicit and versioned. Expensive raster, decode and export work must not block UI interaction. Later workers use bounded queues and latest-request-wins revision checks.
+- Preserve original sources; effects are non-destructive.
+- Avoid repeated decoding of embedded assets; cache decoded runtime resources outside the project model.
+- Validate import types and sanitize SVG before rendering.
+- Bound source sizes and detect missing/corrupt assets before expanding the asset library.
+- Keep preview and export evaluation deterministic for a given project and frame.
