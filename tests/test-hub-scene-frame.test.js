@@ -361,3 +361,17 @@ test("all 36 Test Hub scene frames match the captured source baseline at four ra
     }
   }
 });
+
+
+test("Test Hub analogue finishes are registered as independent finish-stage effects", async () => {
+  const { createTestHubAnalogueEffectRegistry, createTestHubSceneFinishEffectStack } =
+    await import("../js/render/effects/canvas2d/test-hub-analogue-effects.js");
+  const effects = createTestHubSceneFinishEffectStack();
+  const registry = createTestHubAnalogueEffectRegistry();
+  assert.deepEqual(
+    effects.map((effect) => effect.type),
+    ["dust-scratches", "light-leak", "film-grain", "paper-veil", "vignette", "frame-edge"],
+  );
+  assert.ok(effects.every((effect) => effect.stage === "finish"));
+  assert.deepEqual(registry.list(), effects.map((effect) => effect.type));
+});
