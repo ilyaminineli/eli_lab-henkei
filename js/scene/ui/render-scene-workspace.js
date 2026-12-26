@@ -15,6 +15,7 @@ export function renderSceneWorkspace({
   compositionRenderer,
   editingSmartObjectId = null,
   onSmartObjectAction = () => {},
+  preserveInspector = false,
 }) {
   document.documentElement.dataset.sceneWorkspaceSourceId = editingSmartObjectId ?? "none";
 
@@ -32,14 +33,16 @@ export function renderSceneWorkspace({
     ).length,
     0,
   );
-  renderLayerInspector(
-    inspector,
-    selectedLayer,
-    project,
-    editingSmartObjectId,
-    instanceCount,
-    onSmartObjectAction,
-  );
+  if (!preserveInspector) {
+    renderLayerInspector(
+      inspector,
+      selectedLayer,
+      project,
+      editingSmartObjectId,
+      instanceCount,
+      onSmartObjectAction,
+    );
+  }
 
   // The preview uses the same canonical project frame path as OUTPUT. Its
   // lifecycle is deliberately downstream from inspector updates.
