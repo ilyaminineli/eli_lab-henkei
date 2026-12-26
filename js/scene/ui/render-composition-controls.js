@@ -1,5 +1,6 @@
 import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
 import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
+import { resolveCompositionSmartObject } from "../model/create-composition-smart-object.js";
 
 const LOGO_MODES = [
   "lock",
@@ -50,6 +51,7 @@ function label(text) {
   node.textContent = text;
   return node;
 }
+let sourceFieldMode = false;
 function field(container, title, key, value, options = {}) {
   container.append(label(title));
   let node;
@@ -77,7 +79,7 @@ function field(container, title, key, value, options = {}) {
     if (options.maxLength != null) node.maxLength = options.maxLength;
   }
   node.className = "text-field";
-  node.dataset.compositionKey = key;
+  node.dataset[sourceFieldMode ? "smartObjectKey" : "compositionKey"] = key;
   if (options.type === "checkbox") node.checked = Boolean(value);
   else node.value = value ?? "";
   container.append(node);
@@ -90,13 +92,7 @@ function section(container, title) {
   container.append(heading);
 }
 
-export function renderCompositionControls(container, layer) {
-  container.replaceChildren();
-  if (layer?.type !== "composition") {
-    container.hidden = true;
-    return;
-  }
-  container.hidden = false;
+function renderCompositionFields(container, layer) {
   const p = layer.parameters ?? {};
   section(
     container,
@@ -430,4 +426,63 @@ export function renderCompositionControls(container, layer) {
       );
     }
   }
+}
+
+
+function sourceButton(text, action, onAction) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "quiet-button";
+  button.dataset.smartObjectAction = action;
+  button.textContent = text;
+  button.addEventListener("click", () => onAction({ actionName: action, element: button }));
+  return button;
+}
+
+export function renderCompositionControls(container, layer, {
+  project = null,
+  editingSmartObjectId = null,
+  onSmartObjectAction = () => {},
+} = {}) {
+  container.replaceChildren();
+  if (layer?.type !== "composition") {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  const linked = resolveCompositionSmartObject(project, layer);
+  const smartObject = linked?.smartObject ?? null;
+  const sourceEditing = Boolean(smartObject && editingSmartObjectId === smartObject.id);
+  if (smartObject) {
+    section(container, sourceEditing ? "SMART OBJECT / ORIGINAL COMPOSITION" : "LINKED COMPOSITION INSTANCE");
+    container.append(sourceButton(
+      sourceEditing ? "BACK TO INSTANCE" : "OPEN ORIGINAL",
+      sourceEditing ? "back" : "open",
+      onSmartObjectAction,
+    ));
+    const note = document.createElement("p");
+    note.className = "smart-object-link-note";
+    note.textContent = sourceEditing
+      ? "SOURCE EDIT · CHANGES APPLY TO " + (project.smartObjects.filter(item => item.id === smartObject.id).length ? project.scenes.reduce((count, scene) => count + scene.layers.filter(item => item.smartObjectId === smartObject.id).length, 0) : 0) + " LINKED INSTANCE(S)"
+      : "LINKED SOURCE · " + smartObject.name + " · INSTANCE OVERRIDES STAY LOCAL";
+    container.append(note);
+  }
+  sourceFieldMode = sourceEditing;
+  const sourceLayer = sourceEditing
+    ? { ...layer, parameters: smartObject.defaults.parameters }
+    : linked?.layer ?? layer;
+  if (sourceEditing) {
+    field(container, "SOURCE NAME", "name", smartObject.name);
+  }
+  renderCompositionFields(container, sourceLayer);
+  if (sourceEditing) {
+    field(
+      container,
+      "SOURCE EFFECTS / JSON",
+      "definition.effects",
+      JSON.stringify(smartObject.defaults.effects, null, 2),
+      { type: "textarea", rows: 8 },
+    );
+  }
+  sourceFieldMode = false;
 }
