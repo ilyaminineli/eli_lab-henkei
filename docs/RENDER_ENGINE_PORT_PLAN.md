@@ -108,7 +108,7 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [ ] Verify preview and export evaluate identical effect parameters at the same project frame.
 
 ### RF3 — Composition and motion capabilities
-- [ ] Port Titles composition recipes and motion behaviours as data-driven presets.
+- [x] Port Titles composition recipes, five presets, seven semantic palettes and SVG/title motion behaviours as data-driven modules.
 - [x] Port the ten-mode Logo motion renderer and retain its editable SVG source assets.
 - [ ] Integrate the Logo renderer as a native project layer with editable mode, palette, speed and power parameters.
 - [ ] Port Texts track/layout/reveal composition independently from scene backgrounds.
@@ -260,3 +260,21 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - The renderer is currently a reusable composition module; native project-layer dispatch and editing controls are still outstanding.
 
 **RF3.2 next:** port the Test Hub Titles composition renderer and its five title presets as a deterministic Canvas 2D renderer. Keep title copy, Reiwa date formatting, SVG source asset, typography/layout, palette, title motion and SVG motion independently editable. Use HENKEI's asset registry for source SVGs; do not bring over the source UI's custom-file controllers or recording code.
+
+
+## RF3.2 completion — 2026-12-26 (Titles renderer)
+
+- Added `js/render/composition/test-hub-title-frame.js`, a deterministic Canvas 2D renderer with explicit frame dimensions, time/duration, title/subtitle/year/date text, preset/palette, title motion, SVG motion, SVG artwork source, typography families, optional film pattern and shared staged effects.
+- Ported all five source presets: Broadcast / Center, JIHANKI CRT / Terminal, Archive Plate, Identity Signal and New Year / JIHANKI.
+- Retained the seven semantic palettes: signal, paper, oxide, mono, cobalt, amber and nonbinary.
+- Ported the four title motion behaviours (signal reveal, raster, trace and orbit) and all nine SVG motion behaviours (lock, trace, phase, drift, orbit, comet, raster, fragment and cascade).
+- Ported background/grid/register composition, terminal/archive layout frames, Reiwa date label, title/subtitle/year hierarchy, CRT finish, film-gate registration, perforations, travelling exposure line, light leak and deterministic screen speckles.
+- Kept SVG decoding and sanitization outside the renderer. HENKEI's asset pipeline remains responsible for safe source ingestion; the renderer receives an already-decoded CanvasImageSource. This also permits the original Test Hub logo or a user asset to be passed without embedding a loader/controller in the render core.
+- Kept source JSON in `assets/sources/test-hub/title-presets.json`; the runtime immutable registry is `js/render/presets/test-hub-title-presets.js`.
+- Reiwa date formatting explicitly validates Gregorian dates and the Reiwa era start (2019-05-01); the first year uses 元年.
+- Japanese strings are accepted as authored text and font families are injectable. Ruby/furigana, vertical layout and Japanese line breaking remain the responsibility of MV Titler integration; this Canvas renderer does not claim to replace that typography system.
+- Added tests for all five presets across 16:9, 4:3, 1:1 and 9:16; all title/SVG motion combinations; Reiwa date edge cases; deterministic frame traces; effect-stage integration and input validation.
+- HENKEI [CI #368](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51939317414) passed **117/117 tests** and JavaScript syntax checks.
+- Scope: this is a reusable renderer module, not yet a native HENKEI project layer, timeline object or UI editor. Native composition-layer integration remains part of RF3.
+
+**RF3.3 next:** port the Test Hub Texts renderer: multi-track typography, five layouts, line wrapping/tracking, reveal behaviours, per-track ink treatments and deterministic frame timing. Keep text content, track geometry, typography, palette, reveal and effects as separate data. Preserve Japanese content without imposing an English-only wrapping assumption; coordinate Japanese line-break/ruby requirements with MV Titler.
