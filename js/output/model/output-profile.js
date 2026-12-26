@@ -169,8 +169,12 @@ export function updateOutputProfile(profile, patch, project) {
   if (patch.audio != null && next.format === "webm-video") {
     next.encoder = {
       ...next.encoder,
-      audioCodec: patch.audio ? "opus" : null,
-      audioBitrateBps: patch.audio ? (next.encoder.audioBitrateBps ?? 192000) : null,
+      audioCodec: patch.audio
+        ? (patch.encoder?.audioCodec ?? next.encoder.audioCodec ?? "opus")
+        : null,
+      audioBitrateBps: patch.audio
+        ? (patch.encoder?.audioBitrateBps ?? next.encoder.audioBitrateBps ?? 192000)
+        : null,
     };
   }
   const updated = derive(next);
