@@ -191,6 +191,16 @@ def main() -> None:
                 + page.locator("#preset-parameters").inner_text()
                 + " | mode="
                 + str(page.locator("html").get_attribute("data-smart-object-editor-mode"))
+                + " | render="
+                + str(page.locator("html").get_attribute("data-scene-render-source-id"))
+                + " | workspace="
+                + str(page.locator("html").get_attribute("data-scene-workspace-source-id"))
+                + " | inspector="
+                + str(page.locator("html").get_attribute("data-scene-inspector-layer-type"))
+                + " | controls="
+                + str(page.locator("html").get_attribute("data-scene-plate-controls-mode"))
+                + " | layer="
+                + str(page.locator("html").get_attribute("data-scene-plate-controls-layer"))
             )
             instance_color.fill("#aabbcc")
             assert instance_color.input_value() == "#aabbcc"

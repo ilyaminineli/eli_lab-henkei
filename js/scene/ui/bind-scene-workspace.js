@@ -65,6 +65,7 @@ export function bindSceneWorkspace({
   const layerFor = (project, id) =>
     sceneFor(project)?.layers.find((item) => item.id === id);
   const render = () => {
+    document.documentElement.dataset.sceneRenderSourceId = editingSmartObjectId ?? "none";
     const project = getProject();
     renderSceneWorkspace({
       project,
