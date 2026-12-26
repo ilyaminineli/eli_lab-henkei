@@ -27,7 +27,10 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
 - [ ] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
   - [x] Extract all 36 original scene-kind geometry branches and drawing primitives into a DOM-free module with explicit dimensions/time inputs.
   - [x] Extract deterministic background, temporal composition, transitions, palette roles and analogue transport; assemble the full frame renderer.
-  - [ ] Add native scene-plate model, insertion, ELIHK round-trip and preview/export parity.
+  - [x] Add a versioned native scene-plate layer contract, project validation and ELIHK v1 round-trip.
+  - [ ] Add a Canvas-backed SVG preview adapter with explicit frame-time input and deterministic grain injection.
+  - [ ] Add SCENES insertion, selection and independent multi-instance editing.
+  - [ ] Verify canonical preview/export frame parity at 16:9, 4:3, 1:1 and 9:16.
 - [x] Adapt composition presets to active document dimensions and aspect ratio at insertion (shared parameter scaling).
 - [ ] Audit every composition recipe for aspect-ratio-aware layout rules; preserve composition intent across 16:9, 4:3, 1:1, 3:4, 9:16 and custom frames.
 - [x] Display the document frame boundary, corner marks and 5% safe-area guide in the canvas.
