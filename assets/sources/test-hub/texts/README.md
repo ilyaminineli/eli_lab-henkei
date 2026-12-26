@@ -7,7 +7,7 @@ approximately lines 9652–10000 in the inspected revision).
 The source defines three authored text tracks (kicker, primary, secondary),
 five layouts (center, terminal, caption, lower, archive), five ink palettes
 (paper, signal, oxide, amber, mono), and six primary-track reveal treatments
-(register, raster, type, mechanical, slide, fade).
+(register, raster, type, mechanical, slide, dissolve).
 
 HENKEI retains the composition and timing semantics as data-driven Canvas 2D
 rendering. DOM controls, scene-picker mirroring, live RAF clock, readout,
