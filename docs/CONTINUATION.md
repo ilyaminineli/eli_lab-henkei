@@ -469,9 +469,10 @@ Never write “continue with the rest” as the only next step. Name the next co
 ## Session handoff — 2026-12-26 (H1 — categorized object browser)
 
 - Starting main SHA: 4d549352999375230c45d8c5c14b433064d16f83
+- Final implementation SHA: 449c148b761b1852a29409599b3e5338cd870c69
 - Milestone / atomic task: H1 — replace the select-only object library surface with a categorized browser while preserving existing project actions.
 - Files changed: index.html, js/scene/ui/render-asset-options.js, js/scene/ui/bind-scene-workspace.js, css/controls.css, css/responsive.css, new tests/asset-browser-catalog.test.js, docs/ROADMAP.md, and this handoff.
 - Implementation: collapsible SCENE library with category navigation, live search, keyboard-operable item buttons and responsive layout. The hidden native select remains the option registry; existing add/apply handlers remain the only project mutation path. Imported assets continue to originate from project.assets.
-- Tests/build/browser checks: pending CI for this commit. No browser visual QA was run.
+- Tests/build/browser checks: GitHub Actions [#548](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51947485886) passed **169/169 tests** and all JavaScript syntax checks. A follow-up fix ensures item selection is distinguished from category navigation and category visibility remains stable during search. No browser visual QA was run.
 - Known limitations: entries are typographic buttons rather than thumbnail cards; preview thumbnails and richer metadata remain a future refinement. Browser search/category tests are DOM-free; browser interaction has not been exercised in an actual browser.
 - Next exact task: browser smoke-test the categorized library (open/close, category filtering, search, imported assets, scene plate insertion, material apply, keyboard focus and narrow layout), then address any integration defects before advancing H1 to canvas zoom/pan/fit.
