@@ -366,6 +366,14 @@ export function validateProject(project) {
           throw new Error("Scene plate instanceOverrides must be a JSON-compatible object.");
       }
       if (layer?.type === "composition") validateCompositionLayer(layer);
+      if (layer?.type === "vector" && layer.smartObjectId != null) {
+        const source = (project.smartObjects ?? []).find((item) => item.id === layer.smartObjectId);
+        if (!source || source.kind !== "vector-preset" || source.sourcePresetId !== layer.presetId)
+          throw new Error("Vector layer references an incompatible smart object: " + layer.smartObjectId);
+        if (layer.instanceOverrides != null &&
+            (!isRecord(layer.instanceOverrides) || !isJsonCompatible(layer.instanceOverrides)))
+          throw new Error("Vector preset instanceOverrides must be a JSON-compatible object.");
+      }
     }
   }
   const s = project.settings;
