@@ -1,7 +1,7 @@
 # HENKEI — Future Foundation Track
 
 **Branch:** `future/foundation-readiness`  
-**Synced with:** `main` at `67d639af20f4095bd393308857751757ae98d121` (merged as second parent; production branch remains untouched by this track)  
+**Synced with:** `main` at `7a0c88744dba4a9638fad477099cf0c286484d8d` (merged as second parent; production branch remains untouched by this track)  
 **Status:** isolated foundation work; not merged into production.
 
 This track contains additive modules and contracts that can be reviewed independently while the active HENKEI roadmap proceeds on `main`. It must not modify the live workspace shell, production render path, project schema, or active H1/RF tasks without a separate integration decision.
