@@ -59,8 +59,9 @@ function validateCompositionLayer(layer) {
   if (layer.rotation != null && !Number.isFinite(layer.rotation)) {
     throw new Error("Composition rotation must be finite.");
   }
+  const maximumDuration = layer.compositionType === "text" ? 120 : 3600;
   if (layer.parameters.durationSeconds != null &&
-      (!Number.isFinite(layer.parameters.durationSeconds) || layer.parameters.durationSeconds <= 0)) {
+      (!Number.isFinite(layer.parameters.durationSeconds) || layer.parameters.durationSeconds <= 0 || layer.parameters.durationSeconds > maximumDuration)) {
     throw new Error("Composition durationSeconds must be positive and finite.");
   }
   if (layer.parameters.artworkAssetId != null &&
