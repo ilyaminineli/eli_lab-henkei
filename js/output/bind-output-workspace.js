@@ -68,8 +68,8 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
     field["frame-count"].textContent = String(profile.frameCount);
     field.duration.textContent = profile.durationSeconds.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
     profileNote.textContent = profile.encoder.status === "available"
-      ? "SVG still serialization is available. PNG sequence and WebM encoders are profile metadata only and are not executable yet."
-      : "PLANNED ENCODER — this profile preserves delivery metadata; its exporter is not implemented yet.";
+      ? "SVG still export is available separately. The profile records its target metadata; the current export button still uses project settings and the frame input."
+      : "PLANNED ENCODER — this profile preserves delivery metadata; PNG sequence and WebM exporters are not implemented yet.";
     query("#output-profile-encoder-status").textContent = profile.encoder.status.toUpperCase();
   }
 
@@ -155,7 +155,7 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
       field.duration.textContent = updated.durationSeconds.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
       query("#output-profile-encoder-status").textContent = updated.encoder.status.toUpperCase();
       profileNote.textContent = updated.encoder.status === "available"
-        ? "SVG still serialization is available."
+        ? "SVG still export is available; profile overrides are not yet applied by the export button."
         : "PLANNED ENCODER — profile metadata only; exporter not implemented.";
       status.dataset.state = "idle";
     } catch (error) {
