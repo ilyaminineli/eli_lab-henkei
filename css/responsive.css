@@ -84,3 +84,22 @@
     max-width: none;
   }
 }
+
+
+.material-workspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+@media (max-width: 640px) {
+  .material-workspace {
+    padding: 12px;
+  }
+  .material-effect-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .material-workspace-heading {
+    flex-direction: column;
+    gap: 7px;
+  }
+}
