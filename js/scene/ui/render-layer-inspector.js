@@ -1,6 +1,7 @@
 import { query } from "../../shared/dom/query.js";
 import { renderPresetControls } from "./render-preset-controls.js";
 import { renderScenePlateControls } from "./render-scene-plate-controls.js";
+import { renderCompositionControls } from "./render-composition-controls.js";
 export function renderLayerInspector(inspector, layer) {
   inspector.hidden = !layer;
   if (!layer) return;
@@ -13,6 +14,8 @@ export function renderLayerInspector(inspector, layer) {
   query("#layer-fill").value = layer.fill ?? "#d9ddd2";
   if (layer.type === "scene-plate") {
     renderScenePlateControls(query("#preset-parameters"), layer);
+  } else if (layer.type === "composition") {
+    renderCompositionControls(query("#preset-parameters"), layer);
   } else {
     renderPresetControls(query("#preset-parameters"), layer);
   }
