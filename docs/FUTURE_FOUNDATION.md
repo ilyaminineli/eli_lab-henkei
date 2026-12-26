@@ -82,6 +82,20 @@ Added `inspectProjectReadiness(project, options)` in `js/core/project/inspect-pr
 
 Tests: `tests/project-readiness.test.js` covers deterministic snapshots, immutability, combined issue scopes/severities, unresolved references, byte limits, schema failures and duplicate identities.
 
+### Project media and geometry inspection
+
+Added inspectProjectMediaAssets(project, options) in js/core/assets/inspect-project-media-assets.js.
+
+- Joins createMediaRegistry identity results with the existing createDefaultGeometryProviderRegistry for every project asset.
+- Identifies media by MIME type and filename extension, retaining mime+extension, mime, extension, mismatch and unknown outcomes instead of guessing when identity conflicts.
+- Reports source bounds separately from visible-content and effect bounds, plus viewport dimensions and aspect ratio where supplied by a provider.
+- Reports source and visual confidence independently. Geometry status distinguishes measured, partial, approximate, incomplete, failed and not-applicable.
+- Handles raster and SVG through injected decoders/measurement adapters. Decoder errors are captured per asset and do not stop inspection of the remaining project assets.
+- Audio/video and other assets without geometry providers are reported as not-applicable; no synthetic geometry is invented.
+- The report is deterministic and read-only. It excludes asset bytes, runtime handles and timestamps, and does not persist measurements or rewrite project asset records.
+
+Tests: tests/project-media-inspection.test.js covers raster alpha bounds, SVG viewport/content separation, non-geometric audio/video, unknown and mismatched media identity, per-asset adapter failure isolation, custom provider injection and input validation.
+
 ### Next atomic task
 
-Add a small read-only asset inspection facade that joins the media registry and geometry provider registry for each embedded asset, returning media-family identity plus source/visual bounds and measurement confidence without persisting metadata or changing import/placement behaviour. Exercise raster and SVG adapters with injected decoders/DOM providers and retain explicit incomplete/approximate states.
+Investigate the existing Chromium smoke-test failure at tests/browser/asset_browser_smoke.py:189: after the smart-object source editor's Back to Instance action, the expected instance colour control is not restored. Inspect the smart-object source editor render/bind path and fix the inspector restoration without weakening the browser assertion. Keep the asset-inspection facade isolated from production UI and persisted project data until a separate integration decision.
