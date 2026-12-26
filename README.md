@@ -1,0 +1,40 @@
+# HENKEI / 変形
+
+**A connected system of motion technologies.**
+
+HENKEI is a local-first creative workstation for producing **Eikyotan** — mixed-media video art combining designed graphics, typography, moving image, external source material and analogue rendering approaches.
+
+Built with HTML, CSS and native JavaScript modules. It runs locally in a browser; no hosted service, account or remote rendering backend is required.
+
+## Workspaces
+
+- **SCENE** — composition and layer construction.
+- **SCENES** — reusable background scene plates ported from Test Hub.
+- **MOTION** — keyframes and procedural movement.
+- **MATERIAL** — source media and analogue processing.
+- **EDIT** — multitrack video/audio assembly.
+- **OUTPUT** — rendering and delivery.
+
+All workspaces share one versioned project model.
+
+## Continuing development
+
+For cross-chat continuation, read [`docs/CONTINUATION.md`](docs/CONTINUATION.md) first. It defines the mandatory inspection sequence, architecture invariants, milestone order, acceptance gates and session handoff format.
+
+## Development
+
+See the [UI Reference Library](docs/UI_REFERENCES.md) for external interface-pattern examples. These are adaptation references, not a replacement for HENKEI's visual language. See the [Development Roadmap](docs/ROADMAP.md), [Architecture](docs/ARCHITECTURE.md), [Workspace Contracts](docs/WORKSPACES.md), [Theme Foundation](docs/THEME.md), [Native Project Format](docs/PROJECT_FORMAT.md), [Foundation Status](docs/FOUNDATION_STATUS.md), [Repository Register](docs/REPOSITORY_REGISTER.md), [Visual Language](docs/VISUAL_LANGUAGE.md) and [Editor UI Contract](docs/EDITOR_UI.md) and [Test Hub Port Plan](docs/TEST_HUB_PORT_PLAN.md).
+
+Projects are saved explicitly with **SAVE**; editing marks the current project as unsaved. The SCENE insertion library combines reusable vector objects with imported raster and SVG assets. Native projects use the versioned, inspectable `.elihk` JSON format; legacy `.json` projects remain importable. Document dimensions, aspect ratios, dark/light themes, configurable rotation snapping, frame alignment and direct object transforms are part of the shared foundation. SCENES currently exposes the 36-entry Test Hub preset registry; its native renderer and insertion adapter are the next port. MOTION, MATERIAL, EDIT and OUTPUT retain draft layouts while their engines are under development. H0 remains open for positional snap controls, asset integrity, theme cleanup and browser-level smoke tests. See [module boundaries](docs/MODULE_BOUNDARIES.md) for the single-responsibility file policy.
+
+## Run locally
+
+Open `index.html` in a modern browser. If local file module loading is restricted, serve the directory with `python -m http.server 8000` and open `http://localhost:8000`. This is a static file server, not an application backend.
+
+## Tests
+
+Requires Node.js 20 or newer: `npm test`.
+
+## Principles
+
+Preservation · Continuity · Modularity · Reversibility

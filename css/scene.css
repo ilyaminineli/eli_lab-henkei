@@ -1,0 +1,89 @@
+.inspector {
+  overflow: auto;
+}
+.properties-heading {
+  margin-top: 8px;
+}
+.property-fields {
+  padding-bottom: 12px;
+}
+.stage-column {
+  overflow: hidden;
+}
+
+.inspector {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+.stage-wrap {
+  contain: size layout paint;
+}
+.stage-column {
+  min-height: 0;
+}
+
+.document-frame-range {
+  opacity: 1;
+}
+.document-frame-outline {
+  stroke: var(--accent);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.9;
+}
+.document-safe-area {
+  stroke: var(--muted);
+  stroke-width: 1;
+  stroke-dasharray: 7 7;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.58;
+}
+.document-frame-corner {
+  stroke: var(--accent);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 1;
+}
+
+.frame-range {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.frame-range-heading,
+.frame-range-ends {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.frame-range-heading strong {
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.frame-range-ruler {
+  height: 14px;
+  margin: 8px 0 5px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  border-bottom: 1px solid var(--line);
+}
+.frame-range-ruler span {
+  height: 6px;
+  width: 1px;
+  background: var(--muted);
+}
+.frame-range-ruler span:first-child,
+.frame-range-ruler span:last-child {
+  height: 12px;
+  background: var(--text);
+}
+.frame-range-ends {
+  font-variant-numeric: tabular-nums;
+}
