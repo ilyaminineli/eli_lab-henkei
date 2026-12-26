@@ -97,6 +97,7 @@ test("effect descriptors are versioned, JSON-compatible, cloned and immutable", 
     enabled: true,
     order: 20,
     seed: 123,
+    stage: "finish",
     parameters,
   });
   assert.deepEqual(effect, {
@@ -275,5 +276,66 @@ test("effect executor rejects missing renderers, versions, backends and async ef
   assert.throws(
     () => renderEffectStack({ surface, context: { backend: "canvas2d", seed: 1 }, registry: asyncRegistry, effects: [baseEffect] }),
     /synchronous/,
+  );
+});
+
+
+test("effect stages are explicit, validated and ordered before local effect order", () => {
+  const staged = normalizeRenderEffectStack([
+    { id: "late-finish", type: "film-grain", stage: "finish", order: 1 },
+    { id: "underlay", type: "haze", stage: "underlay", order: 90 },
+    { id: "early-finish", type: "vignette", stage: "finish", order: 0 },
+    { id: "transition", type: "dissolve", stage: "transition", order: 0 },
+  ]);
+  assert.deepEqual(
+    staged.map((effect) => effect.id),
+    ["underlay", "early-finish", "late-finish", "transition"],
+  );
+  assert.equal(createRenderEffectDescriptor({ id: "default", type: "grain" }).stage, "finish");
+  assert.throws(
+    () => createRenderEffectDescriptor({ id: "bad-stage", type: "grain", stage: "middle" }),
+    /Render effect stage/,
+  );
+});
+
+test("effect executor filters by stage and passes runtime resources without serializing them", async () => {
+  const { createRenderEffectRegistry } = await import("../js/render/effects/create-render-effect-registry.js");
+  const { renderEffectStack } = await import("../js/render/effects/render-effect-stack.js");
+  const calls = [];
+  const texture = { marker: "runtime-texture" };
+  const registry = createRenderEffectRegistry([
+    {
+      type: "test-stage-effect",
+      backends: ["canvas2d"],
+      render(input) {
+        calls.push(input);
+      },
+    },
+  ]);
+  const effects = [
+    { id: "before", type: "test-stage-effect", stage: "pre-composition" },
+    { id: "finish", type: "test-stage-effect", stage: "finish" },
+  ];
+  const surface = {};
+  const context = { backend: "canvas2d", seed: 2 };
+  assert.deepEqual(
+    renderEffectStack({ surface, context, registry, effects, stage: "finish", resources: { texture } }),
+    ["finish"],
+  );
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].resources.texture, texture);
+  assert.throws(
+    () => renderEffectStack({ surface, context, registry, effects, stage: "missing" }),
+    /Unknown render effect stage/,
+  );
+});
+
+test("render effect executor rejects non-object runtime resources", async () => {
+  const { createRenderEffectRegistry } = await import("../js/render/effects/create-render-effect-registry.js");
+  const { renderEffectStack } = await import("../js/render/effects/render-effect-stack.js");
+  const registry = createRenderEffectRegistry([{ type: "test", backends: ["canvas2d"], render() {} }]);
+  assert.throws(
+    () => renderEffectStack({ surface: {}, context: { backend: "canvas2d" }, registry, effects: [{ id: "a", type: "test" }], resources: [] }),
+    /resources must be an object/,
   );
 });
