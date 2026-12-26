@@ -95,11 +95,12 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [x] Capture a stable baseline proving the current 36 scene frame command traces remain unchanged at four ratios.
 
 ### RF2 — Analogue effect pipeline (highest priority)
-- [x] Define explicit stages — underlay, pre-composition, post-composition, finish and transition — with deterministic stage ordering and local effect order.
+- [x] Define explicit stages — pre-composition, underlay, post-composition, finish and transition — with deterministic stage ordering and local effect order.
 - [x] Extract the Test Hub scene finish into six registered Canvas 2D effects: dust/scratches, light leak, grain, paper veil, vignette and frame edge.
+- [x] Extract gate weave, optical haze and registration drift into pre-composition and underlay stages.
 - [x] Keep runtime-only render resources (such as the cached grain texture) injected separately from serializable effect descriptors.
-- [x] Preserve the original finish ordering and all 144 scene/ratio command traces.
-- [ ] Extract gate weave, optical haze, registration drift and exposure/scanline treatments into their appropriate stages.
+- [x] Preserve the original composition order and all 144 scene/ratio command traces.
+- [ ] Extract remaining source treatments such as exposure line and relevant CRT/scanline treatments after auditing their renderer-specific semantics.
 - [ ] Model and persist editable effect stacks on native project layers or shared adjustment layers; expose them through MATERIAL.
 - [ ] Validate effect isolation, parameter overrides, disabled states and serialization round-trips.
 - [ ] Verify preview and export evaluate identical effect parameters at the same project frame.
@@ -194,3 +195,14 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - Effect stacks are not yet persisted on project layers or exposed in MATERIAL.
 
 **RF2.2 next:** extract gate weave and the reusable background treatments (optical haze and registration drift) into the `pre-composition` and `underlay` stages. Keep scene-specific snow/fog and scene architecture in the scene compositor; preserve all 144 frame traces.
+
+
+## RF2.2 completion — 2026-12-26
+
+- Extracted `gate-weave` as a `pre-composition` transform effect. The existing outer scene save/restore boundary owns the transform lifetime; the effect itself does not leave hidden canvas state.
+- Extracted `optical-haze` and `registration-drift` as ordered `underlay` effects. Scene-specific snow and fog remain in the scene compositor.
+- Stage order is now explicitly `pre-composition` → `underlay` → `post-composition` → `finish` → `transition`, matching the actual frame pipeline.
+- HENKEI [CI #306](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51937365486) passed unit tests and JavaScript syntax checks. The 144 scene/ratio command-trace baseline remains unchanged.
+- No browser visual QA or pixel comparison against the original Test Hub renderer was performed.
+
+**RF2.3 next:** design the native effect-stack data contract and persistence path. Inspect project/layer validation, ELIHK migration/round-trip and the MATERIAL workspace before deciding whether effects belong on individual layers, shared adjustment layers, or both. Do not add a second project state or renderer path.
