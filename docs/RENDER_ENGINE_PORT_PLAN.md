@@ -103,7 +103,8 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [ ] Extract remaining source treatments such as exposure line and relevant CRT/scanline treatments after auditing their renderer-specific semantics.
 - [x] Persist versioned effect descriptors on native Test Hub scene-plate layers and include them in render-cache identity.
 - [x] Validate effect-stack shape, unique IDs, stages and JSON-compatible parameters; round-trip them through ELIHK v1.
-- [ ] Expose effect-stack editing through MATERIAL and support effects on additional layer/source backends.
+- [x] Expose scene-plate effect-stack editing through MATERIAL with enable/disable and validated parameters for all nine registered effects.
+- [ ] Support effect processing on additional layer/source backends.
 - [ ] Verify preview and export evaluate identical effect parameters at the same project frame.
 
 ### RF3 — Composition and motion capabilities
@@ -220,3 +221,16 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - Effects are currently persisted and evaluated on Test Hub scene plates. MATERIAL editing UI and additional layer/backend integrations remain outstanding. Shared adjustment layers are not introduced until there is a real compositing path for them.
 
 **RF2.4 next:** implement the first MATERIAL effect-stack editor for a selected scene-plate layer. It must edit the canonical layer data, expose enable/disable and validated parameters for the nine registered effects, invalidate preview caches through the existing descriptor-based cache key, and round-trip through ELIHK. Do not add shared adjustment layers yet.
+
+
+## RF2.4 completion — 2026-12-26
+
+- Replaced the MATERIAL placeholder with a functional analogue effect-stack editor for the selected Test Hub scene-plate layer.
+- Added `js/material/effects/update-scene-plate-effect.js` as the pure update boundary. It creates new layer state, validates changes through the registered effect definition and re-normalizes the descriptor stack; invalid edits do not mutate project data.
+- Added `js/material/ui/bind-material-workspace.js`. The editor exposes enable/disable and all registered parameters for gate weave, optical haze, registration drift, dust/scratches, light leak, film grain, paper veil, vignette and frame edge.
+- Connected MATERIAL to the existing project session and SCENE selection. There is no second state store. Project updates refresh the SCENE preview; the descriptor-based frame cache key invalidates stale frames.
+- Added responsive two-column/one-column effect panels and model tests for toggle, parameter validation and immutable updates.
+- HENKEI [CI #333](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51938101870) passed unit tests and JavaScript syntax checks. No browser interaction/visual QA was run.
+- Scope: MATERIAL currently edits effects on scene-plate layers only. SVG/vector/image backend effects and shared adjustment layers remain out of scope until their compositing paths exist.
+
+**RF2.5 next:** audit the Test Hub Titles, Countdown and Texts renderers for reusable exposure-line, CRT and scanline treatments. Extract only effects with stable semantics and clear stage placement; keep text-specific ink and composition treatments with their owning renderers.
