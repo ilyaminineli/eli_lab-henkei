@@ -373,5 +373,16 @@ test("Test Hub analogue finishes are registered as independent finish-stage effe
     ["dust-scratches", "light-leak", "film-grain", "paper-veil", "vignette", "frame-edge"],
   );
   assert.ok(effects.every((effect) => effect.stage === "finish"));
-  assert.deepEqual(registry.list(), effects.map((effect) => effect.type));
+  const { createTestHubScenePreCompositionEffectStack, createTestHubSceneUnderlayEffectStack } =
+    await import("../js/render/effects/canvas2d/test-hub-analogue-effects.js");
+  const preComposition = createTestHubScenePreCompositionEffectStack();
+  const underlay = createTestHubSceneUnderlayEffectStack();
+  assert.deepEqual(preComposition.map((effect) => effect.type), ["gate-weave"]);
+  assert.deepEqual(underlay.map((effect) => effect.type), ["optical-haze", "registration-drift"]);
+  assert.equal(preComposition[0].stage, "pre-composition");
+  assert.ok(underlay.every((effect) => effect.stage === "underlay"));
+  assert.deepEqual(
+    registry.list(),
+    ["dust-scratches", "light-leak", "film-grain", "paper-veil", "vignette", "frame-edge", "gate-weave", "optical-haze", "registration-drift"],
+  );
 });
