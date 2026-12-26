@@ -483,3 +483,72 @@
 #material-status[data-state="error"] {
   color: var(--danger);
 }
+
+
+.output-profile-panel {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.output-profile-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: end;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.output-profile-header label,
+.output-profile-grid label,
+.output-encoder-grid label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.output-profile-header button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.output-profile-grid,
+.output-encoder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+  margin-bottom: 14px;
+}
+.output-profile-grid .text-field,
+.output-encoder-grid .text-field {
+  width: 100%;
+  min-width: 0;
+}
+.output-profile-grid output,
+.output-encoder-grid output {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+}
+.output-profile-grid input[type="checkbox"] {
+  justify-self: start;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+#output-profile-save {
+  width: 100%;
+}
+.output-profile-note {
+  margin: 10px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
