@@ -51,6 +51,8 @@ test("composition coordinate spaces convert points and rectangles proportionally
   assert.deepEqual(document.convertPoint({ x: 960, y: 540 }, preview), { x: 500, y: 280 });
   assert.deepEqual(document.convertRect({ x: 100, y: 50, width: 400, height: 200 }, preview),
     { x: 70, y: 35, width: 200, height: 100 });
+  assert.deepEqual(document.convertRect({ x: 100, y: 50, width: 0, height: 0 }, preview),
+    { x: 70, y: 35, width: 0, height: 0 });
   const contain = fitCoordinateSpace(document, createCoordinateSpace({ id: "square", width: 1000, height: 1000 }), { mode: "contain" });
   assert.equal(contain.width, 1000);
   assert.equal(contain.height, 562.5);
@@ -87,6 +89,9 @@ test("renderer registry selects the highest-priority compatible renderer and exp
   const report = registry.explain({ kind: "audio" });
   assert.equal(report.selected, null);
   assert.equal(report.fallbackRequired, true);
+  registry.register({ id: "broken-predicate", priority: 100, canRender: () => { throw new Error("capability probe failed"); }, render: () => null });
+  assert.equal(registry.resolve({ kind: "audio" }), null);
+  assert.equal(registry.explain({ kind: "audio" }).candidates.find((item) => item.id === "broken-predicate").error, "capability probe failed");
 });
 
 test("job runner limits concurrency, prioritizes queued work and exposes progress", async () => {
