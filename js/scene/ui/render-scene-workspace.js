@@ -16,15 +16,25 @@ export function renderSceneWorkspace({
   onSmartObjectAction = () => {},
 }) {
   document.documentElement.dataset.sceneWorkspaceSourceId = editingSmartObjectId ?? "none";
-  const { scene, frameContext } = renderProjectFrame({
-    svg,
-    project,
-    selectedLayerId,
-    renderOptions: {
-      renderScenePlate: scenePlateRenderer,
-      renderComposition: compositionRenderer,
-    },
-  });
+  let rendered;
+  try {
+    rendered = renderProjectFrame({
+      svg,
+      project,
+      selectedLayerId,
+      renderOptions: {
+        renderScenePlate: scenePlateRenderer,
+        renderComposition: compositionRenderer,
+      },
+    });
+    document.documentElement.dataset.sceneWorkspaceFrameStatus = "rendered";
+    document.documentElement.dataset.sceneWorkspaceFrameError = "";
+  } catch (error) {
+    document.documentElement.dataset.sceneWorkspaceFrameStatus = "error";
+    document.documentElement.dataset.sceneWorkspaceFrameError = String(error?.stack ?? error);
+    throw error;
+  }
+  const { scene, frameContext } = rendered;
   const frameCount = frameContext.durationFrames;
   const fps = frameContext.fps;
   const pad = (value) => String(value).padStart(4, "0");

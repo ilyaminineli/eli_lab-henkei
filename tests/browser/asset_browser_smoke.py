@@ -205,6 +205,14 @@ def main() -> None:
                 + str(page.locator("html").get_attribute("data-scene-plate-controls-mode"))
                 + " | layer="
                 + str(page.locator("html").get_attribute("data-scene-plate-controls-layer"))
+                + " | frameStatus="
+                + str(page.locator("html").get_attribute("data-scene-workspace-frame-status"))
+                + " | frameError="
+                + str(page.locator("html").get_attribute("data-scene-workspace-frame-error"))
+                + " | pageErrors="
+                + repr(errors)
+                + " | console="
+                + repr(console_messages)
             )
             instance_color.fill("#aabbcc")
             assert instance_color.input_value() == "#aabbcc"
