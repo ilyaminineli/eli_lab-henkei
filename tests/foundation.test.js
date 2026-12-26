@@ -10,6 +10,9 @@ import {createImageLayer} from "../js/scene/model/create-image-layer.js";
 import {snapTransform} from "../js/scene/transform/snap-transform.js";
 import {dragLayer} from "../js/scene/transform/drag-layer.js";
 import {applyTransform} from "../js/scene/transform/apply-transform.js";
+import {alignLayer} from "../js/scene/transform/align-layer.js";
+import {resizeLayer} from "../js/scene/transform/resize-layer.js";
+import {rotateLayer} from "../js/scene/transform/rotate-layer.js";
 const project=()=>({schemaVersion:1,id:"p1",name:"Test",createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-01T00:00:00.000Z",settings:{width:1920,height:1080,fps:30},assets:[],scenes:[{id:"s1",width:1920,height:1080,layers:[]}],timeline:{durationFrames:300,tracks:[]},extensions:{}});
 test("aspect changes update document and scene dimensions without scaling placed objects",()=>{
  const source=project();source.scenes[0].layers.push({id:"l1",x:50,y:70,width:200,height:100});
@@ -39,4 +42,25 @@ test("drag transforms snap against peer objects while excluding the dragged obje
  const result=dragLayer(moving,{x:45,y:0},{layers:[moving,{id:"peer",x:100,y:10,width:40,height:40}],threshold:8,documentWidth:500,documentHeight:300});
  assert.equal(result.transform.x,60);
  assert.ok(result.guides.some(guide=>guide.axis==="x"));
+});
+
+test("frame alignment presets position objects against document edges and centers",()=>{
+ const layer={x:10,y:20,width:200,height:100};
+ assert.deepEqual([alignLayer(layer,"center",{width:1920,height:1080}).x,alignLayer(layer,"center",{width:1920,height:1080}).y],[860,490]);
+ assert.equal(alignLayer(layer,"right",{width:1920,height:1080}).x,1720);
+ assert.equal(alignLayer(layer,"bottom",{width:1920,height:1080}).y,980);
+});
+test("resize handles preserve opposite edges and optional aspect ratio",()=>{
+ const layer={x:10,y:20,width:100,height:50};
+ const east=resizeLayer(layer,"e",{x:20,y:0});
+ assert.deepEqual([east.x,east.width],[10,120]);
+ const west=resizeLayer(layer,"w",{x:20,y:0});
+ assert.deepEqual([west.x,west.width],[30,80]);
+ const locked=resizeLayer(layer,"se",{x:20,y:0},{aspectLock:true});
+ assert.equal(locked.width/locked.height,2);
+});
+test("rotation gesture computes delta around object center",()=>{
+ const layer={x:0,y:0,width:100,height:100,rotation:0};
+ const result=rotateLayer(layer,{x:100,y:50},{x:50,y:100});
+ assert.equal(result.rotation,90);
 });
