@@ -9,8 +9,9 @@ const LENGTH_TO_PX = Object.freeze({
 });
 
 function readAttribute(source, name) {
-  const match = source.match(new RegExp("(?:^|\\s)" + name + "\\s*=\\s*([\\"'])(.*?)\\\\1", "i"));
-  return match?.[2]?.trim() ?? null;
+  const match = [...source.matchAll(/([:\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)]
+    .find((item) => item[1].toLowerCase() === name.toLowerCase());
+  return (match?.[2] ?? match?.[3])?.trim() ?? null;
 }
 
 function parseLength(value) {
