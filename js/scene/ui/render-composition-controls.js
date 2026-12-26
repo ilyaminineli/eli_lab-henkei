@@ -86,8 +86,8 @@ export function renderCompositionControls(container, layer) {
   field(container, "REVEAL", "parameters.reveal", p.reveal ?? "register", { options: TEXT_REVEALS });
   field(container, "BACKDROP", "parameters.backdrop", p.backdrop ?? "transparent", { options: ["transparent", "archive", "paper", "oxide"] });
   field(container, "ALIGNMENT", "parameters.alignment", p.alignment ?? "left", { options: ["left", "center", "right"] });
-  field(container, "VERTICAL POSITION / %", "parameters.position", p.position ?? 61, { type: "number", min: 0, max: 100, step: 1 });
-  field(container, "PRIMARY SCALE", "parameters.scale", p.scale ?? 1, { type: "number", min: 0.25, max: 2.5, step: 0.05 });
+  field(container, "VERTICAL POSITION / %", "parameters.position", p.position ?? 61, { type: "number", min: 25, max: 78, step: 1 });
+  field(container, "PRIMARY SCALE", "parameters.scale", p.scale ?? 1, { type: "number", min: 0.48, max: 1.5, step: 0.01 });
   field(container, "GRAIN", "parameters.grain", p.grain ?? 0.42, { type: "number", min: 0, max: 1, step: 0.01 });
   field(container, "FRAME", "parameters.frame", p.frame ?? "full", { options: ["none", "corners", "full"] });
   for (const trackId of ["kicker", "primary", "secondary"]) {
