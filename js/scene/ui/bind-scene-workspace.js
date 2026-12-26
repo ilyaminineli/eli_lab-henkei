@@ -59,9 +59,6 @@ export function bindSceneWorkspace({getProject,setProject}){
   else layer=rotateLayer(gesture.origin,gesture.start,current);
   gesture.moved=true;preview(gesture.project,layer);
  });
- const finish=()=>{if(!gesture)return;const state=gesture;gesture=null;if(!state.moved){render();return;}const current=pointFromLast??null;};
- let pointFromLast=null;
- svg.addEventListener("pointermove",event=>{if(gesture)pointFromLast=point(event)});
  const endGesture=event=>{
   if(!gesture)return;
   const state=gesture;gesture=null;
