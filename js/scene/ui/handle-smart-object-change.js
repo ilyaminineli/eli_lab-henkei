@@ -3,6 +3,11 @@ import { COLOR_ROLES, isScenePlateColor } from "./handle-scene-plate-change.js";
 import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
 import { validatePreset } from "../presets/validate-preset.js";
 import { validatePresetParameters } from "../presets/validate-preset-parameters.js";
+import { createCompositionLayer } from "../model/create-composition-layer.js";
+import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
+import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
+import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
+import { validateProject } from "../../core/project/validate-project.js";
 
 const PASS_IDS = new Set(TEST_HUB_SCENE_PASSES.map((pass) => pass.id));
 
@@ -108,6 +113,72 @@ function updateTestHubSceneSource(source, key, value) {
   return { ...source, defaults };
 }
 
+
+function setCompositionParameter(parameters, path, value) {
+  const parts = path.split(".");
+  if (parts[0] !== "parameters" || parts.some((part) => !/^[A-Za-z][A-Za-z0-9_-]*$/.test(part)))
+    throw new RangeError("Unsupported composition source parameter path.");
+  let current = parameters;
+  for (const part of parts.slice(1, -1)) {
+    if (!current[part] || typeof current[part] !== "object" || Array.isArray(current[part]))
+      current[part] = {};
+    current = current[part];
+  }
+  current[parts.at(-1)] = value;
+}
+
+function updateCompositionPresetSource(source, key, value) {
+  if (key === "name") {
+    const name = String(value ?? "").trim();
+    if (!name || name.length > 120) throw new RangeError("Source name must contain 1–120 characters.");
+    return { ...source, name };
+  }
+  const defaults = structuredClone(source.defaults);
+  if (key === "definition.effects") {
+    let effects;
+    try {
+      effects = typeof value === "string" ? JSON.parse(value) : structuredClone(value);
+    } catch (error) {
+      throw new SyntaxError("Source effects must be valid JSON: " + error.message);
+    }
+    defaults.effects = normalizeRenderEffectStack(effects);
+  } else if (key.startsWith("parameters.")) {
+    const parameters = structuredClone(defaults.parameters);
+    if (source.compositionType === "countdown" && key === "parameters.targetUtc") {
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/.test(String(value).trim()))
+        throw new RangeError("Target must be ISO-8601 with an explicit Z or UTC offset.");
+      const timestamp = Date.parse(value);
+      if (!Number.isSafeInteger(timestamp)) throw new RangeError("Target timestamp is invalid.");
+      parameters.targetEpochMs = timestamp;
+      parameters.sceneTemplateId = "custom";
+    } else if (source.compositionType === "countdown" && key === "parameters.sceneTemplateId") {
+      const template = TEST_HUB_COUNTDOWN_SCENE_TEMPLATES[value];
+      if (!template) throw new RangeError("Unknown Test Hub countdown scene template: " + value);
+      Object.assign(parameters, template.parameters, { sceneTemplateId: value });
+    } else {
+      setCompositionParameter(parameters, key, value);
+      if (source.compositionType === "countdown") parameters.sceneTemplateId = "custom";
+    }
+    if (source.compositionType === "countdown" && key === "parameters.presetId") {
+      const preset = TEST_HUB_COUNTDOWN_PRESETS[value];
+      if (!preset) throw new RangeError("Unknown Test Hub countdown preset: " + value);
+      parameters.paletteId = preset.palette;
+      parameters.format = preset.display_format;
+      parameters.introSeconds = preset.intro_seconds ?? 0;
+      parameters.outroSeconds = preset.outro_seconds ?? 0;
+    }
+    defaults.parameters = parameters;
+  } else {
+    throw new RangeError("Unsupported composition source property: " + key);
+  }
+  createCompositionLayer(source.compositionType, {
+    fps: 30,
+    parameters: defaults.parameters,
+    effects: defaults.effects,
+  });
+  return { ...source, defaults };
+}
+
 export function handleSmartObjectChange({ project, setProject, smartObjectId, key, value }) {
   const objects = project?.smartObjects ?? [];
   const index = objects.findIndex((item) => item.id === smartObjectId);
@@ -120,12 +191,15 @@ export function handleSmartObjectChange({ project, setProject, smartObjectId, ke
     nextSource = updateTestHubSceneSource(source, key, value);
   } else if (source.kind === "vector-preset" && source.sourceLibrary === "henkei-presets") {
     nextSource = updateVectorPresetSource(source, key, value);
+  } else if (source.kind === "composition-preset" && source.sourceLibrary === "test-hub") {
+    nextSource = updateCompositionPresetSource(source, key, value);
   } else {
     throw new TypeError("This smart-object source is not editable here.");
   }
 
   const smartObjects = objects.map((item, itemIndex) => itemIndex === index ? nextSource : item);
   const nextProject = { ...project, smartObjects };
+  validateProject(nextProject);
   setProject(nextProject);
   return nextSource;
 }
