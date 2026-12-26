@@ -60,10 +60,10 @@ function validate(ctx, dimensions, options) {
   if (!TEST_HUB_TEXT_ALIGNMENTS.includes(alignment)) {
     throw new RangeError("Text alignment must be left, center or right");
   }
-  if (!Number.isFinite(position) || position < 0 || position > 100) {
+  if (!Number.isFinite(position) || position < 25 || position > 78) {
     throw new RangeError("Text position must be between 0 and 100");
   }
-  if (!Number.isFinite(scale) || scale < 0.25 || scale > 2.5) {
+  if (!Number.isFinite(scale) || scale < 0.48 || scale > 1.5) {
     throw new RangeError("Text scale must be between 0.25 and 2.5");
   }
   if (!Number.isFinite(grain) || grain < 0 || grain > 1) {
@@ -165,10 +165,10 @@ function drawGround(ctx, W, H, backdrop, palette, backgroundCanvas) {
     ctx.drawImage(backgroundCanvas, 0, 0, W, H);
     return;
   }
-  const ground = backdrop === "paper" ? "#cbc9bd" : backdrop === "oxide" ? "#120d0d" : palette.ground;
+  const ground = backdrop === "paper" ? "#cbc9bd" : backdrop === "oxide" ? "#120d0d" : "#090d0b";
   ctx.fillStyle = ground;
   ctx.fillRect(0, 0, W, H);
-  const gradient = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, Math.max(W, H) * 0.78);
+  const gradient = ctx.createRadialGradient(W * 0.5, H * 0.45, 0, W * 0.5, H * 0.45, W * 0.78);
   gradient.addColorStop(0, backdrop === "paper" ? "#dedbcf" : backdrop === "oxide" ? "#281a18" : "#172019");
   gradient.addColorStop(1, ground);
   ctx.fillStyle = gradient;
