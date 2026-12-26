@@ -464,3 +464,14 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests/build/browser checks: GitHub Actions [#546](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51946646371) completed successfully on the implementation SHA: **167/167 tests passed**, and the full JavaScript syntax check passed. No browser visual QA was run.
 - Known limitations: the browser remains a categorized native select, not a rich visual grid. Catalog entries currently apply only to Test Hub scene-plate layers because those are the only layers with a compatible persisted palette/effect contract. No imported asset state or parallel browser model was added.
 - Next exact task: inspect H1's browser usage and design the richer categorized browser as a replacement for `#scene-preset` only after confirming the compact catalog actions in a browser; preserve keyboard search, existing preset insertion, imported asset references and shared project state.
+
+
+## Session handoff — 2026-12-26 (H1 — categorized object browser)
+
+- Starting main SHA: 4d549352999375230c45d8c5c14b433064d16f83
+- Milestone / atomic task: H1 — replace the select-only object library surface with a categorized browser while preserving existing project actions.
+- Files changed: index.html, js/scene/ui/render-asset-options.js, js/scene/ui/bind-scene-workspace.js, css/controls.css, css/responsive.css, new tests/asset-browser-catalog.test.js, docs/ROADMAP.md, and this handoff.
+- Implementation: collapsible SCENE library with category navigation, live search, keyboard-operable item buttons and responsive layout. The hidden native select remains the option registry; existing add/apply handlers remain the only project mutation path. Imported assets continue to originate from project.assets.
+- Tests/build/browser checks: pending CI for this commit. No browser visual QA was run.
+- Known limitations: entries are typographic buttons rather than thumbnail cards; preview thumbnails and richer metadata remain a future refinement. Browser search/category tests are DOM-free; browser interaction has not been exercised in an actual browser.
+- Next exact task: browser smoke-test the categorized library (open/close, category filtering, search, imported assets, scene plate insertion, material apply, keyboard focus and narrow layout), then address any integration defects before advancing H1 to canvas zoom/pan/fit.

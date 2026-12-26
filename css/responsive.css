@@ -118,3 +118,11 @@
     width: 100%;
   }
 }
+
+
+@media (max-width: 640px) {
+  .asset-browser-panel { grid-template-columns: minmax(0,1fr); }
+  .asset-browser-categories { flex-direction: row; max-height: none; padding-bottom: 3px; }
+  .asset-browser-category { flex: 0 0 auto; white-space: nowrap; }
+  .asset-browser-items { grid-template-columns: repeat(2,minmax(0,1fr)); max-height: 190px; }
+}

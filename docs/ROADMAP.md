@@ -46,7 +46,8 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - [ ] Unified searchable object/asset browser (presets, guides, vectors, images, materials and generated objects).
   - [x] Search-filter the existing object selector across basic shapes, object presets, frames, guides, compositions and imported image/vector assets.
   - [x] Add all 36 Test Hub scene plates to the same selector and insert them as native scene-plate layers using active document dimensions/timebase.
-  - [x] Add searchable material palette/effect catalog entries and compatibility-aware apply actions to the existing browser. The selector remains a compact categorized surface; a richer visual browser is a later refinement.
+  - [x] Add searchable material palette/effect catalog entries and compatibility-aware apply actions.
+  - [x] Replace the select-only surface with a categorized, keyboard-operable browser using the existing option registry and apply actions.
 - [x] Dedicated SCENES workspace with the complete 36-entry Test Hub scene preset registry and original five groups.
 - [x] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
   - [x] Extract all 36 original scene-kind geometry branches and drawing primitives into a DOM-free module with explicit dimensions/time inputs.
@@ -122,3 +123,12 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - Material catalog entries are actions, not placed assets: palette selection updates the selected scene plate's `paletteId`; effect selection enables its existing persisted descriptor. The action rejects non-scene-plate selections and unknown IDs rather than silently mutating incompatible layers.
 - All changes go through the active project scene and existing validation/update boundaries. No second asset collection, project store or renderer was introduced.
 - The compact select remains in place; replacing it with a richer visual browser is deferred until the catalog and action semantics are exercised in the integrated UI.
+
+
+## H1 progress — categorized object browser (2026-12-26)
+
+- Replaced the visible native select/search controls with a collapsible SCENE object library: category navigation, live search, and keyboard-operable entry buttons.
+- The hidden native select remains the single option registry. Existing insertion/apply handlers remain the only mutation path; clicking a browser entry selects the canonical option and invokes the existing action.
+- Categories include basic objects, composition presets, frames, guides, geometry, imported assets, all 36 Test Hub scene plates, palettes and analogue effects. Search matches entry labels, IDs and category names.
+- Imported media still comes exclusively from project.assets; no duplicate browser-side asset store is introduced.
+- Browser filtering is covered by pure unit tests and the layout adapts to narrow screens.

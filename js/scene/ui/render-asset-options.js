@@ -88,3 +88,58 @@ export function filterAssetOptions(select, searchText = "") {
     group.hidden = !Array.from(group.children).some((option) => !option.hidden);
   }
 }
+
+
+export function filterAssetBrowserItems(items, searchText = "", activeCategory = "ALL") {
+  const term = String(searchText).trim().toLowerCase();
+  return items.filter((item) => {
+    const categoryMatch = activeCategory === "ALL" || item.category === activeCategory;
+    const searchMatch = !term || item.label.toLowerCase().includes(term) ||
+      item.value.toLowerCase().includes(term) || item.category.toLowerCase().includes(term);
+    return categoryMatch && searchMatch;
+  });
+}
+
+export function renderAssetBrowser(categoryRoot, itemRoot, select, {
+  searchText = "", activeCategory = "ALL", onChoose = () => {},
+} = {}) {
+  const groups = Array.from(select.querySelectorAll("optgroup"))
+    .filter((group) => !group.hidden)
+    .map((group) => ({
+      category: group.label,
+      items: Array.from(group.querySelectorAll("option"))
+        .filter((option) => option.value && !option.hidden)
+        .map((option) => ({ category: group.label, value: option.value, label: option.textContent.trim() })),
+    })).filter((group) => group.items.length);
+  const items = groups.flatMap((group) => group.items);
+  const categories = ["ALL", ...groups.map((group) => group.category)];
+  categoryRoot.replaceChildren();
+  for (const category of categories) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "asset-browser-category";
+    button.textContent = category;
+    button.setAttribute("aria-pressed", String(category === activeCategory));
+    button.addEventListener("click", () => onChoose(null, category));
+    categoryRoot.append(button);
+  }
+  const visible = filterAssetBrowserItems(items, searchText, activeCategory);
+  itemRoot.replaceChildren();
+  for (const item of visible) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "asset-browser-item";
+    button.dataset.assetValue = item.value;
+    button.textContent = item.label;
+    button.setAttribute("aria-label", item.label + " — " + item.category);
+    button.addEventListener("click", () => onChoose(item.value, activeCategory));
+    itemRoot.append(button);
+  }
+  if (!visible.length) {
+    const empty = document.createElement("p");
+    empty.className = "asset-browser-empty";
+    empty.textContent = "NO MATCHING ENTRIES";
+    itemRoot.append(empty);
+  }
+  return { total: items.length, visible: visible.length };
+}

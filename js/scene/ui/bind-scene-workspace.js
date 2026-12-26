@@ -8,6 +8,7 @@ import { handleImportImage } from "./handle-import-image.js";
 import {
   renderAssetOptions,
   filterAssetOptions,
+  renderAssetBrowser,
 } from "./render-asset-options.js";
 import { handleAddScenePlate } from "./handle-add-scene-plate.js";
 import { handleAddAsset } from "./handle-add-asset.js";
@@ -40,6 +41,23 @@ export function bindSceneWorkspace({
     list = query("#layer-list"),
     empty = query("#layer-empty"),
     inspector = query("#layer-inspector");
+  let activeBrowserCategory = "ALL";
+  const objectSelect = query("#scene-preset");
+  const addButton = query("#add-preset");
+  const renderBrowser = () => {
+    const result = renderAssetBrowser(query("#asset-browser-categories"), query("#asset-browser-items"), objectSelect, {
+      searchText: query("#asset-browser-search").value,
+      activeCategory: activeBrowserCategory,
+      onChoose(value, category) {
+        if (category) { activeBrowserCategory = category; renderBrowser(); return; }
+        if (!value) return;
+        objectSelect.value = value;
+        objectSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        addButton.click();
+      },
+    });
+    query("#asset-browser-count").textContent = result.visible + " / " + result.total + " ENTRIES";
+  };
   const sceneFor = (project) => getActiveScene(project);
   const layerFor = (project, id) =>
     sceneFor(project)?.layers.find((item) => item.id === id);
@@ -56,9 +74,9 @@ export function bindSceneWorkspace({
       scenePlateRenderer,
       compositionRenderer,
     });
-    const objectSelect = query("#scene-preset");
     renderAssetOptions(objectSelect, project.assets);
     filterAssetOptions(objectSelect, query("#asset-browser-search").value);
+    renderBrowser();
     query("#delete-layer").disabled = !selectedLayerId;
     renderTransformControls(svg, layerFor(project, selectedLayerId));
   };
@@ -99,10 +117,9 @@ export function bindSceneWorkspace({
     render();
   };
   query("#asset-browser-search").addEventListener("input", (event) => {
-    filterAssetOptions(query("#scene-preset"), event.target.value);
+    filterAssetOptions(objectSelect, event.target.value);
+    renderBrowser();
   });
-  const objectSelect = query("#scene-preset");
-  const addButton = query("#add-preset");
   objectSelect.addEventListener("change", () => {
     addButton.textContent = objectSelect.value.startsWith("material:") ? "APPLY" : "ADD";
   });
