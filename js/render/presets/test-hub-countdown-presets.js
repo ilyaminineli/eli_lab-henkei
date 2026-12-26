@@ -12,6 +12,7 @@ export const TEST_HUB_COUNTDOWN_PRESETS = Object.freeze({
 export const TEST_HUB_COUNTDOWN_FORMATS = Object.freeze(["auto", "mmss", "hhmmss", "ddhhmmss"]);
 export const TEST_HUB_COUNTDOWN_RATIOS = Object.freeze(["16:9", "4:3", "9:16"]);
 export const TEST_HUB_COUNTDOWN_DEFAULTS = Object.freeze({
+  sceneTemplateId: "new-year-jihanki-clock",
   presetId: "new-year-jihanki-clock",
   paletteId: "amber",
   format: "mmss",
