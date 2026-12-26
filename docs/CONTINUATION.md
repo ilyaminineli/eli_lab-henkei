@@ -304,3 +304,16 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Architecture: one canonical frame context is wrapped in a backend-aware immutable render context; effect data is serializable and separate from runtime effect functions. The executor is synchronous and seeded; no DOM, wall clock, RAF or unseeded randomness is introduced.
 - Known limitations: effect registry is not yet populated with Test Hub visual effects; no native project effect stack is persisted or shown in MATERIAL yet. The current scene-frame renderer remains unchanged.
 - Next exact task: complete RF1 golden-frame fixture baseline for representative source scenes and all 36 at the four target ratios; then start RF2 by extracting the analogue effects (grain, dust, scratches, gate weave, registration drift, exposure line, light leak, haze, vignette and paper veil) into independent registered implementations without changing source draw order or scene output.
+
+
+## Session handoff — 2026-12-26 (RF1 complete: render core and frame baselines)
+
+- Starting implementation SHA: `f04256446ce070508f5912362d906e2bf1f8e5a5`
+- Ending implementation SHA: `753f142a20775ef0bff2b0b28b241d55780ab065`
+- Milestone / atomic task: RF1 — deterministic shared render core, runtime effect registry/executor, canonical context hand-off and scene-frame regression baseline.
+- Files changed: `js/render/core/deterministic-time.js`; `js/render/core/seeded-random.js`; `js/render/effects/create-render-effect-registry.js`; `js/render/effects/render-effect-stack.js`; `js/scene/render/render-project-frame.js`; `tests/render-foundation-contracts.test.js`; `tests/project-frame-evaluation.test.js`; `tests/test-hub-scene-frame.test.js`; `tests/fixtures/test-hub-scene-frame-baseline.js`.
+- Tests/build/browser checks: GitHub Actions [#288](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932757053) passed 90/90 tests and JavaScript syntax checks. The follow-up render-context hand-off run [#285](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932556672) also passed. No browser QA was run.
+- Baseline: captured 144 Canvas command-trace hashes (36 scenes × four ratios) at fixed time 3.25 seconds, 24-second loop and Nonbinary palette. This locks the current HENKEI renderer before refactoring; it is not a pixel snapshot or pixel-level comparison with Test Hub's original browser output.
+- Architecture: `js/render/` now contains immutable render context, deterministic timing/easing/seed utilities, serializable effect descriptors, runtime registry and synchronous ordered executor. `renderProjectFrame` creates and propagates the context. Existing scene drawing is unchanged.
+- Known limitations: the registry has no Test Hub effect implementations yet; effect stacks are not yet persisted on project layers or exposed in MATERIAL. Titles, Logo, Countdown and Texts remain unported.
+- Next exact task: RF2.1 — extract the source's analogue finish from `js/scene/render/test-hub-scene-frame.js` into registered effect modules. Start with grain, dust/scratches and light leak/vignette; preserve the original composition order and make the existing 144 command-trace fixtures pass unchanged. Keep scene-specific snow/fog and architecture in the scene compositor unless the source audit proves they are reusable effects.

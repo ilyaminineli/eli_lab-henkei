@@ -91,8 +91,8 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [x] Add isolated seeded-random streams and deterministic seed derivation.
 - [x] Define an immutable backend-aware render context wrapping canonical project-frame identity, timing, dimensions, palette and seed.
 - [x] Add a runtime effect registry and stable-order synchronous effect-stack executor; project files retain descriptors, not executable functions.
-- [ ] Add golden deterministic renderer fixtures and reusable test utilities.
-- [ ] Prove the existing 36 scene frames remain unchanged for identical inputs.
+- [x] Add golden deterministic renderer fixtures and reusable test utilities.
+- [x] Capture a stable baseline proving the current 36 scene frame command traces remain unchanged at four ratios.
 
 ### RF2 — Analogue effect pipeline (highest priority)
 - [ ] Extract the analogue transport from the scene/title/logo/countdown/text render paths into reusable effect modules.
@@ -170,3 +170,12 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - No Test Hub visual effect has been extracted into the generic registry yet.
 
 **RF1 remaining:** add golden source-equivalence fixtures for the 36 scene frames and confirm the follow-up context hand-off test. Then RF2 begins with extracting the shared analogue treatments as independent effect implementations, preserving source draw order and frame appearance.
+
+
+## RF1 completion — 2026-12-26
+
+- Added a golden Canvas command-trace fixture for all 36 current HENKEI scene renderers at 16:9, 4:3, 1:1 and 9:16 (144 scene/ratio combinations), with fixed time, loop and Nonbinary palette inputs.
+- Fixture: `tests/fixtures/test-hub-scene-frame-baseline.js`. Test: `tests/test-hub-scene-frame.test.js`.
+- CI [#288](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932757053) passed 90/90 tests and JavaScript syntax checks.
+- The fixture locks the current HENKEI Canvas command traces against accidental changes during extraction. It is not a pixel snapshot and does not claim pixel-level comparison against the original Test Hub browser output.
+- RF1 is complete. Next is RF2: extract the analogue treatments into independent, reusable registered effects while preserving their current ordering and scene-frame output.
