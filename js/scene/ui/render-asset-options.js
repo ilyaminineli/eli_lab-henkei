@@ -33,3 +33,18 @@ export function renderAssetOptions(select, assets) {
   }
   group.hidden = group.children.length === 0;
 }
+
+export function filterAssetOptions(select, searchText = "") {
+  const term = String(searchText).trim().toLowerCase();
+  for (const option of select.querySelectorAll("option")) {
+    if (!option.value) { option.hidden = false; continue; }
+    const group = option.parentElement;
+    const groupMatch = group?.tagName === "OPTGROUP" && group.label.toLowerCase().includes(term);
+    option.hidden = Boolean(term) && !groupMatch &&
+      !option.textContent.toLowerCase().includes(term) &&
+      !option.value.toLowerCase().includes(term);
+  }
+  for (const group of select.querySelectorAll("optgroup")) {
+    group.hidden = !Array.from(group.children).some((option) => !option.hidden);
+  }
+}
