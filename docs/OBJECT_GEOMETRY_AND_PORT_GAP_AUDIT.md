@@ -10,16 +10,16 @@ This audit reprioritizes H1. Canvas zoom/pan is deferred until geometry and drop
 
 HENKEI currently treats `x`, `y`, `width`, and `height` as a universal transform rectangle. `renderTransformControls` draws an unrotated rectangle from those values; `resizeLayer` edits those axes directly; `snapTransform` compares the same unrotated rectangles. This is a useful frame model, but not a complete description of what is visibly painted.
 
-| Family | Current boundary source | Finding |
-|---|---|---|
-| Rectangle / ellipse | Explicit layer width/height | Frame is defined, but selection outline/handles do not rotate with the object. |
-| Text primitive | Default 400×80 box; SVG baseline at y + fontSize | Not content-aware. Font, string length, tracking and glyph metrics can underfill or exceed the box. |
-| Preset vectors (10 definitions) | Preset width/height and sourceWidth/sourceHeight | Uses the preset artboard, not calculated visible geometry. Strokes may extend beyond paths; empty artboard margins may be intentional. |
-| Imported PNG/JPEG/WebP | Hard-coded 640×360 placement frame | Asset records have no intrinsic pixel dimensions. Non-16:9 images are contained in an arbitrary frame; transparent margins remain included. |
-| Imported SVG | Same 640×360 image-layer frame | Sanitized SVG is retained, but viewBox/intrinsic dimensions are not extracted. It is placed as an image, not an editable path graph. |
-| Test Hub scene plate | Full active document dimensions | Correct logical background frame. Internal architecture is not independently selectable. |
-| Test Hub Logo/Title/Text/Countdown | Full active document dimensions | Correct composition surface, but misleading as visible-content bounds for transparent Logo/Title/Text. |
-| Rotated objects | Original unrotated frame | Rendered content rotates, but selection controls and snapping do not. Resize deltas remain in document axes. |
+| Family                             | Current boundary source                          | Finding                                                                                                                                     |
+| ---------------------------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Rectangle / ellipse                | Explicit layer width/height                      | Frame is defined, but selection outline/handles do not rotate with the object.                                                              |
+| Text primitive                     | Default 400×80 box; SVG baseline at y + fontSize | Not content-aware. Font, string length, tracking and glyph metrics can underfill or exceed the box.                                         |
+| Preset vectors (10 definitions)    | Preset width/height and sourceWidth/sourceHeight | Uses the preset artboard, not calculated visible geometry. Strokes may extend beyond paths; empty artboard margins may be intentional.      |
+| Imported PNG/JPEG/WebP             | Hard-coded 640×360 placement frame               | Asset records have no intrinsic pixel dimensions. Non-16:9 images are contained in an arbitrary frame; transparent margins remain included. |
+| Imported SVG                       | Same 640×360 image-layer frame                   | Sanitized SVG is retained, but viewBox/intrinsic dimensions are not extracted. It is placed as an image, not an editable path graph.        |
+| Test Hub scene plate               | Full active document dimensions                  | Correct logical background frame. Internal architecture is not independently selectable.                                                    |
+| Test Hub Logo/Title/Text/Countdown | Full active document dimensions                  | Correct composition surface, but misleading as visible-content bounds for transparent Logo/Title/Text.                                      |
+| Rotated objects                    | Original unrotated frame                         | Rendered content rotates, but selection controls and snapping do not. Resize deltas remain in document axes.                                |
 
 ### Bounds contract
 
@@ -33,6 +33,7 @@ Keep four distinct concepts; do not replace a useful transform frame with one au
 Add one tested resolver that returns local and transformed document-space bounds. Rotate selection handles with the frame; resize in local axes. Make snapping use a consistent frame/visual-bound policy.
 
 Per-family requirements:
+
 - **Raster:** decode and persist intrinsic width/height. Fit initial placement to a sensible maximum while preserving aspect. Keep source pixels; optional alpha-content bounds are metadata, not destructive cropping.
 - **SVG:** extract width/height and viewBox during import. Preserve sanitized source and source bounds. Do not claim SVG image placement is editable paths.
 - **Vector presets:** calculate content bounds from rect/ellipse/circle/line/polygon/text elements and stroke widths. Preserve artboard frame where margins are intentional.
@@ -45,6 +46,7 @@ Per-family requirements:
 The current `#asset-browser` is a `details` element in normal document flow between the workspace heading and studio layout. Opening it pushes the canvas and inspector down.
 
 Target:
+
 - Non-modal floating panel anchored to a Library toggle; it reserves no layout space and does not resize/reflow the canvas.
 - Outside the panel, pointer events reach the canvas normally.
 - Preserve search, categories, counts, keyboard navigation and click-to-add/apply.
@@ -73,6 +75,7 @@ The source Scenes section is not a set of independent SVG objects. Its 36 scene 
 HENKEI extracted the architecture and shared frame renderer, but each insertion is still one native full-frame `scene-plate` layer. The inspector edits palette, loop duration, grain seed, palette-role overrides and effects; it does not expose architecture objects or individual source passes. It is editable as a preset instance, not deeply editable as a scene construction.
 
 Required native direction:
+
 - Separate stable passes for background/optical underlay, architecture, environment and film finish.
 - Persist pass visibility, opacity, blend mode and supported parameters per instance.
 - Refactor architecture branches into stable named components where practical (room shell, objects/furniture, lighting, landscape/foreground), retaining source geometry and IDs.
@@ -94,6 +97,7 @@ This is a real gap. Add a **scene-level final post-processing stack** after all 
 The source exposes Titles, Logo, Countdown, Scenes and Texts sections. HENKEI has renderer/data ports as native layers, not all source workflow/UI ports. This is intentional at the application-shell level, but authoring capability still needs native homes.
 
 Gaps:
+
 - Test Hub Title Studio's custom SVG upload/selection is not a normal asynchronous HENKEI asset workflow.
 - Logo/Title/Text/Countdown have basic inspectors, not equivalent source studio authoring flows.
 - MATERIAL edits scene-plate effects only; composition effects can be stored/rendered but lack a unified inspector.
@@ -132,7 +136,6 @@ OUTPUT currently has an SVG still exporter and profile metadata for SVG still, P
 6. Resume canvas zoom/pan/fit after geometry and drop-coordinate conversion share the same transform model.
 
 This audit changes documentation only; implementation begins with the geometry resolver.
-
 
 ## Implementation update — integrated geometry and source-editing scope
 

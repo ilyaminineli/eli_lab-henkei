@@ -204,7 +204,16 @@ export function renderTestHubSceneArchitecture(
     }
     case "atelier": {
       // A multi-disciplinary workroom with stretched canvas, ceramic forms and a cutting table.
-      rect(ctx, W * 0.09, H * 0.16, W * 0.26, H * 0.43, "#111512", withAlpha(a, "66"), 4);
+      rect(
+        ctx,
+        W * 0.09,
+        H * 0.16,
+        W * 0.26,
+        H * 0.43,
+        "#111512",
+        withAlpha(a, "66"),
+        4,
+      );
       line(
         ctx,
         [
@@ -240,7 +249,16 @@ export function renderTestHubSceneArchitecture(
         withAlpha(a, "77"),
         3,
       );
-      rect(ctx, W * 0.08, H * 0.72, W * 0.82, H * 0.06, "#101411", withAlpha(a, "66"), 3);
+      rect(
+        ctx,
+        W * 0.08,
+        H * 0.72,
+        W * 0.82,
+        H * 0.06,
+        "#101411",
+        withAlpha(a, "66"),
+        3,
+      );
       for (let k = 0; k < 8; k++) {
         const x = W * (0.15 + k * 0.085);
         line(
@@ -415,7 +433,15 @@ export function renderTestHubSceneArchitecture(
     case "dawn": {
       // A broad river horizon with a pale sun emerging behind layered paper hills.
       const sy = H * (0.44 - Math.sin(t) * 0.018);
-      circle(ctx, W * 0.72, sy, H * 0.13, withAlpha(a, "20"), withAlpha(a, "77"), 3);
+      circle(
+        ctx,
+        W * 0.72,
+        sy,
+        H * 0.13,
+        withAlpha(a, "20"),
+        withAlpha(a, "77"),
+        3,
+      );
       for (let k = 0; k < 8; k++)
         line(
           ctx,
@@ -473,7 +499,16 @@ export function renderTestHubSceneArchitecture(
       // Snowy tram street with overhead wires, old facades and a moving tram.
       for (let k = 0; k < 6; k++) {
         const x = W * (0.03 + k * 0.18);
-        rect(ctx, x, H * 0.27, W * 0.14, H * 0.39, "#131714", withAlpha(a, "55"), 3);
+        rect(
+          ctx,
+          x,
+          H * 0.27,
+          W * 0.14,
+          H * 0.39,
+          "#131714",
+          withAlpha(a, "55"),
+          3,
+        );
         for (let j = 0; j < 4; j++)
           rect(
             ctx,
@@ -505,7 +540,16 @@ export function renderTestHubSceneArchitecture(
         3,
       );
       const x = W * (0.23 + Math.sin(t) * 0.12);
-      rect(ctx, x, H * 0.48, W * 0.31, H * 0.19, "#171c19", withAlpha(a, "99"), 4);
+      rect(
+        ctx,
+        x,
+        H * 0.48,
+        W * 0.31,
+        H * 0.19,
+        "#171c19",
+        withAlpha(a, "99"),
+        4,
+      );
       for (let k = 0; k < 4; k++)
         rect(
           ctx,
@@ -576,7 +620,15 @@ export function renderTestHubSceneArchitecture(
         withAlpha(a, "66"),
         3,
       );
-      circle(ctx, W * 0.19, H * 0.26, H * 0.08, "#c1b18d18", withAlpha(a, "55"), 2);
+      circle(
+        ctx,
+        W * 0.19,
+        H * 0.26,
+        H * 0.08,
+        "#c1b18d18",
+        withAlpha(a, "55"),
+        2,
+      );
       break;
     }
     case "mountain": {
@@ -624,7 +676,16 @@ export function renderTestHubSceneArchitecture(
         4,
       );
       const x = W * (0.14 + Math.sin(t) * 0.3);
-      rect(ctx, x, H * 0.57, W * 0.13, H * 0.075, "#202725", withAlpha(a, "99"), 3);
+      rect(
+        ctx,
+        x,
+        H * 0.57,
+        W * 0.13,
+        H * 0.075,
+        "#202725",
+        withAlpha(a, "99"),
+        3,
+      );
       for (let k = 0; k < 3; k++)
         rect(
           ctx,
@@ -640,7 +701,16 @@ export function renderTestHubSceneArchitecture(
     }
     case "workbench": {
       // A shared experimental bench, modular storage and a slowly moving task lamp.
-      rect(ctx, W * 0.08, H * 0.19, W * 0.48, H * 0.32, "#101511", withAlpha(a, "66"), 4);
+      rect(
+        ctx,
+        W * 0.08,
+        H * 0.19,
+        W * 0.48,
+        H * 0.32,
+        "#101511",
+        withAlpha(a, "66"),
+        4,
+      );
       for (let k = 0; k < 5; k++) {
         const x = W * (0.12 + k * 0.085);
         rect(
@@ -663,7 +733,16 @@ export function renderTestHubSceneArchitecture(
           2,
         );
       }
-      rect(ctx, W * 0.06, H * 0.7, W * 0.73, H * 0.06, "#101411", withAlpha(a, "66"), 3);
+      rect(
+        ctx,
+        W * 0.06,
+        H * 0.7,
+        W * 0.73,
+        H * 0.06,
+        "#101411",
+        withAlpha(a, "66"),
+        3,
+      );
       const swing = Math.sin(t * 2) * 24;
       line(
         ctx,
@@ -691,7 +770,16 @@ export function renderTestHubSceneArchitecture(
     }
     case "home": {
       // Warm interior with a large window, curtain folds and a table set for company.
-      rect(ctx, W * 0.16, H * 0.16, W * 0.52, H * 0.45, "#17130f", withAlpha(a, "88"), 7);
+      rect(
+        ctx,
+        W * 0.16,
+        H * 0.16,
+        W * 0.52,
+        H * 0.45,
+        "#17130f",
+        withAlpha(a, "88"),
+        7,
+      );
       rect(
         ctx,
         W * 0.19,
@@ -741,7 +829,15 @@ export function renderTestHubSceneArchitecture(
         3,
       );
       for (let k = 0; k < 4; k++)
-        circle(ctx, W * (0.2 + k * 0.13), H * 0.7, 17, withAlpha(a, "22"), withAlpha(a, "77"), 3);
+        circle(
+          ctx,
+          W * (0.2 + k * 0.13),
+          H * 0.7,
+          17,
+          withAlpha(a, "22"),
+          withAlpha(a, "77"),
+          3,
+        );
       break;
     }
     case "boiler": {
@@ -827,7 +923,16 @@ export function renderTestHubSceneArchitecture(
         withAlpha(a, "77"),
         7,
       );
-      rect(ctx, W * 0.2, H * 0.69, W * 0.12, H * 0.16, "#111513", withAlpha(a, "66"), 3);
+      rect(
+        ctx,
+        W * 0.2,
+        H * 0.69,
+        W * 0.12,
+        H * 0.16,
+        "#111513",
+        withAlpha(a, "66"),
+        3,
+      );
       polygon(
         ctx,
         [
@@ -855,8 +960,26 @@ export function renderTestHubSceneArchitecture(
     }
     case "signal": {
       // A quiet room with a single window and a pulse of light held across distance.
-      rect(ctx, W * 0.17, H * 0.17, W * 0.35, H * 0.45, "#0b0d12", withAlpha(a, "66"), 7);
-      rect(ctx, W * 0.2, H * 0.2, W * 0.29, H * 0.39, withAlpha(a, "14"), withAlpha(a, "22"), 1);
+      rect(
+        ctx,
+        W * 0.17,
+        H * 0.17,
+        W * 0.35,
+        H * 0.45,
+        "#0b0d12",
+        withAlpha(a, "66"),
+        7,
+      );
+      rect(
+        ctx,
+        W * 0.2,
+        H * 0.2,
+        W * 0.29,
+        H * 0.39,
+        withAlpha(a, "14"),
+        withAlpha(a, "22"),
+        1,
+      );
       const pulse = 0.55 + 0.35 * Math.sin(t * 2);
       ctx.globalAlpha = pulse;
       ctx.shadowColor = a;
@@ -876,7 +999,16 @@ export function renderTestHubSceneArchitecture(
       for (let k = 0; k < 10; k++) {
         const x = W * (0.035 + k * 0.096),
           h = H * (0.28 + ((k * 17) % 6) * 0.055);
-        rect(ctx, x, H * 0.71 - h, W * 0.075, h, "#0b1014", withAlpha(a, "44"), 2);
+        rect(
+          ctx,
+          x,
+          H * 0.71 - h,
+          W * 0.075,
+          h,
+          "#0b1014",
+          withAlpha(a, "44"),
+          2,
+        );
         for (let y = 0; y < 5; y++)
           for (let z = 0; z < 3; z++)
             if ((k + y + z) % 3 === 0)
@@ -928,13 +1060,31 @@ export function renderTestHubSceneArchitecture(
           2,
         );
       }
-      rect(ctx, W * 0.07, H * 0.72, W * 0.8, H * 0.06, "#0b0e0c", withAlpha(a, "66"), 3);
+      rect(
+        ctx,
+        W * 0.07,
+        H * 0.72,
+        W * 0.8,
+        H * 0.06,
+        "#0b0e0c",
+        withAlpha(a, "66"),
+        3,
+      );
       circle(ctx, W * 0.78, H * 0.52, 56, "#b8a68a18", withAlpha(a, "77"), 4);
       break;
     }
     case "theatre": {
       // Small projection room, a floating beam and receding rows of seats.
-      rect(ctx, W * 0.25, H * 0.17, W * 0.5, H * 0.36, "#11110e", withAlpha(a, "88"), 5);
+      rect(
+        ctx,
+        W * 0.25,
+        H * 0.17,
+        W * 0.5,
+        H * 0.36,
+        "#11110e",
+        withAlpha(a, "88"),
+        5,
+      );
       const beam = ctx.createLinearGradient(
         W * 0.12,
         H * 0.45,
@@ -966,7 +1116,15 @@ export function renderTestHubSceneArchitecture(
         );
       const reel = t * 2;
       circle(ctx, W * 0.16, H * 0.3, 42, "#101310", withAlpha(a, "77"), 4);
-      circle(ctx, W * 0.16, H * 0.3, 12, withAlpha(a, "44"), withAlpha(a, "77"), 3);
+      circle(
+        ctx,
+        W * 0.16,
+        H * 0.3,
+        12,
+        withAlpha(a, "44"),
+        withAlpha(a, "77"),
+        3,
+      );
       line(
         ctx,
         [
@@ -1016,7 +1174,15 @@ export function renderTestHubSceneArchitecture(
         rect(ctx, W * (0.73 + k * 0.024), y, 10, 8, withAlpha(a, "99"));
       }
       const head = Math.sin(t) * 0.18;
-      circle(ctx, W * 0.5, H * 0.53, 24, withAlpha(a, "22"), withAlpha(a, "77"), 3);
+      circle(
+        ctx,
+        W * 0.5,
+        H * 0.53,
+        24,
+        withAlpha(a, "22"),
+        withAlpha(a, "77"),
+        3,
+      );
       line(
         ctx,
         [
@@ -1030,7 +1196,15 @@ export function renderTestHubSceneArchitecture(
     }
     case "morning": {
       const rise = Math.sin(t) * 0.012;
-      circle(ctx, W * 0.72, H * (0.42 - rise), H * 0.12, withAlpha(a, "55"), withAlpha(a, "77"), 3);
+      circle(
+        ctx,
+        W * 0.72,
+        H * (0.42 - rise),
+        H * 0.12,
+        withAlpha(a, "55"),
+        withAlpha(a, "77"),
+        3,
+      );
       polygon(
         ctx,
         [
@@ -1196,7 +1370,16 @@ export function renderTestHubSceneArchitecture(
       break;
     }
     case "observatory": {
-      rect(ctx, W * 0.16, H * 0.57, W * 0.68, H * 0.27, "#111319", withAlpha(a, "55"), 3);
+      rect(
+        ctx,
+        W * 0.16,
+        H * 0.57,
+        W * 0.68,
+        H * 0.27,
+        "#111319",
+        withAlpha(a, "55"),
+        3,
+      );
       ctx.beginPath();
       ctx.arc(W * 0.5, H * 0.58, W * 0.3, Math.PI, TAU);
       ctx.strokeStyle = withAlpha(a, "88");
@@ -1214,7 +1397,15 @@ export function renderTestHubSceneArchitecture(
         withAlpha(a, "bb"),
         13,
       );
-      circle(ctx, W * 0.2, -H * 0.23, 20, withAlpha(a, "33"), withAlpha(a, "99"), 3);
+      circle(
+        ctx,
+        W * 0.2,
+        -H * 0.23,
+        20,
+        withAlpha(a, "33"),
+        withAlpha(a, "99"),
+        3,
+      );
       ctx.restore();
       for (let k = 0; k < 4; k++)
         circle(
@@ -1275,18 +1466,50 @@ export function renderTestHubSceneArchitecture(
           w = W * (0.085 - k * 0.009),
           h = H * (0.23 - k * 0.018);
         rect(ctx, x, y, w, h, "#171a16", withAlpha(a, "88"), 3);
-        rect(ctx, x + 10, y + 10, w - 20, h - 20, withAlpha(a, "12"), withAlpha(a, "44"), 1);
-        circle(ctx, x + w * 0.5, y + h * 0.5, Math.max(4, 12 - k), withAlpha(a, "55"));
+        rect(
+          ctx,
+          x + 10,
+          y + 10,
+          w - 20,
+          h - 20,
+          withAlpha(a, "12"),
+          withAlpha(a, "44"),
+          1,
+        );
+        circle(
+          ctx,
+          x + w * 0.5,
+          y + h * 0.5,
+          Math.max(4, 12 - k),
+          withAlpha(a, "55"),
+        );
       }
       for (let k = 0; k < 4; k++)
-        circle(ctx, W * (0.3 + k * 0.13), H * 0.12, 12, withAlpha(a, "66"), withAlpha(a, "88"), 2);
+        circle(
+          ctx,
+          W * (0.3 + k * 0.13),
+          H * 0.12,
+          12,
+          withAlpha(a, "66"),
+          withAlpha(a, "88"),
+          2,
+        );
       break;
     }
     case "lantern": {
       for (let k = 0; k < 6; k++) {
         const x = W * (0.08 + k * 0.17),
           h = H * (0.26 + (k % 3) * 0.08);
-        rect(ctx, x, H * 0.68 - h, W * 0.12, h, "#111411", withAlpha(a, "55"), 3);
+        rect(
+          ctx,
+          x,
+          H * 0.68 - h,
+          W * 0.12,
+          h,
+          "#111411",
+          withAlpha(a, "55"),
+          3,
+        );
         line(
           ctx,
           [
@@ -1302,8 +1525,25 @@ export function renderTestHubSceneArchitecture(
           y = H * (0.25 + (k % 2) * 0.06),
           glow = 0.7 + 0.3 * Math.sin(t * 2 + k);
         ctx.globalAlpha = glow;
-        rect(ctx, x, y, W * 0.045, H * 0.09, "#c18c5a33", withAlpha(a, "99"), 3);
-        circle(ctx, x + W * 0.022, y + H * 0.045, 30, null, withAlpha(a, "55"), 2);
+        rect(
+          ctx,
+          x,
+          y,
+          W * 0.045,
+          H * 0.09,
+          "#c18c5a33",
+          withAlpha(a, "99"),
+          3,
+        );
+        circle(
+          ctx,
+          x + W * 0.022,
+          y + H * 0.045,
+          30,
+          null,
+          withAlpha(a, "55"),
+          2,
+        );
         ctx.globalAlpha = 1;
       }
       break;
@@ -1473,7 +1713,16 @@ export function renderTestHubSceneArchitecture(
       break;
     }
     case "kiln": {
-      rect(ctx, W * 0.18, H * 0.16, W * 0.64, H * 0.66, "#100f0d", withAlpha(a, "88"), 5);
+      rect(
+        ctx,
+        W * 0.18,
+        H * 0.16,
+        W * 0.64,
+        H * 0.66,
+        "#100f0d",
+        withAlpha(a, "88"),
+        5,
+      );
       ctx.beginPath();
       ctx.arc(W * 0.5, H * 0.48, W * 0.24, Math.PI, TAU);
       ctx.lineTo(W * 0.74, H * 0.78);
@@ -1551,7 +1800,16 @@ export function renderTestHubSceneArchitecture(
       break;
     }
     case "edit": {
-      rect(ctx, W * 0.08, H * 0.17, W * 0.84, H * 0.66, "#0d1210", withAlpha(a, "66"), 3);
+      rect(
+        ctx,
+        W * 0.08,
+        H * 0.17,
+        W * 0.84,
+        H * 0.66,
+        "#0d1210",
+        withAlpha(a, "66"),
+        3,
+      );
       for (let k = 0; k < 8; k++) {
         const y = H * (0.25 + k * 0.067);
         line(
@@ -1592,10 +1850,28 @@ export function renderTestHubSceneArchitecture(
       break;
     }
     case "bus": {
-      rect(ctx, W * 0.07, H * 0.1, W * 0.86, H * 0.72, "#111315", withAlpha(a, "66"), 5);
+      rect(
+        ctx,
+        W * 0.07,
+        H * 0.1,
+        W * 0.86,
+        H * 0.72,
+        "#111315",
+        withAlpha(a, "66"),
+        5,
+      );
       for (let k = 0; k < 4; k++) {
         const x = W * (0.12 + k * 0.19);
-        rect(ctx, x, H * 0.2, W * 0.16, H * 0.42, "#111a1d", withAlpha(a, "88"), 3);
+        rect(
+          ctx,
+          x,
+          H * 0.2,
+          W * 0.16,
+          H * 0.42,
+          "#111a1d",
+          withAlpha(a, "88"),
+          3,
+        );
         for (let j = 0; j < 6; j++) {
           const bx = x + W * (0.015 + j * 0.023),
             shift = Math.sin(t * 2 + j + k) * H * 0.025;
@@ -1656,7 +1932,16 @@ export function renderTestHubSceneArchitecture(
       for (let k = 0; k < 9; k++) {
         const x = W * (0.04 + k * 0.105),
           h = H * (0.18 + ((k * 7) % 5) * 0.045);
-        rect(ctx, x, H * 0.72 - h, W * 0.075, h, "#101619", withAlpha(a, "55"), 2);
+        rect(
+          ctx,
+          x,
+          H * 0.72 - h,
+          W * 0.075,
+          h,
+          "#101619",
+          withAlpha(a, "55"),
+          2,
+        );
         for (let j = 0; j < 3; j++)
           rect(
             ctx,
@@ -1696,7 +1981,16 @@ export function renderTestHubSceneArchitecture(
       break;
     }
     case "printroom": {
-      rect(ctx, W * 0.12, H * 0.19, W * 0.76, H * 0.6, "#111310", withAlpha(a, "66"), 4);
+      rect(
+        ctx,
+        W * 0.12,
+        H * 0.19,
+        W * 0.76,
+        H * 0.6,
+        "#111310",
+        withAlpha(a, "66"),
+        4,
+      );
       for (let k = 0; k < 4; k++) {
         const y = H * (0.28 + k * 0.12);
         rect(
@@ -1712,7 +2006,15 @@ export function renderTestHubSceneArchitecture(
         circle(ctx, W * 0.22, y + H * 0.037, 6, withAlpha(a, "99"));
         circle(ctx, W * 0.78, y + H * 0.037, 6, withAlpha(a, "99"));
       }
-      circle(ctx, W * 0.5, H * 0.52, H * 0.16, "#0c0f0d", withAlpha(a, "99"), 4);
+      circle(
+        ctx,
+        W * 0.5,
+        H * 0.52,
+        H * 0.16,
+        "#0c0f0d",
+        withAlpha(a, "99"),
+        4,
+      );
       circle(ctx, W * 0.5, H * 0.52, H * 0.11, null, withAlpha(a, "55"), 2);
       for (let k = 0; k < 8; k++) {
         const q = t + (k * TAU) / 8;
@@ -1747,7 +2049,16 @@ export function renderTestHubSceneArchitecture(
         withAlpha(a, "77"),
         4,
       );
-      rect(ctx, W * 0.19, H * 0.26, W * 0.62, H * 0.23, "#0c100e", withAlpha(a, "88"), 4);
+      rect(
+        ctx,
+        W * 0.19,
+        H * 0.26,
+        W * 0.62,
+        H * 0.23,
+        "#0c100e",
+        withAlpha(a, "88"),
+        4,
+      );
       for (let k = 0; k < 9; k++) {
         const x = W * (0.25 + k * 0.062);
         circle(
@@ -1900,7 +2211,16 @@ export function renderTestHubSceneArchitecture(
       break;
     }
     case "trainwindow": {
-      rect(ctx, W * 0.06, H * 0.1, W * 0.88, H * 0.7, "#0d1110", withAlpha(a, "99"), 6);
+      rect(
+        ctx,
+        W * 0.06,
+        H * 0.1,
+        W * 0.88,
+        H * 0.7,
+        "#0d1110",
+        withAlpha(a, "99"),
+        6,
+      );
       for (let k = 0; k < 7; k++) {
         const shift = ((t / TAU) * W * 0.28 + k * W * 0.17) % W,
           base = H * (0.45 + (k % 3) * 0.07);

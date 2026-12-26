@@ -27,34 +27,52 @@ function geometryConfidence(result) {
 function normalizeGeometry(result, providerId) {
   const confidence = geometryConfidence(result);
   const unsupported = Array.isArray(result.unsupported)
-    ? result.unsupported.map((entry) => typeof entry === "string" ? entry : Object.freeze({ ...entry }))
+    ? result.unsupported.map((entry) =>
+        typeof entry === "string" ? entry : Object.freeze({ ...entry }),
+      )
     : [];
-  const bounds = (value) => value && Number.isFinite(value.x) &&
-    Number.isFinite(value.y) && Number.isFinite(value.width) &&
+  const bounds = (value) =>
+    value &&
+    Number.isFinite(value.x) &&
+    Number.isFinite(value.y) &&
+    Number.isFinite(value.width) &&
     Number.isFinite(value.height)
-    ? Object.freeze({ x: value.x, y: value.y, width: value.width, height: value.height })
-    : null;
+      ? Object.freeze({
+          x: value.x,
+          y: value.y,
+          width: value.width,
+          height: value.height,
+        })
+      : null;
 
   const sourceBounds = bounds(result.sourceBounds);
   const visualBounds = bounds(result.visualBounds);
   const effectBounds = bounds(result.effectBounds);
   return Object.freeze({
     providerId,
-    status: result.complete === false
-      ? "incomplete"
-      : result.approximate === true
-        ? "approximate"
-        : !visualBounds && result.alphaEmpty !== true
-          ? "partial"
-          : "measured",
+    status:
+      result.complete === false
+        ? "incomplete"
+        : result.approximate === true
+          ? "approximate"
+          : !visualBounds && result.alphaEmpty !== true
+            ? "partial"
+            : "measured",
     sourceBounds,
     visualBounds,
     effectBounds,
-    viewport: result.viewport && Number.isFinite(result.viewport.width) &&
+    viewport:
+      result.viewport &&
+      Number.isFinite(result.viewport.width) &&
       Number.isFinite(result.viewport.height)
-      ? Object.freeze({ width: result.viewport.width, height: result.viewport.height })
+        ? Object.freeze({
+            width: result.viewport.width,
+            height: result.viewport.height,
+          })
+        : null,
+    aspectRatio: Number.isFinite(result.aspectRatio)
+      ? result.aspectRatio
       : null,
-    aspectRatio: Number.isFinite(result.aspectRatio) ? result.aspectRatio : null,
     complete: result.complete === true,
     approximate: result.approximate === true,
     visualComplete: result.visualComplete === true,
@@ -67,19 +85,21 @@ function normalizeGeometry(result, providerId) {
 }
 
 function descriptorSummary(descriptor, confidence) {
-  return descriptor ? Object.freeze({
-    id: descriptor.id,
-    kind: descriptor.kind,
-    label: descriptor.label,
-    capabilities: Object.freeze([...(descriptor.capabilities ?? [])]),
-    confidence,
-  }) : Object.freeze({
-    id: null,
-    kind: "unknown",
-    label: "Unknown media",
-    capabilities: Object.freeze([]),
-    confidence,
-  });
+  return descriptor
+    ? Object.freeze({
+        id: descriptor.id,
+        kind: descriptor.kind,
+        label: descriptor.label,
+        capabilities: Object.freeze([...(descriptor.capabilities ?? [])]),
+        confidence,
+      })
+    : Object.freeze({
+        id: null,
+        kind: "unknown",
+        label: "Unknown media",
+        capabilities: Object.freeze([]),
+        confidence,
+      });
 }
 
 /**
@@ -91,28 +111,46 @@ function descriptorSummary(descriptor, confidence) {
  * measureDocument, alphaThreshold and textMetrics. Runtime handles are kept
  * inside those adapters and never appear in the report.
  */
-export async function inspectProjectMediaAssets(project, {
-  mediaRegistry = createMediaRegistry(),
-  geometryRegistry,
-  geometryOptions = {},
-} = {}) {
-  if (!project || typeof project !== "object" || Array.isArray(project) ||
-      !Array.isArray(project.assets)) {
-    throw new TypeError("Project media inspection requires a project with an assets array.");
+export async function inspectProjectMediaAssets(
+  project,
+  {
+    mediaRegistry = createMediaRegistry(),
+    geometryRegistry,
+    geometryOptions = {},
+  } = {},
+) {
+  if (
+    !project ||
+    typeof project !== "object" ||
+    Array.isArray(project) ||
+    !Array.isArray(project.assets)
+  ) {
+    throw new TypeError(
+      "Project media inspection requires a project with an assets array.",
+    );
   }
   if (!mediaRegistry || typeof mediaRegistry.identify !== "function")
     throw new TypeError("A media registry with identify() is required.");
-  const providers = geometryRegistry ?? createDefaultGeometryProviderRegistry({
-    rasterDecoder: geometryOptions.decodeImage,
-    svgMeasurer: geometryOptions.measureDocument,
-    textMetrics: geometryOptions.textMetrics,
-  });
+  const providers =
+    geometryRegistry ??
+    createDefaultGeometryProviderRegistry({
+      rasterDecoder: geometryOptions.decodeImage,
+      svgMeasurer: geometryOptions.measureDocument,
+      textMetrics: geometryOptions.textMetrics,
+    });
   if (!providers || typeof providers.resolve !== "function")
-    throw new TypeError("A geometry provider registry with resolve() is required.");
+    throw new TypeError(
+      "A geometry provider registry with resolve() is required.",
+    );
 
   const assets = [];
   const issues = [];
-  let recognized = 0, measured = 0, incomplete = 0, approximate = 0, partial = 0, notApplicable = 0;
+  let recognized = 0,
+    measured = 0,
+    incomplete = 0,
+    approximate = 0,
+    partial = 0,
+    notApplicable = 0;
 
   for (const asset of project.assets) {
     const assetId = typeof asset?.id === "string" ? asset.id : null;
@@ -126,14 +164,17 @@ export async function inspectProjectMediaAssets(project, {
 
     const assetIssues = [];
     if (!descriptor) {
-      const code = identity.confidence === "mismatch"
-        ? "media-type-extension-mismatch"
-        : "unknown-media-family";
+      const code =
+        identity.confidence === "mismatch"
+          ? "media-type-extension-mismatch"
+          : "unknown-media-family";
       assetIssues.push({
-        code, severity: "warning",
-        message: code === "media-type-extension-mismatch"
-          ? "The asset MIME type and filename extension identify different media families."
-          : "No registered media family matches this asset.",
+        code,
+        severity: "warning",
+        message:
+          code === "media-type-extension-mismatch"
+            ? "The asset MIME type and filename extension identify different media families."
+            : "No registered media family matches this asset.",
         candidates: [...(identity.candidates ?? [])],
       });
     }
@@ -153,7 +194,10 @@ export async function inspectProjectMediaAssets(project, {
         approximate: false,
         visualComplete: false,
         alphaEmpty: false,
-        confidence: Object.freeze({ source: "unavailable", visual: "unavailable" }),
+        confidence: Object.freeze({
+          source: "unavailable",
+          visual: "unavailable",
+        }),
         source: null,
         unsupported: Object.freeze([]),
         note: "No geometry provider is registered for this asset family.",
@@ -168,7 +212,8 @@ export async function inspectProjectMediaAssets(project, {
           assetIssues.push({
             code: "geometry-measurement-incomplete",
             severity: "info",
-            message: "Geometry was measured, but one or more visual features remain unsupported or approximate.",
+            message:
+              "Geometry was measured, but one or more visual features remain unsupported or approximate.",
             unsupported: [...geometry.unsupported],
           });
         } else if (geometry.status === "approximate") {
@@ -183,7 +228,8 @@ export async function inspectProjectMediaAssets(project, {
           assetIssues.push({
             code: "visual-bounds-unavailable",
             severity: "info",
-            message: "Source dimensions are available, but visible-content bounds were not measured.",
+            message:
+              "Source dimensions are available, but visible-content bounds were not measured.",
           });
         } else {
           measured += 1;
@@ -191,7 +237,8 @@ export async function inspectProjectMediaAssets(project, {
             assetIssues.push({
               code: "visual-bounds-unavailable",
               severity: "info",
-              message: "Source dimensions are available, but visible-content bounds were not measured.",
+              message:
+                "Source dimensions are available, but visible-content bounds were not measured.",
             });
           }
         }
@@ -208,7 +255,10 @@ export async function inspectProjectMediaAssets(project, {
           approximate: false,
           visualComplete: false,
           alphaEmpty: false,
-          confidence: Object.freeze({ source: "unavailable", visual: "unavailable" }),
+          confidence: Object.freeze({
+            source: "unavailable",
+            visual: "unavailable",
+          }),
           source: null,
           unsupported: Object.freeze([]),
           note: error instanceof Error ? error.message : String(error),
@@ -247,14 +297,18 @@ export async function inspectProjectMediaAssets(project, {
     geometryApproximate: approximate,
     geometryPartial: partial,
     geometryNotApplicable: notApplicable,
-    geometryFailed: assets.filter((asset) => asset.geometry.status === "failed").length,
+    geometryFailed: assets.filter((asset) => asset.geometry.status === "failed")
+      .length,
     warnings: issues.filter((issue) => issue.severity === "warning").length,
     info: issues.filter((issue) => issue.severity === "info").length,
   });
 
   return Object.freeze({
-    complete: summary.unknown === 0 && summary.geometryIncomplete === 0 &&
-      summary.geometryApproximate === 0 && summary.geometryPartial === 0 &&
+    complete:
+      summary.unknown === 0 &&
+      summary.geometryIncomplete === 0 &&
+      summary.geometryApproximate === 0 &&
+      summary.geometryPartial === 0 &&
       summary.geometryFailed === 0,
     summary,
     assets: Object.freeze(assets),

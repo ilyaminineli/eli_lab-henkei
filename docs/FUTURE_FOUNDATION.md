@@ -68,7 +68,6 @@ These media, time, coordinate, effect-stack, renderer-registry, job-runner, diag
 
 `tests/future-foundation.test.js` covers MIME/extension identification, exact fractional frame arithmetic, coordinate conversion and fit modes, immutable effect-stack updates and ordering, renderer priority/fallback diagnostics, and job concurrency/priority/cancellation.
 
-
 ## Project readiness report — isolated foundation milestone
 
 Added `inspectProjectReadiness(project, options)` in `js/core/project/inspect-project-readiness.js`.

@@ -1,7 +1,16 @@
 const URL_REFERENCE_ATTRIBUTES = new Set([
-  "fill", "stroke", "filter", "clip-path", "mask",
-  "marker-start", "marker-mid", "marker-end", "cursor", "color-profile",
-  "shape-inside", "shape-subtract",
+  "fill",
+  "stroke",
+  "filter",
+  "clip-path",
+  "mask",
+  "marker-start",
+  "marker-mid",
+  "marker-end",
+  "cursor",
+  "color-profile",
+  "shape-inside",
+  "shape-subtract",
 ]);
 
 function isLocalFragmentUrl(value) {
@@ -24,7 +33,9 @@ export function sanitizeSvgMeasurementClone(root) {
   for (const element of root.querySelectorAll(
     "script, foreignObject, animate, animateMotion, animateTransform, set, style, link",
   )) {
-    removed.push(element.localName === "style" ? "stylesheet" : element.localName);
+    removed.push(
+      element.localName === "style" ? "stylesheet" : element.localName,
+    );
     element.remove();
   }
   for (const element of [root, ...root.querySelectorAll("*")]) {
@@ -44,7 +55,9 @@ export function sanitizeSvgMeasurementClone(root) {
         removed.push("external-base-uri");
       } else if ((name === "href" || name.endsWith(":href")) && value) {
         const safeFragment = value.startsWith("#");
-        const safeRasterData = /^data:image\/(?:png|jpeg|gif|webp|avif);/i.test(value);
+        const safeRasterData = /^data:image\/(?:png|jpeg|gif|webp|avif);/i.test(
+          value,
+        );
         if (!safeFragment && !safeRasterData) {
           element.removeAttribute(attribute.name);
           removed.push("external-reference");
@@ -66,27 +79,42 @@ function unsupportedFeatures(root) {
     if (element.hasAttribute("mask")) features.push("mask");
     if (element.hasAttribute("filter")) features.push("filter");
     if (element.hasAttribute("vector-effect")) features.push("vector-effect");
-    if (element.hasAttribute("stroke") && element.getAttribute("stroke") !== "none")
+    if (
+      element.hasAttribute("stroke") &&
+      element.getAttribute("stroke") !== "none"
+    )
       features.push("stroke-bounds-may-be-approximate");
   }
   return [...new Set(features)];
 }
 
-export function measureSvgDom(source, { documentRef = globalThis.document } = {}) {
+export function measureSvgDom(
+  source,
+  { documentRef = globalThis.document } = {},
+) {
   if (!documentRef || typeof documentRef.createElementNS !== "function")
     throw new Error("SVG DOM measurement requires a browser document.");
   const Parser = documentRef.defaultView?.DOMParser ?? globalThis.DOMParser;
-  if (typeof Parser !== "function") throw new Error("SVG DOMParser is unavailable.");
+  if (typeof Parser !== "function")
+    throw new Error("SVG DOMParser is unavailable.");
   const parsed = new Parser().parseFromString(source, "image/svg+xml");
-  if (parsed.querySelector("parsererror")) throw new TypeError("SVG document could not be parsed.");
+  if (parsed.querySelector("parsererror"))
+    throw new TypeError("SVG document could not be parsed.");
   const sourceRoot = parsed.documentElement;
-  if (sourceRoot.localName !== "svg") throw new TypeError("SVG root element was not found.");
-  if (!documentRef.body) throw new Error("SVG measurement requires a document body.");
+  if (sourceRoot.localName !== "svg")
+    throw new TypeError("SVG root element was not found.");
+  if (!documentRef.body)
+    throw new Error("SVG measurement requires a document body.");
   const host = documentRef.createElement("div");
   host.setAttribute("aria-hidden", "true");
   Object.assign(host.style, {
-    position: "fixed", left: "-100000px", top: "0",
-    width: "0", height: "0", overflow: "hidden", visibility: "hidden",
+    position: "fixed",
+    left: "-100000px",
+    top: "0",
+    width: "0",
+    height: "0",
+    overflow: "hidden",
+    visibility: "hidden",
     pointerEvents: "none",
   });
   const svg = documentRef.importNode(sourceRoot, true);
@@ -97,22 +125,37 @@ export function measureSvgDom(source, { documentRef = globalThis.document } = {}
     const unsupported = [...unsupportedFeatures(svg), ...removedFeatures];
     let rect;
     try {
-      rect = svg.getBBox({ fill: true, stroke: true, markers: true, clipped: false });
+      rect = svg.getBBox({
+        fill: true,
+        stroke: true,
+        markers: true,
+        clipped: false,
+      });
     } catch {
       rect = svg.getBBox();
       unsupported.push("stroke-bounds-not-included");
     }
-    const valid = rect && [rect.x, rect.y, rect.width, rect.height].every(Number.isFinite);
-    const visualBounds = valid && (rect.width > 0 || rect.height > 0)
-      ? Object.freeze({ x: rect.x, y: rect.y, width: rect.width, height: rect.height })
-      : null;
+    const valid =
+      rect && [rect.x, rect.y, rect.width, rect.height].every(Number.isFinite);
+    const visualBounds =
+      valid && (rect.width > 0 || rect.height > 0)
+        ? Object.freeze({
+            x: rect.x,
+            y: rect.y,
+            width: rect.width,
+            height: rect.height,
+          })
+        : null;
     return Object.freeze({
-      visualBounds, effectBounds: visualBounds,
+      visualBounds,
+      effectBounds: visualBounds,
       complete: unsupported.length === 0,
       unsupported: Object.freeze([...new Set(unsupported)]),
       measuredElements: svg.querySelectorAll("*").length,
       source: "browser-svg-dom",
       coordinateSpace: "svg-user-space",
     });
-  } finally { host.remove(); }
+  } finally {
+    host.remove();
+  }
 }

@@ -6,10 +6,22 @@ export function measurePresetBounds(preset, options = {}) {
     parameters: options.parameters,
     palette: options.palette,
   });
-  const geometry = measureVectorElements(layer.elements, { textMetrics: options.textMetrics });
+  const geometry = measureVectorElements(layer.elements, {
+    textMetrics: options.textMetrics,
+  });
   return Object.freeze({
-    sourceBounds: Object.freeze({ x: 0, y: 0, width: layer.sourceWidth, height: layer.sourceHeight }),
-    frameBounds: Object.freeze({ x: 0, y: 0, width: layer.width, height: layer.height }),
+    sourceBounds: Object.freeze({
+      x: 0,
+      y: 0,
+      width: layer.sourceWidth,
+      height: layer.sourceHeight,
+    }),
+    frameBounds: Object.freeze({
+      x: 0,
+      y: 0,
+      width: layer.width,
+      height: layer.height,
+    }),
     ...geometry,
     presetId: preset.id,
   });

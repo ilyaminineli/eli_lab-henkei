@@ -453,7 +453,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - HENKEI [CI #540](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51945885173) passed **164/164 tests** and JavaScript syntax checks.
 - Next exact task: continue H1 browser integration by adding material/palette/effect catalog entries with compatibility-aware apply actions, then decide whether the select should be replaced by a richer categorized panel. Keep the canonical `project.assets` collection as the only imported-asset state.
 
-
 ## Session handoff — 2026-12-26 (H1 — searchable material catalog actions)
 
 - Starting `main` SHA: `4e9e31a2a7b36e49089cece0299606cb43ce0e43`
@@ -465,7 +464,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: the browser remains a categorized native select, not a rich visual grid. Catalog entries currently apply only to Test Hub scene-plate layers because those are the only layers with a compatible persisted palette/effect contract. No imported asset state or parallel browser model was added.
 - Next exact task: inspect H1's browser usage and design the richer categorized browser as a replacement for `#scene-preset` only after confirming the compact catalog actions in a browser; preserve keyboard search, existing preset insertion, imported asset references and shared project state.
 
-
 ## Session handoff — 2026-12-26 (H1 — categorized object browser)
 
 - Starting main SHA: 4d549352999375230c45d8c5c14b433064d16f83
@@ -476,7 +474,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests/build/browser checks: GitHub Actions [#548](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51947485886) passed **169/169 tests** and all JavaScript syntax checks. A follow-up fix ensures item selection is distinguished from category navigation and category visibility remains stable during search. No browser visual QA was run.
 - Known limitations: entries are typographic buttons rather than thumbnail cards; preview thumbnails and richer metadata remain a future refinement. Browser search/category tests are DOM-free; browser interaction has not been exercised in an actual browser.
 - Next exact task: browser smoke-test the categorized library (open/close, category filtering, search, imported assets, scene plate insertion, material apply, keyboard focus and narrow layout), then address any integration defects before advancing H1 to canvas zoom/pan/fit.
-
 
 ## Session handoff — 2026-12-26 (H1 — object library browser verification)
 
@@ -490,7 +487,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: automated Chromium smoke coverage is not a substitute for human visual review, Firefox/Safari coverage or screen-reader testing. The browser remains typographic rather than thumbnail-based.
 - Next exact task: H1 canvas navigation — inspect `js/scene/ui/render-scene-workspace.js`, `js/scene/ui/bind-scene-workspace.js`, `css/scene.css` and `css/layout.css`; implement transient zoom, cursor-anchored wheel zoom, pan and fit-to-document without changing document coordinates or serializing viewport state into ELIHK. Add coordinate-conversion, clamping and reset tests before wiring controls.
 
-
 ## Session handoff — 2026-12-26 (object geometry, scene editability and source-workflow audit)
 
 - Starting verified `main` SHA: `12fb3e9304afaa3eeeae57bd0f14bdaa3767084c`
@@ -501,7 +497,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Source scene order recorded: gate transform; background/haze/registration; architecture; snow; fog; dust/scratch; light leak; grain/paper veil; vignette/frame; scene-switch dissolve.
 - No runtime code changed. Previous verified CI #563 remains the latest implementation verification.
 - Next exact task: H1 geometry contract — add a pure layer-bounds resolver and tests for primitive, text, vector-preset, raster/SVG asset, scene-plate and composition families. Then persist intrinsic media dimensions and correct initial placement. Only after this should the object library become a floating drag/drop overlay. Canvas zoom/pan remains deferred until geometry and drop coordinates share the same transform model.
-
 
 ## Session handoff — 2026-12-26 (H1 — shared layer-bounds resolver)
 
@@ -517,7 +512,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: the resolver is not yet wired into selection controls, snapping or resize; imported assets do not yet persist intrinsic dimensions; SVG path/curve geometry and exact text/composition content bounds are incomplete; effect reach is only inferred for recognized numeric parameter keys. The latest pre-existing `main` CI run also failed before this work; inspect its logs before attributing unrelated failures to this change.
 - Next exact task: H1 geometry — extend `js/core/assets/create-asset.js` and `js/scene/ui/handle-import-image.js` to decode and persist intrinsic raster dimensions and parse sanitized SVG width/height/viewBox into canonical asset metadata; update `js/scene/model/create-image-layer.js` and `js/scene/ui/handle-add-asset.js` to fit source aspect within the active document without mutating source data. Add PNG/JPEG/WebP and SVG import fixtures plus ELIHK round-trip validation before wiring the bounds resolver into rotated selection controls.
 
-
 ## Session handoff — 2026-12-26 (H1 — intrinsic asset geometry)
 
 - Starting inspected `main` SHA: `77c269476cd2719a450fe79e9a61f455eb82b5bd`.
@@ -530,7 +524,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Verification: GitHub Actions [#688](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51961425844) passed **206/206 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test. The run was green on implementation commit `261b51323eb460289c127e8b674ef9cdbdac74cc`.
 - Next: integrate `resolve-layer-bounds.js` into selection/hit-testing/snapping/resize; keep unsupported geometry explicitly incomplete. Do not start the floating object-library overlay until manipulation uses the shared geometry contract.
 
-
 ## Session handoff — 2026-12-26 (rotated geometry integration)
 
 - Starting verified `main` SHA: `a1d2b03eeea8fea6217c58fb679cfd63d8154f81`.
@@ -542,7 +535,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: exact SVG path/curve bounds, raster alpha bounds, browser-measured text, clipping/mask intersections and complete effect reach remain open. SVG-native pointer targeting remains the precise hit test for rendered paths and glyphs.
 - Product clarification recorded: “Open original” must be generalized to all editable preset-backed source types, including Test Hub scenes, native compositions and vector presets. Current scene smart objects are specialized; vector preset/composition source linking and shared source editing are the next implementation milestone. Source edits must propagate to linked instances, preserve per-instance overrides and round-trip through ELIHK.
 - Next exact task: generalize the source-object contract from the scene-only `test-hub-scene` kind to preset-backed vector layers and compositions. Add source record migration, source edit context and instance override resolution without changing existing Test Hub scene behaviour; then expose OPEN ORIGINAL from their Properties controls.
-
 
 ## Session handoff — 2026-12-26 (shared editable preset sources)
 
@@ -558,7 +550,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Not implemented yet: native Test Hub composition layers do not yet expose a shared editable original; their parameters remain per-layer. Extend the same source contract to composition presets next, with a source schema per renderer type and per-instance parameter/effect overrides. Preserve renderer IDs/versions and keep composition transforms/time placement per instance.
 - Remaining geometry work is unchanged: exact SVG path/curve bounds, raster alpha bounds, browser-measured text, clipping/mask intersections and complete effect reach.
 - Do not confuse a scene/preset source with a flattened image. Source definitions must remain editable, serializable project data; instances are references plus local overrides.
-
 
 ## Session handoff — 2026-12-26 (native composition preset sources)
 
@@ -577,7 +568,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Remaining geometry work: exact SVG path/curve bounds, raster alpha bounds, browser-measured text, clipping/mask intersections and complete effect reach.
 - Next H1 work should return to geometry/interaction completeness: add source-aware transform bounds for nested composition content, exact vector paths and renderer effect reach. Keep the floating object-library overlay deferred until this shared bounds model covers every object family.
 
-
 ## Foundation integration handoff — 2026-12-26
 
 - Reviewed `future/foundation-readiness` at `18aaa8ed62435b8fbd78ef5791226ddd14fe83ae` against production `main` at `dcca865fcbb08deeac8391fa6b6dd7d3d763f1fc`.
@@ -585,7 +575,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Base reconciliation retains the production transform-bounds resolver and existing render-core `withAlpha` utility; it does not introduce a duplicate alpha helper or replace current renderer code wholesale.
 - The provider-based geometry contract remains opt-in until reconciled with the production bounds resolver. This is an explicit integration follow-up, not a claim that all object families now share one unified measurement authority.
 - Pre-reconciliation branch CI: [#51963160067](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51963160067) passed 229/229 Node tests, syntax checks and Chromium browser smoke.
-
 
 ## Mainline foundation integration — 2026-12-26
 
@@ -596,7 +585,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Merged capabilities: read-only project/asset/media/readiness diagnostics; raster/SVG/vector/preset/renderer/typography geometry measurement providers; media-family registry; rational-time, coordinate-space, generic effect-stack, renderer-registry and cancellable job-runner contracts; Smart Object Inspector lifecycle restoration; Test Hub Texts CSS-alpha correction.
 - Adoption boundary: provider-based geometry is not the production selection/snapping/resize resolver. `js/scene/transform/resolve-layer-bounds.js` remains authoritative. The generic registries and diagnostics are not connected to project-open UI, repair flows, production timeline or renderer dispatch.
 - Next exact task: unify the provider geometry result contract with the production transform resolver without creating a second authority; then add browser-level OPEN ORIGINAL / BACK TO INSTANCE coverage for vector presets and compositions.
-
 
 ## Mainline SVG measurement hardening — 2026-12-26
 

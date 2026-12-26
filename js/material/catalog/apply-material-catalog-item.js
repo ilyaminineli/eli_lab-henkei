@@ -10,14 +10,21 @@ import { createTestHubSceneEffectStack } from "../../render/presets/test-hub-sce
  * Apply a catalog palette/effect to the selected compatible scene plate.
  * Catalog entries mutate canonical project layer data, never workspace state.
  */
-export function applyMaterialCatalogItem({ project, layerId, item, setProject }) {
+export function applyMaterialCatalogItem({
+  project,
+  layerId,
+  item,
+  setProject,
+}) {
   if (!project || typeof setProject !== "function") {
     throw new TypeError("Material catalog requires the shared project session");
   }
   const scene = getActiveScene(project);
   const layer = findLayer(scene, layerId);
   if (!layer || layer.type !== "scene-plate") {
-    throw new TypeError("Select a Test Hub scene plate before applying material");
+    throw new TypeError(
+      "Select a Test Hub scene plate before applying material",
+    );
   }
   if (
     !item ||
@@ -42,7 +49,9 @@ export function applyMaterialCatalogItem({ project, layerId, item, setProject })
     return findLayer(getActiveScene(committed), layerId);
   }
 
-  const existing = (layer.effects ?? []).find((effect) => effect.type === item.id);
+  const existing = (layer.effects ?? []).find(
+    (effect) => effect.type === item.id,
+  );
   let nextLayer;
   if (existing) {
     if (existing.enabled) return layer;

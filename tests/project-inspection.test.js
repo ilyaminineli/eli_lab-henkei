@@ -13,7 +13,13 @@ test("reports valid project structure and counts without changing the project", 
   const before = structuredClone(project);
   const report = inspectProject(project);
   assert.equal(report.valid, true);
-  assert.deepEqual(report.summary, { errors: 0, warnings: 0, scenes: 1, layers: 1, assets: 0 });
+  assert.deepEqual(report.summary, {
+    errors: 0,
+    warnings: 0,
+    scenes: 1,
+    layers: 1,
+    assets: 0,
+  });
   assert.deepEqual(project, before);
 });
 

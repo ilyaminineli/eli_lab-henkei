@@ -86,8 +86,14 @@ function parseExplicitIsoTimestamp(value) {
 }
 
 function difference(value, base) {
-  if (value && base && typeof value === "object" && typeof base === "object" &&
-      !Array.isArray(value) && !Array.isArray(base)) {
+  if (
+    value &&
+    base &&
+    typeof value === "object" &&
+    typeof base === "object" &&
+    !Array.isArray(value) &&
+    !Array.isArray(base)
+  ) {
     const result = {};
     for (const [key, item] of Object.entries(value)) {
       if (!Object.hasOwn(base, key)) result[key] = structuredClone(item);
@@ -98,7 +104,9 @@ function difference(value, base) {
     }
     return Object.keys(result).length ? result : undefined;
   }
-  return JSON.stringify(value) === JSON.stringify(base) ? undefined : structuredClone(value);
+  return JSON.stringify(value) === JSON.stringify(base)
+    ? undefined
+    : structuredClone(value);
 }
 
 export function handleCompositionChange({
@@ -187,8 +195,13 @@ export function handleCompositionChange({
   }
   let layerPatch = patch;
   if (linked) {
-    const instanceOverrides = structuredClone(originalLayer.instanceOverrides ?? {});
-    const parameterOverrides = difference(parameters, linked.smartObject.defaults.parameters);
+    const instanceOverrides = structuredClone(
+      originalLayer.instanceOverrides ?? {},
+    );
+    const parameterOverrides = difference(
+      parameters,
+      linked.smartObject.defaults.parameters,
+    );
     if (parameterOverrides === undefined) delete instanceOverrides.parameters;
     else instanceOverrides.parameters = parameterOverrides;
     // A duration override remains independent until the user edits a parameter

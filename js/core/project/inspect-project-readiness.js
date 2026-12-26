@@ -1,17 +1,26 @@
 import { validateProject } from "./validate-project.js";
 import { inspectProjectAssets } from "../assets/inspect-project-assets.js";
 
-const record = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
+const record = (value) =>
+  Boolean(value) && typeof value === "object" && !Array.isArray(value);
 
 function freezeReport(report) {
   return Object.freeze({
     ...report,
     summary: Object.freeze({ ...report.summary }),
-    issues: Object.freeze(report.issues.map((issue) => Object.freeze({ ...issue }))),
-    assets: Object.freeze(report.assets.map((asset) => Object.freeze({
-      ...asset,
-      issues: Object.freeze(asset.issues.map((issue) => Object.freeze({ ...issue }))),
-    }))),
+    issues: Object.freeze(
+      report.issues.map((issue) => Object.freeze({ ...issue })),
+    ),
+    assets: Object.freeze(
+      report.assets.map((asset) =>
+        Object.freeze({
+          ...asset,
+          issues: Object.freeze(
+            asset.issues.map((issue) => Object.freeze({ ...issue })),
+          ),
+        }),
+      ),
+    ),
   });
 }
 
@@ -162,14 +171,16 @@ export function inspectProjectReadiness(project, { maxAssetBytes } = {}) {
       totalEmbeddedBytes: totals?.totalEmbeddedBytes ?? 0,
     },
     issues,
-    assets: assetReport?.assets ?? assets.map((asset) => ({
-      id: asset?.id ?? null,
-      name: asset?.name ?? null,
-      mimeType: asset?.mimeType ?? null,
-      kind: asset?.kind ?? null,
-      bytes: null,
-      referenceCount: 0,
-      issues: [],
-    })),
+    assets:
+      assetReport?.assets ??
+      assets.map((asset) => ({
+        id: asset?.id ?? null,
+        name: asset?.name ?? null,
+        mimeType: asset?.mimeType ?? null,
+        kind: asset?.kind ?? null,
+        bytes: null,
+        referenceCount: 0,
+        issues: [],
+      })),
   });
 }

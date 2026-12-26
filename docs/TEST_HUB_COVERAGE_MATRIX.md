@@ -46,7 +46,6 @@ The source Countdown scene has a 600-second countdown and five-second zero hold.
 - HENKEI [CI #528](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51945227963) passed **163/163 tests** and all JavaScript syntax checks, including the source-scene-template and renderer-purity regressions.
 - Browser visual QA is still outstanding.
 
-
 ## Follow-up audit — editable scenes and missing authoring workflows (2026-12-26)
 
 - The 36 source scenes are 36 architecture branches in one shared Canvas 2D draw loop, not independent vector scene graphs. HENKEI currently renders each complete scene into one native full-frame `scene-plate`. Preset, palette, loop, grain seed and effects are editable; internal architecture objects are not.

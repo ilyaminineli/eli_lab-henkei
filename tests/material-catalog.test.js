@@ -21,7 +21,9 @@ test("material palette catalog action updates the selected scene plate in canoni
     project,
     layerId: layer.id,
     item: { kind: "palette", id: "nonbinary" },
-    setProject(value) { committed = value; },
+    setProject(value) {
+      committed = value;
+    },
   });
   assert.equal(committed.scenes[0].layers[0].paletteId, "nonbinary");
   assert.equal(project.scenes[0].layers[0].paletteId, null);
@@ -36,25 +38,53 @@ test("material effect catalog action enables a registered effect without replaci
     project,
     layerId: layer.id,
     item: { kind: "effect", id: "scanlines" },
-    setProject(value) { committed = value; },
+    setProject(value) {
+      committed = value;
+    },
   });
-  const changed = committed.scenes[0].layers[0].effects.find((item) => item.type === "scanlines");
+  const changed = committed.scenes[0].layers[0].effects.find(
+    (item) => item.type === "scanlines",
+  );
   assert.equal(changed.enabled, true);
   assert.equal(changed.parameters.spacing, effect.parameters.spacing);
-  assert.equal(layer.effects.find((item) => item.type === "scanlines").enabled, false);
+  assert.equal(
+    layer.effects.find((item) => item.type === "scanlines").enabled,
+    false,
+  );
 });
 
 test("material catalog actions reject incompatible selections and unknown entries", () => {
   const project = createProject();
   project.scenes.push(createScene());
-  assert.throws(() => applyMaterialCatalogItem({
-    project, layerId: "missing", item: { kind: "palette", id: "paper" }, setProject() {},
-  }), /scene plate/);
+  assert.throws(
+    () =>
+      applyMaterialCatalogItem({
+        project,
+        layerId: "missing",
+        item: { kind: "palette", id: "paper" },
+        setProject() {},
+      }),
+    /scene plate/,
+  );
   const { project: populated, layer } = projectWithPlate();
-  assert.throws(() => applyMaterialCatalogItem({
-    project: populated, layerId: layer.id, item: { kind: "effect", id: "unknown" }, setProject() {},
-  }), /Unknown material effect/);
-  assert.throws(() => applyMaterialCatalogItem({
-    project: populated, layerId: layer.id, item: { kind: "palette", id: "unknown" }, setProject() {},
-  }), /registered Test Hub palette/);
+  assert.throws(
+    () =>
+      applyMaterialCatalogItem({
+        project: populated,
+        layerId: layer.id,
+        item: { kind: "effect", id: "unknown" },
+        setProject() {},
+      }),
+    /Unknown material effect/,
+  );
+  assert.throws(
+    () =>
+      applyMaterialCatalogItem({
+        project: populated,
+        layerId: layer.id,
+        item: { kind: "palette", id: "unknown" },
+        setProject() {},
+      }),
+    /registered Test Hub palette/,
+  );
 });

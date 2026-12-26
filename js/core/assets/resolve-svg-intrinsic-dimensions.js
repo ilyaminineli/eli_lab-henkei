@@ -9,14 +9,17 @@ const LENGTH_TO_PX = Object.freeze({
 });
 
 function readAttribute(source, name) {
-  const match = [...source.matchAll(/([:\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g)]
-    .find((item) => item[1].toLowerCase() === name.toLowerCase());
+  const match = [
+    ...source.matchAll(/([:\w-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g),
+  ].find((item) => item[1].toLowerCase() === name.toLowerCase());
   return (match?.[2] ?? match?.[3])?.trim() ?? null;
 }
 
 function parseLength(value) {
   if (value == null) return null;
-  const match = String(value).trim().match(/^([+]?(?:\d+\.?\d*|\.\d+))(px|in|cm|mm|pt|pc|q)?$/i);
+  const match = String(value)
+    .trim()
+    .match(/^([+]?(?:\d+\.?\d*|\.\d+))(px|in|cm|mm|pt|pc|q)?$/i);
   if (!match) return null;
   const amount = Number(match[1]);
   const unit = (match[2] ?? "px").toLowerCase();
@@ -31,8 +34,16 @@ export function resolveSvgIntrinsicDimensions(source) {
   const viewBoxValue = readAttribute(attributes, "viewBox");
   let viewBox = null;
   if (viewBoxValue) {
-    const values = viewBoxValue.trim().split(/[\s,]+/).map(Number);
-    if (values.length === 4 && values.every(Number.isFinite) && values[2] > 0 && values[3] > 0)
+    const values = viewBoxValue
+      .trim()
+      .split(/[\s,]+/)
+      .map(Number);
+    if (
+      values.length === 4 &&
+      values.every(Number.isFinite) &&
+      values[2] > 0 &&
+      values[3] > 0
+    )
       viewBox = values;
   }
   const declaredWidth = parseLength(readAttribute(attributes, "width"));

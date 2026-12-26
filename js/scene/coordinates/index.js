@@ -1,1 +1,4 @@
-export { createCoordinateSpace, fitCoordinateSpace } from "./coordinate-space.js";
+export {
+  createCoordinateSpace,
+  fitCoordinateSpace,
+} from "./coordinate-space.js";

@@ -428,22 +428,27 @@ function renderCompositionFields(container, layer) {
   }
 }
 
-
 function sourceButton(text, action, onAction) {
   const button = document.createElement("button");
   button.type = "button";
   button.className = "quiet-button";
   button.dataset.smartObjectAction = action;
   button.textContent = text;
-  button.addEventListener("click", () => onAction({ actionName: action, element: button }));
+  button.addEventListener("click", () =>
+    onAction({ actionName: action, element: button }),
+  );
   return button;
 }
 
-export function renderCompositionControls(container, layer, {
-  project = null,
-  editingSmartObjectId = null,
-  onSmartObjectAction = () => {},
-} = {}) {
+export function renderCompositionControls(
+  container,
+  layer,
+  {
+    project = null,
+    editingSmartObjectId = null,
+    onSmartObjectAction = () => {},
+  } = {},
+) {
   container.replaceChildren();
   if (layer?.type !== "composition") {
     container.hidden = true;
@@ -452,25 +457,48 @@ export function renderCompositionControls(container, layer, {
   container.hidden = false;
   const linked = resolveCompositionSmartObject(project, layer);
   const smartObject = linked?.smartObject ?? null;
-  const sourceEditing = Boolean(smartObject && editingSmartObjectId === smartObject.id);
+  const sourceEditing = Boolean(
+    smartObject && editingSmartObjectId === smartObject.id,
+  );
   if (smartObject) {
-    section(container, sourceEditing ? "SMART OBJECT / ORIGINAL COMPOSITION" : "LINKED COMPOSITION INSTANCE");
-    container.append(sourceButton(
-      sourceEditing ? "BACK TO INSTANCE" : "OPEN ORIGINAL",
-      sourceEditing ? "back" : "open",
-      onSmartObjectAction,
-    ));
+    section(
+      container,
+      sourceEditing
+        ? "SMART OBJECT / ORIGINAL COMPOSITION"
+        : "LINKED COMPOSITION INSTANCE",
+    );
+    container.append(
+      sourceButton(
+        sourceEditing ? "BACK TO INSTANCE" : "OPEN ORIGINAL",
+        sourceEditing ? "back" : "open",
+        onSmartObjectAction,
+      ),
+    );
     const note = document.createElement("p");
     note.className = "smart-object-link-note";
     note.textContent = sourceEditing
-      ? "SOURCE EDIT · CHANGES APPLY TO " + (project.smartObjects.filter(item => item.id === smartObject.id).length ? project.scenes.reduce((count, scene) => count + scene.layers.filter(item => item.smartObjectId === smartObject.id).length, 0) : 0) + " LINKED INSTANCE(S)"
-      : "LINKED SOURCE · " + smartObject.name + " · INSTANCE OVERRIDES STAY LOCAL";
+      ? "SOURCE EDIT · CHANGES APPLY TO " +
+        (project.smartObjects.filter((item) => item.id === smartObject.id)
+          .length
+          ? project.scenes.reduce(
+              (count, scene) =>
+                count +
+                scene.layers.filter(
+                  (item) => item.smartObjectId === smartObject.id,
+                ).length,
+              0,
+            )
+          : 0) +
+        " LINKED INSTANCE(S)"
+      : "LINKED SOURCE · " +
+        smartObject.name +
+        " · INSTANCE OVERRIDES STAY LOCAL";
     container.append(note);
   }
   sourceFieldMode = sourceEditing;
   const sourceLayer = sourceEditing
     ? { ...layer, parameters: smartObject.defaults.parameters }
-    : linked?.layer ?? layer;
+    : (linked?.layer ?? layer);
   if (sourceEditing) {
     field(container, "SOURCE NAME", "name", smartObject.name);
   }

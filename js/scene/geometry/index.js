@@ -15,4 +15,7 @@ export { measureRasterAlphaBounds } from "./measure-raster-alpha-bounds.js";
 export { decodeRasterPixelsInBrowser } from "./create-browser-raster-adapter.js";
 export { measureSvgDom } from "./measure-svg-dom.js";
 export { measureTypography } from "./measure-typography.js";
-export { createGeometryProviderRegistry, createDefaultGeometryProviderRegistry } from "./create-geometry-provider-registry.js";
+export {
+  createGeometryProviderRegistry,
+  createDefaultGeometryProviderRegistry,
+} from "./create-geometry-provider-registry.js";

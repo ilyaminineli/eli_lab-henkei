@@ -9,7 +9,12 @@ function createFieldLabel(text) {
 }
 function createInput(type, value, key, sourceEditing = false) {
   const input = document.createElement("input");
-  input.className = type === "color" ? "color-field" : type === "checkbox" ? "preset-checkbox" : "text-field";
+  input.className =
+    type === "color"
+      ? "color-field"
+      : type === "checkbox"
+        ? "preset-checkbox"
+        : "text-field";
   input.type = type;
   input.dataset[sourceEditing ? "smartObjectKey" : "presetKey"] = key;
   if (type === "checkbox") input.checked = Boolean(value);
@@ -22,12 +27,17 @@ function createButton(text, action, onAction) {
   button.className = "quiet-button";
   button.dataset.smartObjectAction = action;
   button.textContent = text;
-  button.addEventListener("click", () => onAction({ actionName: action, element: button }));
+  button.addEventListener("click", () =>
+    onAction({ actionName: action, element: button }),
+  );
   return button;
 }
 function linkedInstanceCount(project, sourceId) {
   return (project?.scenes ?? []).reduce(
-    (count, scene) => count + (scene.layers ?? []).filter((item) => item.smartObjectId === sourceId).length,
+    (count, scene) =>
+      count +
+      (scene.layers ?? []).filter((item) => item.smartObjectId === sourceId)
+        .length,
     0,
   );
 }
@@ -42,40 +52,65 @@ function createElementsEditor(container, elements) {
   container.append(textarea);
   const note = document.createElement("p");
   note.className = "smart-object-link-note";
-  note.textContent = "Edits are stored in the project source and update every linked instance. Coordinates and element types remain source-space data.";
+  note.textContent =
+    "Edits are stored in the project source and update every linked instance. Coordinates and element types remain source-space data.";
   container.append(note);
 }
 
-export function renderPresetControls(container, layer, {
-  project = null,
-  editingSmartObjectId = null,
-  onSmartObjectAction = () => {},
-} = {}) {
+export function renderPresetControls(
+  container,
+  layer,
+  {
+    project = null,
+    editingSmartObjectId = null,
+    onSmartObjectAction = () => {},
+  } = {},
+) {
   container.replaceChildren();
   container.hidden = layer?.type !== "vector";
   if (!layer || layer.type !== "vector") return;
 
   const linked = resolveVectorPresetSmartObject(project, layer);
   const smartObject = linked?.smartObject ?? null;
-  const sourceEditing = Boolean(smartObject && editingSmartObjectId === smartObject.id);
+  const sourceEditing = Boolean(
+    smartObject && editingSmartObjectId === smartObject.id,
+  );
   const registered = getSceneDefinition(layer.presetId);
   const definition = sourceEditing ? smartObject.defaults : registered;
   const settings = sourceEditing
-    ? { parameters: smartObject.defaults.defaults, palette: smartObject.defaults.palette }
-    : linked?.settings ?? { parameters: layer.parameters ?? {}, palette: layer.palette ?? {} };
+    ? {
+        parameters: smartObject.defaults.defaults,
+        palette: smartObject.defaults.palette,
+      }
+    : (linked?.settings ?? {
+        parameters: layer.parameters ?? {},
+        palette: layer.palette ?? {},
+      });
 
   if (smartObject) {
-    container.append(createFieldLabel(sourceEditing ? "SMART OBJECT / ORIGINAL PRESET" : "LINKED PRESET INSTANCE"));
-    container.append(createButton(
-      sourceEditing ? "BACK TO INSTANCE" : "OPEN ORIGINAL",
-      sourceEditing ? "back" : "open",
-      onSmartObjectAction,
-    ));
+    container.append(
+      createFieldLabel(
+        sourceEditing
+          ? "SMART OBJECT / ORIGINAL PRESET"
+          : "LINKED PRESET INSTANCE",
+      ),
+    );
+    container.append(
+      createButton(
+        sourceEditing ? "BACK TO INSTANCE" : "OPEN ORIGINAL",
+        sourceEditing ? "back" : "open",
+        onSmartObjectAction,
+      ),
+    );
     const note = document.createElement("p");
     note.className = "smart-object-link-note";
     note.textContent = sourceEditing
-      ? "SOURCE EDIT · CHANGES APPLY TO " + linkedInstanceCount(project, smartObject.id) + " LINKED INSTANCE(S)"
-      : "LINKED SOURCE · " + (smartObject.name || layer.presetId) + " · INSTANCE OVERRIDES STAY LOCAL";
+      ? "SOURCE EDIT · CHANGES APPLY TO " +
+        linkedInstanceCount(project, smartObject.id) +
+        " LINKED INSTANCE(S)"
+      : "LINKED SOURCE · " +
+        (smartObject.name || layer.presetId) +
+        " · INSTANCE OVERRIDES STAY LOCAL";
     container.append(note);
   }
 
@@ -86,7 +121,12 @@ export function renderPresetControls(container, layer, {
 
   for (const [key, field] of Object.entries(definition?.parameters ?? {})) {
     container.append(createFieldLabel(key));
-    const type = field.type === "number" ? "number" : field.type === "boolean" ? "checkbox" : "text";
+    const type =
+      field.type === "number"
+        ? "number"
+        : field.type === "boolean"
+          ? "checkbox"
+          : "text";
     const input = createInput(
       type,
       settings.parameters?.[key] ?? definition.defaults?.[key],
@@ -98,20 +138,24 @@ export function renderPresetControls(container, layer, {
       if (field.max !== undefined) input.max = field.max;
       if (field.step !== undefined) input.step = field.step;
     }
-    if (type === "text" && field.maxLength !== undefined) input.maxLength = field.maxLength;
+    if (type === "text" && field.maxLength !== undefined)
+      input.maxLength = field.maxLength;
     container.append(input);
   }
 
   for (const [key, value] of Object.entries(settings.palette ?? {})) {
     if (!sourceEditing && key === "ink") continue;
     container.append(createFieldLabel(key));
-    container.append(createInput(
-      "color",
-      value,
-      sourceEditing ? "definition.palette." + key : "palette:" + key,
-      sourceEditing,
-    ));
+    container.append(
+      createInput(
+        "color",
+        value,
+        sourceEditing ? "definition.palette." + key : "palette:" + key,
+        sourceEditing,
+      ),
+    );
   }
 
-  if (sourceEditing) createElementsEditor(container, smartObject.defaults.elements);
+  if (sourceEditing)
+    createElementsEditor(container, smartObject.defaults.elements);
 }

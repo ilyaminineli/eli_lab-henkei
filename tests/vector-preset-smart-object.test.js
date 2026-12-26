@@ -14,17 +14,31 @@ import { handlePresetChange } from "../js/scene/ui/handle-preset-change.js";
 
 function apply(project, callback) {
   let next;
-  callback((value) => { next = value; });
+  callback((value) => {
+    next = value;
+  });
   return next;
 }
 
 function linkedLegacyProject() {
-  const project = createProject({ settings: { width: 1920, height: 1080, fps: 30 } });
+  const project = createProject({
+    settings: { width: 1920, height: 1080, fps: 30 },
+  });
   const scene = createScene({ width: 1920, height: 1080 });
   const preset = getPreset("title-plate");
   scene.layers.push(
-    instantiatePreset(preset, { name: "Title A", x: 120, y: 80, parameters: { title: "LOCAL A" } }),
-    instantiatePreset(preset, { name: "Title B", x: 300, y: 180, parameters: { title: "LOCAL B" } }),
+    instantiatePreset(preset, {
+      name: "Title A",
+      x: 120,
+      y: 80,
+      parameters: { title: "LOCAL A" },
+    }),
+    instantiatePreset(preset, {
+      name: "Title B",
+      x: 300,
+      y: 180,
+      parameters: { title: "LOCAL B" },
+    }),
   );
   project.scenes.push(scene);
   return ensureProjectScene(project);
@@ -38,8 +52,14 @@ test("legacy vector preset instances migrate to one source without losing local 
   assert.equal(first.smartObjectId, "smart-object/preset/title-plate");
   assert.equal(first.instanceOverrides.parameters.title, "LOCAL A");
   assert.equal(second.instanceOverrides.parameters.title, "LOCAL B");
-  assert.equal(resolveVectorPresetSmartObject(project, first).settings.parameters.title, "LOCAL A");
-  assert.equal(resolveVectorPresetSmartObject(project, second).settings.parameters.title, "LOCAL B");
+  assert.equal(
+    resolveVectorPresetSmartObject(project, first).settings.parameters.title,
+    "LOCAL A",
+  );
+  assert.equal(
+    resolveVectorPresetSmartObject(project, second).settings.parameters.title,
+    "LOCAL B",
+  );
 });
 
 test("original preset edits propagate while each instance keeps local overrides", () => {
@@ -47,21 +67,53 @@ test("original preset edits propagate while each instance keeps local overrides"
   const sourceId = project.smartObjects[0].id;
   const [first, second] = project.scenes[0].layers;
 
-  project = apply(project, (setProject) => handleSmartObjectChange({
-    project, setProject, smartObjectId: sourceId,
-    key: "definition.defaults.subtitle", value: "SHARED SOURCE",
-  }));
-  assert.equal(resolveVectorPresetSmartObject(project, first).settings.parameters.subtitle, "SHARED SOURCE");
-  assert.equal(resolveVectorPresetSmartObject(project, second).settings.parameters.subtitle, "SHARED SOURCE");
-  assert.equal(resolveVectorPresetSmartObject(project, first).settings.parameters.title, "LOCAL A");
-  assert.equal(resolveVectorPresetSmartObject(project, second).settings.parameters.title, "LOCAL B");
+  project = apply(project, (setProject) =>
+    handleSmartObjectChange({
+      project,
+      setProject,
+      smartObjectId: sourceId,
+      key: "definition.defaults.subtitle",
+      value: "SHARED SOURCE",
+    }),
+  );
+  assert.equal(
+    resolveVectorPresetSmartObject(project, first).settings.parameters.subtitle,
+    "SHARED SOURCE",
+  );
+  assert.equal(
+    resolveVectorPresetSmartObject(project, second).settings.parameters
+      .subtitle,
+    "SHARED SOURCE",
+  );
+  assert.equal(
+    resolveVectorPresetSmartObject(project, first).settings.parameters.title,
+    "LOCAL A",
+  );
+  assert.equal(
+    resolveVectorPresetSmartObject(project, second).settings.parameters.title,
+    "LOCAL B",
+  );
 
-  project = apply(project, (setProject) => handlePresetChange({
-    project, setProject, layerId: second.id, key: "parameter:title", value: "INSTANCE ONLY",
-  }));
+  project = apply(project, (setProject) =>
+    handlePresetChange({
+      project,
+      setProject,
+      layerId: second.id,
+      key: "parameter:title",
+      value: "INSTANCE ONLY",
+    }),
+  );
   const [updatedFirst, updatedSecond] = project.scenes[0].layers;
-  assert.equal(resolveVectorPresetSmartObject(project, updatedFirst).settings.parameters.title, "LOCAL A");
-  assert.equal(resolveVectorPresetSmartObject(project, updatedSecond).settings.parameters.title, "INSTANCE ONLY");
+  assert.equal(
+    resolveVectorPresetSmartObject(project, updatedFirst).settings.parameters
+      .title,
+    "LOCAL A",
+  );
+  assert.equal(
+    resolveVectorPresetSmartObject(project, updatedSecond).settings.parameters
+      .title,
+    "INSTANCE ONLY",
+  );
   assert.equal(project.smartObjects[0].defaults.defaults.title, "UNTITLED");
 });
 
@@ -70,13 +122,21 @@ test("original preset exposes editable element definitions and propagates geomet
   const sourceId = project.smartObjects[0].id;
   const original = structuredClone(project.smartObjects[0].defaults.elements);
   const changed = original.map((element, index) =>
-    index === 0 ? { ...element, stroke: "$accent", strokeWidth: 4 } : element
+    index === 0 ? { ...element, stroke: "$accent", strokeWidth: 4 } : element,
   );
-  project = apply(project, (setProject) => handleSmartObjectChange({
-    project, setProject, smartObjectId: sourceId,
-    key: "definition.elements", value: JSON.stringify(changed, null, 2),
-  }));
-  const resolved = resolveVectorPresetSmartObject(project, project.scenes[0].layers[0]);
+  project = apply(project, (setProject) =>
+    handleSmartObjectChange({
+      project,
+      setProject,
+      smartObjectId: sourceId,
+      key: "definition.elements",
+      value: JSON.stringify(changed, null, 2),
+    }),
+  );
+  const resolved = resolveVectorPresetSmartObject(
+    project,
+    project.scenes[0].layers[0],
+  );
   assert.equal(resolved.layer.elements[0].stroke, "#a8b4a0");
   assert.equal(resolved.layer.elements[0].strokeWidth, 4);
   assert.notDeepEqual(project.smartObjects[0].defaults.elements, original);
@@ -97,7 +157,10 @@ test("linked vector source records validate and round-trip through ELIHK", () =>
 
   const invalid = structuredClone(project);
   invalid.smartObjects[0].defaults.elements = [{ type: "unsupported" }];
-  assert.throws(() => validateProject(invalid), /Vector preset smart-object definition is invalid/);
+  assert.throws(
+    () => validateProject(invalid),
+    /Vector preset smart-object definition is invalid/,
+  );
 
   const missing = structuredClone(project);
   missing.scenes[0].layers[0].smartObjectId = "missing-source";
@@ -107,11 +170,25 @@ test("linked vector source records validate and round-trip through ELIHK", () =>
 test("instance palette and fill edits remain local to a linked preset instance", () => {
   let project = linkedLegacyProject();
   const [first, second] = project.scenes[0].layers;
-  project = apply(project, (setProject) => handlePresetChange({
-    project, setProject, layerId: second.id, key: "palette:accent", value: "#123456",
-  }));
+  project = apply(project, (setProject) =>
+    handlePresetChange({
+      project,
+      setProject,
+      layerId: second.id,
+      key: "palette:accent",
+      value: "#123456",
+    }),
+  );
   const [updatedFirst, updatedSecond] = project.scenes[0].layers;
-  assert.notEqual(resolveVectorPresetSmartObject(project, updatedFirst).settings.palette.accent, "#123456");
-  assert.equal(resolveVectorPresetSmartObject(project, updatedSecond).settings.palette.accent, "#123456");
+  assert.notEqual(
+    resolveVectorPresetSmartObject(project, updatedFirst).settings.palette
+      .accent,
+    "#123456",
+  );
+  assert.equal(
+    resolveVectorPresetSmartObject(project, updatedSecond).settings.palette
+      .accent,
+    "#123456",
+  );
   assert.equal(project.smartObjects[0].defaults.palette.accent, "#a8b4a0");
 });

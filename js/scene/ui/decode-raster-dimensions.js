@@ -17,7 +17,9 @@ export async function decodeRasterDimensions(
     }
   }
   if (typeof ImageConstructor !== "function")
-    throw new Error("This browser cannot decode the selected image dimensions.");
+    throw new Error(
+      "This browser cannot decode the selected image dimensions.",
+    );
   const image = new ImageConstructor();
   image.src = dataUrl;
   if (typeof image.decode === "function") {
@@ -29,7 +31,8 @@ export async function decodeRasterDimensions(
   } else {
     await new Promise((resolve, reject) => {
       image.onload = resolve;
-      image.onerror = () => reject(new Error("The selected image could not be decoded."));
+      image.onerror = () =>
+        reject(new Error("The selected image could not be decoded."));
     });
   }
   const dimensions = { width: image.naturalWidth, height: image.naturalHeight };
@@ -39,6 +42,10 @@ export async function decodeRasterDimensions(
 }
 
 function isValidDimensions(value) {
-  return Number.isFinite(value?.width) && value.width > 0 &&
-    Number.isFinite(value?.height) && value.height > 0;
+  return (
+    Number.isFinite(value?.width) &&
+    value.width > 0 &&
+    Number.isFinite(value?.height) &&
+    value.height > 0
+  );
 }

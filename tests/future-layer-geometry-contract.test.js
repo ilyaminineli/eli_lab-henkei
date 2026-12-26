@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { resolveLayerBounds, transformRect, rotatePoint } from "../js/scene/geometry/index.js";
+import {
+  resolveLayerBounds,
+  transformRect,
+  rotatePoint,
+} from "../js/scene/geometry/index.js";
 
 test("resolves source, stable frame, visual and expanded effect bounds separately", () => {
   const bounds = resolveLayerBounds(
@@ -15,11 +19,21 @@ test("resolves source, stable frame, visual and expanded effect bounds separatel
   assert.deepEqual(bounds.source, { x: 0, y: 0, width: 800, height: 400 });
   assert.deepEqual(bounds.frame, { x: 100, y: 50, width: 200, height: 100 });
   assert.deepEqual(
-    { x: bounds.visual.x, y: bounds.visual.y, width: bounds.visual.width, height: bounds.visual.height },
+    {
+      x: bounds.visual.x,
+      y: bounds.visual.y,
+      width: bounds.visual.width,
+      height: bounds.visual.height,
+    },
     { x: 120, y: 60, width: 120, height: 60 },
   );
   assert.deepEqual(
-    { x: bounds.effect.x, y: bounds.effect.y, width: bounds.effect.width, height: bounds.effect.height },
+    {
+      x: bounds.effect.x,
+      y: bounds.effect.y,
+      width: bounds.effect.width,
+      height: bounds.effect.height,
+    },
     { x: 107, y: 47, width: 146, height: 86 },
   );
 });
@@ -34,7 +48,10 @@ test("rotated frame bounds include all four transformed corners", () => {
 test("rotated visual/effect bounds remain distinct from stable transform frame", () => {
   const bounds = resolveLayerBounds(
     { x: 10, y: 20, width: 100, height: 50, rotation: 90 },
-    { visualBounds: { x: 25, y: 10, width: 50, height: 20 }, effectExpansion: 5 },
+    {
+      visualBounds: { x: 25, y: 10, width: 50, height: 20 },
+      effectExpansion: 5,
+    },
   );
   assert.deepEqual(bounds.frame, { x: 10, y: 20, width: 100, height: 50 });
   assert.ok(bounds.visual.width < bounds.frame.width);
@@ -44,11 +61,29 @@ test("rotated visual/effect bounds remain distinct from stable transform frame",
 });
 
 test("rejects invalid and out-of-frame visual geometry", () => {
-  assert.throws(() => resolveLayerBounds({ x: 0, y: 0, width: 20, height: 10 }, {
-    visualBounds: { x: -1, y: 0, width: 5, height: 5 },
-  }), /contained/i);
-  assert.throws(() => resolveLayerBounds({ x: 0, y: 0, width: 20, height: 10, rotation: NaN }), /finite/i);
-  assert.throws(() => resolveLayerBounds({ x: 0, y: 0, width: 20, height: 10 }, { effectExpansion: -1 }), /non-negative/i);
+  assert.throws(
+    () =>
+      resolveLayerBounds(
+        { x: 0, y: 0, width: 20, height: 10 },
+        {
+          visualBounds: { x: -1, y: 0, width: 5, height: 5 },
+        },
+      ),
+    /contained/i,
+  );
+  assert.throws(
+    () =>
+      resolveLayerBounds({ x: 0, y: 0, width: 20, height: 10, rotation: NaN }),
+    /finite/i,
+  );
+  assert.throws(
+    () =>
+      resolveLayerBounds(
+        { x: 0, y: 0, width: 20, height: 10 },
+        { effectExpansion: -1 },
+      ),
+    /non-negative/i,
+  );
 });
 
 test("point rotation preserves distance from origin", () => {

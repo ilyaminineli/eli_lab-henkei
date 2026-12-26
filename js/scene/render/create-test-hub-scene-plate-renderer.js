@@ -14,7 +14,9 @@ const FRAME_CACHE_LIMIT = 64;
 const GRAIN_CACHE_LIMIT = 16;
 
 function paletteFor(settings) {
-  const registered = settings.paletteId ? getTestHubPalette(settings.paletteId) : {};
+  const registered = settings.paletteId
+    ? getTestHubPalette(settings.paletteId)
+    : {};
   if (settings.paletteId && !registered) {
     throw new RangeError("Unknown Test Hub palette: " + settings.paletteId);
   }

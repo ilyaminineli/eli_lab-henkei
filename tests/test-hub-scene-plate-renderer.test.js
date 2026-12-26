@@ -195,7 +195,6 @@ test("scene-plate frame cache identity includes effect stack state", () => {
   );
 });
 
-
 test("linked smart object settings drive the scene plate renderer and keep project-local overrides", () => {
   const project = createProject();
   const source = createTestHubSceneSmartObject("winter-archive");

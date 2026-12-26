@@ -3,7 +3,10 @@ import { getActiveScene } from "./get-active-scene.js";
 import { findLayer } from "./find-layer.js";
 import { updateActiveScene } from "./update-active-scene.js";
 import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
-import { SMART_OBJECT_BLEND_MODES, TEST_HUB_SCENE_PASSES } from "../model/create-test-hub-smart-object.js";
+import {
+  SMART_OBJECT_BLEND_MODES,
+  TEST_HUB_SCENE_PASSES,
+} from "../model/create-test-hub-smart-object.js";
 
 export const COLOR_ROLES = new Set([
   "background",
@@ -112,13 +115,16 @@ export function handleScenePlateChange({
     patch = { paletteOverrides };
   } else if (key.startsWith("passes.")) {
     const [, passId, property] = key.split(".");
-    if (!TEST_HUB_SCENE_PASSES.some((pass) => pass.id === passId) ||
-        !["visible", "opacity", "blendMode"].includes(property)) {
+    if (
+      !TEST_HUB_SCENE_PASSES.some((pass) => pass.id === passId) ||
+      !["visible", "opacity", "blendMode"].includes(property)
+    ) {
       throw new RangeError("Unsupported scene-plate pass property: " + key);
     }
     const pass = { ...(layer.instanceOverrides?.passes?.[passId] ?? {}) };
     if (property === "visible") {
-      if (typeof value !== "boolean") throw new TypeError("Pass visibility must be boolean.");
+      if (typeof value !== "boolean")
+        throw new TypeError("Pass visibility must be boolean.");
       pass.visible = value;
     } else if (property === "opacity") {
       const opacity = Number(value);
@@ -144,7 +150,10 @@ export function handleScenePlateChange({
       if (patch.paletteId == null) delete overrides.paletteId;
       else overrides.paletteId = patch.paletteId;
     } else if (key === "parameters.loopSeconds") {
-      overrides.parameters = { ...(overrides.parameters ?? {}), loopSeconds: patch.parameters.loopSeconds };
+      overrides.parameters = {
+        ...(overrides.parameters ?? {}),
+        loopSeconds: patch.parameters.loopSeconds,
+      };
     } else if (key === "grainSeed") {
       overrides.grainSeed = patch.grainSeed;
     } else if (key.startsWith("paletteOverrides.")) {

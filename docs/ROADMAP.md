@@ -116,14 +116,12 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 
 > **Roadmap reconciliation (2026-12-26):** H2's Test Hub title/logo/countdown port and H3's Test Hub analogue transport are complete. H1's 36 scene renderer insertion work is implemented; canonical preview/export parity and the full aspect-ratio recipe audit remain open. H5 now has persistent profile metadata, but executable PNG/WebM/audio delivery and subtitle profiles remain open. This roadmap currently defines H1–H5 only; no H6 milestone is present in this file.
 
-
 ## H1 progress — material catalog actions (2026-12-26)
 
 - Extended the existing searchable SCENE object selector with the registered Test Hub palette catalog and all thirteen renderer-backed analogue effects.
 - Material catalog entries are actions, not placed assets: palette selection updates the selected scene plate's `paletteId`; effect selection enables its existing persisted descriptor. The action rejects non-scene-plate selections and unknown IDs rather than silently mutating incompatible layers.
 - All changes go through the active project scene and existing validation/update boundaries. No second asset collection, project store or renderer was introduced.
 - The compact select remains in place; replacing it with a richer visual browser is deferred until the catalog and action semantics are exercised in the integrated UI.
-
 
 ## H1 progress — categorized object browser (2026-12-26)
 
@@ -133,7 +131,6 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - Imported media still comes exclusively from project.assets; no duplicate browser-side asset store is introduced.
 - Browser filtering is covered by pure unit tests and the layout adapts to narrow screens.
 
-
 ## H1 progress — object library browser verification (2026-12-26)
 
 - Restored keyboard focus to the matching category or entry button when the browser rerenders after category selection, insertion or material application.
@@ -142,7 +139,6 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - The browser run exposed and fixed a pre-existing startup-breaking import path in `js/material/ui/bind-material-workspace.js`; a Node module-load regression test now guards it.
 - HENKEI CI [#563](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51949269025) passed **172/172 unit tests**, JavaScript syntax checks and the Chromium browser smoke test.
 - Browser smoke coverage is now automated. Cross-browser testing (Firefox/Safari), screen-reader testing and human visual review remain outside this CI check.
-
 
 ## H1 refinement — geometry, library overlay and editable scene stack (2026-12-26)
 
@@ -160,7 +156,6 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - [ ] Integrate MV Titler's cue/ruby/font/motion workflow as native HENKEI data and a TYPE authoring surface.
 - [ ] Add PNG still export; keep SVG SOURCE optional.
 
-
 ## H1 progress — shared geometry foundation (2026-12-26)
 
 - Added `js/scene/transform/resolve-layer-bounds.js`, a pure non-mutating resolver for source, stable frame, visual and effect bounds, plus rotation-aware document-space AABBs and explicit completeness flags.
@@ -171,7 +166,6 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - Geometry remains a foundation, not a completed integration: selection, hit testing, snapping and resize still use existing frame paths; imported assets do not yet persist intrinsic dimensions; exact SVG path/curve, transparent composition and full effect bounds remain open.
 - Next exact task: persist decoded raster and sanitized SVG intrinsic dimensions in the canonical asset record, then use them for aspect-preserving initial placement in SCENE.
 
-
 ## H1 progress — intrinsic asset geometry (2026-12-26)
 
 - Raster imports now decode PNG/JPEG/WebP intrinsic dimensions using `createImageBitmap`, with an `HTMLImageElement` fallback; bitmap resources are closed immediately.
@@ -180,7 +174,6 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - New imported or re-added instances preserve source aspect ratio, fit within 80% of the active document, avoid upscaling and start centered. Explicit placement overrides remain supported.
 - Added tests for SVG metadata parsing, raster decoder fallback, landscape/portrait/square placement, explicit transforms and ELIHK native round-trip compatibility.
 - CI [#688](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51961425844) passed **206/206 Node tests**, syntax checks and the Chromium browser smoke test.
-
 
 ## H1 progress — integrated rotated geometry (2026-12-26)
 
@@ -198,7 +191,6 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - Linked source edits propagate to all instances; per-instance overrides and transforms remain local. The source definition and links must be persistent ELIHK project data, not global-registry mutation or flattened media.
 - Next task: generalize the current scene-only smart-object model to vector presets and compositions while preserving existing scene-source behaviour and legacy project compatibility.
 
-
 ## H1 progress — shared editable preset originals (2026-12-26)
 
 - [x] Preserve the existing Test Hub scene-plate source editor and its linked-instance overrides.
@@ -210,7 +202,6 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - HENKEI CI [#740](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51964237225) passed **219/219 Node tests**, syntax checks and the Chromium object-library browser smoke test.
 - [ ] Extend the same editable-source workflow to native Test Hub composition presets. Composition transforms, timeline placement and per-instance overrides must remain separate from editable source defaults.
 - [ ] Keep “Open original” consistent across scene-source presets, vector/object presets and native compositions. Do not flatten source definitions into media or use a mutable global registry as project state.
-
 
 ## H1 progress — editable native composition originals (2026-12-26)
 
@@ -224,7 +215,6 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - HENKEI CI [#757](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51965205816) passed **224/224 Node tests**, syntax checks and the Chromium object-library browser smoke test.
 - Follow-up: add browser smoke coverage for OPEN ORIGINAL / BACK TO INSTANCE on vector and composition instances, then revisit nested scene source editing and source-schema migration/versioning.
 
-
 ## Foundation readiness — diagnostics and infrastructure (2026-12-26)
 
 - [x] Add read-only project structure, asset-integrity and combined readiness reports with deterministic issue codes and severity scopes.
@@ -235,7 +225,6 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - [x] Add regression coverage for CSS color-alpha composition in Test Hub render paths.
 
 The provider-based geometry package is an opt-in measurement layer. Reconcile it with production `js/scene/transform/resolve-layer-bounds.js` before consumer migration; do not introduce a second authoritative bounds path. Diagnostics and infrastructure remain non-persistent APIs until a specific workspace integration is approved.
-
 
 ## Foundation integration review — merged to main (2026-12-26)
 

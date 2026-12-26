@@ -1,13 +1,13 @@
 # HENKEI — Workspace Contracts
 
-| ID | Workspace | Owns | Shared project inputs |
-| --- | --- | --- | --- |
-| scene | SCENE | Composition, objects, arrangement and guides | Document, assets, scene graph |
-| scenes | SCENES | Test Hub scene-plate library and native scene instances | Scene descriptors, scene layers, project frame |
-| motion | MOTION | Keyframes, interpolation and procedural movement | Scene objects and frame model |
-| material | MATERIAL | Source media, surfaces and processing | Asset registry and layer/scene effect descriptors |
-| edit | EDIT | Multitrack video/audio assembly, clips, transitions and synchronization | Scenes, media, timeline and subtitle cues |
-| output | OUTPUT | Render settings, queue and delivery | Entire canonical project |
+| ID       | Workspace | Owns                                                                    | Shared project inputs                             |
+| -------- | --------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
+| scene    | SCENE     | Composition, objects, arrangement and guides                            | Document, assets, scene graph                     |
+| scenes   | SCENES    | Test Hub scene-plate library and native scene instances                 | Scene descriptors, scene layers, project frame    |
+| motion   | MOTION    | Keyframes, interpolation and procedural movement                        | Scene objects and frame model                     |
+| material | MATERIAL  | Source media, surfaces and processing                                   | Asset registry and layer/scene effect descriptors |
+| edit     | EDIT      | Multitrack video/audio assembly, clips, transitions and synchronization | Scenes, media, timeline and subtitle cues         |
+| output   | OUTPUT    | Render settings, queue and delivery                                     | Entire canonical project                          |
 
 Every workspace has a draft or active surface. Controls remain disabled where the engine is not implemented; the shell must not imply that a placeholder is operational.
 
@@ -44,7 +44,6 @@ Selection outlines and all transform handles rotate with the layer. Resize delta
 ## Typography integration
 
 MV Titler's subtitle cues, generated ruby, font references and motion settings become shared project data. TYPE is a candidate authoring view; EDIT remains the canonical multitrack timeline. Original cue text must remain separate from generated ruby/furigana and rendered glyph output.
-
 
 ## Editable source and preset instances
 

@@ -45,14 +45,43 @@ test("composes a clean structural and asset report deterministically", () => {
 test("normalizes asset-integrity findings into scoped readiness issues", () => {
   const project = createProject();
   project.assets.push(
-    { id: "unused", name: "Unused", mimeType: "image/png", kind: "image", data: "data:image/png;base64,aGVsbG8=", size: 2 },
-    { id: "bad", name: "Bad", mimeType: "image/png", kind: "image", data: "not-data", size: 1 },
+    {
+      id: "unused",
+      name: "Unused",
+      mimeType: "image/png",
+      kind: "image",
+      data: "data:image/png;base64,aGVsbG8=",
+      size: 2,
+    },
+    {
+      id: "bad",
+      name: "Bad",
+      mimeType: "image/png",
+      kind: "image",
+      data: "not-data",
+      size: 1,
+    },
   );
   const report = inspectProjectReadiness(project);
   assert.equal(report.valid, false);
-  assert.ok(report.issues.some((issue) => issue.code === "asset-unused-asset" && issue.severity === "info"));
-  assert.ok(report.issues.some((issue) => issue.code === "asset-size-mismatch" && issue.scope === "asset"));
-  assert.ok(report.issues.some((issue) => issue.code === "asset-invalid-data-url" && issue.severity === "error"));
+  assert.ok(
+    report.issues.some(
+      (issue) =>
+        issue.code === "asset-unused-asset" && issue.severity === "info",
+    ),
+  );
+  assert.ok(
+    report.issues.some(
+      (issue) =>
+        issue.code === "asset-size-mismatch" && issue.scope === "asset",
+    ),
+  );
+  assert.ok(
+    report.issues.some(
+      (issue) =>
+        issue.code === "asset-invalid-data-url" && issue.severity === "error",
+    ),
+  );
   assert.equal(report.summary.errors, 1);
   assert.equal(report.summary.warnings, 1);
   assert.equal(report.summary.info, 2);
@@ -60,16 +89,39 @@ test("normalizes asset-integrity findings into scoped readiness issues", () => {
 
 test("reports unresolved references and size limits in one summary", () => {
   const project = createProject();
-  project.assets.push({ id: "large", name: "Large", mimeType: "image/png", kind: "image", data: "data:image/png;base64,aGVsbG8=", size: 5 });
+  project.assets.push({
+    id: "large",
+    name: "Large",
+    mimeType: "image/png",
+    kind: "image",
+    data: "data:image/png;base64,aGVsbG8=",
+    size: 5,
+  });
   const scene = createScene();
   scene.layers.push({
-    id: "missing-layer", type: "image", assetId: "absent",
-    x: 0, y: 0, width: 10, height: 10, opacity: 1, visible: true, locked: false,
+    id: "missing-layer",
+    type: "image",
+    assetId: "absent",
+    x: 0,
+    y: 0,
+    width: 10,
+    height: 10,
+    opacity: 1,
+    visible: true,
+    locked: false,
   });
   project.scenes.push(scene);
   const report = inspectProjectReadiness(project, { maxAssetBytes: 4 });
-  assert.ok(report.issues.some((issue) => issue.code === "asset-missing-asset-reference" && issue.assetId === "absent"));
-  assert.ok(report.issues.some((issue) => issue.code === "asset-asset-too-large"));
+  assert.ok(
+    report.issues.some(
+      (issue) =>
+        issue.code === "asset-missing-asset-reference" &&
+        issue.assetId === "absent",
+    ),
+  );
+  assert.ok(
+    report.issues.some((issue) => issue.code === "asset-asset-too-large"),
+  );
   assert.equal(report.summary.errors, 1);
   assert.equal(report.summary.warnings, 1);
 });
@@ -89,7 +141,10 @@ test("handles non-object input and validates asset size limits", () => {
   assert.equal(invalid.valid, false);
   assert.equal(invalid.complete, false);
   assert.equal(invalid.issues[0].code, "invalid-project");
-  assert.throws(() => inspectProjectReadiness(createProject(), { maxAssetBytes: 0 }), /positive/i);
+  assert.throws(
+    () => inspectProjectReadiness(createProject(), { maxAssetBytes: 0 }),
+    /positive/i,
+  );
 });
 
 test("reports duplicate structural identities alongside valid asset diagnostics", () => {

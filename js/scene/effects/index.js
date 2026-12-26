@@ -1,1 +1,7 @@
-export { createEffectStack, updateEffectStack, reorderEffectStack, resolveEffectStack, createEffectRegistry } from "./effect-stack.js";
+export {
+  createEffectStack,
+  updateEffectStack,
+  reorderEffectStack,
+  resolveEffectStack,
+  createEffectRegistry,
+} from "./effect-stack.js";

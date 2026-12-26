@@ -248,7 +248,7 @@ export function renderTestHubSceneFrame(
       registry: sceneAnalogueEffectRegistry,
       stage: "pre-composition",
     });
-  
+
     const bg = ctx.createLinearGradient(0, 0, W, H);
     addStop(bg, [
       [0, s.sky],
@@ -257,7 +257,7 @@ export function renderTestHubSceneFrame(
     ]);
     ctx.fillStyle = bg;
     ctx.fillRect(-8, -8, W + 16, H + 16);
-  
+
     // Reusable optical underlay treatments retain their source position.
     renderEffectStack({
       surface: ctx,
@@ -310,7 +310,7 @@ export function renderTestHubSceneFrame(
       }
       ctx.restore();
     }
-  
+
     // Low horizontal fog on the source's coastal / industrial environments.
     if (fogKinds.has(s.kind)) {
       ctx.save();

@@ -2,7 +2,10 @@ import { decodeSvgDataUrl } from "./decode-svg-data-url.js";
 import { parseSvgViewport } from "./parse-svg-viewport.js";
 import { measureSvgDom } from "./measure-svg-dom.js";
 
-export function measureSvgAsset(asset, { measureDocument = measureSvgDom, documentRef } = {}) {
+export function measureSvgAsset(
+  asset,
+  { measureDocument = measureSvgDom, documentRef } = {},
+) {
   if (!asset || asset.kind !== "vector" || asset.mimeType !== "image/svg+xml")
     throw new TypeError("SVG measurement requires a vector SVG asset.");
   const source = decodeSvgDataUrl(asset.data);
@@ -13,16 +16,24 @@ export function measureSvgAsset(asset, { measureDocument = measureSvgDom, docume
   try {
     content = measureDocument(source, { documentRef });
   } catch (error) {
-    if (!documentRef && typeof globalThis.document === "undefined" && /browser document/i.test(error.message)) {
+    if (
+      !documentRef &&
+      typeof globalThis.document === "undefined" &&
+      /browser document/i.test(error.message)
+    ) {
       content = {
-        visualBounds: null, effectBounds: null, complete: false,
-        unsupported: ["browser-dom-unavailable"], measuredElements: 0,
+        visualBounds: null,
+        effectBounds: null,
+        complete: false,
+        unsupported: ["browser-dom-unavailable"],
+        measuredElements: 0,
         source: "svg-viewport-only",
       };
     } else throw error;
   }
   return Object.freeze({
-    ...viewport, ...content,
+    ...viewport,
+    ...content,
     sourceBounds: viewport.sourceBounds,
     visualBounds: content.visualBounds,
     effectBounds: content.effectBounds ?? content.visualBounds,

@@ -7,8 +7,15 @@ import {
 } from "../model/create-test-hub-smart-object.js";
 
 const ROLE_KEYS = [
-  "background", "glow", "shade", "accent", "paper",
-  "secondary", "grid", "register", "orbit",
+  "background",
+  "glow",
+  "shade",
+  "accent",
+  "paper",
+  "secondary",
+  "grid",
+  "register",
+  "orbit",
 ];
 
 function label(text) {
@@ -32,7 +39,8 @@ function button(text, action, onAction = () => {}, detail = {}) {
 }
 function field(type, value, key, sourceEditing, options = {}) {
   const node = document.createElement(type === "select" ? "select" : "input");
-  node.className = type === "checkbox" ? "smart-object-pass-toggle" : "text-field";
+  node.className =
+    type === "checkbox" ? "smart-object-pass-toggle" : "text-field";
   node.dataset[sourceEditing ? "smartObjectKey" : "scenePlateKey"] = key;
   if (type === "select") {
     for (const [optionValue, text] of options.options ?? []) {
@@ -70,11 +78,25 @@ function pickerHex(value, fallback) {
   const color = String(value ?? fallback ?? "#808080").trim();
   if (/^#[\da-f]{6}$/i.test(color)) return color;
   if (/^#[\da-f]{3}$/i.test(color)) {
-    return "#" + color.slice(1).split("").map((part) => part + part).join("");
+    return (
+      "#" +
+      color
+        .slice(1)
+        .split("")
+        .map((part) => part + part)
+        .join("")
+    );
   }
   return "#808080";
 }
-function colorControl(container, role, value, inherited, sourceEditing, onAction) {
+function colorControl(
+  container,
+  role,
+  value,
+  inherited,
+  sourceEditing,
+  onAction,
+) {
   const key = "paletteOverrides." + role;
   const wrap = document.createElement("div");
   wrap.className = "scene-color-control";
@@ -93,7 +115,9 @@ function colorControl(container, role, value, inherited, sourceEditing, onAction
   reset.dataset.smartObjectAction = "reset-color";
   reset.dataset.colorKey = key;
   reset.textContent = "RESET";
-  reset.addEventListener("click", () => onAction({ actionName: "reset-color", key }));
+  reset.addEventListener("click", () =>
+    onAction({ actionName: "reset-color", key }),
+  );
   wrap.append(picker, text, reset);
   container.append(wrap);
 }
@@ -116,13 +140,34 @@ function passControls(container, settings, sourceEditing, onAction) {
     visibility.classList.add("smart-object-pass-toggle-button");
     section.append(visibility);
     section.append(label("OPACITY"));
-    section.append(field("number", passSettings.opacity, "passes." + pass.id + ".opacity", sourceEditing, {
-      min: 0, max: 1, step: 0.01,
-    }));
+    section.append(
+      field(
+        "number",
+        passSettings.opacity,
+        "passes." + pass.id + ".opacity",
+        sourceEditing,
+        {
+          min: 0,
+          max: 1,
+          step: 0.01,
+        },
+      ),
+    );
     section.append(label("BLEND MODE"));
-    section.append(field("select", passSettings.blendMode, "passes." + pass.id + ".blendMode", sourceEditing, {
-      options: SMART_OBJECT_BLEND_MODES.map((mode) => [mode, mode.toUpperCase()]),
-    }));
+    section.append(
+      field(
+        "select",
+        passSettings.blendMode,
+        "passes." + pass.id + ".blendMode",
+        sourceEditing,
+        {
+          options: SMART_OBJECT_BLEND_MODES.map((mode) => [
+            mode,
+            mode.toUpperCase(),
+          ]),
+        },
+      ),
+    );
     container.append(section);
   }
 }
@@ -145,27 +190,46 @@ export function renderScenePlateControls(
   const linked = resolveTestHubSceneSmartObject(project, layer);
   const smartObject = linked?.smartObject ?? null;
   const sourceEditing = Boolean(
-    smartObject && editingSmartObjectId && smartObject.id === editingSmartObjectId,
+    smartObject &&
+    editingSmartObjectId &&
+    smartObject.id === editingSmartObjectId,
   );
-  document.documentElement.dataset.scenePlateControlsMode = sourceEditing ? "source" : "instance";
-  document.documentElement.dataset.scenePlateControlsSourceId = editingSmartObjectId ?? "none";
+  document.documentElement.dataset.scenePlateControlsMode = sourceEditing
+    ? "source"
+    : "instance";
+  document.documentElement.dataset.scenePlateControlsSourceId =
+    editingSmartObjectId ?? "none";
   document.documentElement.dataset.scenePlateControlsLayer = layer.id ?? "none";
-  const descriptor = testHubScenePresets.find((item) => item.id === layer.sourceSceneId);
-  const settings = sourceEditing ? smartObject.defaults : linked?.settings ?? layer;
-  const palette = settings.paletteId ? testHubPalettes[settings.paletteId] : null;
+  const descriptor = testHubScenePresets.find(
+    (item) => item.id === layer.sourceSceneId,
+  );
+  const settings = sourceEditing
+    ? smartObject.defaults
+    : (linked?.settings ?? layer);
+  const palette = settings.paletteId
+    ? testHubPalettes[settings.paletteId]
+    : null;
   const colors = settings.paletteOverrides ?? {};
 
-  container.append(label(sourceEditing ? "SMART OBJECT / ORIGINAL SOURCE" : "SCENE INSTANCE"));
+  container.append(
+    label(sourceEditing ? "SMART OBJECT / ORIGINAL SOURCE" : "SCENE INSTANCE"),
+  );
   if (smartObject) {
-    container.append(button(
-      sourceEditing ? "BACK TO INSTANCE" : "OPEN ORIGINAL",
-      sourceEditing ? "back" : "open",
-      onSmartObjectAction,
-    ));
+    container.append(
+      button(
+        sourceEditing ? "BACK TO INSTANCE" : "OPEN ORIGINAL",
+        sourceEditing ? "back" : "open",
+        onSmartObjectAction,
+      ),
+    );
     const linkNote = label(
       sourceEditing
-        ? "SOURCE EDIT · CHANGES APPLY TO " + instanceCount + " LINKED INSTANCE" + (instanceCount === 1 ? "" : "S")
-        : "LINKED SOURCE · " + (smartObject.name || descriptor?.label || layer.sourceSceneId),
+        ? "SOURCE EDIT · CHANGES APPLY TO " +
+            instanceCount +
+            " LINKED INSTANCE" +
+            (instanceCount === 1 ? "" : "S")
+        : "LINKED SOURCE · " +
+            (smartObject.name || descriptor?.label || layer.sourceSceneId),
     );
     linkNote.classList.add("smart-object-link-note");
     container.append(linkNote);
@@ -173,36 +237,78 @@ export function renderScenePlateControls(
 
   if (sourceEditing) {
     container.append(label("SOURCE NAME"));
-    container.append(field("text", smartObject.name, "name", true, { placeholder: "SCENE SOURCE" }));
+    container.append(
+      field("text", smartObject.name, "name", true, {
+        placeholder: "SCENE SOURCE",
+      }),
+    );
   }
 
   container.append(label("PALETTE"));
-  container.append(field("select", settings.paletteId ?? "", "paletteId", sourceEditing, {
-    options: [["", "SOURCE DEFAULT"], ...Object.keys(testHubPalettes).map((id) => [id, id.toUpperCase()])],
-  }));
+  container.append(
+    field("select", settings.paletteId ?? "", "paletteId", sourceEditing, {
+      options: [
+        ["", "SOURCE DEFAULT"],
+        ...Object.keys(testHubPalettes).map((id) => [id, id.toUpperCase()]),
+      ],
+    }),
+  );
   container.append(label("LOOP DURATION / SECONDS"));
-  container.append(field("number", settings.parameters?.loopSeconds ?? 24, "parameters.loopSeconds", sourceEditing, {
-    min: 0.1, max: 3600, step: 0.1,
-  }));
+  container.append(
+    field(
+      "number",
+      settings.parameters?.loopSeconds ?? 24,
+      "parameters.loopSeconds",
+      sourceEditing,
+      {
+        min: 0.1,
+        max: 3600,
+        step: 0.1,
+      },
+    ),
+  );
   container.append(label("GRAIN SEED"));
-  container.append(field("number", settings.grainSeed ?? layer.grainSeed, "grainSeed", sourceEditing, {
-    min: 0, max: 4294967295, step: 1,
-  }));
+  container.append(
+    field(
+      "number",
+      settings.grainSeed ?? layer.grainSeed,
+      "grainSeed",
+      sourceEditing,
+      {
+        min: 0,
+        max: 4294967295,
+        step: 1,
+      },
+    ),
+  );
 
-  container.append(label(sourceEditing ? "SOURCE COLOR ROLES" : "INSTANCE COLOR OVERRIDES"));
+  container.append(
+    label(sourceEditing ? "SOURCE COLOR ROLES" : "INSTANCE COLOR OVERRIDES"),
+  );
   for (const role of ROLE_KEYS) {
     container.append(label(role.toUpperCase()));
     const inherited = sourceColor(role, descriptor, palette);
     const value = sourceEditing
-      ? colors[role] ?? ""
-      : layer.instanceOverrides?.paletteOverrides?.[role] ?? "";
-    colorControl(container, role, value, inherited, sourceEditing, onSmartObjectAction);
+      ? (colors[role] ?? "")
+      : (layer.instanceOverrides?.paletteOverrides?.[role] ?? "");
+    colorControl(
+      container,
+      role,
+      value,
+      inherited,
+      sourceEditing,
+      onSmartObjectAction,
+    );
   }
 
-  container.append(label(sourceEditing ? "SOURCE RENDER PASSES" : "INSTANCE PASS OVERRIDES"));
+  container.append(
+    label(sourceEditing ? "SOURCE RENDER PASSES" : "INSTANCE PASS OVERRIDES"),
+  );
   passControls(container, settings, sourceEditing, onSmartObjectAction);
   if (sourceEditing) {
-    const note = label("ARCHITECTURE REMAINS THE ORIGINAL PROCEDURAL DRAWER. MATERIAL EFFECTS ARE EDITED PER INSTANCE IN MATERIAL.");
+    const note = label(
+      "ARCHITECTURE REMAINS THE ORIGINAL PROCEDURAL DRAWER. MATERIAL EFFECTS ARE EDITED PER INSTANCE IN MATERIAL.",
+    );
     note.classList.add("smart-object-link-note");
     container.append(note);
   }

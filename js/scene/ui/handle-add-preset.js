@@ -36,7 +36,10 @@ export function handleAddPreset({ presetId, project, setProject, onSelect }) {
       y: 0,
       parameters: definition.defaults,
       palette: definition.palette,
-      name: definition.name + " " + String(scene.layers.length + 1).padStart(2, "0"),
+      name:
+        definition.name +
+        " " +
+        String(scene.layers.length + 1).padStart(2, "0"),
     }),
     smartObjectId: linked.smartObject.id,
     instanceOverrides: {},

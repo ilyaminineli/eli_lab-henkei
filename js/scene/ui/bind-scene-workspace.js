@@ -52,18 +52,28 @@ export function bindSceneWorkspace({
   const objectSelect = query("#scene-preset");
   const addButton = query("#add-preset");
   const renderBrowser = () => {
-    const result = renderAssetBrowser(query("#asset-browser-categories"), query("#asset-browser-items"), objectSelect, {
-      searchText: query("#asset-browser-search").value,
-      activeCategory: activeBrowserCategory,
-      onChoose(value, category) {
-        if (category) { activeBrowserCategory = category; renderBrowser(); return; }
-        if (!value) return;
-        objectSelect.value = value;
-        objectSelect.dispatchEvent(new Event("change", { bubbles: true }));
-        addButton.click();
+    const result = renderAssetBrowser(
+      query("#asset-browser-categories"),
+      query("#asset-browser-items"),
+      objectSelect,
+      {
+        searchText: query("#asset-browser-search").value,
+        activeCategory: activeBrowserCategory,
+        onChoose(value, category) {
+          if (category) {
+            activeBrowserCategory = category;
+            renderBrowser();
+            return;
+          }
+          if (!value) return;
+          objectSelect.value = value;
+          objectSelect.dispatchEvent(new Event("change", { bubbles: true }));
+          addButton.click();
+        },
       },
-    });
-    query("#asset-browser-count").textContent = result.visible + " / " + result.total + " ENTRIES";
+    );
+    query("#asset-browser-count").textContent =
+      result.visible + " / " + result.total + " ENTRIES";
   };
   const sceneFor = (project) => getActiveScene(project);
   const layerFor = (project, id) =>
@@ -77,7 +87,8 @@ export function bindSceneWorkspace({
     }
     rendering = true;
     try {
-      document.documentElement.dataset.sceneRenderSourceId = editingSmartObjectId ?? "none";
+      document.documentElement.dataset.sceneRenderSourceId =
+        editingSmartObjectId ?? "none";
       const project = getProject();
       renderSceneWorkspace({
         project,
@@ -110,7 +121,10 @@ export function bindSceneWorkspace({
     layerFor(getProject(), selectedLayerId) ?? null;
   const selectLayer = (id) => {
     const nextLayer = layerFor(getProject(), id);
-    if (editingSmartObjectId && nextLayer?.smartObjectId !== editingSmartObjectId) {
+    if (
+      editingSmartObjectId &&
+      nextLayer?.smartObjectId !== editingSmartObjectId
+    ) {
       editingSmartObjectId = null;
     }
     selectedLayerId = id;
@@ -153,7 +167,9 @@ export function bindSceneWorkspace({
     renderBrowser();
   });
   objectSelect.addEventListener("change", () => {
-    addButton.textContent = objectSelect.value.startsWith("material:") ? "APPLY" : "ADD";
+    addButton.textContent = objectSelect.value.startsWith("material:")
+      ? "APPLY"
+      : "ADD";
   });
   addButton.addEventListener("click", () => {
     const presetId = objectSelect.value;
@@ -275,16 +291,24 @@ export function bindSceneWorkspace({
       try {
         if (editingSmartObjectId) {
           handleSmartObjectChange({
-            project: getProject(), setProject, smartObjectId: editingSmartObjectId,
-            key: "passes." + passId + ".visible", value: nextVisible,
+            project: getProject(),
+            setProject,
+            smartObjectId: editingSmartObjectId,
+            key: "passes." + passId + ".visible",
+            value: nextVisible,
           });
         } else if (layer?.smartObjectId) {
           handleScenePlateChange({
-            project: getProject(), setProject, layerId: layer.id,
-            key: "passes." + passId + ".visible", value: nextVisible,
+            project: getProject(),
+            setProject,
+            layerId: layer.id,
+            key: "passes." + passId + ".visible",
+            value: nextVisible,
           });
         } else {
-          throw new Error("Select a linked scene instance before editing a render pass.");
+          throw new Error(
+            "Select a linked scene instance before editing a render pass.",
+          );
         }
       } catch (error) {
         alert(error.message);
@@ -293,13 +317,19 @@ export function bindSceneWorkspace({
       try {
         if (editingSmartObjectId) {
           handleSmartObjectChange({
-            project: getProject(), setProject, smartObjectId: editingSmartObjectId,
-            key, value: "",
+            project: getProject(),
+            setProject,
+            smartObjectId: editingSmartObjectId,
+            key,
+            value: "",
           });
         } else if (selectedLayerId) {
           handleScenePlateChange({
-            project: getProject(), setProject, layerId: selectedLayerId,
-            key, value: "",
+            project: getProject(),
+            setProject,
+            layerId: selectedLayerId,
+            key,
+            value: "",
           });
         }
       } catch (error) {
@@ -315,97 +345,98 @@ export function bindSceneWorkspace({
     if (handlingInspectorChange) return;
     handlingInspectorChange = true;
     try {
-    const smartObjectInput = event.target.closest("[data-smart-object-key]");
-    if (smartObjectInput && editingSmartObjectId) {
-      const value = smartObjectInput.type === "checkbox"
-        ? smartObjectInput.checked
-        : smartObjectInput.type === "number"
-          ? Number(smartObjectInput.value)
-          : smartObjectInput.value;
-      try {
-        handleSmartObjectChange({
-          project: getProject(),
-          setProject,
-          smartObjectId: editingSmartObjectId,
-          key: smartObjectInput.dataset.smartObjectKey,
-          value,
-        });
-        smartObjectInput.setCustomValidity("");
-        render();
-      } catch (error) {
-        smartObjectInput.setCustomValidity(error.message);
-        smartObjectInput.reportValidity();
+      const smartObjectInput = event.target.closest("[data-smart-object-key]");
+      if (smartObjectInput && editingSmartObjectId) {
+        const value =
+          smartObjectInput.type === "checkbox"
+            ? smartObjectInput.checked
+            : smartObjectInput.type === "number"
+              ? Number(smartObjectInput.value)
+              : smartObjectInput.value;
+        try {
+          handleSmartObjectChange({
+            project: getProject(),
+            setProject,
+            smartObjectId: editingSmartObjectId,
+            key: smartObjectInput.dataset.smartObjectKey,
+            value,
+          });
+          smartObjectInput.setCustomValidity("");
+          render();
+        } catch (error) {
+          smartObjectInput.setCustomValidity(error.message);
+          smartObjectInput.reportValidity();
+        }
+        return;
       }
-      return;
-    }
-    const compositionInput = event.target.closest("[data-composition-key]");
-    if (compositionInput && selectedLayerId) {
+      const compositionInput = event.target.closest("[data-composition-key]");
+      if (compositionInput && selectedLayerId) {
+        const value =
+          compositionInput.type === "checkbox"
+            ? compositionInput.checked
+            : compositionInput.type === "number"
+              ? Number(compositionInput.value)
+              : compositionInput.value;
+        try {
+          handleCompositionChange({
+            project: getProject(),
+            setProject,
+            layerId: selectedLayerId,
+            key: compositionInput.dataset.compositionKey,
+            value,
+          });
+          compositionInput.setCustomValidity("");
+          render();
+        } catch (error) {
+          compositionInput.setCustomValidity(error.message);
+          compositionInput.reportValidity();
+        }
+        return;
+      }
+      const scenePlateInput = event.target.closest("[data-scene-plate-key]");
+      if (scenePlateInput && selectedLayerId) {
+        const value =
+          scenePlateInput.type === "number"
+            ? Number(scenePlateInput.value)
+            : scenePlateInput.value;
+        try {
+          handleScenePlateChange({
+            project: getProject(),
+            setProject,
+            layerId: selectedLayerId,
+            key: scenePlateInput.dataset.scenePlateKey,
+            value,
+          });
+          scenePlateInput.setCustomValidity("");
+          render();
+        } catch (error) {
+          scenePlateInput.setCustomValidity(error.message);
+          scenePlateInput.reportValidity();
+        }
+        return;
+      }
+      const input = event.target.closest("[data-preset-key]");
+      if (!input || !selectedLayerId) return;
       const value =
-        compositionInput.type === "checkbox"
-          ? compositionInput.checked
-          : compositionInput.type === "number"
-            ? Number(compositionInput.value)
-            : compositionInput.value;
+        input.type === "checkbox"
+          ? input.checked
+          : input.type === "number"
+            ? Number(input.value)
+            : input.value;
       try {
-        handleCompositionChange({
+        handlePresetChange({
           project: getProject(),
           setProject,
           layerId: selectedLayerId,
-          key: compositionInput.dataset.compositionKey,
+          key: input.dataset.presetKey,
           value,
         });
-        compositionInput.setCustomValidity("");
+        input.setCustomValidity("");
         render();
       } catch (error) {
-        compositionInput.setCustomValidity(error.message);
-        compositionInput.reportValidity();
+        input.setCustomValidity(error.message);
+        input.reportValidity();
       }
-      return;
-    }
-    const scenePlateInput = event.target.closest("[data-scene-plate-key]");
-    if (scenePlateInput && selectedLayerId) {
-      const value =
-        scenePlateInput.type === "number"
-          ? Number(scenePlateInput.value)
-          : scenePlateInput.value;
-      try {
-        handleScenePlateChange({
-          project: getProject(),
-          setProject,
-          layerId: selectedLayerId,
-          key: scenePlateInput.dataset.scenePlateKey,
-          value,
-        });
-        scenePlateInput.setCustomValidity("");
-        render();
-      } catch (error) {
-        scenePlateInput.setCustomValidity(error.message);
-        scenePlateInput.reportValidity();
-      }
-      return;
-    }
-    const input = event.target.closest("[data-preset-key]");
-    if (!input || !selectedLayerId) return;
-    const value =
-      input.type === "checkbox"
-        ? input.checked
-        : input.type === "number"
-          ? Number(input.value)
-          : input.value;
-    try {
-      handlePresetChange({
-        project: getProject(),
-        setProject,
-        layerId: selectedLayerId,
-        key: input.dataset.presetKey,
-        value,
-      });
-      input.setCustomValidity("");
-      render();
-    } catch (error) {
-      input.setCustomValidity(error.message);
-      input.reportValidity();
-    }
     } finally {
       handlingInspectorChange = false;
     }
@@ -437,9 +468,14 @@ export function bindSceneWorkspace({
       layer = layerFor(project, id),
       location = point(event);
     if (!layer || layer.locked) return;
-    if (!handle && !hitTestLayer(layer, location, {
-      asset: project.assets?.find((asset) => asset.id === layer.assetId) ?? null,
-    })) return;
+    if (
+      !handle &&
+      !hitTestLayer(layer, location, {
+        asset:
+          project.assets?.find((asset) => asset.id === layer.assetId) ?? null,
+      })
+    )
+      return;
     if (selectedLayerId !== id) {
       selectedLayerId = id;
       render();
@@ -541,9 +577,14 @@ export function bindSceneWorkspace({
     if (!target) return;
     const project = getProject();
     const layer = layerFor(project, target.dataset.layerId);
-    if (layer && hitTestLayer(layer, point(event), {
-      asset: project.assets?.find((asset) => asset.id === layer.assetId) ?? null,
-    })) selectLayer(layer.id);
+    if (
+      layer &&
+      hitTestLayer(layer, point(event), {
+        asset:
+          project.assets?.find((asset) => asset.id === layer.assetId) ?? null,
+      })
+    )
+      selectLayer(layer.id);
   });
   render();
   return Object.freeze({

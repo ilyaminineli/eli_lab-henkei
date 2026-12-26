@@ -89,20 +89,30 @@ export function filterAssetOptions(select, searchText = "") {
   }
 }
 
-
-export function filterAssetBrowserItems(items, searchText = "", activeCategory = "ALL") {
+export function filterAssetBrowserItems(
+  items,
+  searchText = "",
+  activeCategory = "ALL",
+) {
   const term = String(searchText).trim().toLowerCase();
   return items.filter((item) => {
-    const categoryMatch = activeCategory === "ALL" || item.category === activeCategory;
-    const searchMatch = !term || item.label.toLowerCase().includes(term) ||
-      item.value.toLowerCase().includes(term) || item.category.toLowerCase().includes(term);
+    const categoryMatch =
+      activeCategory === "ALL" || item.category === activeCategory;
+    const searchMatch =
+      !term ||
+      item.label.toLowerCase().includes(term) ||
+      item.value.toLowerCase().includes(term) ||
+      item.category.toLowerCase().includes(term);
     return categoryMatch && searchMatch;
   });
 }
 
-export function renderAssetBrowser(categoryRoot, itemRoot, select, {
-  searchText = "", activeCategory = "ALL", onChoose = () => {},
-} = {}) {
+export function renderAssetBrowser(
+  categoryRoot,
+  itemRoot,
+  select,
+  { searchText = "", activeCategory = "ALL", onChoose = () => {} } = {},
+) {
   const focusedElement = document.activeElement;
   const focusedCategory = categoryRoot.contains(focusedElement)
     ? focusedElement.dataset.category
@@ -115,8 +125,13 @@ export function renderAssetBrowser(categoryRoot, itemRoot, select, {
       category: group.label,
       items: Array.from(group.querySelectorAll("option"))
         .filter((option) => option.value)
-        .map((option) => ({ category: group.label, value: option.value, label: option.textContent.trim() })),
-    })).filter((group) => group.items.length);
+        .map((option) => ({
+          category: group.label,
+          value: option.value,
+          label: option.textContent.trim(),
+        })),
+    }))
+    .filter((group) => group.items.length);
   const items = groups.flatMap((group) => group.items);
   const categories = ["ALL", ...groups.map((group) => group.category)];
   categoryRoot.replaceChildren();
@@ -149,9 +164,13 @@ export function renderAssetBrowser(categoryRoot, itemRoot, select, {
     itemRoot.append(empty);
   }
   const focusTarget = focusedCategory
-    ? Array.from(categoryRoot.children).find((button) => button.dataset.category === focusedCategory)
+    ? Array.from(categoryRoot.children).find(
+        (button) => button.dataset.category === focusedCategory,
+      )
     : focusedItem
-      ? Array.from(itemRoot.children).find((button) => button.dataset.assetValue === focusedItem)
+      ? Array.from(itemRoot.children).find(
+          (button) => button.dataset.assetValue === focusedItem,
+        )
       : null;
   focusTarget?.focus();
   return { total: items.length, visible: visible.length };

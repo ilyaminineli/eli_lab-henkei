@@ -37,44 +37,90 @@ function isJsonCompatible(value, seen = new Set()) {
 
 const SCENE_PASS_IDS = ["background", "architecture", "atmosphere", "finish"];
 const SMART_OBJECT_BLEND_MODES = new Set([
-  "source-over", "multiply", "screen", "overlay", "darken", "lighten",
-  "difference", "exclusion", "color-dodge", "color-burn", "hard-light", "soft-light",
+  "source-over",
+  "multiply",
+  "screen",
+  "overlay",
+  "darken",
+  "lighten",
+  "difference",
+  "exclusion",
+  "color-dodge",
+  "color-burn",
+  "hard-light",
+  "soft-light",
 ]);
 function validateSmartObject(object) {
-  if (!isRecord(object) || object.type !== "smart-object" || object.version !== 1)
+  if (
+    !isRecord(object) ||
+    object.type !== "smart-object" ||
+    object.version !== 1
+  )
     throw new Error("Smart object requires type smart-object and version 1.");
-  if (typeof object.id !== "string" || !object.id.trim() ||
-      typeof object.name !== "string" || !object.name.trim())
+  if (
+    typeof object.id !== "string" ||
+    !object.id.trim() ||
+    typeof object.name !== "string" ||
+    !object.name.trim()
+  )
     throw new Error("Smart object id and name are required.");
-  if (object.kind === "vector-preset" && object.sourceLibrary === "henkei-presets") {
-    if (typeof object.sourcePresetId !== "string" || !object.sourcePresetId.trim() ||
-        object.rendererId !== "henkei-vector-preset" || object.rendererVersion !== 1 ||
-        !isRecord(object.defaults) || object.defaults.id !== object.sourcePresetId)
+  if (
+    object.kind === "vector-preset" &&
+    object.sourceLibrary === "henkei-presets"
+  ) {
+    if (
+      typeof object.sourcePresetId !== "string" ||
+      !object.sourcePresetId.trim() ||
+      object.rendererId !== "henkei-vector-preset" ||
+      object.rendererVersion !== 1 ||
+      !isRecord(object.defaults) ||
+      object.defaults.id !== object.sourcePresetId
+    )
       throw new Error("Vector preset smart-object source identity is invalid.");
     try {
       validatePreset(object.defaults);
       validatePresetParameters(object.defaults, object.defaults.defaults);
     } catch (error) {
-      throw new Error("Vector preset smart-object definition is invalid: " + error.message);
+      throw new Error(
+        "Vector preset smart-object definition is invalid: " + error.message,
+      );
     }
-    if (!isRecord(object.defaults.defaults) || !isRecord(object.defaults.parameters) ||
-        !isRecord(object.defaults.palette) || !isJsonCompatible(object.defaults))
-      throw new Error("Vector preset smart-object defaults must be complete JSON data.");
+    if (
+      !isRecord(object.defaults.defaults) ||
+      !isRecord(object.defaults.parameters) ||
+      !isRecord(object.defaults.palette) ||
+      !isJsonCompatible(object.defaults)
+    )
+      throw new Error(
+        "Vector preset smart-object defaults must be complete JSON data.",
+      );
     for (const [role, color] of Object.entries(object.defaults.palette)) {
       if (typeof color !== "string" || !color.trim())
-        throw new Error("Vector preset smart-object palette role is invalid: " + role);
+        throw new Error(
+          "Vector preset smart-object palette role is invalid: " + role,
+        );
     }
     return;
   }
-  if (object.kind === "composition-preset" && object.sourceLibrary === "test-hub") {
+  if (
+    object.kind === "composition-preset" &&
+    object.sourceLibrary === "test-hub"
+  ) {
     const descriptor = COMPOSITION_RENDERERS[object.compositionType];
-    if (!descriptor || object.rendererId !== "test-hub-composition-source" ||
-        object.rendererVersion !== 1 || !isRecord(object.defaults) ||
-        object.defaults.rendererId !== descriptor[0] ||
-        object.defaults.rendererVersion !== descriptor[1] ||
-        !isRecord(object.defaults.parameters) || !Array.isArray(object.defaults.effects) ||
-        !isJsonCompatible(object.defaults))
-      throw new Error("Composition preset smart-object source identity or defaults are invalid.");
+    if (
+      !descriptor ||
+      object.rendererId !== "test-hub-composition-source" ||
+      object.rendererVersion !== 1 ||
+      !isRecord(object.defaults) ||
+      object.defaults.rendererId !== descriptor[0] ||
+      object.defaults.rendererVersion !== descriptor[1] ||
+      !isRecord(object.defaults.parameters) ||
+      !Array.isArray(object.defaults.effects) ||
+      !isJsonCompatible(object.defaults)
+    )
+      throw new Error(
+        "Composition preset smart-object source identity or defaults are invalid.",
+      );
     try {
       const generated = createCompositionLayer(object.compositionType, {
         fps: 30,
@@ -83,33 +129,63 @@ function validateSmartObject(object) {
       });
       validateCompositionLayer(generated);
     } catch (error) {
-      throw new Error("Composition preset smart-object definition is invalid: " + error.message);
+      throw new Error(
+        "Composition preset smart-object definition is invalid: " +
+          error.message,
+      );
     }
     return;
   }
   if (object.kind !== "test-hub-scene" || object.sourceLibrary !== "test-hub")
     throw new Error("Unsupported smart-object kind or source library.");
-  const preset = testHubScenePresets.find((item) => item.id === object.sourceSceneId);
-  if (!preset || preset.kind !== object.sourceKind ||
-      object.rendererId !== "test-hub-scene-frame" || object.rendererVersion !== 1)
+  const preset = testHubScenePresets.find(
+    (item) => item.id === object.sourceSceneId,
+  );
+  if (
+    !preset ||
+    preset.kind !== object.sourceKind ||
+    object.rendererId !== "test-hub-scene-frame" ||
+    object.rendererVersion !== 1
+  )
     throw new Error("Smart-object source identity is invalid.");
   const defaults = object.defaults;
-  if (!isRecord(defaults) || !isRecord(defaults.paletteOverrides) ||
-      !isRecord(defaults.parameters) || !isRecord(defaults.passes))
+  if (
+    !isRecord(defaults) ||
+    !isRecord(defaults.paletteOverrides) ||
+    !isRecord(defaults.parameters) ||
+    !isRecord(defaults.passes)
+  )
     throw new Error("Smart-object defaults are incomplete.");
-  if (defaults.paletteId !== null &&
-      (typeof defaults.paletteId !== "string" || !Object.hasOwn(testHubPalettes, defaults.paletteId)))
+  if (
+    defaults.paletteId !== null &&
+    (typeof defaults.paletteId !== "string" ||
+      !Object.hasOwn(testHubPalettes, defaults.paletteId))
+  )
     throw new Error("Smart-object paletteId is unsupported.");
-  if (defaults.parameters.loopSeconds != null &&
-      (!Number.isFinite(defaults.parameters.loopSeconds) || defaults.parameters.loopSeconds <= 0))
+  if (
+    defaults.parameters.loopSeconds != null &&
+    (!Number.isFinite(defaults.parameters.loopSeconds) ||
+      defaults.parameters.loopSeconds <= 0)
+  )
     throw new Error("Smart-object loopSeconds must be positive and finite.");
-  if (!Number.isInteger(defaults.grainSeed) || defaults.grainSeed < 0 || defaults.grainSeed > 0xffffffff)
-    throw new Error("Smart-object grainSeed must be an unsigned 32-bit integer.");
+  if (
+    !Number.isInteger(defaults.grainSeed) ||
+    defaults.grainSeed < 0 ||
+    defaults.grainSeed > 0xffffffff
+  )
+    throw new Error(
+      "Smart-object grainSeed must be an unsigned 32-bit integer.",
+    );
   for (const passId of SCENE_PASS_IDS) {
     const pass = defaults.passes[passId];
-    if (!isRecord(pass) || typeof pass.visible !== "boolean" ||
-        !Number.isFinite(pass.opacity) || pass.opacity < 0 || pass.opacity > 1 ||
-        !SMART_OBJECT_BLEND_MODES.has(pass.blendMode))
+    if (
+      !isRecord(pass) ||
+      typeof pass.visible !== "boolean" ||
+      !Number.isFinite(pass.opacity) ||
+      pass.opacity < 0 ||
+      pass.opacity > 1 ||
+      !SMART_OBJECT_BLEND_MODES.has(pass.blendMode)
+    )
       throw new Error("Smart-object pass settings are invalid: " + passId);
   }
   if (!isJsonCompatible(defaults))
@@ -349,14 +425,27 @@ export function validateProject(project) {
   for (const asset of project.assets) {
     if (asset.intrinsic == null) continue;
     const dimensions = asset.intrinsic;
-    if (!isRecord(dimensions) ||
-        !Number.isFinite(dimensions.width) || dimensions.width <= 0 ||
-        !Number.isFinite(dimensions.height) || dimensions.height <= 0)
-      throw new Error("Asset intrinsic dimensions must be positive and finite.");
-    if (dimensions.viewBox != null &&
-        (!Array.isArray(dimensions.viewBox) || dimensions.viewBox.length !== 4 ||
-         !dimensions.viewBox.every(Number.isFinite) || dimensions.viewBox[2] <= 0 || dimensions.viewBox[3] <= 0))
-      throw new Error("Asset intrinsic viewBox must contain four finite values and positive dimensions.");
+    if (
+      !isRecord(dimensions) ||
+      !Number.isFinite(dimensions.width) ||
+      dimensions.width <= 0 ||
+      !Number.isFinite(dimensions.height) ||
+      dimensions.height <= 0
+    )
+      throw new Error(
+        "Asset intrinsic dimensions must be positive and finite.",
+      );
+    if (
+      dimensions.viewBox != null &&
+      (!Array.isArray(dimensions.viewBox) ||
+        dimensions.viewBox.length !== 4 ||
+        !dimensions.viewBox.every(Number.isFinite) ||
+        dimensions.viewBox[2] <= 0 ||
+        dimensions.viewBox[3] <= 0)
+    )
+      throw new Error(
+        "Asset intrinsic viewBox must contain four finite values and positive dimensions.",
+      );
   }
   if (project.outputProfiles != null && !Array.isArray(project.outputProfiles))
     throw new Error("Project outputProfiles must be an array.");
@@ -365,7 +454,8 @@ export function validateProject(project) {
   const smartObjectIds = new Set();
   for (const object of project.smartObjects ?? []) {
     validateSmartObject(object);
-    if (smartObjectIds.has(object.id)) throw new Error("Smart object IDs must be unique: " + object.id);
+    if (smartObjectIds.has(object.id))
+      throw new Error("Smart object IDs must be unique: " + object.id);
     smartObjectIds.add(object.id);
   }
   if (!project.timeline || !Array.isArray(project.timeline.tracks))
@@ -382,34 +472,76 @@ export function validateProject(project) {
     for (const layer of scene.layers) {
       if (layer?.type === "scene-plate") {
         validateScenePlateLayer(layer);
-        if (layer.smartObjectId != null && !smartObjectIds.has(layer.smartObjectId))
-          throw new Error("Scene plate references a missing smart object: " + layer.smartObjectId);
-        if (layer.instanceOverrides != null &&
-            (!isRecord(layer.instanceOverrides) || !isJsonCompatible(layer.instanceOverrides)))
-          throw new Error("Scene plate instanceOverrides must be a JSON-compatible object.");
+        if (
+          layer.smartObjectId != null &&
+          !smartObjectIds.has(layer.smartObjectId)
+        )
+          throw new Error(
+            "Scene plate references a missing smart object: " +
+              layer.smartObjectId,
+          );
+        if (
+          layer.instanceOverrides != null &&
+          (!isRecord(layer.instanceOverrides) ||
+            !isJsonCompatible(layer.instanceOverrides))
+        )
+          throw new Error(
+            "Scene plate instanceOverrides must be a JSON-compatible object.",
+          );
       }
       if (layer?.type === "composition") {
         validateCompositionLayer(layer);
         if (layer.smartObjectId != null) {
-          const source = (project.smartObjects ?? []).find((item) => item.id === layer.smartObjectId);
-          if (!source || source.kind !== "composition-preset" ||
-              source.compositionType !== layer.compositionType)
-            throw new Error("Composition layer references an incompatible smart object: " + layer.smartObjectId);
-          if (layer.instanceOverrides != null &&
-              (!isRecord(layer.instanceOverrides) || !isJsonCompatible(layer.instanceOverrides)))
-            throw new Error("Composition instanceOverrides must be a JSON-compatible object.");
+          const source = (project.smartObjects ?? []).find(
+            (item) => item.id === layer.smartObjectId,
+          );
+          if (
+            !source ||
+            source.kind !== "composition-preset" ||
+            source.compositionType !== layer.compositionType
+          )
+            throw new Error(
+              "Composition layer references an incompatible smart object: " +
+                layer.smartObjectId,
+            );
+          if (
+            layer.instanceOverrides != null &&
+            (!isRecord(layer.instanceOverrides) ||
+              !isJsonCompatible(layer.instanceOverrides))
+          )
+            throw new Error(
+              "Composition instanceOverrides must be a JSON-compatible object.",
+            );
           const resolved = resolveCompositionSmartObject(project, layer);
-          if (!resolved) throw new Error("Composition layer source could not be resolved: " + layer.smartObjectId);
+          if (!resolved)
+            throw new Error(
+              "Composition layer source could not be resolved: " +
+                layer.smartObjectId,
+            );
           validateCompositionLayer(resolved.layer);
         }
       }
       if (layer?.type === "vector" && layer.smartObjectId != null) {
-        const source = (project.smartObjects ?? []).find((item) => item.id === layer.smartObjectId);
-        if (!source || source.kind !== "vector-preset" || source.sourcePresetId !== layer.presetId)
-          throw new Error("Vector layer references an incompatible smart object: " + layer.smartObjectId);
-        if (layer.instanceOverrides != null &&
-            (!isRecord(layer.instanceOverrides) || !isJsonCompatible(layer.instanceOverrides)))
-          throw new Error("Vector preset instanceOverrides must be a JSON-compatible object.");
+        const source = (project.smartObjects ?? []).find(
+          (item) => item.id === layer.smartObjectId,
+        );
+        if (
+          !source ||
+          source.kind !== "vector-preset" ||
+          source.sourcePresetId !== layer.presetId
+        )
+          throw new Error(
+            "Vector layer references an incompatible smart object: " +
+              layer.smartObjectId,
+          );
+        if (
+          layer.instanceOverrides != null &&
+          (!isRecord(layer.instanceOverrides) ||
+            !isJsonCompatible(layer.instanceOverrides))
+        )
+          throw new Error(
+            "Vector preset instanceOverrides must be a JSON-compatible object.",
+          );
       }
     }
   }

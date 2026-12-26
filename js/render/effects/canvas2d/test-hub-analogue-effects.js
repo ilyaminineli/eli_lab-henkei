@@ -182,7 +182,10 @@ function renderVignette({ surface: ctx, context, parameters }) {
 
 function renderFrameEdge({ surface: ctx, context, parameters }) {
   const { width: W, height: H } = frameMetrics(context, "frame-edge");
-  ctx.strokeStyle = withAlpha(context.palette.accent, parameters.accentOpacityHex);
+  ctx.strokeStyle = withAlpha(
+    context.palette.accent,
+    parameters.accentOpacityHex,
+  );
   ctx.lineWidth = parameters.lineWidth;
   ctx.strokeRect(
     parameters.insetX,
