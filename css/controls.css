@@ -581,3 +581,67 @@
 .asset-browser-item { min-height: 34px; padding: 7px 9px; border: 1px solid var(--line); background: var(--field); color: var(--text); text-align: left; font-size: 8px; letter-spacing: .07em; cursor: pointer; }
 .asset-browser-item:hover, .asset-browser-item:focus-visible { border-color: var(--accent); background: var(--panel-raised); }
 .asset-browser-empty { grid-column: 1 / -1; margin: 8px; color: var(--muted); font-size: 9px; letter-spacing: .1em; }
+
+
+/* Linked scene source / smart-object inspector */
+.smart-object-link-note {
+  margin: 6px 11px 12px;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.6;
+  letter-spacing: 0.08em;
+}
+.scene-color-control {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  margin: 0 11px;
+}
+.scene-color-picker {
+  width: 42px;
+  height: 30px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  background: var(--field);
+}
+.scene-color-text {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.scene-color-reset {
+  height: 25px;
+  font-size: 8px;
+}
+.smart-object-pass {
+  margin: 10px 11px 0;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--line);
+}
+.smart-object-pass h4 {
+  margin: 0 0 9px;
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+}
+.smart-object-pass .field-label {
+  margin-left: 0;
+}
+.smart-object-pass .text-field {
+  width: 100%;
+  margin: 0;
+}
+.smart-object-pass-visible {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 10px;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.smart-object-pass-visible input {
+  accent-color: var(--accent);
+}

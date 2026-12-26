@@ -12,6 +12,7 @@ export function renderSceneWorkspace({
   onSelect,
   scenePlateRenderer,
   compositionRenderer,
+  editingSmartObjectId = null,
 }) {
   const { scene, frameContext } = renderProjectFrame({
     svg,
@@ -35,5 +36,18 @@ export function renderSceneWorkspace({
   if (rangeEnd) rangeEnd.textContent = `END ${pad(frameCount)}`;
   if (rangeFps) rangeFps.textContent = `${fps} FPS`;
   renderLayerList({ list, empty, scene, selectedLayerId, onSelect });
-  renderLayerInspector(inspector, findLayer(scene, selectedLayerId));
+  const instanceCount = (project.scenes ?? []).reduce(
+    (count, item) => count + (item.layers ?? []).filter(
+      (layer) => layer.smartObjectId === editingSmartObjectId ||
+        layer.smartObjectId === findLayer(scene, selectedLayerId)?.smartObjectId,
+    ).length,
+    0,
+  );
+  renderLayerInspector(
+    inspector,
+    findLayer(scene, selectedLayerId),
+    project,
+    editingSmartObjectId,
+    instanceCount,
+  );
 }

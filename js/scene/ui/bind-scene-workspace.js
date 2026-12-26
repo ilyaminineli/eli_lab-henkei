@@ -17,6 +17,7 @@ import { handleReorderLayer } from "./handle-reorder-layer.js";
 import { handleLayerPropertyChange } from "./handle-layer-property-change.js";
 import { handlePresetChange } from "./handle-preset-change.js";
 import { handleScenePlateChange } from "./handle-scene-plate-change.js";
+import { handleSmartObjectChange } from "./handle-smart-object-change.js";
 import { dragLayer } from "../transform/drag-layer.js";
 import { resizeLayer } from "../transform/resize-layer.js";
 import { rotateLayer } from "../transform/rotate-layer.js";
@@ -36,7 +37,8 @@ export function bindSceneWorkspace({
 }) {
   let selectedLayerId = null,
     gesture = null,
-    rotationSnapStep = 15;
+    rotationSnapStep = 15,
+    editingSmartObjectId = null;
   const svg = query("#scene-svg"),
     list = query("#layer-list"),
     empty = query("#layer-empty"),
@@ -73,6 +75,7 @@ export function bindSceneWorkspace({
       onSelect: selectLayer,
       scenePlateRenderer,
       compositionRenderer,
+      editingSmartObjectId,
     });
     renderAssetOptions(objectSelect, project.assets);
     filterAssetOptions(objectSelect, query("#asset-browser-search").value);
@@ -83,6 +86,10 @@ export function bindSceneWorkspace({
   const getSelectedLayer = () =>
     layerFor(getProject(), selectedLayerId) ?? null;
   const selectLayer = (id) => {
+    const nextLayer = layerFor(getProject(), id);
+    if (editingSmartObjectId && nextLayer?.smartObjectId !== editingSmartObjectId) {
+      editingSmartObjectId = null;
+    }
     selectedLayerId = id;
     render();
     onSelectionChange(getSelectedLayer());
@@ -107,6 +114,7 @@ export function bindSceneWorkspace({
       onSelect: selectLayer,
       scenePlateRenderer,
       compositionRenderer,
+      editingSmartObjectId,
     });
     renderTransformControls(svg, layer, guides);
   };
@@ -232,7 +240,57 @@ export function bindSceneWorkspace({
         render();
       });
   }
+  query("#preset-parameters").addEventListener("click", (event) => {
+    const action = event.target.closest("[data-smart-object-action]");
+    if (!action) return;
+    const actionName = action.dataset.smartObjectAction;
+    if (actionName === "open") {
+      editingSmartObjectId = getSelectedLayer()?.smartObjectId ?? null;
+    } else if (actionName === "back") {
+      editingSmartObjectId = null;
+    } else if (actionName === "reset-color") {
+      const key = action.dataset.colorKey;
+      try {
+        if (editingSmartObjectId) {
+          handleSmartObjectChange({
+            project: getProject(), setProject, smartObjectId: editingSmartObjectId,
+            key, value: "",
+          });
+        } else if (selectedLayerId) {
+          handleScenePlateChange({
+            project: getProject(), setProject, layerId: selectedLayerId, key, value: "",
+          });
+        }
+      } catch (error) {
+        alert(error.message);
+      }
+    }
+    render();
+  });
   query("#preset-parameters").addEventListener("change", (event) => {
+    const smartObjectInput = event.target.closest("[data-smart-object-key]");
+    if (smartObjectInput && editingSmartObjectId) {
+      const value = smartObjectInput.type === "checkbox"
+        ? smartObjectInput.checked
+        : smartObjectInput.type === "number"
+          ? Number(smartObjectInput.value)
+          : smartObjectInput.value;
+      try {
+        handleSmartObjectChange({
+          project: getProject(),
+          setProject,
+          smartObjectId: editingSmartObjectId,
+          key: smartObjectInput.dataset.smartObjectKey,
+          value,
+        });
+        smartObjectInput.setCustomValidity("");
+        render();
+      } catch (error) {
+        smartObjectInput.setCustomValidity(error.message);
+        smartObjectInput.reportValidity();
+      }
+      return;
+    }
     const compositionInput = event.target.closest("[data-composition-key]");
     if (compositionInput && selectedLayerId) {
       const value =
