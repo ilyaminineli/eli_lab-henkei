@@ -98,7 +98,7 @@ test("composition factory and project validator reject unsupported or non-serial
   assert.equal(sourceCountdown.parameters.countdownSeconds, 600);
   assert.equal(sourceCountdown.parameters.presetId, "signal-digital");
   assert.equal(sourceCountdown.parameters.paletteId, "signal");
-  assert.equal(sourceCountdown.durationFrames, 14520);
+  assert.equal(sourceCountdown.durationFrames, 18150);
   assert.equal(sourceCountdown.parameters.sceneTemplateId, "new-year-2027");
   assert.throws(() => createCompositionLayer("text", { parameters: { callback() {} } }), /structuredClone|could not be cloned/i);
   const { project } = projectWithComposition("logo");
