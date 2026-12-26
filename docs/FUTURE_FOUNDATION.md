@@ -96,6 +96,14 @@ Added inspectProjectMediaAssets(project, options) in js/core/assets/inspect-proj
 
 Tests: tests/project-media-inspection.test.js covers raster alpha bounds, SVG viewport/content separation, non-geometric audio/video, unknown and mismatched media identity, per-asset adapter failure isolation, custom provider injection and input validation.
 
+### SVG measurement resource-isolation hardening
+
+- Removed SVG stylesheet/link nodes and inline style attributes from the temporary measurement clone rather than evaluating arbitrary CSS in the live document.
+- Removed event handlers, active content, animations, external hrefs and `xml:base`. URL-capable presentation attributes retain only a simple same-document fragment URL; CSS-escaped URL tokens are rejected. Raster data-image references are permitted, while nested SVG data-image references are not.
+- The original asset is never modified. Removed styles/resources are reported as unsupported so the geometry report marks measurement incomplete instead of claiming exact paint bounds.
+- Added regression coverage for external and local URL references, CSS escapes, stylesheet/style removal, external hrefs and safe raster data URLs.
+- Verification: GitHub Actions [#51968765415](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51968765415) passed on a6c49c8999fb93bb2d3eebd91d2c4893be073235: **274/274 Node tests**, JavaScript syntax checks and Chromium browser smoke.
+
 ### Smart Object Inspector Restoration
 
 Completed and merged into `main` via PR #1.
@@ -107,7 +115,7 @@ Completed and merged into `main` via PR #1.
 - The production scene architecture and analogue effects already use this helper; the foundation change also applies it to the Test Hub Texts renderer, which previously concatenated alpha suffixes directly.
 - Regression coverage includes CSS color alpha composition and a full scene-frame render with a translucent RGBA accent.
 
-Initial post-merge verification: HENKEI CI [#51967606655](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51967606655) passed on merge commit `8237fc81e338a64f7ba8f03517fbff026a676fe2`: **273/273 Node tests**, syntax checks and Chromium browser smoke. After the SVG measurement isolation hardening below, the latest verification is **274/274 Node tests**, syntax checks and browser smoke.
+Initial post-merge verification: HENKEI CI [#51967606655](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51967606655) passed on merge commit `8237fc81e338a64f7ba8f03517fbff026a676fe2`: **273/273 Node tests**, JavaScript syntax checks and Chromium browser smoke.
 
 ### Remaining adoption goals
 
