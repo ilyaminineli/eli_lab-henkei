@@ -20,12 +20,12 @@ This track contains additive modules and contracts that can be reviewed independ
 The resolver returns transformed visual/effect axis-aligned bounds and rotated corner coordinates while leaving the persisted frame rectangle unchanged. It is not yet connected to selection, snapping, resize handles or renderers. The first provider set now lives beside the core resolver:
 
 - `measureRasterAsset` reads intrinsic pixel dimensions through an injected asynchronous browser decoder; it never creates or stores browser handles itself.
-- `measureSvgAsset` extracts the SVG `viewBox` source coordinate space and resolves common physical CSS units to CSS pixels. It intentionally does not claim painted-content bounds.
+- `measureSvgAsset` extracts the SVG `viewBox` source coordinate space and resolves common physical CSS units to CSS pixels. In browsers, `measureSvgDom` measures the root SVG geometry including transformed descendants on a sanitized temporary clone; unsupported paint effects are reported rather than silently treated as exact.
 - `measureVectorElements` measures rectangles, lines, circles, ellipses, polygons, basic SVG path commands and text. Bézier path control-point hulls are conservative; unsupported path commands return incomplete geometry with no authoritative visual bounds. Text uses an injected Canvas/font-metrics adapter or explicitly marks its character-count fallback as approximate.
 - `measurePresetBounds` evaluates an existing native vector preset before measuring its elements.
 - `measureRendererContentBounds` validates content/effect bounds returned by a renderer adapter, without changing any production renderer.
 
-Raster alpha bounds are now available when a decoder supplies RGBA pixels. The default browser decoder uses local asset data, ImageBitmap and canvas pixel reads; decoded bitmaps are closed after use. Alpha bounds are inclusive pixel rectangles and support a configurable alpha threshold. A browser adapter uses `createImageBitmap` and canvas pixel reads; alpha scanning is a separate pure function and supports a configurable threshold. SVG assets can use browser DOM measurement of the complete root geometry, including transformed descendants. Measurement uses a sanitized temporary clone: scripts, foreign objects, animation, event-handler attributes and external resource references are removed from the clone before it is attached for measurement; the stored asset is never modified. The measurement while clip paths, masks, filters, foreign objects and uncertain stroke extents are explicitly surfaced as unsupported/approximate conditions. In non-browser runtimes SVG measurement returns viewport-only metadata rather than pretending the viewport is the painted content.
+Raster alpha bounds are available when a decoder supplies RGBA pixels. The default browser decoder uses local asset data, ImageBitmap and canvas pixel reads; decoded bitmaps are closed after use. Alpha bounds are inclusive pixel rectangles and support a configurable threshold. SVG DOM measurement uses a sanitized temporary clone: scripts, foreign objects, animation, event-handler attributes and external resource references are removed before measurement; the stored asset is never modified. Clip paths, masks, filters and uncertain stroke extents are explicitly surfaced as unsupported or approximate. In non-browser runtimes SVG measurement returns viewport-only metadata rather than pretending the viewport is painted content.
 
 Typography measurement now supports multiline text, line spacing, text anchors, dominant-baseline offsets, and grapheme counting (including Japanese) with per-line injected font metrics. Fallback metrics remain explicitly approximate.
 
@@ -52,3 +52,18 @@ The report is diagnostic groundwork, not an import-size gate or repair workflow.
 ## Verification
 
 Node unit tests cover rotated bounds, frame/source separation, effect expansion, malformed geometry, raster decoding and alpha bounds, SVG data URLs/viewBoxes/units and browser measurement adapters, primitive and Bézier path geometry, multiline Japanese typography, exact versus approximate text metrics, provider registration and priority, preset geometry, renderer bounds, asset size estimates, reference accounting, missing references, duplicate identities and project immutability.
+
+### Media and composition infrastructure
+
+- `createMediaRegistry` provides extensible media-family descriptors for raster images, SVG, video, audio and fonts. It identifies assets from MIME type or extension, reports ambiguous/unknown cases without guessing, and allows additional generated or custom families to be registered. It does not own binary storage or mutate project assets.
+- `rational-time.js` represents time and frame rates as reduced integer fractions. Frame/time conversion supports explicit nearest, floor and ceil rounding, including fractional rates such as 30000/1001. Timeline positions should remain integer frames or rational seconds until a renderer boundary requires floating-point seconds.
+- `createCoordinateSpace` defines explicit composition/document/preview spaces and converts points and rectangles through normalized coordinates. `fitCoordinateSpace` supplies contain/cover/stretch mapping with alignment. It does not alter persisted layer frames.
+- `createEffectStack` keeps ordered effect descriptors and parameters separate from renderer execution. An effect registry provides optional parameter normalization and visual-bound expansion. Missing effects remain visible as unavailable entries; the stack is non-destructive and does not bake pixels.
+- `createRendererRegistry` discovers compatible renderers by capability predicate and priority, and can explain when a fallback is required. It does not select or replace any production renderer.
+- `createJobRunner` provides a bounded-concurrency asynchronous job queue with priority, progress, cancellation, external AbortSignal support and disposal. Tasks receive an AbortSignal and should cooperate with cancellation; a non-cooperative running task retains its concurrency slot until it settles.
+
+All of these modules are isolated contracts. No production project schema, workspace UI, timeline, rendering path or asset lifecycle has been changed.
+
+## Verification additions
+
+`tests/future-foundation.test.js` covers MIME/extension identification, exact fractional frame arithmetic, coordinate conversion and fit modes, immutable effect-stack updates and ordering, renderer priority/fallback diagnostics, and job concurrency/priority/cancellation.
