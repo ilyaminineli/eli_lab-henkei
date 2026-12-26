@@ -513,3 +513,17 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Browser checks: none; no UI or application runtime was changed.
 - Known limitations: readiness diagnostics are not connected to project-open UI or a repair workflow; they are intentionally isolated. Asset inspection remains gated on schema validity, not on structural identity cleanliness.
 - Next exact task: implement the non-mutating asset inspection facade joining `createMediaRegistry` and `createDefaultGeometryProviderRegistry`, producing per-asset family and bounds/measurement-confidence results with explicit handling for unsupported/approximate providers. Keep it isolated from import placement and ELIHK persistence.
+
+
+## Session handoff — 2026-12-26 (future foundation — project asset inspection facade)
+
+- Working branch: future/foundation-readiness.
+- Starting branch SHA: cdb98dd27ece1633eecf2cfc1ebe48c17760d31a.
+- Production reference at inspection: main SHA 77c269476cd2719a450fe79e9a61f455eb82b5bd. No files were written to main; the branch remains isolated.
+- Implementation checkpoint SHA: 7f0b7fcef6b18fbb0ee45f475dc888d39f8e7cbf (documentation commits follow).
+- Milestone: add a read-only, project-wide media and geometry inspection facade over the existing registries.
+- Files changed: js/core/assets/inspect-project-media-assets.js; tests/project-media-inspection.test.js; tests/project-readiness.test.js (corrected the expected count of two unused-asset info findings); docs/FUTURE_FOUNDATION.md; docs/ROADMAP.md; this handoff.
+- Implementation: inspectProjectMediaAssets(project, options) reports media-family identity, filename/MIME conflicts, provider selection, source/visual/effect bounds, viewport/aspect ratio, independent source/visual confidence, and per-asset warnings. Geometry status distinguishes measured, partial, approximate, incomplete, failed and not-applicable. Raster/SVG adapters are injected; failures are isolated per asset. The report contains no embedded bytes, timestamps or runtime handles and never mutates the project.
+- Verification: GitHub Actions #675 passed 225/225 Node tests and the JavaScript syntax check. The Chromium smoke test failed at tests/browser/asset_browser_smoke.py:189: after smart-object source-edit Back to Instance, the expected instance colour control was not restored. This task changed no UI/source-editor files; treat that failure as a separate existing branch blocker.
+- Known limitations: the facade is intentionally not integrated into project-open UI, import, placement or ELIHK persistence. Browser smoke coverage for asset inspection itself does not exist because the facade is a pure async diagnostics API.
+- Next exact task: inspect the smart-object source editor's Back to Instance transition and restore the instance-level inspector controls while preserving the browser assertion. Candidate starting points: the smart-object source-editor bind/render modules, the source-edit action handler, and the project/selected-layer inspector rebinding path.
