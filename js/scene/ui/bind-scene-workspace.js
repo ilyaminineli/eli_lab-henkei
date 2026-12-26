@@ -19,7 +19,12 @@ import { updateLayer } from "../model/update-layer.js";
 import { getActiveScene } from "./get-active-scene.js";
 import { updateActiveScene } from "./update-active-scene.js";
 import { renderTransformControls } from "./render-transform-controls.js";
-export function bindSceneWorkspace({ getProject, setProject, scenePlateRenderer }) {
+export function bindSceneWorkspace({
+  getProject,
+  setProject,
+  scenePlateRenderer,
+  onSelectionChange = () => {},
+}) {
   let selectedLayerId = null,
     gesture = null,
     rotationSnapStep = 15;
@@ -46,9 +51,11 @@ export function bindSceneWorkspace({ getProject, setProject, scenePlateRenderer 
     query("#delete-layer").disabled = !selectedLayerId;
     renderTransformControls(svg, layerFor(project, selectedLayerId));
   };
+  const getSelectedLayer = () => layerFor(getProject(), selectedLayerId) ?? null;
   const selectLayer = (id) => {
     selectedLayerId = id;
     render();
+    onSelectionChange(getSelectedLayer());
   };
   const point = (event) => {
     const p = svg.createSVGPoint();
@@ -329,5 +336,10 @@ export function bindSceneWorkspace({ getProject, setProject, scenePlateRenderer 
     if (target) selectLayer(target.dataset.layerId);
   });
   render();
-  return Object.freeze({ render, selectedLayerId: () => selectedLayerId, selectLayer });
+  return Object.freeze({
+    render,
+    selectedLayerId: () => selectedLayerId,
+    getSelectedLayer,
+    selectLayer,
+  });
 }
