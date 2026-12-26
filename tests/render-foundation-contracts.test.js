@@ -1,0 +1,177 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createProject } from "../js/core/project/create-project.js";
+import { createScene } from "../js/scene/model/create-scene.js";
+import { evaluateProjectFrame } from "../js/core/timeline/evaluate-project-frame.js";
+import { createRenderContext } from "../js/render/core/create-render-context.js";
+import { createRenderEffectDescriptor } from "../js/render/effects/create-render-effect-descriptor.js";
+import { normalizeRenderEffectStack } from "../js/render/effects/normalize-render-effect-stack.js";
+
+function frameContext() {
+  const project = createProject({ settings: { width: 1280, height: 720, fps: 24 } });
+  project.timeline.durationFrames = 240;
+  project.scenes = [createScene({ width: 1280, height: 720, name: "Render test" })];
+  return evaluateProjectFrame(project, { frame: 36 });
+}
+
+test("render context wraps canonical frame timing and freezes palette/backend inputs", () => {
+  const palette = { background: "#090b0a", accent: "#d6f36a" };
+  const frame = frameContext();
+  const context = createRenderContext(frame, {
+    backend: "canvas2d",
+    seed: 42,
+    palette,
+    outputScale: 2,
+    sourceId: "test-hub",
+  });
+  assert.equal(context.frameContext.frame, 36);
+  assert.equal(context.timeSeconds, 1.5);
+  assert.equal(context.fps, 24);
+  assert.equal(context.width, 1280);
+  assert.equal(context.aspectRatio, 16 / 9);
+  assert.equal(context.backend, "canvas2d");
+  assert.equal(context.seed, 42);
+  assert.equal(context.outputScale, 2);
+  assert.equal(context.sourceId, "test-hub");
+  assert.equal(Object.isFrozen(context), true);
+  assert.equal(Object.isFrozen(context.palette), true);
+  assert.notEqual(context.palette, palette);
+  assert.equal(Object.isFrozen(palette), false);
+  assert.throws(() => {
+    context.palette.accent = "#000000";
+  }, TypeError);
+});
+
+test("render context rejects invalid timebase, dimensions, backend and seed", () => {
+  const frame = frameContext();
+  assert.throws(() => createRenderContext(null), /canonical project frame/);
+  assert.throws(
+    () => createRenderContext({ ...frame, fps: 0 }),
+    /FPS/,
+  );
+  assert.throws(
+    () => createRenderContext({ ...frame, frame: 240 }),
+    /inside its duration/,
+  );
+  assert.throws(
+    () => createRenderContext({ ...frame, width: 0 }),
+    /dimensions/,
+  );
+  assert.throws(
+    () => createRenderContext({ ...frame, aspectRatio: 1 }),
+    /aspect ratio/,
+  );
+  assert.throws(
+    () => createRenderContext(frame, { backend: "" }),
+    /backend/,
+  );
+  assert.throws(
+    () => createRenderContext(frame, { seed: -1 }),
+    /unsigned 32-bit/,
+  );
+  assert.throws(
+    () => createRenderContext(frame, { outputScale: 0 }),
+    /outputScale/,
+  );
+  assert.throws(
+    () => createRenderContext(frame, { palette: { accent: 42 } }),
+    /color string/,
+  );
+});
+
+test("effect descriptors are versioned, JSON-compatible, cloned and immutable", () => {
+  const parameters = {
+    amount: 0.08,
+    blend: "soft-light",
+    drift: { x: 0.5, y: 0.25 },
+    curve: [0, 0.4, 1],
+  };
+  const effect = createRenderEffectDescriptor({
+    id: "grain-main",
+    type: "film-grain",
+    version: 1,
+    enabled: true,
+    order: 20,
+    seed: 123,
+    parameters,
+  });
+  assert.deepEqual(effect, {
+    id: "grain-main",
+    type: "film-grain",
+    version: 1,
+    enabled: true,
+    order: 20,
+    seed: 123,
+    parameters,
+  });
+  assert.notEqual(effect.parameters, parameters);
+  assert.notEqual(effect.parameters.drift, parameters.drift);
+  assert.equal(Object.isFrozen(effect.parameters.drift), true);
+  assert.equal(Object.isFrozen(effect.parameters.curve), true);
+  assert.equal(Object.isFrozen(parameters), false);
+});
+
+test("effect descriptors reject invalid identifiers, versions and non-JSON parameters", () => {
+  assert.throws(() => createRenderEffectDescriptor(), /id/);
+  assert.throws(
+    () => createRenderEffectDescriptor({ id: "x", type: "Film Grain" }),
+    /kebab-case/,
+  );
+  assert.throws(
+    () => createRenderEffectDescriptor({ id: "x", type: "film-grain", version: 0 }),
+    /positive integer/,
+  );
+  assert.throws(
+    () => createRenderEffectDescriptor({ id: "x", type: "film-grain", seed: -1 }),
+    /unsigned 32-bit/,
+  );
+  assert.throws(
+    () => createRenderEffectDescriptor({
+      id: "x",
+      type: "film-grain",
+      parameters: { amount: Infinity },
+    }),
+    /finite numbers/,
+  );
+  assert.throws(
+    () => createRenderEffectDescriptor({
+      id: "x",
+      type: "film-grain",
+      parameters: { callback() {} },
+    }),
+    /JSON-compatible/,
+  );
+  assert.throws(
+    () => createRenderEffectDescriptor({
+      id: "x",
+      type: "film-grain",
+      parameters: [],
+    }),
+    /plain object/,
+  );
+});
+
+test("effect stacks sort by order and preserve authored order for ties", () => {
+  const stack = normalizeRenderEffectStack([
+    { id: "scratch", type: "film-scratches", order: 20 },
+    { id: "grain", type: "film-grain", order: 10 },
+    { id: "dust-a", type: "film-dust", order: 20 },
+    { id: "disabled", type: "vignette", enabled: false, order: 30 },
+  ]);
+  assert.deepEqual(
+    stack.map((effect) => effect.id),
+    ["grain", "scratch", "dust-a", "disabled"],
+  );
+  assert.equal(stack[3].enabled, false);
+  assert.equal(Object.isFrozen(stack), true);
+  assert.equal(stack.every(Object.isFrozen), true);
+  assert.throws(
+    () =>
+      normalizeRenderEffectStack([
+        { id: "same", type: "film-grain" },
+        { id: "same", type: "film-dust" },
+      ]),
+    /Duplicate render effect id/,
+  );
+  assert.throws(() => normalizeRenderEffectStack({}), /must be an array/);
+});
