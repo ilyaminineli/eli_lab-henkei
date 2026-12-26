@@ -73,6 +73,41 @@ const controls = {
     { key: "lineWidth", label: "LINE WIDTH", min: 0.1, max: 100, step: 0.1 },
     { key: "accentOpacityHex", label: "ACCENT ALPHA", text: true },
   ],
+  scanlines: [
+    { key: "spacing", label: "LINE SPACING", min: 0.1, max: 1000, step: 0.1 },
+    { key: "lineHeight", label: "LINE HEIGHT", min: 0.1, max: 100, step: 0.1 },
+    { key: "startOffset", label: "START OFFSET", min: 0, max: 1000, step: 1 },
+    { key: "opacity", label: "OPACITY", min: 0, max: 1, step: 0.01 },
+    { key: "color", label: "LINE COLOR", text: true },
+  ],
+  "screen-reflection": [
+    { key: "startX", label: "START X", min: -2, max: 2, step: 0.01 },
+    { key: "endX", label: "END X", min: -2, max: 2, step: 0.01 },
+    { key: "verticalReach", label: "VERTICAL REACH", min: 0.001, max: 4, step: 0.001 },
+    { key: "midpoint", label: "MIDPOINT", min: 0.001, max: 0.999, step: 0.001 },
+    { key: "color", label: "REFLECTION COLOR", text: true },
+    { key: "startOpacityHex", label: "START ALPHA", text: true },
+    { key: "midOpacityHex", label: "MID ALPHA", text: true },
+  ],
+  halation: [
+    { key: "centerX", label: "CENTER X", min: -2, max: 2, step: 0.01 },
+    { key: "centerY", label: "CENTER Y", min: -2, max: 2, step: 0.01 },
+    { key: "heightRadiusRatio", label: "HEIGHT RADIUS", min: 0.001, max: 2, step: 0.001 },
+    { key: "widthRadiusRatio", label: "WIDTH RADIUS", min: 0.001, max: 2, step: 0.001 },
+    { key: "innerRadiusScale", label: "INNER SCALE", min: 0, max: 4, step: 0.01 },
+    { key: "outerRadiusScale", label: "OUTER SCALE", min: 0.001, max: 8, step: 0.01 },
+    { key: "midpoint", label: "MIDPOINT", min: 0.001, max: 0.999, step: 0.001 },
+    { key: "color", label: "HALATION COLOR", text: true },
+    { key: "opacityHex", label: "HALATION ALPHA", text: true },
+  ],
+  "exposure-line": [
+    { key: "startRatio", label: "START RATIO", min: -2, max: 2, step: 0.01 },
+    { key: "travelRatio", label: "TRAVEL RATIO", min: 0, max: 4, step: 0.01 },
+    { key: "horizontalMargin", label: "HORIZONTAL MARGIN", min: 0, max: 0.5, step: 0.001 },
+    { key: "lineHeight", label: "LINE HEIGHT", min: 0.1, max: 100, step: 0.1 },
+    { key: "opacity", label: "OPACITY", min: 0, max: 1, step: 0.01 },
+    { key: "color", label: "LINE COLOR", text: true },
+  ],
 };
 
 function makeField(effect, specification) {
