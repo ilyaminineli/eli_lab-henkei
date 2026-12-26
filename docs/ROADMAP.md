@@ -44,6 +44,9 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 ## H1 — Scene Studio
 
 - [ ] Unified searchable object/asset browser (presets, guides, vectors, images, materials and generated objects).
+  - [x] Search-filter the existing object selector across basic shapes, object presets, frames, guides, compositions and imported image/vector assets.
+  - [x] Add all 36 Test Hub scene plates to the same selector and insert them as native scene-plate layers using active document dimensions/timebase.
+  - [ ] Add material/palette/effect catalog entries and apply actions; replace the select-only surface with a richer categorized browser.
 - [x] Dedicated SCENES workspace with the complete 36-entry Test Hub scene preset registry and original five groups.
 - [x] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
   - [x] Extract all 36 original scene-kind geometry branches and drawing primitives into a DOM-free module with explicit dimensions/time inputs.
