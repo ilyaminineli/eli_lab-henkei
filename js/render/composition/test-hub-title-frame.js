@@ -123,7 +123,7 @@ function drawArtwork(ctx,artwork,W,H,layout,sec,theme,scale,mode) {
   }
   return true;
 }
-function screenFinish(ctx,W,H,sec,preset,filmPattern) {
+function screenFinish(ctx,W,H,sec,durationSeconds,preset,filmPattern) {
   ctx.save();
   if(preset.screen_profile==="crt"){
     ctx.fillStyle="rgba(0,0,0,.13)";for(let y=0;y<H;y+=4)ctx.fillRect(0,y,W,1);
@@ -133,7 +133,7 @@ function screenFinish(ctx,W,H,sec,preset,filmPattern) {
     const vignette=ctx.createRadialGradient(W*.5,H*.48,Math.min(W,H)*.18,W*.5,H*.48,Math.max(W,H)*.76);
     vignette.addColorStop(0,"rgba(0,0,0,0)");vignette.addColorStop(1,"rgba(0,0,0,.36)");ctx.fillStyle=vignette;ctx.fillRect(0,0,W,H);
   }
-  const phase=(sec%TEST_HUB_TITLE_DURATION_SECONDS)/TEST_HUB_TITLE_DURATION_SECONDS;
+  const phase=(sec%durationSeconds)/durationSeconds;
   ctx.strokeStyle="rgba(190,205,190,.20)";ctx.lineWidth=1;ctx.strokeRect(W*.025,H*.025,W*.95,H*.95);
   ctx.strokeStyle="rgba(190,205,190,.34)";
   for(const [x,y,sx,sy] of [[W*.025,H*.025,1,1],[W*.975,H*.025,-1,1],[W*.025,H*.975,1,-1],[W*.975,H*.975,-1,-1]]){ctx.beginPath();ctx.moveTo(x+sx*25,y);ctx.lineTo(x,y);ctx.lineTo(x,y+sy*25);ctx.stroke();}
@@ -192,6 +192,6 @@ export function renderTestHubTitleFrame(ctx,dimensions,options={}) {
   const line=smooth((sec-.48)/.9),lineStart=centered?W*.22:W*.13;ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=theme.accent;ctx.fillRect(lineStart,titleY+H*.17,W*.56*line,2);ctx.restore();
   const yearIn=out((sec-1)/.8);ctx.save();ctx.globalAlpha=yearIn*leave;ctx.fillStyle=theme.accent;ctx.textAlign=yearAlign;ctx.textBaseline="middle";ctx.font="500 "+Math.min(W*.054,H*.098)+"px "+(options.yearFontFamily??'"DM Mono",monospace');
   ctx.fillText(year||"2027",yearX,titleY+H*.265+(1-yearIn)*H*.025);ctx.restore();
-  applyStage("post-composition");screenFinish(ctx,W,H,sec,preset,options.filmPattern??null);applyStage("finish");ctx.restore();
+  applyStage("post-composition");screenFinish(ctx,W,H,sec,durationSeconds,preset,options.filmPattern??null);applyStage("finish");ctx.restore();
   return Object.freeze({presetId,paletteId,titleMotion,svgMotion,phase,progress:phase,width:W,height:H,durationSeconds,hasArtwork});
 }
