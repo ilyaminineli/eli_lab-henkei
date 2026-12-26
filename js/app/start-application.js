@@ -34,8 +34,10 @@ export function startApplication() {
     getRevision: session.getRevision,
     store,
     onStatus: (status) => {
+      query("#save-project").disabled = status === "SAVING";
       query("#save-status").textContent = status;
       query("#save-status").dataset.state = status === "SAVE ERROR" ? "error" : status === "SAVED" ? "saved" : "unsaved";
+      if (status !== "SAVING") query("#save-project").disabled = false;
     }
   });
   sceneWorkspace = bindSceneWorkspace({
