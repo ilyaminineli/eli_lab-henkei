@@ -16,7 +16,7 @@ export const centerTarget = Object.freeze({
     { type: "circle", cx: "$center-x", cy: "$center-y", r: "$radius*0.16", fill: "none", stroke: "$ink", strokeWidth: 2 },
     { type: "line", x1: "$centerX-$radius*1.35", y1: "$center-y", x2: "$centerX+$radius*1.35", y2: "$center-y", stroke: "$muted", strokeWidth: 1 },
     { type: "line", x1: "$center-x", y1: "$centerY-$radius*1.35", x2: "$center-x", y2: "$centerY+$radius*1.35", stroke: "$muted", strokeWidth: 1 },
-    { type: "line", x1: "$center-x-12", y1: "$center-y", x2: "$center-x+12", y2: "$center-y", stroke: "$ink", strokeWidth: 3 },
-    { type: "line", x1: "$center-x", y1: "$center-y-12", x2: "$center-x", y2: "$center-y+12", stroke: "$ink", strokeWidth: 3 }
+    { type: "line", x1: "$centerX-12", y1: "$center-y", x2: "$centerX+12", y2: "$center-y", stroke: "$ink", strokeWidth: 3 },
+    { type: "line", x1: "$center-x", y1: "$centerY-12", x2: "$center-x", y2: "$centerY+12", stroke: "$ink", strokeWidth: 3 }
   ]
 });
