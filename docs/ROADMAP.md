@@ -151,7 +151,7 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - [ ] Complete the source/frame/visual/effect bounds contract for every layer family.
   - [x] Add a pure shared resolver for source, stable frame, vector primitive visual, stroke and known effect bounds, plus rotated document-space AABBs.
   - [x] Cover primitive, text-metric-provider, vector artboard fallback, raster/SVG asset source dimensions, scene-plate and composition frame contracts with unit tests.
-  - [ ] Persist decoded raster dimensions and parsed SVG width/height/viewBox in canonical asset records; use them for aspect-preserving initial placement.
+  - [x] Persist decoded raster dimensions and parsed SVG width/height/viewBox in canonical asset records; use them for aspect-preserving initial placement.
   - [ ] Add exact path/curve and browser-measured SVG/text bounds; expose renderer-provided visible-content bounds for transparent compositions.
   - [ ] Derive every registered effect's actual reach and account for clipping/masks; unknown effect bounds must remain explicitly incomplete.
 - [ ] Replace the in-flow object library with a non-modal overlay and canvas/OS drag-and-drop.
@@ -170,3 +170,12 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - HENKEI CI [#658](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51960399107) passed **194/194 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test.
 - Geometry remains a foundation, not a completed integration: selection, hit testing, snapping and resize still use existing frame paths; imported assets do not yet persist intrinsic dimensions; exact SVG path/curve, transparent composition and full effect bounds remain open.
 - Next exact task: persist decoded raster and sanitized SVG intrinsic dimensions in the canonical asset record, then use them for aspect-preserving initial placement in SCENE.
+
+
+## H1 progress — intrinsic asset geometry (2026-12-26)
+
+- Raster imports now decode PNG/JPEG/WebP intrinsic dimensions using `createImageBitmap`, with an `HTMLImageElement` fallback; bitmap resources are closed immediately.
+- SVG imports sanitize first, then extract width/height and viewBox. Absolute SVG units are converted to CSS px; missing dimensions derive from viewBox aspect ratio, with SVG's 300×150 default when no sizing metadata exists.
+- Canonical assets optionally persist `intrinsic: { width, height, viewBox? }`; project validation checks positive finite dimensions and valid viewBox data. Existing assets without metadata remain compatible.
+- New imported or re-added instances preserve source aspect ratio, fit within 80% of the active document, avoid upscaling and start centered. Explicit placement overrides remain supported.
+- Added tests for SVG metadata parsing, raster decoder fallback, landscape/portrait/square placement, explicit transforms and ELIHK native round-trip compatibility.

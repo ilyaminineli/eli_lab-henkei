@@ -301,6 +301,18 @@ export function validateProject(project) {
     throw new Error("Project name must be a non-empty string.");
   if (!Array.isArray(project.assets) || !Array.isArray(project.scenes))
     throw new Error("Project assets and scenes must be arrays.");
+  for (const asset of project.assets) {
+    if (asset.intrinsic == null) continue;
+    const dimensions = asset.intrinsic;
+    if (!isRecord(dimensions) ||
+        !Number.isFinite(dimensions.width) || dimensions.width <= 0 ||
+        !Number.isFinite(dimensions.height) || dimensions.height <= 0)
+      throw new Error("Asset intrinsic dimensions must be positive and finite.");
+    if (dimensions.viewBox != null &&
+        (!Array.isArray(dimensions.viewBox) || dimensions.viewBox.length !== 4 ||
+         !dimensions.viewBox.every(Number.isFinite) || dimensions.viewBox[2] <= 0 || dimensions.viewBox[3] <= 0))
+      throw new Error("Asset intrinsic viewBox must contain four finite values and positive dimensions.");
+  }
   if (project.outputProfiles != null && !Array.isArray(project.outputProfiles))
     throw new Error("Project outputProfiles must be an array.");
   if (project.smartObjects != null && !Array.isArray(project.smartObjects))
