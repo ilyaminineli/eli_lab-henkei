@@ -44,7 +44,7 @@ export function sanitizeSvgMeasurementClone(root) {
         removed.push("external-base-uri");
       } else if ((name === "href" || name.endsWith(":href")) && value) {
         const safeFragment = value.startsWith("#");
-        const safeRasterData = /^data:image\\/(?:png|jpeg|gif|webp|avif);/i.test(value);
+        const safeRasterData = /^data:image\/(?:png|jpeg|gif|webp|avif);/i.test(value);
         if (!safeFragment && !safeRasterData) {
           element.removeAttribute(attribute.name);
           removed.push("external-reference");
