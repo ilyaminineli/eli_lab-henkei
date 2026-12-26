@@ -1,9 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createProject } from "../project/create-project.js";
-import { createAsset } from "./create-asset.js";
-import { inspectProjectMediaAssets } from "./inspect-project-media-assets.js";
-import { createDefaultGeometryProviderRegistry } from "../../scene/geometry/create-geometry-provider-registry.js";
+import { createProject } from "../core/project/create-project.js";
+import { createAsset } from "../core/assets/create-asset.js";
+import { inspectProjectMediaAssets } from "../core/assets/inspect-project-media-assets.js";
+import { createDefaultGeometryProviderRegistry } from "../scene/geometry/create-geometry-provider-registry.js";
 
 const pngData = "data:image/png;base64,aGVsbG8=";
 const svgData = "data:image/svg+xml;charset=utf-8," +
