@@ -2,12 +2,14 @@ import { createSvgNode as defaultCreateSvgNode } from "./create-svg-node.js";
 import { renderTestHubLogoFrame } from "../../render/composition/test-hub-logo-frame.js";
 import { renderTestHubTitleFrame } from "../../render/composition/test-hub-title-frame.js";
 import { renderTestHubTextFrame } from "../../render/composition/test-hub-text-frame.js";
+import { renderTestHubCountdownFrame } from "../../render/composition/test-hub-countdown-frame.js";
 import { createTestHubLogoPaths, TEST_HUB_LOGO_VIEWBOX } from "../../render/sources/test-hub/logo-path-data.js";
 
 const RENDERERS = Object.freeze({
   logo: ["test-hub-logo-frame", 1],
   title: ["test-hub-title-frame", 1],
   text: ["test-hub-text-frame", 1],
+  countdown: ["test-hub-countdown-frame", 1],
 });
 const CACHE_LIMIT = 64;
 
@@ -47,6 +49,7 @@ export function createTestHubCompositionRenderer({
   let logoPaths = null;
   let logoArtwork = null;
   let textNoiseTexture = null;
+  const countdownNoiseTextures = new Map();
   function getTextNoiseTexture() {
     if (textNoiseTexture) return textNoiseTexture;
     const canvas = createCanvas();
@@ -64,6 +67,27 @@ export function createTestHubCompositionRenderer({
     context.putImageData(image, 0, 0);
     textNoiseTexture = canvas;
     return textNoiseTexture;
+  }
+  function getCountdownGrainTexture(timeSeconds) {
+    const seedKey = (Math.imul(Math.floor(timeSeconds * 30) + 1, 2654435761)) >>> 0;
+    if (countdownNoiseTextures.has(seedKey)) return countdownNoiseTextures.get(seedKey);
+    const canvas = createCanvas();
+    if (!canvas || typeof canvas.getContext !== "function") return null;
+    canvas.width = 192; canvas.height = 108;
+    const context = canvas.getContext("2d");
+    if (!context || typeof context.createImageData !== "function" || typeof context.putImageData !== "function") return null;
+    const image = context.createImageData(192, 108);
+    let seed = seedKey;
+    for (let i = 0; i < image.data.length; i += 4) {
+      seed ^= seed << 13;
+      seed ^= seed >>> 17;
+      seed ^= seed << 5;
+      const value = 105 + ((seed >>> 24) % 95);
+      image.data[i] = value; image.data[i + 1] = value; image.data[i + 2] = value; image.data[i + 3] = 90;
+    }
+    context.putImageData(image, 0, 0);
+    remember(countdownNoiseTextures, seedKey, canvas);
+    return canvas;
   }
   function builtInLogoArtwork() {
     if (logoArtwork) return logoArtwork;
@@ -87,6 +111,7 @@ export function createTestHubCompositionRenderer({
     logo: renderers.logo ?? renderTestHubLogoFrame,
     title: renderers.title ?? renderTestHubTitleFrame,
     text: renderers.text ?? renderTestHubTextFrame,
+    countdown: renderers.countdown ?? renderTestHubCountdownFrame,
   };
   for (const [type, fn] of Object.entries(render)) {
     if (typeof fn !== "function") throw new TypeError("Missing composition renderer: " + type);
@@ -160,12 +185,16 @@ export function createTestHubCompositionRenderer({
       const filmPattern = resources.filmPattern ?? (typeof ctx.createPattern === "function" && (parameters.grain ?? 0.42) > 0
         ? (() => { const texture = getTextNoiseTexture(); return texture ? ctx.createPattern(texture, "repeat") : null; })()
         : null);
+      const countdownGrain = layer.compositionType === "countdown"
+        ? (resources.grainTexture ?? getCountdownGrainTexture(timeSeconds))
+        : null;
       const options = {
         ...parameters,
         timeSeconds,
         effects: layer.effects ?? [],
         resources,
         filmPattern,
+        grainTexture: countdownGrain,
       };
       if (artwork) options.artwork = artwork;
       if (layer.compositionType === "logo") {
@@ -174,8 +203,10 @@ export function createTestHubCompositionRenderer({
         render.logo(ctx, logoPaths, { width: rasterWidth, height: rasterHeight }, options);
       } else if (layer.compositionType === "title") {
         render.title(ctx, { width: rasterWidth, height: rasterHeight }, options);
-      } else {
+      } else if (layer.compositionType === "text") {
         render.text(ctx, { width: rasterWidth, height: rasterHeight }, options);
+      } else {
+        render.countdown(ctx, { width: rasterWidth, height: rasterHeight }, options);
       }
       if (typeof canvas.toDataURL !== "function") {
         throw new TypeError("Composition canvas must support PNG data URLs");
