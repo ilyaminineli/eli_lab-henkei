@@ -23,6 +23,14 @@ test("uses artboard fallback and marks unsupported vector geometry incomplete", 
   assert.deepEqual(result.visual, { x: 0, y: 0, width: 100, height: 50 });
   assert.equal(result.completeness.visual, false);
 });
+test("does not under-report mixed vector content when one element type is unsupported", () => {
+  const result = resolveLayerBounds(base({ type: "vector", elements: [
+    { type: "rect", x: 10, y: 10, width: 20, height: 20 },
+    { type: "path", d: "M0 0L100 100" },
+  ] }));
+  assert.deepEqual(result.visual, { x: 0, y: 0, width: 100, height: 50 });
+  assert.equal(result.completeness.vectorGeometry, false);
+});
 test("uses intrinsic imported media dimensions as source bounds without changing frame", () => {
   const result = resolveLayerBounds(base({ type: "image", width: 300, height: 200 }), { asset: { intrinsicWidth: 2400, intrinsicHeight: 1600 } });
   assert.deepEqual(result.source, { x: 0, y: 0, width: 2400, height: 1600 });

@@ -104,12 +104,15 @@ export function resolveLayerBounds(layer, { asset = null, measureText } = {}) {
   let localVisual = rect(0, 0, layer.width, layer.height), visualComplete = false;
   if (layer.type === "vector") {
     const content = vectorContentBounds(layer, { measureText });
-    if (content.bounds) {
+    if (content.bounds && content.complete) {
       const sx = layer.width / Math.max(1, finite(layer.sourceWidth, layer.width));
       const sy = layer.height / Math.max(1, finite(layer.sourceHeight, layer.height));
       localVisual = rect(content.bounds.x * sx, content.bounds.y * sy, content.bounds.width * sx, content.bounds.height * sy);
-      visualComplete = content.complete;
-    } else visualComplete = content.complete;
+      visualComplete = true;
+    } else {
+      // A partial union can exclude unsupported path/curve content; retain the full artboard.
+      visualComplete = false;
+    }
   } else if (layer.type === "text") {
     const metrics = measureText?.(String(layer.text ?? ""), { fontSize: finite(layer.fontSize, 16), fontFamily: layer.fontFamily, fontWeight: layer.fontWeight, letterSpacing: finite(layer.letterSpacing) });
     if (Number.isFinite(metrics?.width) && Number.isFinite(metrics?.ascent) && Number.isFinite(metrics?.descent)) {
