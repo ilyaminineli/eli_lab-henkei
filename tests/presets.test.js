@@ -7,7 +7,8 @@ test("lists the initial composition preset family", () => {
   assert.deepEqual(listPresets().map(({ id }) => id), [
     "registration-frame", "geometric-plate", "title-plate",
     "crop-marks", "double-frame", "center-target", "modular-grid",
-    "film-frame", "paper-label", "perspective-grid"
+    "film-frame", "paper-label", "perspective-grid",
+    "rounded-frame", "notched-frame", "torn-paper"
   ]);
 });
 test("instantiates editable vector layers with independent parameters and palette", () => {
