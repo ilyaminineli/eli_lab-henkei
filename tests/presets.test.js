@@ -1,11 +1,14 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { getPreset, listPresets } from "../js/scene/presets/list-presets.js";
+import { getObject, listObjects } from "../js/scene/objects/list-objects.js";
 import { instantiatePreset } from "../js/scene/presets/instantiate-preset.js";
 import { validatePreset } from "../js/scene/presets/validate-preset.js";
 test("lists the initial composition preset family", () => {
   assert.deepEqual(listPresets().map(({ id }) => id), [
     "registration-frame", "geometric-plate", "title-plate",
+  ]);
+  assert.deepEqual(listObjects().map(({ id }) => id), [
     "crop-marks", "double-frame", "center-target", "modular-grid",
     "film-frame", "paper-label", "perspective-grid",
     "rounded-frame", "notched-frame", "torn-paper"
@@ -33,9 +36,9 @@ test("rejects preset parameters outside their declared ranges", () => {
     parameters: { margin: 2 }
   }), /below minimum/i);
 });
-test("all built-in presets instantiate without unresolved parameter tokens", () => {
-  for (const { id } of listPresets()) {
-    const layer = instantiatePreset(getPreset(id));
+test("all built-in scene presets and objects instantiate without unresolved tokens", () => {
+  for (const { id } of [...listPresets(), ...listObjects()]) {
+    const layer = instantiatePreset(getPreset(id) ?? getObject(id));
     assert.ok(layer.elements.length > 0);
     for (const element of layer.elements) {
       for (const value of Object.values(element)) {
