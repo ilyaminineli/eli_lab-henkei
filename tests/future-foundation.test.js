@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createMediaRegistry } from "../js/core/media/create-media-registry.js";
 import {
   createRational, addRational, subtractRational, multiplyRational, divideRational,
-  compareRational, rationalToNumber, createFrameRate, frameToTime, timeToFrame,
+  compareRational, rationalToNumber, createFrameRate, frameToTime, timeToFrame, formatRationalTime,
 } from "../js/core/time/rational-time.js";
 import { createCoordinateSpace, fitCoordinateSpace } from "../js/scene/coordinates/coordinate-space.js";
 import {
@@ -32,6 +32,7 @@ test("rational time arithmetic stays exact for fractional frame rates", () => {
   const elapsed = frameToTime(108000, ntsc);
   assert.deepEqual(elapsed, { numerator: 18018, denominator: 5 });
   assert.equal(rationalToNumber(elapsed), 3603.6);
+  assert.equal(formatRationalTime(createRational(12345, 1000), 4), "12.345");
   const sum = addRational(createRational(1, 3), createRational(1, 6));
   assert.deepEqual(sum, { numerator: 1, denominator: 2 });
   assert.deepEqual(subtractRational(sum, createRational(1, 3)), { numerator: 1, denominator: 6 });
@@ -136,4 +137,21 @@ test("job runner cancels queued and running work and rejects duplicate IDs", asy
   await new Promise((resolve) => setTimeout(resolve, 0));
   assert.equal(runner.get("running").state, "cancelled");
   runner.dispose();
+});
+
+test("job runner observes external abort signals and disposal", async () => {
+  const runner = createJobRunner({ concurrency: 1 });
+  const controller = new AbortController();
+  const external = runner.submit(async ({ signal }) => {
+    await new Promise((resolve) => signal.addEventListener("abort", resolve, { once: true }));
+    throw signal.reason;
+  }, { id: "external", signal: controller.signal });
+  await Promise.resolve();
+  controller.abort("external stop");
+  await assert.rejects(external, { name: "AbortError" });
+  assert.equal(runner.get("external").state, "cancelled");
+  const pending = runner.submit(async () => "never");
+  runner.dispose();
+  await assert.rejects(pending, { name: "AbortError" });
+  assert.throws(() => runner.submit(async () => null), /disposed/i);
 });
