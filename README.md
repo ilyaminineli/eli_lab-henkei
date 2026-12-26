@@ -17,6 +17,10 @@ Built with HTML, CSS and native JavaScript modules. It runs locally in a browser
 
 All workspaces share one versioned project model.
 
+## Continuing development
+
+For cross-chat continuation, read [`docs/CONTINUATION.md`](docs/CONTINUATION.md) first. It defines the mandatory inspection sequence, architecture invariants, milestone order, acceptance gates and session handoff format.
+
 ## Development
 
 See the [Development Roadmap](docs/ROADMAP.md), [Architecture](docs/ARCHITECTURE.md), [Workspace Contracts](docs/WORKSPACES.md), [Theme Foundation](docs/THEME.md), [Native Project Format](docs/PROJECT_FORMAT.md), [Foundation Status](docs/FOUNDATION_STATUS.md), [Repository Register](docs/REPOSITORY_REGISTER.md), [Visual Language](docs/VISUAL_LANGUAGE.md) and [Editor UI Contract](docs/EDITOR_UI.md) and [Test Hub Port Plan](docs/TEST_HUB_PORT_PLAN.md).
