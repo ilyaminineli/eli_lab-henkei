@@ -148,7 +148,12 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 
 See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md). This source-verified audit supersedes the previous immediate next step of canvas zoom/pan.
 
-- [ ] Define source, frame, visual and effect bounds for every layer family; include imported raster/SVG intrinsic dimensions and rotated geometry.
+- [ ] Complete the source/frame/visual/effect bounds contract for every layer family.
+  - [x] Add a pure shared resolver for source, stable frame, vector primitive visual, stroke and known effect bounds, plus rotated document-space AABBs.
+  - [x] Cover primitive, text-metric-provider, vector artboard fallback, raster/SVG asset source dimensions, scene-plate and composition frame contracts with unit tests.
+  - [ ] Persist decoded raster dimensions and parsed SVG width/height/viewBox in canonical asset records; use them for aspect-preserving initial placement.
+  - [ ] Add exact path/curve and browser-measured SVG/text bounds; expose renderer-provided visible-content bounds for transparent compositions.
+  - [ ] Derive every registered effect's actual reach and account for clipping/masks; unknown effect bounds must remain explicitly incomplete.
 - [ ] Replace the in-flow object library with a non-modal overlay and canvas/OS drag-and-drop.
 - [ ] Decompose Test Hub scene passes/components into editable per-instance data.
 - [ ] Add scene-level final post-processing above all scene layers, separate from per-layer effects.
