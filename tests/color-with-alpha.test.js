@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { colorWithAlpha } from "../js/scene/render/color-with-alpha.js";
+import { colorWithAlpha } from "../js/render/core/color-with-alpha.js";
 import { testHubScenePresets } from "../js/scene/scenes/test-hub-scene-presets.js";
 import { renderTestHubSceneArchitecture } from "../js/scene/render/test-hub-scene-architecture.js";
 
