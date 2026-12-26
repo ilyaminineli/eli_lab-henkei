@@ -11,6 +11,7 @@ test("session creates an initial scene and emits committed changes", () => {
   assert.equal(session.getProject().scenes.length, 1);
   session.commitProject({ ...session.getProject(), name: "Study" });
   assert.equal(session.getProject().name, "Study");
+  assert.equal(session.getRevision(), 1);
   assert.equal(changes.length, 1);
 });
 
@@ -22,5 +23,6 @@ test("session replacement resets history while undo restores prior edits", () =>
   assert.equal(session.getProject().name, "First");
   session.replaceProject({ ...createProject(), name: "Imported" });
   assert.equal(session.getProject().name, "Imported");
+  assert.equal(session.getRevision(), 4);
   assert.equal(session.getHistory().canUndo(), false);
 });
