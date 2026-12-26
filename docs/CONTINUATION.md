@@ -370,3 +370,17 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Architecture: no duplicate state, no separate project model. A pure update function validates parameters via the runtime effect registry and returns a new layer.
 - Limitations: current UI/effect execution is scoped to Test Hub scene-plate layers. Generic SVG/vector/image processing and shared adjustment layers are not implemented.
 - Next exact task: RF2.5 — inspect Titles, Countdown and Texts source renderers for exposure-line, CRT and scanline treatments. Extract only generic effects with clearly reusable semantics and explicit stage placement; preserve title/text-specific composition and ink treatments in their respective renderer modules.
+
+
+## Session handoff — 2026-12-26 (RF2.5 — CRT and exposure treatments; RF2 complete)
+
+- Starting `main` SHA: `8adff4c1e96f99e11fb1f2ec2d261b6a317fdf25`
+- Ending implementation SHA: `8ba07fa2be8b47ac2853a40a986006f0b91e0882`
+- Milestone / atomic task: RF2.5 — audit Test Hub Titles, Countdown and Texts and extract reusable CRT/exposure treatments.
+- Files changed: `js/render/effects/canvas2d/test-hub-analogue-effects.js`; `js/render/presets/test-hub-scene-effects.js`; `js/material/ui/bind-material-workspace.js`; `tests/scene-plate-project.test.js`; `tests/test-hub-scene-frame.test.js`; this plan and handoff.
+- Source audit: Titles has a CRT screen finish, travelling exposure line and film-gate transport detail; Countdown has a CRT finish and analogue halation/scanline pass; Texts has a restrained grain/dust/light-leak finish. The latter treatments reuse existing effects. Typography/film-gate marks remain composition-specific.
+- Added effects: `scanlines` and `screen-reflection` at post-composition; `exposure-line` and `halation` at finish. They are in the default scene-plate stack disabled, preserving current output while making them editable in MATERIAL.
+- Tests/build/browser checks: GitHub Actions [#343](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51938397873) passed unit tests and all JavaScript syntax checks, including the 144 scene/ratio command-trace baseline. No browser visual QA was run.
+- Current analogue registry has 13 effects. MATERIAL exposes all 13 on scene-plate layers.
+- RF2 is complete. Additional SVG/vector/image backends will be integrated alongside their respective renderer ports, not by introducing a parallel compositor.
+- Next exact task: RF3.1 — port Test Hub Titles, Logo and Texts as native HENKEI rendering capabilities, reusing the deterministic context, effect registry and editable project descriptors. Keep app DOM, RAF/live clock, recorder/encoder and app-local storage out of the port; preserve Japanese typography and MV Titler interoperability.
