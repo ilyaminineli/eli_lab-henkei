@@ -14,6 +14,12 @@
   --danger: #c47f78;
   --focus: #d5e6b5;
   --font: "Bahnschrift", "Arial Narrow", Arial, sans-serif;
+  --radius-control: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
   font-family: var(--font);
 }
 * {
