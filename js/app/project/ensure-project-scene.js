@@ -4,6 +4,7 @@ import { createVectorPresetSmartObject } from "../../scene/model/create-vector-p
 import { createTestHubSceneEffectStack } from "../../render/presets/test-hub-scene-effects.js";
 import { getSceneDefinition } from "../../scene/objects/get-scene-definition.js";
 import { instantiatePreset } from "../../scene/presets/instantiate-preset.js";
+import { createCompositionSmartObject, getCompositionInstanceOverrides } from "../../scene/model/create-composition-smart-object.js";
 
 function legacySceneInstanceOverrides(layer, smartObject) {
   if (layer.instanceOverrides) return layer.instanceOverrides;
@@ -74,6 +75,24 @@ export function ensureProjectScene(project) {
         return { ...layer, smartObjectId, instanceOverrides: legacySceneInstanceOverrides(layer, smartObject) };
       }
 
+      if (layer?.type === "composition") {
+        const smartObjectId = layer.smartObjectId ?? "smart-object/composition/" + layer.compositionType;
+        let smartObject = smartObjects.find((item) => item.id === smartObjectId);
+        if (!smartObject) {
+          smartObject = createCompositionSmartObject(layer, { id: smartObjectId });
+          smartObjects.push(smartObject);
+        } else if (smartObject.kind !== "composition-preset" ||
+            smartObject.compositionType !== layer.compositionType) {
+          throw new Error("Composition smartObjectId refers to an incompatible source.");
+        }
+        return {
+          ...layer,
+          smartObjectId,
+          instanceOverrides: layer.instanceOverrides
+            ? structuredClone(layer.instanceOverrides)
+            : getCompositionInstanceOverrides(layer, smartObject),
+        };
+      }
       if (layer?.type === "vector" && layer.presetId) {
         const preset = getSceneDefinition(layer.presetId);
         if (!preset) return layer;
