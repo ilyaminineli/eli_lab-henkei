@@ -400,21 +400,18 @@
               <div>OPACITY</div>
             </div>
           </div>
-          <div class="draft-workspace" data-workspace-panel="material" hidden>
-            <div class="draft-columns">
-              <section>
-                <h2>ASSETS</h2>
-                <p>Imported source files appear here.</p>
-              </section>
-              <section>
-                <h2>PREVIEW</h2>
-                <p>Select a source to inspect it.</p>
-              </section>
-              <section>
-                <h2>PROCESSING</h2>
-                <p>Material and effect controls.</p>
-              </section>
-            </div>
+          <div class="draft-workspace material-workspace" data-workspace-panel="material" hidden>
+            <header class="material-workspace-heading">
+              <div>
+                <h2>ANALOGUE EFFECT STACK</h2>
+                <p id="material-selected-layer">NO SCENE PLATE SELECTED</p>
+              </div>
+              <span id="material-status" role="status" aria-live="polite">PROJECT LAYER DATA</span>
+            </header>
+            <p class="material-workspace-note">
+              Effects are stored on the selected scene-plate layer. Changes update the canonical project and refresh its render cache.
+            </p>
+            <div id="material-effect-list" class="material-effect-list"></div>
           </div>
           <div class="draft-workspace" data-workspace-panel="edit" hidden>
             <div class="draft-preview">PROGRAM MONITOR</div>
