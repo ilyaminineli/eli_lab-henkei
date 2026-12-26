@@ -17,7 +17,15 @@ This track contains additive modules and contracts that can be reviewed independ
 - **Visual bounds** — visible painted region expressed in frame-local coordinates.
 - **Effect bounds** — painted region plus optional non-destructive expansion.
 
-The resolver returns transformed visual/effect axis-aligned bounds and rotated corner coordinates while leaving the persisted frame rectangle unchanged. It is not yet connected to selection, snapping, resize handles or renderers. Per-family measurement providers (SVG path bounds, font metrics, alpha trim, renderer content bounds and effect kernels) remain future adapters.
+The resolver returns transformed visual/effect axis-aligned bounds and rotated corner coordinates while leaving the persisted frame rectangle unchanged. It is not yet connected to selection, snapping, resize handles or renderers. The first provider set now lives beside the core resolver:
+
+- `measureRasterAsset` reads intrinsic pixel dimensions through an injected asynchronous browser decoder; it never creates or stores browser handles itself.
+- `measureSvgAsset` extracts the SVG `viewBox` source coordinate space and resolves common physical CSS units to CSS pixels. It intentionally does not claim painted-content bounds.
+- `measureVectorElements` measures rectangles, lines, circles, ellipses, polygons, basic SVG path commands and text. Bézier path control-point hulls are conservative; unsupported path commands return incomplete geometry with no authoritative visual bounds. Text uses an injected Canvas/font-metrics adapter or explicitly marks its character-count fallback as approximate.
+- `measurePresetBounds` evaluates an existing native vector preset before measuring its elements.
+- `measureRendererContentBounds` validates content/effect bounds returned by a renderer adapter, without changing any production renderer.
+
+Raster alpha-trim analysis and full arbitrary-SVG path traversal remain future adapters.
 
 ### Asset integrity diagnostics
 
@@ -39,4 +47,4 @@ The report is diagnostic groundwork, not an import-size gate or repair workflow.
 
 ## Verification
 
-Node unit tests cover rotated bounds, frame/source separation, effect expansion, malformed geometry, asset size estimates, reference accounting, missing references, duplicate identities and project immutability.
+Node unit tests cover rotated bounds, frame/source separation, effect expansion, malformed geometry, raster decoding adapters, SVG data URLs/viewBoxes/units, primitive and Bézier path geometry, exact versus approximate text metrics, preset geometry, renderer bounds, asset size estimates, reference accounting, missing references, duplicate identities and project immutability.
