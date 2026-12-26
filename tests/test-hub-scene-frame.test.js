@@ -375,12 +375,16 @@ test("Test Hub analogue effects are registered and have a serializable project p
       ["gate-weave", "pre-composition"],
       ["optical-haze", "underlay"],
       ["registration-drift", "underlay"],
+      ["scanlines", "post-composition"],
+      ["screen-reflection", "post-composition"],
       ["dust-scratches", "finish"],
       ["light-leak", "finish"],
       ["film-grain", "finish"],
       ["paper-veil", "finish"],
+      ["halation", "finish"],
       ["vignette", "finish"],
       ["frame-edge", "finish"],
+      ["exposure-line", "finish"],
     ],
   );
   assert.deepEqual(
