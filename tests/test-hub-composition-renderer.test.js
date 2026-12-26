@@ -101,7 +101,7 @@ test("native frame renderers and adapters remain free of wall-clock, random, DOM
     "../js/scene/render/create-test-hub-composition-renderer.js",
     "../js/render/effects/render-effect-stack.js",
   ];
-  const forbidden = /Date\\.now|Math\\.random|performance\\.now|requestAnimationFrame|cancelAnimationFrame|localStorage|document\\.|window\\.|MediaRecorder|setTimeout|setInterval/;
+  const forbidden = /Date\.now|Math\.random|performance\.now|requestAnimationFrame|cancelAnimationFrame|localStorage|document\.|window\.|MediaRecorder|setTimeout|setInterval/;
   for (const path of paths) {
     const source = readFileSync(new URL(path, import.meta.url), "utf8");
     assert.doesNotMatch(source, forbidden, path);
