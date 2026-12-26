@@ -1,7 +1,7 @@
 # HENKEI — Cross-Chat Continuation Protocol
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
-**Working branch:** `main` only  
+**Working branch:** `future/foundation-readiness` for isolated foundation tasks; `main` remains production and is read-only unless explicitly requested  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -9,11 +9,11 @@
 Before changing code, an assistant continuing this project must:
 
 1. Read this file, `docs/ROADMAP.md`, `docs/REPOSITORY_REGISTER.md`, `docs/WORKSPACES.md`, `docs/FOUNDATION_STATUS.md`, and the relevant port plan.
-2. Inspect the current `main` HEAD and working tree state. Never assume the SHA in an old chat is current.
+2. Inspect both current `main` and `future/foundation-readiness` HEADs, compare them, and treat the selected working branch as authoritative for edits. `main` is production reference only for this track.
 3. Inspect the actual source repository files for the milestone being worked on. Do not reconstruct source functionality from summaries or names.
 4. Check existing implementations and tests before adding modules. Extend HENKEI's shared project model; do not create a second app or private state model.
 5. Continue the first incomplete acceptance item in the current milestone. Do not jump ahead because another source repository looks interesting.
-6. Work on `main`; do not create branches, rewrite history, force-push, or replace the architecture.
+6. For this foundation track, work only on `future/foundation-readiness`; never write to `main`, merge, rewrite history, force-push, or create another branch.
 7. After implementation, run the available tests and syntax/build checks. Inspect the diff and relevant runtime flows. Never claim browser verification unless a browser test was actually run.
 8. Update this file and the relevant roadmap/port plan with completed items, exact commit SHA, test results, and the next atomic task.
 
@@ -501,3 +501,15 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Source scene order recorded: gate transform; background/haze/registration; architecture; snow; fog; dust/scratch; light leak; grain/paper veil; vignette/frame; scene-switch dissolve.
 - No runtime code changed. Previous verified CI #563 remains the latest implementation verification.
 - Next exact task: H1 geometry contract — add a pure layer-bounds resolver and tests for primitive, text, vector-preset, raster/SVG asset, scene-plate and composition families. Then persist intrinsic media dimensions and correct initial placement. Only after this should the object library become a floating drag/drop overlay. Canvas zoom/pan remains deferred until geometry and drop coordinates share the same transform model.
+
+
+## Session handoff — 2026-12-26 (future foundation readiness report)
+
+- Production comparison: `main` HEAD `09621f252503c81688681cd4c0d9f221ae570e37`; working branch started at `df4ebac0b726b95d0a36c99a767309e8c93575d6`. The branches were diverged (75 commits ahead, 9 behind at inspection). The mainline H1 intrinsic-dimension insertion task was still listed as incomplete; this isolated branch had advanced to a more general provider-based geometry contract. No mainline files were changed.
+- Working branch commits during this task: `f097235c03aa5101feb07a18f1534e51ea3bb4a7` (readiness report), `92439a30674bbc317be6e554263882f553eafbe5` (tests), and `614eb2f72b32549d32a6ab1849517ebefc9738ff` (structural-validity/asset-diagnostic correction).
+- Milestone: deterministic, unified, read-only project readiness diagnostics over the existing ELIHK model.
+- Files changed: `js/core/project/inspect-project-readiness.js`; `tests/project-readiness.test.js`; `docs/FUTURE_FOUNDATION.md`; `docs/CONTINUATION.md`.
+- Verification: six focused tests authored. Remote GitHub Actions verification was triggered by branch pushes but no run result has yet been retrieved; local execution was unavailable in this session. Do not claim tests passed until CI status is confirmed.
+- Browser checks: none; no UI or application runtime was changed.
+- Known limitations: readiness diagnostics are not connected to project-open UI or a repair workflow; they are intentionally isolated. Asset inspection remains gated on schema validity, not on structural identity cleanliness.
+- Next exact task: implement the non-mutating asset inspection facade joining `createMediaRegistry` and `createDefaultGeometryProviderRegistry`, producing per-asset family and bounds/measurement-confidence results with explicit handling for unsupported/approximate providers. Keep it isolated from import placement and ELIHK persistence.
