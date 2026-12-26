@@ -134,10 +134,24 @@ export function colorWithAlpha(color, alphaHex) {
   const alphaText = String(alphaHex ?? "");
   if (!/^[\da-f]{2}$/i.test(alphaText))
     throw new TypeError("Alpha multiplier must be a two-digit hexadecimal byte.");
-  const parsed = parseCssColor(color);
+  const original = String(color ?? "").trim();
+  const hex = /^#([\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})$/i.exec(original);
+  if (hex) {
+    let digits = hex[1];
+    if (digits.length <= 4) digits = [...digits].map((part) => part + part).join("");
+    const rgb = digits.slice(0, 6).toLowerCase();
+    if (digits.length === 6) return "#" + rgb + alphaText.toLowerCase();
+    const baseAlpha = Number.parseInt(digits.slice(6, 8), 16) / 255;
+    const multiplier = Number.parseInt(alphaText, 16) / 255;
+    const combined = Math.round(baseAlpha * multiplier * 255)
+      .toString(16).padStart(2, "0");
+    return "#" + rgb + combined;
+  }
+
+  const parsed = parseCssColor(original);
   if (!parsed) {
     // Preserve legacy treatment for a future CSS color syntax we do not yet parse.
-    return String(color ?? "") + alphaText;
+    return original + alphaText;
   }
   const [red, green, blue, baseAlpha] = parsed;
   const alpha = clamp(baseAlpha * (Number.parseInt(alphaText, 16) / 255), 0, 1);
