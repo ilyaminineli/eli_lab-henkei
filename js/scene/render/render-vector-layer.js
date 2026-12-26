@@ -1,6 +1,6 @@
 import { createSvgNode } from "./create-svg-node.js";
 const allowedAttributes = new Set([
-  "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry",
+  "x", "y", "x1", "y1", "x2", "y2", "cx", "cy", "r", "rx", "ry", "d",
   "width", "height", "fill", "stroke", "stroke-width", "opacity",
   "font-size", "font-weight", "letter-spacing", "text-anchor",
   "stroke-dasharray", "stroke-linecap", "stroke-linejoin"
