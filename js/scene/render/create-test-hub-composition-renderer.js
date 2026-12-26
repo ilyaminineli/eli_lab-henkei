@@ -139,7 +139,7 @@ export function createTestHubCompositionRenderer({
       layerFps, parameters, layer.effects ?? [], artworkAssetId,
       artworkAssetId
         ? (assets.find((asset) => asset.id === artworkAssetId)?.updatedAt ??
-          assets.find((asset) => asset.id === artworkAssetId)?.data ?? null)
+          assets.find((asset) => asset.id === artworkAssetId)?.size ?? null)
         : "builtin-logo",
       resources.cacheKey ?? resources.version ?? null,
       resourceId(artwork),
