@@ -41,8 +41,8 @@ function freezeDeep(value) {
  * Rendering functions live in a registry; project data stores only this descriptor.
  */
 export const RENDER_EFFECT_STAGES = Object.freeze([
-  "underlay",
   "pre-composition",
+  "underlay",
   "post-composition",
   "finish",
   "transition",
