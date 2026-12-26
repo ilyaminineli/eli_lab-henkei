@@ -70,6 +70,7 @@
             aria-current="page"
           >
             SCENE</button
+          ><button data-workspace="scenes" class="workspace-button">SCENES</button
           ><button data-workspace="motion" class="workspace-button">
             MOTION</button
           ><button data-workspace="material" class="workspace-button">
@@ -228,6 +229,12 @@
         </section>
         <section id="reserved-workspace" class="reserved-workspace" hidden>
 <h1 id="reserved-heading"></h1>
+<div class="draft-workspace scenes-library" data-workspace-panel="scenes" hidden>
+  <div class="scenes-library-intro"><p>36 text-free background plates ported from eli_lab-test-hub. Scene identity, original category, palette accents and source kinds are preserved. The HENKEI-native renderer adapter is the next integration step.</p><span>36 PRESETS / 5 GROUPS</span></div>
+  <div class="scenes-library-controls"><label for="test-hub-scene-select">SCENE PRESET</label><select id="test-hub-scene-select" class="text-field"></select></div>
+  <div class="scene-preset-detail"><div id="test-hub-scene-swatch" class="scene-preset-swatch"></div><div><h2 id="test-hub-scene-label">Winter archive / opening</h2><p id="test-hub-scene-meta">SPEECH / MAIN ADDRESS · archive</p><p class="scene-port-status">SOURCE REGISTRY PORTED · RENDERER ADAPTER PENDING</p></div></div>
+  <div class="scene-library-note">These are background plates, not text or title compositions. They will be inserted as native scene layers and remain independent of the document's title and object layers.</div>
+</div>
 <div class="draft-workspace" data-workspace-panel="motion" hidden><div class="draft-toolbar"><button class="quiet-button" disabled>PLAY</button><button class="quiet-button" disabled>KEYFRAME</button><span>00:00:00:00</span></div><div class="draft-preview">SCENE PREVIEW</div><div class="draft-tracks"><div>OBJECT</div><div>POSITION</div><div>ROTATION</div><div>OPACITY</div></div></div>
 <div class="draft-workspace" data-workspace-panel="material" hidden><div class="draft-columns"><section><h2>ASSETS</h2><p>Imported source files appear here.</p></section><section><h2>PREVIEW</h2><p>Select a source to inspect it.</p></section><section><h2>PROCESSING</h2><p>Material and effect controls.</p></section></div></div>
 <div class="draft-workspace" data-workspace-panel="edit" hidden><div class="draft-preview">PROGRAM MONITOR</div><div class="draft-tracks"><div>VIDEO 01</div><div>VIDEO 02</div><div>AUDIO 01</div><div>AUDIO 02</div></div></div>
