@@ -128,6 +128,10 @@ Work in small, integrated milestones. Each item must be implemented and verified
 - Review Multimedia Framework for asset validation, production pipeline and workspace patterns.
 - Integrate only capabilities that fit HENKEI's purpose and architecture.
 
+## UI reference sources
+
+Consult [`docs/UI_REFERENCES.md`](UI_REFERENCES.md) when designing or revising workspace UI. It records VibeUI and VibePrompts as external pattern libraries and defines how to adapt examples without overriding HENKEI's visual language or architecture. References are inspiration; inspect specific examples and document the chosen adaptation.
+
 ## Repository source map
 
 See `docs/REPOSITORY_REGISTER.md` for the full list. Core references:
