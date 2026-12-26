@@ -28,6 +28,7 @@
 - Dedicated SCENES workspace registered in workspace navigation.
 - All 36 scene identities, kinds, original group assignments and accent/ground colors are represented in js/scene/scenes/test-hub-scene-presets.js.
 - The five source groups are preserved: 5 speech plates, 3 places, 10 personal environments, 8 atmospheric intercuts and 10 art/insert/pass-by plates.
+- The seven semantic palettes are ported to js/material/palettes/test-hub-palettes.js with their original role names and values.
 - The workspace is a source-library browser only at this stage. It does not claim the HENKEI-native renderer or native scene insertion is complete.
 
 ## Port sequence
