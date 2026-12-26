@@ -194,7 +194,14 @@ export function handleCompositionChange({
     // A duration override remains independent until the user edits a parameter
     // that controls derived duration; then follow the new effective parameters.
     if (patch.durationFrames != null) delete instanceOverrides.durationFrames;
-    layerPatch = { instanceOverrides };
+    layerPatch = {
+      ...patch,
+      instanceOverrides,
+      // Keep the canonical linked settings cached on the layer for existing
+      // timeline and inspector readers; the source plus overrides remain the
+      // authority when resolving this instance.
+      parameters,
+    };
   }
   const nextScene = updateLayer(scene, layerId, layerPatch);
   const nextProject = updateActiveScene(project, nextScene);
