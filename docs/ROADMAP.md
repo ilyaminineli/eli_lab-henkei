@@ -4,12 +4,12 @@
 
 ## H0 — Shared foundation
 
-- [x] Five-workspace application shell and navigation.
+- [x] Six-workspace application shell and navigation (SCENE, SCENES, MOTION, MATERIAL, EDIT, OUTPUT).
 - [x] ELIHK v1 native JSON identity and import/export path, retaining legacy JSON import.
 - [x] Document aspect-ratio presets and dimension propagation to scene coordinate spaces.
 - [x] Shared asset records and image/vector placed-object references.
 - [x] PNG/JPEG/WebP/SVG insertion path into SCENE with SVG sanitization.
-- [x] Transform validation, rotation support and reusable snapping math.
+- [x] Transform validation, positional snapping, configurable angle snapping and reusable alignment math.
 - [x] Dark/light theme tokens and persisted application theme.
 - [x] Draft surfaces for MOTION, MATERIAL, EDIT and OUTPUT.
 - [x] Direct manipulation: drag, eight resize handles, rotation handle and live preview.
@@ -20,6 +20,8 @@
 
 ## H1 — Scene Studio
 - [ ] Unified searchable object/asset browser (presets, guides, vectors, images, materials and generated objects).
+- [x] Dedicated SCENES workspace with the complete 36-entry Test Hub scene preset registry and original five groups.
+- [ ] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
 - [ ] Grouping, clipping, masks and non-destructive effects.
 - [x] Full transform UI with bounds, resize/rotation handles and frame alignment presets.
 - [ ] Canvas zoom, pan and fit-to-document.
