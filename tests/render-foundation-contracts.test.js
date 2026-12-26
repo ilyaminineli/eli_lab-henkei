@@ -179,3 +179,101 @@ test("effect stacks sort by order and preserve authored order for ties", () => {
   );
   assert.throws(() => normalizeRenderEffectStack({}), /must be an array/);
 });
+
+
+test("loop phase and time are deterministic, wrapped and offset-aware", async () => {
+  const { loopPhase, loopTimeSeconds } = await import("../js/render/core/deterministic-time.js");
+  assert.equal(loopPhase(25, 24), 1 / 24);
+  assert.equal(loopPhase(1, 24, -2), 23 / 24);
+  assert.equal(loopTimeSeconds(25, 24), 1);
+  assert.throws(() => loopPhase(0, 0), /positive/);
+  assert.throws(() => loopPhase(NaN, 24), /finite/);
+});
+
+test("easing functions clamp progress and reject unknown names", async () => {
+  const { evaluateEasing } = await import("../js/render/core/deterministic-time.js");
+  assert.equal(evaluateEasing("linear", -1), 0);
+  assert.equal(evaluateEasing("linear", 2), 1);
+  assert.equal(evaluateEasing("smoothstep", 0.5), 0.5);
+  assert.equal(evaluateEasing("easeInOut", 0.5), 0.5);
+  assert.throws(() => evaluateEasing("missing", 0.5), /Unknown easing/);
+});
+
+test("seeded random streams and derived seeds are repeatable and isolated", async () => {
+  const { createSeededRandom, deriveSeed } = await import("../js/render/core/seeded-random.js");
+  const a = createSeededRandom(123);
+  const b = createSeededRandom(123);
+  const valuesA = [a(), a(), a(), a()];
+  const valuesB = [b(), b(), b(), b()];
+  assert.deepEqual(valuesA, valuesB);
+  assert.ok(valuesA.every((value) => value >= 0 && value < 1));
+  assert.notEqual(deriveSeed(123, "grain"), deriveSeed(123, "dust"));
+  assert.equal(deriveSeed(123, "grain"), deriveSeed(123, "grain"));
+  assert.throws(() => createSeededRandom(-1), /unsigned 32-bit/);
+});
+
+test("effect registry executes enabled effects in stable order with explicit context and seed", async () => {
+  const { createRenderEffectRegistry } = await import("../js/render/effects/create-render-effect-registry.js");
+  const { renderEffectStack } = await import("../js/render/effects/render-effect-stack.js");
+  const calls = [];
+  const registry = createRenderEffectRegistry([
+    {
+      type: "test-grain",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        if (!Number.isFinite(parameters.amount)) throw new TypeError("amount");
+        return parameters;
+      },
+      render(input) {
+        calls.push(input);
+      },
+    },
+  ]);
+  const surface = {};
+  const context = { backend: "canvas2d", seed: 77, frame: 12, timeSeconds: 0.5 };
+  const applied = renderEffectStack({
+    surface,
+    context,
+    registry,
+    effects: [
+      { id: "late", type: "test-grain", order: 20, seed: 4, parameters: { amount: 0.2 } },
+      { id: "disabled", type: "test-grain", enabled: false, order: 15, parameters: { amount: 0.1 } },
+      { id: "early", type: "test-grain", order: 10, parameters: { amount: 0.3 } },
+    ],
+  });
+  assert.deepEqual(applied, ["early", "late"]);
+  assert.deepEqual(calls.map((call) => call.seed), [77, 4]);
+  assert.ok(calls.every((call) => call.surface === surface && call.context === context));
+  assert.equal(Object.isFrozen(applied), true);
+});
+
+test("effect executor rejects missing renderers, versions, backends and async effects", async () => {
+  const { createRenderEffectRegistry } = await import("../js/render/effects/create-render-effect-registry.js");
+  const { renderEffectStack } = await import("../js/render/effects/render-effect-stack.js");
+  const context = { backend: "svg", seed: 1 };
+  const surface = {};
+  const baseEffect = { id: "x", type: "test-effect" };
+  const registry = createRenderEffectRegistry([
+    { type: "test-effect", backends: ["canvas2d"], render() {} },
+  ]);
+  assert.throws(
+    () => renderEffectStack({ surface, context, registry, effects: [baseEffect] }),
+    /does not support render backend/,
+  );
+  assert.throws(
+    () => renderEffectStack({ surface, context: { backend: "canvas2d" }, registry, effects: [{ ...baseEffect, version: 2 }] }),
+    /Unsupported .* version/,
+  );
+  assert.throws(
+    () => renderEffectStack({ surface, context: { backend: "canvas2d" }, registry: createRenderEffectRegistry([]), effects: [baseEffect] }),
+    /No renderer registered/,
+  );
+  const asyncRegistry = createRenderEffectRegistry([
+    { type: "test-effect", backends: ["canvas2d"], render: async () => {} },
+  ]);
+  assert.throws(
+    () => renderEffectStack({ surface, context: { backend: "canvas2d", seed: 1 }, registry: asyncRegistry, effects: [baseEffect] }),
+    /synchronous/,
+  );
+});
