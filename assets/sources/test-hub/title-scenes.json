@@ -1,0 +1,18 @@
+{
+  "project": "eli_lab Modular Motion Studio",
+  "sequence": "2027",
+  "scenes": {
+    "new-year-address-2027": {
+      "title_ru": "Новогоднее Обращение",
+      "title_en": "New Year Address",
+      "year": "2027",
+      "date_iso": "2026-12-31",
+      "preset": "broadcast-slate",
+      "aspect": "16:9",
+      "palette": "signal",
+      "duration": 8,
+      "fps": 30,
+      "svg_source": "eli_lab"
+    }
+  }
+}
