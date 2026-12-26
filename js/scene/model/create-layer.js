@@ -3,6 +3,7 @@ const defaults = {
   rect: { width: 320, height: 180, fill: "#d9ddd2" },
   ellipse: { width: 220, height: 220, fill: "#d9ddd2" },
   text: { width: 400, height: 80, text: "TEXT", fontSize: 64, fill: "#d9ddd2" },
+  "scene-plate": { width: 1920, height: 1080 },
 };
 export function createLayer(type, { name } = {}) {
   if (!Object.hasOwn(defaults, type))
