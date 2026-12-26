@@ -116,3 +116,15 @@ For the full multi-chat execution protocol and next exact tasks, see [CONTINUATI
 - Source provenance includes `paperTexture`, dust setup, `drawArchitecture`, `draw(now)` and `selectScene` from `eli_lab-test-hub/index.html`. The previous-frame capture remains a caller responsibility by design; scene selection and scheduling are not part of the reusable renderer.
 
 **H1.1 source extraction is complete.** The renderer is not yet integrated as a native layer: H1.2 must add a versioned `scene-plate` layer/source contract to the shared project model and ELIHK validation/round-trip, then connect rendering and SCENES insertion. Do not treat the renderer module alone as an end-user scene insertion feature.
+
+
+## H1.2 model contract checkpoint — 2026-12-26
+
+- Registered `scene-plate` as a native shared layer type and added `createScenePlateLayer(sceneId, options)` in `js/scene/model/create-scene-plate-layer.js`.
+- Contract fields: `scenePlateVersion`, `sourceLibrary`, `sourceSceneId`, `sourceKind`, `rendererId`, `rendererVersion`, `parameters.loopSeconds`, `paletteId`, `paletteOverrides`, `grainSeed`, `durationFrames`, `timebase.fps/startFrame`, plus the standard layer transform, opacity, visibility and lock fields.
+- Defaults derive dimensions from the active document, use a 24-second loop and calculate duration in the project frame rate. Source scene and palette IDs are checked against the current Test Hub registries by the factory.
+- Project validation now validates the versioned contract without changing ELIHK format/schema version 1. The existing migration/serialization path preserves scene-plate fields and unknown future renderer fields.
+- Added round-trip, legacy-project compatibility, invalid-field and factory tests. CI run after the final test correction passed 59/59 tests and syntax checking: [run #252](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51875602286).
+- No preview adapter or SCENES insertion has been added yet; this checkpoint is model/persistence only. Multiple instances are independent because the factory returns a fresh layer and the existing `addLayer` clones it.
+
+**Next:** connect the scene-plate layer to the existing SVG scene preview through a Canvas-to-SVG-image adapter with explicit frame time, then add insertion from the existing SCENES library. Do not add a second project/session state or a separate canvas editor.
