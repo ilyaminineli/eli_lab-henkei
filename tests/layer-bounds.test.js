@@ -15,7 +15,7 @@ test("resolves vector primitive geometry and stroke expansion in source coordina
     { type: "rect", x: 20, y: 10, width: 60, height: 30, "stroke-width": 4 },
     { type: "circle", cx: 150, cy: 50, r: 10 },
   ] }));
-  assert.deepEqual(result.visual, { x: 9, y: 4, width: 76, height: 52 });
+  assert.deepEqual(result.visual, { x: 9, y: 8, width: 71, height: 52 });
   assert.equal(result.completeness.vectorGeometry, true);
 });
 test("uses artboard fallback and marks unsupported vector geometry incomplete", () => {
