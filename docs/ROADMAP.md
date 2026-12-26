@@ -15,7 +15,8 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
   - [x] Extract six reusable Test Hub scene-finish effects without changing the 144 frame traces.
   - [x] Extract gate weave, optical haze and registration drift into staged effects.
   - [x] Persist versioned effect stacks on scene-plate layers with ELIHK validation and cache identity.
-  - [ ] Add MATERIAL effect-stack editing and remaining treatments.
+  - [x] Add MATERIAL effect-stack editing for all nine registered analogue effects.
+  - [ ] Audit and extract remaining exposure-line / CRT treatments.
 - [ ] RF3 — Titles, Logo and Texts composition/motion capabilities.
 - [ ] RF4 — Countdown and shared render delivery.
 - [ ] RF5 — Coverage audit, regression verification and return to H1–H6.
