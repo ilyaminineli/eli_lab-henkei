@@ -96,12 +96,11 @@ function renderDustAndScratches({ surface: ctx, context, parameters }) {
     drawCircle(ctx, x, y, point.size, null, context.palette.accent, 1);
   });
   ctx.globalAlpha = parameters.scratchOpacity;
-  const scratchX = W * (0.18 + 0.02 * Math.sin(t));
   drawLine(
     ctx,
     [
-      [scratchX, H * 0.08],
-      [scratchX + W * 0.01, H * 0.32],
+      [W * (0.18 + 0.02 * Math.sin(t)), H * 0.08],
+      [W * (0.19 + 0.02 * Math.sin(t)), H * 0.32],
     ],
     parameters.scratchColor,
     1,
@@ -143,8 +142,8 @@ function renderPaperVeil({ surface: ctx, context, parameters }) {
   const { width: W, height: H } = frameMetrics(context, "paper-veil");
   ctx.globalAlpha = parameters.opacity;
   for (let y = 0; y < H; y += parameters.spacing) {
-    ctx.fillRect(0, y, W, parameters.lineHeight);
     ctx.fillStyle = parameters.color;
+    ctx.fillRect(0, y, W, parameters.lineHeight);
   }
   ctx.globalAlpha = 1;
 }
