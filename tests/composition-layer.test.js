@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createProject } from "../js/core/project/create-project.js";
+import { createScene } from "../js/scene/model/create-scene.js";
+import { addLayer } from "../js/scene/model/add-layer.js";
+import { createCompositionLayer } from "../js/scene/model/create-composition-layer.js";
+import { validateProject } from "../js/core/project/validate-project.js";
+import { serializeNativeProject } from "../js/core/project/serialize-native-project.js";
+import { parseNativeProject } from "../js/core/project/parse-native-project.js";
+
+function projectWithComposition(type, options = {}) {
+  const project = createProject({ settings: { width: 1440, height: 1080, fps: 24 } });
+  const scene = createScene({ width: 1440, height: 1080 });
+  const layer = createCompositionLayer(type, { width: scene.width, height: scene.height, fps: 24, ...options });
+  project.scenes.push(addLayer(scene, layer));
+  return { project, layer };
+}
+
+test("creates versioned native Logo, Title and Text composition layers", () => {
+  for (const [type, rendererId] of [
+    ["logo", "test-hub-logo-frame"],
+    ["title", "test-hub-title-frame"],
+    ["text", "test-hub-text-frame"],
+  ]) {
+    const { layer } = projectWithComposition(type);
+    assert.equal(layer.type, "composition");
+    assert.equal(layer.compositionVersion, 1);
+    assert.equal(layer.sourceLibrary, "test-hub");
+    assert.equal(layer.compositionType, type);
+    assert.equal(layer.rendererId, rendererId);
+    assert.equal(layer.rendererVersion, 1);
+    assert.equal(layer.width, 1440);
+    assert.equal(layer.height, 1080);
+    assert.equal(layer.durationFrames, 192);
+    assert.deepEqual(layer.timebase, { fps: 24, startFrame: 0 });
+    assert.ok(Array.isArray(layer.effects));
+    assert.doesNotThrow(() => validateProject(projectWithComposition(type).project));
+  }
+});
+
+test("ELIHK v1 round-trips independent composition content, timing, effects and extensions", () => {
+  const { project } = projectWithComposition("text", {
+    x: 40, y: 80, durationFrames: 480,
+    parameters: {
+      layoutId: "terminal", paletteId: "oxide", reveal: "type",
+      tracks: {
+        kicker: { text: "ARCHIVE / 001", weight: "600" },
+        primary: { text: "神様、既読まだ？", fontFamily: "Noto Sans JP" },
+        secondary: { text: "あけましておめでとうございます" },
+      },
+      futureOption: { enabled: true },
+    },
+    effects: [{ id: "text-scan", type: "scanlines", stage: "post-composition", enabled: false }],
+  });
+  project.scenes[0].layers[0].futureCompositionField = { preserved: true };
+  const restored = parseNativeProject(serializeNativeProject(project));
+  const layer = restored.scenes[0].layers[0];
+  assert.equal(layer.compositionType, "text");
+  assert.equal(layer.durationFrames, 480);
+  assert.deepEqual(layer.parameters, project.scenes[0].layers[0].parameters);
+  assert.deepEqual(layer.effects, project.scenes[0].layers[0].effects);
+  assert.deepEqual(layer.futureCompositionField, { preserved: true });
+});
+
+test("composition factory and project validator reject unsupported or non-serializable state", () => {
+  assert.throws(() => createCompositionLayer("missing"), /Unknown Test Hub composition type/);
+  assert.throws(() => createCompositionLayer("logo", { width: 0 }), /width/);
+  assert.throws(() => createCompositionLayer("text", { parameters: { callback() {} } }), /structuredClone|could not be cloned/i);
+  const { project } = projectWithComposition("logo");
+  const invalid = structuredClone(project);
+  invalid.scenes[0].layers[0].rendererId = "unknown";
+  assert.throws(() => validateProject(invalid), /renderer identity/);
+  const invalidParameters = structuredClone(project);
+  invalidParameters.scenes[0].layers[0].parameters.bad = Number.NaN;
+  assert.throws(() => validateProject(invalidParameters), /JSON-compatible/);
+  const invalidTimebase = structuredClone(project);
+  invalidTimebase.scenes[0].layers[0].timebase.startFrame = -1;
+  assert.throws(() => validateProject(invalidTimebase), /timebase/);
+});
