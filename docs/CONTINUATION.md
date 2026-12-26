@@ -558,3 +558,21 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Not implemented yet: native Test Hub composition layers do not yet expose a shared editable original; their parameters remain per-layer. Extend the same source contract to composition presets next, with a source schema per renderer type and per-instance parameter/effect overrides. Preserve renderer IDs/versions and keep composition transforms/time placement per instance.
 - Remaining geometry work is unchanged: exact SVG path/curve bounds, raster alpha bounds, browser-measured text, clipping/mask intersections and complete effect reach.
 - Do not confuse a scene/preset source with a flattened image. Source definitions must remain editable, serializable project data; instances are references plus local overrides.
+
+
+## Session handoff — 2026-12-26 (native composition preset sources)
+
+- Continued on `main`; no side branch or disconnected implementation was created.
+- Added `js/scene/model/create-composition-smart-object.js` to give native Test Hub Logo, Title, Text and Countdown composition types project-persistent editable source records.
+- New composition insertion now reuses the source for its composition type and links each composition layer through `smartObjectId`. Legacy unlinked compositions are migrated by `ensureProjectScene`; differing parameters, effect stacks and explicit duration values are captured as instance overrides.
+- Source records retain renderer identity/version, parameter defaults and the editable effect stack. OPEN ORIGINAL exposes the source name, the renderer's parameter controls and source-effects JSON. Source edits propagate to inheriting instances.
+- Composition-specific instance state remains independent: transform, position, timebase FPS/start frame and local parameter/effect/duration overrides stay with each placed layer. Effective duration frames are derived from each instance's effective parameters and its own timebase.
+- Instance edits continue to update the layer's effective parameter/duration snapshot for existing render/timeline readers while preserving the canonical source + override representation. Editing a source refreshes linked instances' effective snapshots without removing local overrides.
+- `render-layer.js` resolves composition sources before invoking the existing injected renderer; no renderer implementation or workspace model was replaced.
+- Project validation now checks composition source kind/renderer/defaults, source definitions, linked instance references and resolved effective parameters. Source records and overrides are persisted in ELIHK.
+- Added `tests/composition-smart-object.test.js` for legacy migration, source propagation, local overrides, effects editing, ELIHK round-trip, invalid definitions and per-instance FPS/duration behaviour.
+- HENKEI CI [#757](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51965205816) passed **224/224 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test. The run was green on implementation commit `5ba452edd598ebe17043ab276af4c566733681b3`.
+- Shared “Open original” coverage now includes Test Hub scene plates, registered vector/object presets and native Test Hub compositions. Each family keeps its source definition in project data and each placed object remains an instance with independent placement/overrides.
+- Remaining source-system work: consider scene-level source editing beyond scene-plate presets, version/migrate source definitions if renderer schemas evolve, and add source-edit browser coverage for the vector/composition inspectors.
+- Remaining geometry work: exact SVG path/curve bounds, raster alpha bounds, browser-measured text, clipping/mask intersections and complete effect reach.
+- Next H1 work should return to geometry/interaction completeness: add source-aware transform bounds for nested composition content, exact vector paths and renderer effect reach. Keep the floating object-library overlay deferred until this shared bounds model covers every object family.
