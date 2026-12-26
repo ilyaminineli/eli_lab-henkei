@@ -1,5 +1,8 @@
 function tokenize(expression) {
-  const tokens = expression.match(/[A-Za-z_][A-Za-z0-9_]*|(?:\d*\.\d+|\d+\.\d*|\d+)|[()+*/-]/g) ?? [];
+  const tokens =
+    expression.match(
+      /[A-Za-z_][A-Za-z0-9_]*|(?:\d*\.\d+|\d+\.\d*|\d+)|[()+*/-]/g,
+    ) ?? [];
   if (tokens.join("") !== expression.replace(/\s+/g, ""))
     throw new Error("Invalid preset expression: " + expression);
   return tokens;
@@ -11,7 +14,8 @@ export function evaluatePresetExpression(expression, values) {
     const token = tokens[index++];
     if (token === "(") {
       const value = sum();
-      if (tokens[index++] !== ")") throw new Error("Unclosed preset expression.");
+      if (tokens[index++] !== ")")
+        throw new Error("Unclosed preset expression.");
       return value;
     }
     if (token === "+" || token === "-") {
@@ -20,9 +24,11 @@ export function evaluatePresetExpression(expression, values) {
     }
     if (token === undefined) throw new Error("Incomplete preset expression.");
     if (/^(?:\d*\.\d+|\d+\.\d*|\d+)$/.test(token)) return Number(token);
-    if (!Object.hasOwn(values, token)) throw new Error("Unknown preset value: " + token);
+    if (!Object.hasOwn(values, token))
+      throw new Error("Unknown preset value: " + token);
     const value = Number(values[token]);
-    if (!Number.isFinite(value)) throw new Error("Preset value is not numeric: " + token);
+    if (!Number.isFinite(value))
+      throw new Error("Preset value is not numeric: " + token);
     return value;
   }
   function product() {

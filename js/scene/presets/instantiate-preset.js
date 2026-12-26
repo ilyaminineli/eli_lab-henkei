@@ -12,9 +12,16 @@ function calculateMetrics(parameters) {
   const fieldWidth = innerWidth / 2;
   const fieldHeight = innerHeight / 2;
   return {
-    width, height, margin, inset: margin, mark,
-    centerX: width / 2, centerY: height / 2,
-    innerWidth, innerHeight, rightMargin: width - margin,
+    width,
+    height,
+    margin,
+    inset: margin,
+    mark,
+    centerX: width / 2,
+    centerY: height / 2,
+    innerWidth,
+    innerHeight,
+    rightMargin: width - margin,
     bottomMargin: height - margin,
     "right-margin": width - margin,
     "bottom-margin": height - margin,
@@ -37,7 +44,7 @@ function calculateMetrics(parameters) {
     "index-y": margin + 36,
     "title-y": height / 2 + Number(parameters.fontSize ?? 80) / 3,
     "subtitle-rule": height / 2 + Number(parameters.fontSize ?? 80) / 1.2,
-    "subtitle-y": height / 2 + Number(parameters.fontSize ?? 80) / 1.2 + 42
+    "subtitle-y": height / 2 + Number(parameters.fontSize ?? 80) / 1.2 + 42,
   };
 }
 function resolveElement(element, parameters, palette, metrics) {
@@ -47,9 +54,10 @@ function resolveElement(element, parameters, palette, metrics) {
     if (key === "points") {
       resolved.points = value.map((point) => ({
         x: resolvePresetValue(point.x, parameters, palette, metrics),
-        y: resolvePresetValue(point.y, parameters, palette, metrics)
+        y: resolvePresetValue(point.y, parameters, palette, metrics),
       }));
-    } else resolved[key] = resolvePresetValue(value, parameters, palette, metrics);
+    } else
+      resolved[key] = resolvePresetValue(value, parameters, palette, metrics);
   }
   if (!resolved.role && element.fill === "$ink") resolved.role = "ink-fill";
   if (!resolved.role && element.stroke === "$ink") resolved.role = "ink-stroke";
@@ -81,6 +89,6 @@ export function instantiatePreset(preset, options = {}) {
     fill: palette.ink ?? "#d9ddd2",
     parameters,
     palette,
-    elements
+    elements,
   };
 }

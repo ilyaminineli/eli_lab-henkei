@@ -10,7 +10,7 @@ export function handleAddPreset({ presetId, project, setProject, onSelect }) {
   const layer = instantiatePreset(preset, {
     x: Math.round((scene.width - preset.defaults.width) / 2),
     y: Math.round((scene.height - preset.defaults.height) / 2),
-    name: preset.name + " " + String(scene.layers.length + 1).padStart(2, "0")
+    name: preset.name + " " + String(scene.layers.length + 1).padStart(2, "0"),
   });
   setProject(updateActiveScene(project, addLayer(scene, layer)));
   onSelect(layer.id);

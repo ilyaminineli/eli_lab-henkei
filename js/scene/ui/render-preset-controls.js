@@ -7,7 +7,12 @@ function createFieldLabel(text) {
 }
 function createInput(type, value, key) {
   const input = document.createElement("input");
-  input.className = type === "color" ? "color-field" : type === "checkbox" ? "preset-checkbox" : "text-field";
+  input.className =
+    type === "color"
+      ? "color-field"
+      : type === "checkbox"
+        ? "preset-checkbox"
+        : "text-field";
   input.type = type;
   input.dataset.presetKey = key;
   if (type === "checkbox") input.checked = Boolean(value);
@@ -22,7 +27,12 @@ export function renderPresetControls(container, layer) {
   if (!preset) return;
   for (const [key, definition] of Object.entries(preset.parameters ?? {})) {
     container.append(createFieldLabel(key));
-    const type = definition.type === "number" ? "number" : definition.type === "boolean" ? "checkbox" : "text";
+    const type =
+      definition.type === "number"
+        ? "number"
+        : definition.type === "boolean"
+          ? "checkbox"
+          : "text";
     const input = createInput(type, layer.parameters[key], "parameter:" + key);
     if (type === "number") {
       if (definition.min !== undefined) input.min = definition.min;

@@ -45,7 +45,7 @@ export function bindSceneWorkspace({ getProject, setProject }) {
       presetId,
       project: getProject(),
       setProject,
-      onSelect: selectLayer
+      onSelect: selectLayer,
     });
     render();
   });
@@ -85,18 +85,19 @@ export function bindSceneWorkspace({ getProject, setProject }) {
   query("#preset-parameters").addEventListener("change", (event) => {
     const input = event.target.closest("[data-preset-key]");
     if (!input || !selectedLayerId) return;
-    const value = input.type === "checkbox"
-      ? input.checked
-      : input.type === "number"
-        ? Number(input.value)
-        : input.value;
+    const value =
+      input.type === "checkbox"
+        ? input.checked
+        : input.type === "number"
+          ? Number(input.value)
+          : input.value;
     try {
       handlePresetChange({
         project: getProject(),
         setProject,
         layerId: selectedLayerId,
         key: input.dataset.presetKey,
-        value
+        value,
       });
       input.setCustomValidity("");
       render();

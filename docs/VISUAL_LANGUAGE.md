@@ -45,6 +45,7 @@ Keep these as separate semantic families. A guide is not a visible frame; a pape
 ## Preset acceptance
 
 A preset is ready when it:
+
 1. Has a clear compositional role and editable parameters.
 2. Recolors without breaking contrast or hierarchy.
 3. Can be layered with external media and other presets.

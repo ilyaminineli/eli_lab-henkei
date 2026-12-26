@@ -11,7 +11,9 @@ export function validatePresetParameters(preset, parameters) {
       if (definition.step && definition.min !== undefined) {
         const steps = (Number(value) - definition.min) / definition.step;
         if (Math.abs(steps - Math.round(steps)) > 1e-8)
-          throw new RangeError("Preset parameter does not match its step: " + key);
+          throw new RangeError(
+            "Preset parameter does not match its step: " + key,
+          );
       }
     } else if (definition.type === "string") {
       if (typeof value !== "string")

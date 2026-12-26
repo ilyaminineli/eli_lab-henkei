@@ -1,6 +1,18 @@
-const supportedElements = new Set(["rect", "line", "circle", "ellipse", "polygon", "path", "text"]);
+const supportedElements = new Set([
+  "rect",
+  "line",
+  "circle",
+  "ellipse",
+  "polygon",
+  "path",
+  "text",
+]);
 export function validatePreset(preset) {
-  if (!preset || typeof preset.id !== "string" || typeof preset.name !== "string")
+  if (
+    !preset ||
+    typeof preset.id !== "string" ||
+    typeof preset.name !== "string"
+  )
     throw new TypeError("Preset requires an id and name.");
   if (!Array.isArray(preset.elements) || preset.elements.length === 0)
     throw new TypeError("Preset requires at least one vector element.");

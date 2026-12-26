@@ -4,7 +4,7 @@ export function createProjectSaveAction({
   store,
   setLastProjectId = (id) => localStorage.setItem("henkei:last-project", id),
   onStatus = () => {},
-  onSaved = () => {}
+  onSaved = () => {},
 }) {
   let pending = false;
   return async function saveProject() {

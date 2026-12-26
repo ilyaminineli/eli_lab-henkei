@@ -9,9 +9,16 @@ test("saves only when explicitly invoked and records the selected project", asyn
   const statuses = [];
   const save = createProjectSaveAction({
     getProject: () => structuredClone(project),
-    store: { save: async (value) => { writes += 1; assert.equal(value.name, "Manual Save"); } },
-    setLastProjectId: (id) => { lastProjectId = id; },
-    onStatus: (status) => statuses.push(status)
+    store: {
+      save: async (value) => {
+        writes += 1;
+        assert.equal(value.name, "Manual Save");
+      },
+    },
+    setLastProjectId: (id) => {
+      lastProjectId = id;
+    },
+    onStatus: (status) => statuses.push(status),
   });
   assert.equal(writes, 0);
   assert.equal(await save(), true);
@@ -22,14 +29,16 @@ test("saves only when explicitly invoked and records the selected project", asyn
 test("keeps the project dirty if it changes while a save is in flight", async () => {
   let revision = 1;
   let release;
-  const pending = new Promise((resolve) => { release = resolve; });
+  const pending = new Promise((resolve) => {
+    release = resolve;
+  });
   const statuses = [];
   const save = createProjectSaveAction({
     getProject: createProject,
     getRevision: () => revision,
     store: { save: () => pending },
     setLastProjectId: () => {},
-    onStatus: (status) => statuses.push(status)
+    onStatus: (status) => statuses.push(status),
   });
   const result = save();
   revision += 1;

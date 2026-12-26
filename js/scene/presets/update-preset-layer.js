@@ -5,7 +5,7 @@ export function updatePresetLayer(layer, preset, changes = {}) {
     x: layer.x,
     y: layer.y,
     parameters: { ...layer.parameters, ...(changes.parameters ?? {}) },
-    palette: { ...layer.palette, ...(changes.palette ?? {}) }
+    palette: { ...layer.palette, ...(changes.palette ?? {}) },
   });
   return {
     ...next,
@@ -17,6 +17,6 @@ export function updatePresetLayer(layer, preset, changes = {}) {
     opacity: layer.opacity,
     visible: layer.visible,
     locked: layer.locked,
-    fill: changes.palette?.ink ?? layer.fill
+    fill: changes.palette?.ink ?? layer.fill,
   };
 }

@@ -6,6 +6,12 @@ export const notchedFrame = Object.freeze({
   defaults: { width: 1200, height: 420 },
   palette: { ink: "#e6ebe4" },
   elements: [
-    { type: "path", d: "M 54 2 H 1146 L 1198 54 V 366 L 1146 418 H 54 L 2 366 V 54 Z", fill: "none", stroke: "$ink", strokeWidth: 3 }
-  ]
+    {
+      type: "path",
+      d: "M 54 2 H 1146 L 1198 54 V 366 L 1146 418 H 54 L 2 366 V 54 Z",
+      fill: "none",
+      stroke: "$ink",
+      strokeWidth: 3,
+    },
+  ],
 });
