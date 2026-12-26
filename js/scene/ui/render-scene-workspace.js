@@ -14,7 +14,7 @@ export function renderSceneWorkspace({
 }) {
   const scene = getActiveScene(project);
   if (!scene) return;
-  renderScene(svg, scene, selectedLayerId);
+  renderScene(svg, scene, selectedLayerId, project.assets);
   renderLayerList({ list, empty, scene, selectedLayerId, onSelect });
   renderLayerInspector(inspector, findLayer(scene, selectedLayerId));
 }
