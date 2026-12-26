@@ -38,6 +38,7 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 - [x] Editable preset parameters and palette controls.
 - [x] Initial reusable object library: crop marks, double frame, center target, modular grid, film frame, paper label and perspective grid.
 - [x] Arithmetic-safe geometry expressions for parameterized SVG assets.
+- [x] Separate composition preset registry from the reusable object registry.
 - [ ] Expand object browser with searchable categories, thumbnails, favorites and user-defined objects.
 - [x] Add SVG path-based objects, rounded/clipped/torn frames from the reference sheets.
 - [ ] Add non-destructive distress masks and texture passes.
