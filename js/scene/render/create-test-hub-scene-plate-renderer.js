@@ -57,12 +57,11 @@ export function createTestHubScenePlateRenderer({
     return texture;
   }
 
-  return function renderScenePlateLayer(
-    layer,
-    selected = false,
-    { frame = 0, fps = 30 } = {},
-  ) {
+  return function renderScenePlateLayer(layer, selected = false, renderOptions = {}) {
     if (!layer || layer.type !== "scene-plate") return null;
+    const frameContext = renderOptions.frameContext ?? null;
+    const frame = frameContext?.frame ?? renderOptions.frame ?? 0;
+    const fps = frameContext?.fps ?? renderOptions.fps ?? 30;
     if (!Number.isInteger(frame) || frame < 0) {
       throw new RangeError("Scene preview frame must be a non-negative integer");
     }

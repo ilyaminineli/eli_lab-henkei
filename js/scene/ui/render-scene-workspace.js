@@ -1,5 +1,4 @@
-import { renderScene } from "../render/render-scene.js";
-import { getActiveScene } from "./get-active-scene.js";
+import { renderProjectFrame } from "../render/render-project-frame.js";
 import { findLayer } from "./find-layer.js";
 import { renderLayerList } from "./render-layer-list.js";
 import { renderLayerInspector } from "./render-layer-inspector.js";
@@ -13,18 +12,14 @@ export function renderSceneWorkspace({
   onSelect,
   scenePlateRenderer,
 }) {
-  const scene = getActiveScene(project);
-  if (!scene) return;
-  renderScene(svg, scene, selectedLayerId, project.assets, {
-    frame: Math.max(0, Math.floor(Number(project.timeline?.currentFrame) || 0)),
-    fps: Math.max(1, Number(project.settings?.fps) || 30),
-    renderScenePlate: scenePlateRenderer,
+  const { scene, frameContext } = renderProjectFrame({
+    svg,
+    project,
+    selectedLayerId,
+    renderOptions: { renderScenePlate: scenePlateRenderer },
   });
-  const frameCount = Math.max(
-    1,
-    Math.floor(Number(project.timeline?.durationFrames) || 1),
-  );
-  const fps = Math.max(1, Number(project.settings?.fps) || 30);
+  const frameCount = frameContext.durationFrames;
+  const fps = frameContext.fps;
   const pad = (value) => String(value).padStart(4, "0");
   const rangeCount = document.querySelector("#frame-range-count");
   const rangeStart = document.querySelector("#frame-range-start");
