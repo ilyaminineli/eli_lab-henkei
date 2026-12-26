@@ -1,4 +1,3 @@
-import { createRenderEffectDescriptor } from "../create-render-effect-descriptor.js";
 import { createRenderEffectRegistry } from "../create-render-effect-registry.js";
 
 const dustPoints = Object.freeze(
@@ -471,75 +470,5 @@ export function createTestHubAnalogueEffectRegistry() {
       },
       render: renderRegistrationDrift,
     },
-  ]);
-}
-
-export function createTestHubSceneFinishEffectStack() {
-  return Object.freeze([
-    createRenderEffectDescriptor({
-      id: "test-hub-dust-scratches",
-      type: "dust-scratches",
-      stage: "finish",
-      order: 10,
-    }),
-    createRenderEffectDescriptor({
-      id: "test-hub-light-leak",
-      type: "light-leak",
-      stage: "finish",
-      order: 20,
-    }),
-    createRenderEffectDescriptor({
-      id: "test-hub-film-grain",
-      type: "film-grain",
-      stage: "finish",
-      order: 30,
-    }),
-    createRenderEffectDescriptor({
-      id: "test-hub-paper-veil",
-      type: "paper-veil",
-      stage: "finish",
-      order: 40,
-    }),
-    createRenderEffectDescriptor({
-      id: "test-hub-vignette",
-      type: "vignette",
-      stage: "finish",
-      order: 50,
-    }),
-    createRenderEffectDescriptor({
-      id: "test-hub-frame-edge",
-      type: "frame-edge",
-      stage: "finish",
-      order: 60,
-    }),
-  ]);
-}
-
-
-export function createTestHubScenePreCompositionEffectStack() {
-  return Object.freeze([
-    createRenderEffectDescriptor({
-      id: "test-hub-gate-weave",
-      type: "gate-weave",
-      stage: "pre-composition",
-      order: 10,
-    }),
-  ]);
-}
-
-export function createTestHubSceneUnderlayEffectStack() {
-  return Object.freeze([
-    createRenderEffectDescriptor({
-      id: "test-hub-optical-haze",
-      type: "optical-haze",
-      stage: "underlay",
-      order: 10,
-    }),
-    createRenderEffectDescriptor({
-      id: "test-hub-registration-drift",
-      type: "registration-drift",
-      stage: "underlay",
-      order: 20,
-    }),
   ]);
 }
