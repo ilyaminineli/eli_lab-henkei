@@ -29,9 +29,9 @@ test("media registry identifies common media families and supports extensions", 
 test("rational time arithmetic stays exact for fractional frame rates", () => {
   const ntsc = createFrameRate(30000, 1001);
   assert.deepEqual(ntsc, { numerator: 30000, denominator: 1001 });
-  const oneHour = frameToTime(108000, ntsc);
-  assert.deepEqual(oneHour, { numerator: 9009, denominator: 25 });
-  assert.equal(rationalToNumber(oneHour), 360.36);
+  const elapsed = frameToTime(108000, ntsc);
+  assert.deepEqual(elapsed, { numerator: 18018, denominator: 5 });
+  assert.equal(rationalToNumber(elapsed), 3603.6);
   const sum = addRational(createRational(1, 3), createRational(1, 6));
   assert.deepEqual(sum, { numerator: 1, denominator: 2 });
   assert.deepEqual(subtractRational(sum, createRational(1, 3)), { numerator: 1, denominator: 6 });
