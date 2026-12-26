@@ -48,7 +48,8 @@ export function fitCoordinateSpace(source, target, { mode = "contain", alignX = 
   const sx = target.width / source.width, sy = target.height / source.height;
   const scaleX = mode === "stretch" ? sx : mode === "contain" ? Math.min(sx, sy) : Math.max(sx, sy);
   const scaleY = mode === "stretch" ? sy : scaleX;
-  const width = source.width * scaleX, height = source.height * scaleY;
+  const width = mode === "stretch" || scaleX === sx ? target.width : source.width * scaleX;
+  const height = mode === "stretch" || scaleY === sy ? target.height : source.height * scaleY;
   return Object.freeze({
     scaleX, scaleY,
     offsetX: target.originX + (target.width - width) * finite(alignX, "alignX"),
