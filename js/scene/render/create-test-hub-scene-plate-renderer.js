@@ -5,6 +5,7 @@ import {
 } from "./test-hub-scene-frame.js";
 import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
 import { getTestHubPalette } from "../../material/palettes/test-hub-palettes.js";
+import { resolveTestHubSceneSmartObject } from "../model/create-test-hub-smart-object.js";
 
 const RENDERER_ID = "test-hub-scene-frame";
 const RENDERER_VERSION = 1;
@@ -12,12 +13,12 @@ const DEFAULT_LOOP_SECONDS = 24;
 const FRAME_CACHE_LIMIT = 64;
 const GRAIN_CACHE_LIMIT = 16;
 
-function paletteFor(layer) {
-  const registered = layer.paletteId ? getTestHubPalette(layer.paletteId) : {};
-  if (layer.paletteId && !registered) {
-    throw new RangeError("Unknown Test Hub palette: " + layer.paletteId);
+function paletteFor(settings) {
+  const registered = settings.paletteId ? getTestHubPalette(settings.paletteId) : {};
+  if (settings.paletteId && !registered) {
+    throw new RangeError("Unknown Test Hub palette: " + settings.paletteId);
   }
-  const overrides = layer.paletteOverrides ?? {};
+  const overrides = settings.paletteOverrides ?? {};
   if (!overrides || typeof overrides !== "object" || Array.isArray(overrides)) {
     throw new TypeError("Scene plate paletteOverrides must be an object");
   }
@@ -124,16 +125,18 @@ export function createTestHubScenePlateRenderer({
     const localFrame = frame - startFrame;
     if (localFrame < 0 || localFrame >= durationFrames) return null;
 
+    const linked = resolveTestHubSceneSmartObject(renderOptions.project, layer);
+    const settings = linked?.settings ?? layer;
     const timeSeconds = localFrame / layerFps;
     const loopSeconds = Number(
-      layer.parameters?.loopSeconds ?? DEFAULT_LOOP_SECONDS,
+      settings.parameters?.loopSeconds ?? DEFAULT_LOOP_SECONDS,
     );
     if (!Number.isFinite(loopSeconds) || loopSeconds <= 0) {
       throw new RangeError(
         "Scene plate loopSeconds must be positive and finite",
       );
     }
-    const grainSeed = Number(layer.grainSeed);
+    const grainSeed = Number(settings.grainSeed);
     if (
       !Number.isInteger(grainSeed) ||
       grainSeed < 0 ||
@@ -144,7 +147,7 @@ export function createTestHubScenePlateRenderer({
       );
     }
 
-    const palette = paletteFor(layer);
+    const palette = paletteFor(settings);
     const rasterWidth = Math.max(1, Math.ceil(width));
     const rasterHeight = Math.max(1, Math.ceil(height));
     const normalizedTime =
@@ -160,6 +163,7 @@ export function createTestHubScenePlateRenderer({
       loopSeconds,
       paletteKey,
       grainSeed,
+      settings.passes ?? null,
       layer.effects ?? null,
     ]);
 
@@ -185,6 +189,7 @@ export function createTestHubScenePlateRenderer({
           palette,
           grainTexture: grainFor(grainSeed),
           effects: layer.effects ?? null,
+          scenePasses: settings.passes ?? null,
         },
       );
       if (typeof canvas.toDataURL !== "function") {

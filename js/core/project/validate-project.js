@@ -6,6 +6,8 @@ import {
 import { TEST_HUB_COUNTDOWN_PALETTES } from "../../render/palettes/test-hub-countdown-palettes.js";
 import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
 import { validateOutputProfile } from "../../output/model/output-profile.js";
+import { testHubScenePresets } from "../../scene/scenes/test-hub-scene-presets.js";
+import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -29,6 +31,45 @@ function isJsonCompatible(value, seen = new Set()) {
   return valid;
 }
 
+const SCENE_PASS_IDS = ["background", "architecture", "atmosphere", "finish"];
+const SMART_OBJECT_BLEND_MODES = new Set([
+  "source-over", "multiply", "screen", "overlay", "darken", "lighten",
+  "difference", "exclusion", "color-dodge", "color-burn", "hard-light", "soft-light",
+]);
+function validateSmartObject(object) {
+  if (!isRecord(object) || object.type !== "smart-object" || object.version !== 1)
+    throw new Error("Smart object requires type smart-object and version 1.");
+  if (object.kind !== "test-hub-scene" || object.sourceLibrary !== "test-hub")
+    throw new Error("Unsupported smart-object kind or source library.");
+  if (typeof object.id !== "string" || !object.id.trim() ||
+      typeof object.name !== "string" || !object.name.trim())
+    throw new Error("Smart object id and name are required.");
+  const preset = testHubScenePresets.find((item) => item.id === object.sourceSceneId);
+  if (!preset || preset.kind !== object.sourceKind ||
+      object.rendererId !== "test-hub-scene-frame" || object.rendererVersion !== 1)
+    throw new Error("Smart-object source identity is invalid.");
+  const defaults = object.defaults;
+  if (!isRecord(defaults) || !isRecord(defaults.paletteOverrides) ||
+      !isRecord(defaults.parameters) || !isRecord(defaults.passes))
+    throw new Error("Smart-object defaults are incomplete.");
+  if (defaults.paletteId !== null &&
+      (typeof defaults.paletteId !== "string" || !Object.hasOwn(testHubPalettes, defaults.paletteId)))
+    throw new Error("Smart-object paletteId is unsupported.");
+  if (defaults.parameters.loopSeconds != null &&
+      (!Number.isFinite(defaults.parameters.loopSeconds) || defaults.parameters.loopSeconds <= 0))
+    throw new Error("Smart-object loopSeconds must be positive and finite.");
+  if (!Number.isInteger(defaults.grainSeed) || defaults.grainSeed < 0 || defaults.grainSeed > 0xffffffff)
+    throw new Error("Smart-object grainSeed must be an unsigned 32-bit integer.");
+  for (const passId of SCENE_PASS_IDS) {
+    const pass = defaults.passes[passId];
+    if (!isRecord(pass) || typeof pass.visible !== "boolean" ||
+        !Number.isFinite(pass.opacity) || pass.opacity < 0 || pass.opacity > 1 ||
+        !SMART_OBJECT_BLEND_MODES.has(pass.blendMode))
+      throw new Error("Smart-object pass settings are invalid: " + passId);
+  }
+  if (!isJsonCompatible(defaults))
+    throw new Error("Smart-object defaults must be JSON-compatible.");
+}
 const COMPOSITION_RENDERERS = Object.freeze({
   logo: ["test-hub-logo-frame", 1],
   title: ["test-hub-title-frame", 1],
@@ -262,6 +303,14 @@ export function validateProject(project) {
     throw new Error("Project assets and scenes must be arrays.");
   if (project.outputProfiles != null && !Array.isArray(project.outputProfiles))
     throw new Error("Project outputProfiles must be an array.");
+  if (project.smartObjects != null && !Array.isArray(project.smartObjects))
+    throw new Error("Project smartObjects must be an array.");
+  const smartObjectIds = new Set();
+  for (const object of project.smartObjects ?? []) {
+    validateSmartObject(object);
+    if (smartObjectIds.has(object.id)) throw new Error("Smart object IDs must be unique: " + object.id);
+    smartObjectIds.add(object.id);
+  }
   if (!project.timeline || !Array.isArray(project.timeline.tracks))
     throw new Error("Project timeline.tracks must be an array.");
   const profileIds = new Set();
@@ -274,7 +323,14 @@ export function validateProject(project) {
   for (const scene of project.scenes) {
     if (!Array.isArray(scene?.layers)) continue;
     for (const layer of scene.layers) {
-      if (layer?.type === "scene-plate") validateScenePlateLayer(layer);
+      if (layer?.type === "scene-plate") {
+        validateScenePlateLayer(layer);
+        if (layer.smartObjectId != null && !smartObjectIds.has(layer.smartObjectId))
+          throw new Error("Scene plate references a missing smart object: " + layer.smartObjectId);
+        if (layer.instanceOverrides != null &&
+            (!isRecord(layer.instanceOverrides) || !isJsonCompatible(layer.instanceOverrides)))
+          throw new Error("Scene plate instanceOverrides must be a JSON-compatible object.");
+      }
       if (layer?.type === "composition") validateCompositionLayer(layer);
     }
   }

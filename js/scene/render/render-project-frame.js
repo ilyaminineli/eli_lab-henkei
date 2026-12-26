@@ -31,6 +31,7 @@ export function renderProjectFrame({
   });
   renderScene(svg, scene, selectedLayerId, project.assets ?? [], {
     ...renderOptions,
+    project,
     frameContext,
     renderContext,
     frame: frameContext.frame,

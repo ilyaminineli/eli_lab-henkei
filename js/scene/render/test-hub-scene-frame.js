@@ -113,6 +113,22 @@ function rect(ctx, x, y, width, height, fill, stroke, lineWidth = 2) {
   }
 }
 
+function drawScenePass(ctx, passes, id, draw) {
+  const pass = passes?.[id];
+  if (pass?.visible === false) return;
+  const opacity = pass?.opacity ?? 1;
+  const blendMode = pass?.blendMode ?? "source-over";
+  if (opacity === 1 && blendMode === "source-over") return draw();
+  ctx.save();
+  try {
+    ctx.globalAlpha = opacity;
+    ctx.globalCompositeOperation = blendMode;
+    return draw();
+  } finally {
+    ctx.restore();
+  }
+}
+
 /**
  * Render the complete text-free Test Hub scene plate at one explicit time.
  *
@@ -137,6 +153,7 @@ export function renderTestHubSceneFrame(
     grainTexture = null,
     transition = null,
     effects = null,
+    scenePasses = null,
   } = {},
 ) {
   if (!ctx || typeof ctx.save !== "function") {
@@ -206,113 +223,122 @@ export function renderTestHubSceneFrame(
   const breath = 0.5 + 0.5 * Math.sin(t * 2);
 
   ctx.save();
-  renderEffectStack({
-    surface: ctx,
-    effects: effectStack,
-    context: {
-      backend: "canvas2d",
-      width: W,
-      height: H,
-      phase: t,
-      progress,
-      palette: { accent: s.accent },
-      sceneKind: s.kind,
-    },
-    registry: sceneAnalogueEffectRegistry,
-    stage: "pre-composition",
+  drawScenePass(ctx, scenePasses, "background", () => {
+    renderEffectStack({
+      surface: ctx,
+      effects: effectStack,
+      context: {
+        backend: "canvas2d",
+        width: W,
+        height: H,
+        phase: t,
+        progress,
+        palette: { ...paletteRoles, accent: s.accent },
+        sceneKind: s.kind,
+      },
+      registry: sceneAnalogueEffectRegistry,
+      stage: "pre-composition",
+    });
+  
+    const bg = ctx.createLinearGradient(0, 0, W, H);
+    addStop(bg, [
+      [0, s.sky],
+      [0.58, middle],
+      [1, shade],
+    ]);
+    ctx.fillStyle = bg;
+    ctx.fillRect(-8, -8, W + 16, H + 16);
+  
+    // Reusable optical underlay treatments retain their source position.
+    renderEffectStack({
+      surface: ctx,
+      effects: effectStack,
+      context: {
+        backend: "canvas2d",
+        width: W,
+        height: H,
+        phase: t,
+        progress,
+        palette: { ...paletteRoles, accent: s.accent },
+        sceneKind: s.kind,
+      },
+      registry: sceneAnalogueEffectRegistry,
+      stage: "underlay",
+    });
   });
 
-  const bg = ctx.createLinearGradient(0, 0, W, H);
-  addStop(bg, [
-    [0, s.sky],
-    [0.58, middle],
-    [1, shade],
-  ]);
-  ctx.fillStyle = bg;
-  ctx.fillRect(-8, -8, W + 16, H + 16);
-
-  // Reusable optical underlay treatments retain their source position.
-  renderEffectStack({
-    surface: ctx,
-    effects: effectStack,
-    context: {
-      backend: "canvas2d",
-      width: W,
-      height: H,
-      phase: t,
-      progress,
-      palette: { accent: s.accent },
-      sceneKind: s.kind,
-    },
-    registry: sceneAnalogueEffectRegistry,
-    stage: "underlay",
+  drawScenePass(ctx, scenePasses, "architecture", () => {
+    renderTestHubSceneArchitecture(
+      ctx,
+      s,
+      { width: W, height: H },
+      {
+        timeSeconds: t,
+        progress,
+        gate: gate * 0.45,
+      },
+    );
   });
-  renderTestHubSceneArchitecture(
-    ctx,
-    s,
-    { width: W, height: H },
-    {
-      timeSeconds: t,
-      progress,
-      gate: gate * 0.45,
-    },
-  );
 
-  // Snow / airborne flecks on the source's designated environments.
-  if (snowKinds.has(s.kind)) {
-    ctx.save();
-    ctx.globalCompositeOperation = "screen";
-    for (let i = 0; i < 110; i++) {
-      const x = (i * 83.17 + progress * (1 + (i % 4)) * W) % W;
-      const y = (i * 47.31 + progress * (1 + (i % 3)) * H) % H;
-      ctx.globalAlpha = 0.18 + (i % 5) * 0.045;
-      circle(
-        ctx,
-        x + Math.sin(t * 2 + i * 1.3) * 13,
-        y,
-        1 + (i % 3) * 0.7,
-        null,
-        "#e5e7df",
-        1,
-      );
+  drawScenePass(ctx, scenePasses, "atmosphere", () => {
+    // Snow / airborne flecks on the source's designated environments.
+    if (snowKinds.has(s.kind)) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (let i = 0; i < 110; i++) {
+        const x = (i * 83.17 + progress * (1 + (i % 4)) * W) % W;
+        const y = (i * 47.31 + progress * (1 + (i % 3)) * H) % H;
+        ctx.globalAlpha = 0.18 + (i % 5) * 0.045;
+        circle(
+          ctx,
+          x + Math.sin(t * 2 + i * 1.3) * 13,
+          y,
+          1 + (i % 3) * 0.7,
+          null,
+          "#e5e7df",
+          1,
+        );
+      }
+      ctx.restore();
     }
-    ctx.restore();
-  }
-
-  // Low horizontal fog on the source's coastal / industrial environments.
-  if (fogKinds.has(s.kind)) {
-    ctx.save();
-    ctx.globalCompositeOperation = "screen";
-    for (let band = 0; band < 3; band++) {
-      const fy = H * (0.48 + band * 0.12) + Math.sin(t + band) * 18;
-      const fog = ctx.createLinearGradient(0, fy - 70, 0, fy + 70);
-      addStop(fog, [
-        [0, "#d8ded800"],
-        [0.5, s.accent + "0d"],
-        [1, "#d8ded800"],
-      ]);
-      ctx.globalAlpha = 0.55;
-      rect(ctx, 0, fy - 70, W, 140, fog);
+  
+    // Low horizontal fog on the source's coastal / industrial environments.
+    if (fogKinds.has(s.kind)) {
+      ctx.save();
+      ctx.globalCompositeOperation = "screen";
+      for (let band = 0; band < 3; band++) {
+        const fy = H * (0.48 + band * 0.12) + Math.sin(t + band) * 18;
+        const fog = ctx.createLinearGradient(0, fy - 70, 0, fy + 70);
+        addStop(fog, [
+          [0, "#d8ded800"],
+          [0.5, s.accent + "0d"],
+          [1, "#d8ded800"],
+        ]);
+        ctx.globalAlpha = 0.55;
+        rect(ctx, 0, fy - 70, W, 140, fog);
+      }
+      ctx.restore();
     }
-    ctx.restore();
-  }
+  });
 
-  // Reusable analogue finish effects retain the source's original draw order.
-  renderEffectStack({
-    surface: ctx,
-    effects: effectStack,
-    context: {
-      backend: "canvas2d",
-      width: W,
-      height: H,
-      phase: t,
-      progress,
-      palette: { accent: s.accent },
-      sceneKind: s.kind,
-    },
-    registry: sceneAnalogueEffectRegistry,
-    stage: "finish",
-    resources: { grainTexture },
+  drawScenePass(ctx, scenePasses, "finish", () => {
+    // Reusable analogue finish effects retain the source's original draw order.
+    renderEffectStack({
+      surface: ctx,
+      effects: effectStack,
+      context: {
+        backend: "canvas2d",
+        width: W,
+        height: H,
+        phase: t,
+        progress,
+        palette: { ...paletteRoles, accent: s.accent },
+        sceneKind: s.kind,
+      },
+      registry: sceneAnalogueEffectRegistry,
+      stage: "finish",
+      resources: { grainTexture },
+    });
   });
 
   // Explicit optical dissolve; the caller owns previous-frame capture and timing.
