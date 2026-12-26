@@ -19,4 +19,4 @@ Independent source applications become capabilities within these six workspaces,
 
 ## Effect-stack persistence
 
-Effect descriptors are creative project state, not workspace-local state. They are currently stored on native Test Hub scene-plate layers and evaluated by the shared render-effect registry. MATERIAL will become the editing surface for these stacks; it must edit the selected layer's descriptors through the canonical project session and must not maintain a private copy. Runtime renderer resources remain outside ELIHK.
+Effect descriptors are creative project state, not workspace-local state. They are currently stored on native Test Hub scene-plate layers and evaluated by the shared render-effect registry. MATERIAL edits the selected layer's descriptors through the canonical project session and does not maintain a private copy. Runtime renderer resources remain outside ELIHK. The current effect UI and Canvas 2D execution are limited to Test Hub scene plates; other source/backends are future integration work.
