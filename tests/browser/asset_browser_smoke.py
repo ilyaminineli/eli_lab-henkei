@@ -150,7 +150,20 @@ def main() -> None:
             assert source_pass.inner_text() == "VISIBLE"
             assert source_pass.get_attribute("aria-pressed") == "true"
             assert source_pass.get_attribute("data-action-handler") == "handleSmartObjectAction"
-            source_pass.click()
+            click_debug = source_pass.evaluate(
+                """node => {
+                  let received = false;
+                  node.addEventListener("click", () => { received = true; }, { once: true });
+                  node.click();
+                  return {
+                    received,
+                    marker: document.documentElement.getAttribute("data-last-smart-object-action"),
+                    oldPressed: node.getAttribute("aria-pressed"),
+                  };
+                }"""
+            )
+            assert click_debug["received"], click_debug
+            assert click_debug["marker"] == "toggle-pass", click_debug
             source_pass = page.locator(
                 '#preset-parameters [data-smart-object-action="toggle-pass"][data-pass-id="architecture"]'
             )
