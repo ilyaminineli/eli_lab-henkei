@@ -92,3 +92,14 @@ The live Test Hub scene script contains 36 scene descriptor objects. Its status 
 The original renderer is embedded in `eli_lab-test-hub/index.html` rather than maintained as a separate JS source file. Extract it from that script into pure modules; do not copy the entire page or its DOM-bound studio controller.
 
 For the full multi-chat execution protocol and next exact tasks, see [CONTINUATION.md](CONTINUATION.md).
+
+
+## H1.1 extraction progress — 2026-12-26
+
+- Extracted the original `drawArchitecture` implementation and its `polygon`, `line`, `circle` and `rect` drawing primitives from `eli_lab-test-hub/index.html` into `js/scene/render/test-hub-scene-architecture.js`.
+- All 36 source `switch (s.kind)` branches are preserved verbatim in their geometric drawing logic and are checked against the existing 36-entry HENKEI descriptor registry.
+- The extracted entry point accepts a Canvas 2D context, a scene descriptor, explicit width/height and explicit time/progress/gate inputs. It has no DOM, wall-clock, animation-frame, random or export dependencies. It deliberately draws architecture only: no background, title text, UI or baked film finish.
+- Added tests covering all 36 kinds at 16:9, 4:3 and 9:16 dimensions, repeatability for identical inputs and invalid inputs.
+- Source provenance: `eli_lab-test-hub/index.html`, `drawArchitecture` (source lines around 4031–5910 on the inspected main revision). The source repository has no root `LICENSE` file; both repositories are under the same owner. Preserve this provenance and do not treat the extraction as a third-party permissive-license grant.
+
+**Still incomplete:** this is the geometry core, not the complete scene renderer or a native `scene-plate` layer. The source's background/haze, time-cycle, scene transitions, gate movement, analogue finish and palette-role composition remain to be extracted and made deterministic. Native project insertion, ELIHK persistence and preview/export parity have not been implemented.
