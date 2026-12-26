@@ -1,6 +1,5 @@
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
-import { TEST_HUB_COUNTDOWN_FORMATS } from "../../render/composition/test-hub-countdown-frame.js";
-import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
+import { TEST_HUB_COUNTDOWN_FORMATS, TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
 import { TEST_HUB_COUNTDOWN_PALETTES } from "../../render/palettes/test-hub-countdown-palettes.js";
 
 function isRecord(value) {
