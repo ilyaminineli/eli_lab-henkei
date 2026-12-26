@@ -82,7 +82,7 @@ export function renderCompositionControls(container, layer) {
     return;
   }
   field(container, "LAYOUT", "parameters.layoutId", p.layoutId ?? "archive", { options: TEXT_LAYOUTS });
-  field(container, "PALETTE", "parameters.paletteId", p.paletteId ?? "signal", { options: TEXT_PALETTES });
+  field(container, "PALETTE", "parameters.paletteId", p.paletteId ?? "paper", { options: TEXT_PALETTES });
   field(container, "REVEAL", "parameters.reveal", p.reveal ?? "register", { options: TEXT_REVEALS });
   field(container, "BACKDROP", "parameters.backdrop", p.backdrop ?? "transparent", { options: ["transparent", "archive", "paper", "oxide"] });
   field(container, "ALIGNMENT", "parameters.alignment", p.alignment ?? "left", { options: ["left", "center", "right"] });
@@ -100,7 +100,7 @@ export function renderCompositionControls(container, layer) {
     field(container, "OPACITY", "parameters.tracks." + trackId + ".opacity", track.opacity ?? (trackId === "secondary" ? 0.85 : 1), { type: "number", min: 0, max: 1, step: 0.05 });
     if (trackId === "primary") {
       field(container, "LINE SPACING", "parameters.tracks.primary.lineGap", track.lineGap ?? 1.18, { type: "number", min: 0.8, max: 2.5, step: 0.05 });
-      field(container, "TRACK REVEAL", "parameters.tracks.primary.reveal", track.reveal ?? p.reveal ?? "fade", { options: TEXT_REVEALS });
+      field(container, "TRACK REVEAL", "parameters.tracks.primary.reveal", track.reveal ?? p.reveal ?? "register", { options: TEXT_REVEALS });
     }
   }
 }
