@@ -24,7 +24,7 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
 
 - [ ] Unified searchable object/asset browser (presets, guides, vectors, images, materials and generated objects).
 - [x] Dedicated SCENES workspace with the complete 36-entry Test Hub scene preset registry and original five groups.
-- [ ] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
+- [ ] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.\n  - [x] Extract all 36 original scene-kind geometry branches and drawing primitives into a DOM-free module with explicit dimensions/time inputs.\n  - [ ] Extract deterministic background, temporal composition, transitions, palette roles and analogue transport; assemble the full frame renderer.\n  - [ ] Add native scene-plate model, insertion, ELIHK round-trip and preview/export parity.
 - [x] Adapt composition presets to active document dimensions and aspect ratio at insertion (shared parameter scaling).
 - [ ] Audit every composition recipe for aspect-ratio-aware layout rules; preserve composition intent across 16:9, 4:3, 1:1, 3:4, 9:16 and custom frames.
 - [x] Display the document frame boundary, corner marks and 5% safe-area guide in the canvas.
