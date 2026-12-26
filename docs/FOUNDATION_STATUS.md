@@ -11,14 +11,15 @@ This document records the current working baseline, not a claim that the foundat
 - Imported visual assets are available from the scene insertion dropdown alongside vector presets and reusable objects.
 - SVG import removes active elements, event handlers and external references before embedding.
 - Placed image/vector/primitive objects share position, dimensions and rotation fields.
-- Canvas dragging uses document coordinates and snaps to canvas and peer-object bounds/centers, with grid math available to other tools.
+- Canvas dragging uses document coordinates and snaps to canvas and peer-object bounds/centers, with live smart alignment guides.
+- Selection exposes eight resize handles and a rotation handle with live preview; Shift locks aspect ratio during corner resizing.
+- Frame alignment presets position the selected object at left, horizontal center, right, top, vertical center, bottom or full center.
 - Dark and light themes use semantic token sets and a persisted application preference.
 - MOTION, MATERIAL, EDIT and OUTPUT have visible draft layouts; unfinished engine controls are intentionally inert.
 
 ## Still open
 
-- Resize handles, rotation handles and live transform feedback.
-- Visible smart alignment guides and user-configurable snap/grid settings.
+- User-configurable snap/grid settings.
 - Asset management: thumbnails, duplicate detection, size limits, integrity checks and missing-source recovery.
 - Complete audit of hardcoded UI colors.
 - Browser-level smoke tests for import, drag/snap, theme switching, dimension changes and native file round trips.
