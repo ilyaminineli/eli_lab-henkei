@@ -137,7 +137,15 @@ export function createTestHubCompositionRenderer({
     const cacheKey = JSON.stringify([
       layer.id, layer.compositionType, rasterWidth, rasterHeight, localFrame,
       layerFps, parameters, layer.effects ?? [], artworkAssetId,
-      artworkAssetId ? (assets.find((asset) => asset.id === artworkAssetId)?.updatedAt ?? null) : null,
+      artworkAssetId
+        ? (assets.find((asset) => asset.id === artworkAssetId)?.updatedAt ??
+          assets.find((asset) => asset.id === artworkAssetId)?.data ?? null)
+        : "builtin-logo",
+      resources.cacheKey ?? resources.version ?? null,
+      resourceId(artwork),
+      resourceId(resources.backgroundCanvas),
+      resourceId(resources.filmPattern),
+      resourceId(resources.grainTexture),
     ]);
     let href = frameCache.get(cacheKey);
     if (!href) {
