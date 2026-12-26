@@ -15,6 +15,7 @@ export function renderSceneWorkspace({
   editingSmartObjectId = null,
   onSmartObjectAction = () => {},
 }) {
+  document.documentElement.dataset.sceneWorkspaceSourceId = editingSmartObjectId ?? "none";
   const { scene, frameContext } = renderProjectFrame({
     svg,
     project,

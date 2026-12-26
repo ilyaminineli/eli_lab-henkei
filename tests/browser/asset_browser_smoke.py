@@ -149,23 +149,63 @@ def main() -> None:
             assert source_pass.count() == 1
             assert source_pass.inner_text() == "VISIBLE"
             assert source_pass.get_attribute("aria-pressed") == "true"
-            source_pass.click()
+            assert source_pass.get_attribute("data-action-handler") == "handleSmartObjectAction"
+            click_debug = source_pass.evaluate(
+                """node => {
+                  let received = false;
+                  node.addEventListener("click", () => { received = true; }, { once: true });
+                  node.click();
+                  return {
+                    received,
+                    marker: document.documentElement.getAttribute("data-last-smart-object-action"),
+                    oldPressed: node.getAttribute("aria-pressed"),
+                  };
+                }"""
+            )
+            assert click_debug["received"], click_debug
+            assert click_debug["marker"] == "toggle-pass", click_debug
             source_pass = page.locator(
                 '#preset-parameters [data-smart-object-action="toggle-pass"][data-pass-id="architecture"]'
             )
             assert not dialogs, f"Unexpected browser dialog: {dialogs}"
+            assert page.locator("html").get_attribute("data-last-smart-object-action") == "toggle-pass"
             assert source_pass.get_attribute("aria-pressed") == "false"
             assert source_pass.inner_text() == "HIDDEN", (
                 f"Pass toggle did not persist: text={source_pass.inner_text()!r}, "
                 f"pressed={source_pass.get_attribute('aria-pressed')!r}"
             )
-            page.locator(
+            back_button = page.locator(
                 '#preset-parameters [data-smart-object-action="back"]'
-            ).click()
+            )
+            assert back_button.count() == 1
+            assert back_button.get_attribute("data-action-handler") == "handleSmartObjectAction"
+            back_button.evaluate("node => node.click()")
+            assert page.locator("html").get_attribute("data-last-smart-object-action") == "back"
+            assert page.locator("html").get_attribute("data-smart-object-last-callback") == "back"
+            assert page.locator("html").get_attribute("data-smart-object-editor-mode") == "instance"
             instance_color = page.locator(
                 '#preset-parameters input[data-scene-plate-key="paletteOverrides.accent"].scene-color-text'
             )
-            assert instance_color.count() == 1
+            assert instance_color.count() == 1, (
+                "Instance controls did not return: "
+                + page.locator("#preset-parameters").inner_text()
+                + " | mode="
+                + str(page.locator("html").get_attribute("data-smart-object-editor-mode"))
+                + " | render="
+                + str(page.locator("html").get_attribute("data-scene-render-source-id"))
+                + " | workspace="
+                + str(page.locator("html").get_attribute("data-scene-workspace-source-id"))
+                + " | inspector="
+                + str(page.locator("html").get_attribute("data-scene-inspector-layer-type"))
+                + " | inspectorSource="
+                + str(page.locator("html").get_attribute("data-scene-inspector-source-id"))
+                + " | controlsSource="
+                + str(page.locator("html").get_attribute("data-scene-plate-controls-source-id"))
+                + " | controls="
+                + str(page.locator("html").get_attribute("data-scene-plate-controls-mode"))
+                + " | layer="
+                + str(page.locator("html").get_attribute("data-scene-plate-controls-layer"))
+            )
             instance_color.fill("#aabbcc")
             assert instance_color.input_value() == "#aabbcc"
 

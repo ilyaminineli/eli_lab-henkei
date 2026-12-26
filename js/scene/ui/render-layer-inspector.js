@@ -11,6 +11,8 @@ export function renderLayerInspector(
   onSmartObjectAction = () => {},
 ) {
   inspector.hidden = !layer;
+  document.documentElement.dataset.sceneInspectorLayerType = layer?.type ?? "none";
+  document.documentElement.dataset.sceneInspectorSourceId = editingSmartObjectId ?? "none";
   if (!layer) return;
   query("#layer-name").value = layer.name;
   for (const key of ["x", "y", "width", "height", "rotation"]) {

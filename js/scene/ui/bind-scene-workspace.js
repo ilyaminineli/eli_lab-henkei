@@ -65,6 +65,7 @@ export function bindSceneWorkspace({
   const layerFor = (project, id) =>
     sceneFor(project)?.layers.find((item) => item.id === id);
   const render = () => {
+    document.documentElement.dataset.sceneRenderSourceId = editingSmartObjectId ?? "none";
     const project = getProject();
     renderSceneWorkspace({
       project,
@@ -285,6 +286,9 @@ export function bindSceneWorkspace({
         alert(error.message);
       }
     }
+    document.documentElement.dataset.smartObjectEditorMode =
+      editingSmartObjectId ? "source" : "instance";
+    document.documentElement.dataset.smartObjectLastCallback = actionName;
     render();
   };
   query("#preset-parameters").addEventListener("change", (event) => {

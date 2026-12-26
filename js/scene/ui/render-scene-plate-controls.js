@@ -22,8 +22,12 @@ function button(text, action, onAction = () => {}, detail = {}) {
   node.type = "button";
   node.className = "quiet-button";
   node.dataset.smartObjectAction = action;
+  node.dataset.actionHandler = onAction.name || "anonymous";
   node.textContent = text;
-  node.addEventListener("click", () => onAction({ actionName: action, element: node, ...detail }));
+  node.addEventListener("click", () => {
+    document.documentElement.dataset.lastSmartObjectAction = action;
+    onAction({ actionName: action, element: node, ...detail });
+  });
   return node;
 }
 function field(type, value, key, sourceEditing, options = {}) {
@@ -143,6 +147,9 @@ export function renderScenePlateControls(
   const sourceEditing = Boolean(
     smartObject && editingSmartObjectId && smartObject.id === editingSmartObjectId,
   );
+  document.documentElement.dataset.scenePlateControlsMode = sourceEditing ? "source" : "instance";
+  document.documentElement.dataset.scenePlateControlsSourceId = editingSmartObjectId ?? "none";
+  document.documentElement.dataset.scenePlateControlsLayer = layer.id ?? "none";
   const descriptor = testHubScenePresets.find((item) => item.id === layer.sourceSceneId);
   const settings = sourceEditing ? smartObject.defaults : linked?.settings ?? layer;
   const palette = settings.paletteId ? testHubPalettes[settings.paletteId] : null;
