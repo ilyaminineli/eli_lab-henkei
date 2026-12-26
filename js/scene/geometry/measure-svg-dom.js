@@ -14,10 +14,10 @@ function sanitizeMeasurementClone(root) {
         element.removeAttribute(attribute.name);
         removed.push("event-handler");
       } else if ((name === "href" || name.endsWith(":href")) &&
-        value && !value.startsWith("#") && !/^data:image\\/(png|jpeg|gif|webp);base64,/i.test(value)) {
+        value && !value.startsWith("#") && !value.toLowerCase().startsWith("data:image/")) {
         element.removeAttribute(attribute.name);
         removed.push("external-reference");
-      } else if ((name === "style" && /url\\(\\s*['"]?(?!#|data:image\\/)/i.test(value))) {
+      } else if ((name === "style" && value.toLowerCase().includes("url(") && !value.toLowerCase().includes("url(#") && !value.toLowerCase().includes("url(\"#"))) {
         element.removeAttribute(attribute.name);
         removed.push("external-style-resource");
       }
