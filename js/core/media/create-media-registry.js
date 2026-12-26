@@ -50,8 +50,15 @@ export function createMediaRegistry({ includeBuiltins = true } = {}) {
       const ext = String(extension ?? "").replace(/^.*\./, "").replace(/^\./, "").toLowerCase();
       const byMime = mime ? [...descriptors.values()].filter((item) => item.mimeTypes.includes(mime)) : [];
       const byExtension = ext ? [...descriptors.values()].filter((item) => item.extensions.includes(ext)) : [];
-      const candidates = byMime.length ? byMime : byExtension;
-      if (candidates.length === 1) return Object.freeze({ descriptor: candidates[0], confidence: byMime.length ? "mime" : "extension" });
+      let candidates = byMime.length ? byMime : byExtension;
+      let confidence = byMime.length ? "mime" : "extension";
+      if (byMime.length && byExtension.length) {
+        candidates = byMime.filter((item) => byExtension.some((candidate) => candidate.id === item.id));
+        confidence = "mime+extension";
+        if (!candidates.length)
+          return Object.freeze({ descriptor: null, confidence: "mismatch", candidates: Object.freeze([...new Set([...byMime, ...byExtension].map((item) => item.id))]) });
+      }
+      if (candidates.length === 1) return Object.freeze({ descriptor: candidates[0], confidence });
       return Object.freeze({ descriptor: null, confidence: "unknown", candidates: Object.freeze(candidates.map((item) => item.id)) });
     },
     list() { return Object.freeze([...descriptors.values()].sort((a, b) => a.kind.localeCompare(b.kind) || a.id.localeCompare(b.id))); },
