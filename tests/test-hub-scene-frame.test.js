@@ -393,3 +393,61 @@ test("Test Hub analogue effects are registered and have a serializable project p
   );
   assert.ok(TEST_HUB_SCENE_EFFECT_STACK.every((effect) => effect.parameters));
 });
+
+
+test("CRT scanline and reflection effects execute in the post-composition stage", async () => {
+  const { createTestHubAnalogueEffectRegistry } =
+    await import("../js/render/effects/canvas2d/test-hub-analogue-effects.js");
+  const { renderEffectStack } =
+    await import("../js/render/effects/render-effect-stack.js");
+  const { ctx, commands } = recordingContext();
+  const applied = renderEffectStack({
+    surface: ctx,
+    registry: createTestHubAnalogueEffectRegistry(),
+    context: {
+      backend: "canvas2d",
+      width: 800,
+      height: 450,
+      phase: Math.PI / 2,
+      progress: 0.25,
+      palette: { accent: "#ffffff" },
+    },
+    stage: "post-composition",
+    effects: [
+      { id: "crt-scan", type: "scanlines", stage: "post-composition", order: 10 },
+      { id: "glass-reflection", type: "screen-reflection", stage: "post-composition", order: 20 },
+      { id: "disabled-scan", type: "scanlines", stage: "post-composition", enabled: false, order: 30 },
+    ],
+  });
+  assert.deepEqual(applied, ["crt-scan", "glass-reflection"]);
+  assert.ok(commands.some((command) => command[0] === "fillRect" && command[4] === 1));
+  assert.ok(commands.some((command) => command[0] === "createLinearGradient"));
+});
+
+test("exposure line and halation execute as deterministic finish effects", async () => {
+  const { createTestHubAnalogueEffectRegistry } =
+    await import("../js/render/effects/canvas2d/test-hub-analogue-effects.js");
+  const { renderEffectStack } =
+    await import("../js/render/effects/render-effect-stack.js");
+  const { ctx, commands } = recordingContext();
+  const applied = renderEffectStack({
+    surface: ctx,
+    registry: createTestHubAnalogueEffectRegistry(),
+    context: {
+      backend: "canvas2d",
+      width: 800,
+      height: 450,
+      phase: Math.PI,
+      progress: 0.5,
+      palette: { accent: "#ffffff" },
+    },
+    stage: "finish",
+    effects: [
+      { id: "exposure", type: "exposure-line", stage: "finish", order: 10 },
+      { id: "halation", type: "halation", stage: "finish", order: 20 },
+    ],
+  });
+  assert.deepEqual(applied, ["exposure", "halation"]);
+  assert.ok(commands.some((command) => command[0] === "fillRect" && command[4] === 1));
+  assert.ok(commands.some((command) => command[0] === "createRadialGradient"));
+});
