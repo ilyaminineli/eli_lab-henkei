@@ -82,7 +82,7 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 
 ### RF0 — Source inventory and contracts
 - [x] Inspect Test Hub source sections and HENKEI's current scene/output renderer.
-- [ ] Create a source-to-native capability matrix with source function boundaries, inputs, dependencies, state and current HENKEI coverage.
+- [x] Create a source-to-native capability matrix with source function boundaries, inputs, dependencies, state and current HENKEI coverage.
 - [x] Define a shared render-input contract and effect descriptor contract before moving algorithms.
 - [x] Record source provenance and preserve original scene/preset identities.
 
