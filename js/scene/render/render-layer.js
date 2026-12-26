@@ -13,6 +13,9 @@ export function renderLayer(layer, selected = false, assets = [], renderOptions 
   if (layer.type === "scene-plate") {
     return renderOptions.renderScenePlate?.(layer, selected, renderOptions) ?? null;
   }
+  if (layer.type === "composition") {
+    return renderOptions.renderComposition?.(layer, selected, renderOptions, assets) ?? null;
+  }
   let node;
   if (layer.type === "rect")
     node = createSvgNode("rect", {
