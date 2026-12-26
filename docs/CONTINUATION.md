@@ -343,3 +343,17 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Pipeline stage order: pre-composition → underlay → post-composition → finish → transition.
 - Limitations: no browser visual QA; no pixel comparison against Test Hub original; no project-level effect stack persistence or MATERIAL controls yet.
 - Next exact task: RF2.3 — inspect the native project/layer model, validation, ELIHK persistence and MATERIAL workspace, then define where effect stacks belong without duplicating project state or render entry points. Consider per-layer stacks and shared adjustment layers only if both fit existing architecture.
+
+
+## Session handoff — 2026-12-26 (RF2.3 — native scene-plate effect stacks)
+
+- Starting `main` SHA: `33d00e8df9d0eec7c9dd528842f58aacec17d47e`
+- Ending implementation SHA: `f76066beb1f781508879a8cfa36185061c3cd52f`
+- Milestone / atomic task: RF2.3 — make the analogue effect stack persistent project data and evaluate it through the existing scene-plate renderer.
+- Files changed: new `js/render/presets/test-hub-scene-effects.js`; `js/render/effects/canvas2d/test-hub-analogue-effects.js`; `js/scene/render/test-hub-scene-frame.js`; `js/scene/render/create-test-hub-scene-plate-renderer.js`; `js/scene/model/create-scene-plate-layer.js`; `js/core/project/validate-project.js`; tests for scene frames, scene-plate project and scene-plate renderer; `schemas/project.schema.json`; `docs/PROJECT_FORMAT.md`; `docs/WORKSPACES.md`; this plan and handoff.
+- Tests/build/browser checks: GitHub Actions [#319](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51937772157) passed unit tests and all JavaScript syntax checks. The 144 scene/ratio command-trace fixture remains unchanged.
+- Model: scene-plate layers now store a normalized `effects` array with nine source-matching descriptors. Each descriptor stores stable ID, type/version, enabled state, stage, order, seed and explicit parameters. The preset data is separate from the Canvas 2D implementation registry.
+- Runtime: scene-plate rendering uses the layer's descriptors; frame-cache identity includes the complete effect stack. Old scene-plate records without `effects` remain valid and use the default stack.
+- Persistence: project validation normalizes and checks effect descriptors and duplicate IDs. ELIHK v1 retains the data; JSON Schema and format docs describe the optional field.
+- Limitations: MATERIAL controls are not yet implemented. Effects are currently supported on Test Hub scene plates only; generic SVG/vector/image effect backends and shared adjustment layers are not implemented. No browser visual QA was run.
+- Next exact task: RF2.4 — build the first MATERIAL effect-stack editor for a selected scene-plate layer, using canonical project state, with per-effect enable/disable and validated parameters for all nine registered effects. Preserve preview-cache invalidation and ELIHK round-trip.
