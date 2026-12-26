@@ -2,6 +2,7 @@ import { query } from "../../shared/dom/query.js";
 import { renderSceneWorkspace } from "./render-scene-workspace.js";
 import { handleAddLayer } from "./handle-add-layer.js";
 import { handleAddCompositionLayer } from "./handle-add-composition-layer.js";
+import { handleCompositionChange } from "./handle-composition-change.js";
 import { handleAddPreset } from "./handle-add-preset.js";
 import { handleImportImage } from "./handle-import-image.js";
 import { renderAssetOptions } from "./render-asset-options.js";
@@ -170,6 +171,30 @@ export function bindSceneWorkspace({
       });
   }
   query("#preset-parameters").addEventListener("change", (event) => {
+    const compositionInput = event.target.closest("[data-composition-key]");
+    if (compositionInput && selectedLayerId) {
+      const value =
+        compositionInput.type === "checkbox"
+          ? compositionInput.checked
+          : compositionInput.type === "number"
+            ? Number(compositionInput.value)
+            : compositionInput.value;
+      try {
+        handleCompositionChange({
+          project: getProject(),
+          setProject,
+          layerId: selectedLayerId,
+          key: compositionInput.dataset.compositionKey,
+          value,
+        });
+        compositionInput.setCustomValidity("");
+        render();
+      } catch (error) {
+        compositionInput.setCustomValidity(error.message);
+        compositionInput.reportValidity();
+      }
+      return;
+    }
     const scenePlateInput = event.target.closest("[data-scene-plate-key]");
     if (scenePlateInput && selectedLayerId) {
       const value =
