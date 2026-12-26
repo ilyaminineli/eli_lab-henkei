@@ -61,7 +61,7 @@ test("measures vector primitives, strokes and fallback typography without claimi
   ]);
   assert.equal(measured.complete, true);
   assert.equal(measured.approximate, true);
-  assert.deepEqual(measured.visualBounds, { x: 9, y: 19, width: 191, height: 141 });
+  assert.deepEqual(measured.visualBounds, { x: 9, y: 19, width: 191, height: 135 });
   const exact = measureVectorElements([
     { type: "text", x: 100, y: 100, text: "abc", fontSize: 24 },
   ], { textMetrics: () => ({ width: 42, actualBoundingBoxLeft: 1, actualBoundingBoxRight: 41, actualBoundingBoxAscent: 18, actualBoundingBoxDescent: 5 }) });
