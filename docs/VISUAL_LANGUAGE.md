@@ -20,7 +20,7 @@ This document records the visual direction extracted from the composition refere
 
 ## Reference library interpretation
 
-The current object-sheet references are the source material for the first HENKEI object families:
+The current object-sheet references are the source material for the first HENKEI object families. The composition-preset registry and reusable-object registry are separate, even though both instantiate editable SVG vector layers:
 
 - Frames: clipped, rounded, double-line, torn-paper, perforated, film-gate and folder-like containers.
 - Marks: crop corners, crosshairs, target rings, calibration scales, ticks and registration crosses.
