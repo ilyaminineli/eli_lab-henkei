@@ -192,3 +192,33 @@ test("scene-plate frame cache identity includes effect stack state", () => {
     stats.frames[1].options.effects,
   );
 });
+
+
+test("linked smart object settings drive the scene plate renderer and keep project-local overrides", () => {
+  const { createProject } = await import("../js/core/project/create-project.js");
+  const { createScene } = await import("../js/scene/model/create-scene.js");
+  const { createTestHubSceneSmartObject } = await import("../js/scene/model/create-test-hub-smart-object.js");
+  const project = createProject();
+  const source = createTestHubSceneSmartObject("winter-archive");
+  source.defaults.parameters.loopSeconds = 18;
+  source.defaults.paletteOverrides.accent = "#123456";
+  source.defaults.passes.architecture.visible = false;
+  project.smartObjects.push(source);
+  const layer = {
+    ...createScenePlateLayer("winter-archive"),
+    smartObjectId: source.id,
+    instanceOverrides: { paletteOverrides: { accent: "#abcdef" } },
+  };
+  const stats = { frames: [] };
+  const renderer = createTestHubScenePlateRenderer({
+    createCanvas: canvasFactory(stats),
+    createSvgNode: createNode,
+    renderFrame(context, descriptor, dimensions, options) {
+      stats.frames.push({ descriptor, dimensions, options });
+    },
+  });
+  renderer(layer, false, { frame: 12, fps: 30, project });
+  assert.equal(stats.frames[0].options.loopSeconds, 18);
+  assert.equal(stats.frames[0].options.palette.accent, "#abcdef");
+  assert.equal(stats.frames[0].options.scenePasses.architecture.visible, false);
+});
