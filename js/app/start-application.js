@@ -10,6 +10,7 @@ import {restoreLastProject} from "./persistence/restore-last-project.js";
 import {query} from "../shared/dom/query.js";
 import {bindDocumentSettings} from "./bind-document-settings.js";
 import {bindTheme} from "./bind-theme.js";
+import {bindTestHubSceneLibrary} from "../scene/ui/bind-test-hub-scene-library.js";
 export function startApplication(){
  let store;try{store=createProjectStore()}catch(error){store={load:async()=>null,save:async()=>{throw error}}}
  let sceneWorkspace;
@@ -24,7 +25,7 @@ export function startApplication(){
  }});
  sceneWorkspace=bindSceneWorkspace({getProject:session.getProject,setProject:session.commitProject});
  bindProjectControls({getProject:session.getProject,setProject:session.commitProject,replaceProject:session.replaceProject,restoreProject:session.restoreProject,createNewProject:session.createNewProject,history:session.getHistory(),renderHeader:()=>renderProjectControls(session.getProject(),session.getHistory()),saveProject});
- bindWorkspaceNavigation();bindDocumentSettings({getProject:session.getProject,setProject:session.commitProject});bindTheme();
+ bindWorkspaceNavigation();bindTestHubSceneLibrary();bindDocumentSettings({getProject:session.getProject,setProject:session.commitProject});bindTheme();
  async function restore(){try{const saved=await restoreLastProject(store);if(saved){session.replaceProject(saved);query("#save-status").textContent="SAVED";query("#save-status").dataset.state="saved"}else{query("#save-status").textContent="UNSAVED";query("#save-status").dataset.state="unsaved"}}catch(error){query("#save-status").textContent="LOCAL STORAGE ERROR";console.error(error)}}
  restore();return session;
 }
