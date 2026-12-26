@@ -7,7 +7,7 @@ import {
 
 const PROFILE_FIELDS = Object.freeze([
   "name", "format", "fps", "width", "height", "colorSpace",
-  "start", "end", "alpha", "audio", "container", "mime",
+  "start", "end", "frame-count", "duration", "alpha", "audio", "container", "mime",
   "video-codec", "audio-codec", "video-bitrate", "audio-bitrate",
 ]);
 
