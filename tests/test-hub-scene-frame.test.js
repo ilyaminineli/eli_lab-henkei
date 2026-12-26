@@ -1,0 +1,95 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { testHubScenePresets } from "../js/scene/scenes/test-hub-scene-presets.js";
+import { renderTestHubSceneFrame } from "../js/scene/render/test-hub-scene-frame.js";
+
+function recordingContext() {
+  const commands = [];
+  const gradient = { addColorStop: (...args) => commands.push(["addColorStop", ...args]) };
+  const ctx = new Proxy({}, {
+    get(target, key) {
+      if (key in target) return target[key];
+      return (...args) => {
+        commands.push([String(key), ...args]);
+        if (String(key).startsWith("create") && String(key).endsWith("Gradient")) return gradient;
+      };
+    },
+    set(target, key, value) {
+      target[key] = value;
+      commands.push(["set", String(key), value === gradient ? "[gradient]" : value]);
+      return true;
+    },
+  });
+  return { ctx, commands };
+}
+
+test("complete scene frame renders all 36 kinds at landscape, square and portrait sizes", () => {
+  assert.equal(testHubScenePresets.length, 36);
+  for (const scene of testHubScenePresets) {
+    for (const dimensions of [
+      { width: 1920, height: 1080 },
+      { width: 1080, height: 1080 },
+      { width: 1080, height: 1920 },
+    ]) {
+      const { ctx, commands } = recordingContext();
+      const frame = renderTestHubSceneFrame(ctx, scene, dimensions, { timeSeconds: 3.25 });
+      assert.equal(frame.kind, scene.kind);
+      assert.ok(commands.length > 100, scene.kind + " should render the complete frame");
+      assert.equal(commands[0][0], "save");
+      assert.equal(commands.at(-1)[0], "restore");
+    }
+  }
+});
+
+test("complete frame evaluation is deterministic for identical explicit inputs", () => {
+  const first = recordingContext();
+  const second = recordingContext();
+  const options = { timeSeconds: 5.125, loopSeconds: 24, palette: { accent: "#aabbcc" } };
+  const a = renderTestHubSceneFrame(first.ctx, testHubScenePresets[0], { width: 1600, height: 900 }, options);
+  const b = renderTestHubSceneFrame(second.ctx, testHubScenePresets[0], { width: 1600, height: 900 }, options);
+  assert.deepEqual(first.commands, second.commands);
+  assert.deepEqual(a, b);
+});
+
+test("explicit time changes temporal drawing without changing scene identity", () => {
+  const early = recordingContext();
+  const late = recordingContext();
+  const scene = testHubScenePresets.find((item) => item.kind === "trainwindow");
+  const a = renderTestHubSceneFrame(early.ctx, scene, { width: 1280, height: 720 }, { timeSeconds: 1 });
+  const b = renderTestHubSceneFrame(late.ctx, scene, { width: 1280, height: 720 }, { timeSeconds: 7 });
+  assert.equal(a.kind, b.kind);
+  assert.notDeepEqual(early.commands, late.commands);
+});
+
+test("explicit transition overlays the previous frame with deterministic opacity", () => {
+  const { ctx, commands } = recordingContext();
+  const previousFrame = { marker: "previous-frame" };
+  renderTestHubSceneFrame(ctx, testHubScenePresets[0], { width: 800, height: 450 }, {
+    timeSeconds: 0,
+    transition: { previousFrame, progress: 0.25 },
+  });
+  assert.ok(commands.some((command) => command[0] === "drawImage" && command[1] === previousFrame));
+  assert.ok(commands.some((command) => command[0] === "set" && command[1] === "globalAlpha" && command[2] === 0.75));
+});
+
+test("grain texture is optional and palette overrides are applied", () => {
+  const { ctx, commands } = recordingContext();
+  const grainTexture = { marker: "grain" };
+  renderTestHubSceneFrame(ctx, testHubScenePresets[0], { width: 800, height: 450 }, {
+    palette: { accent: "#123456", sky: "#654321", middle: "#abcdef", shade: "#fedcba" },
+    grainTexture,
+  });
+  assert.ok(commands.some((command) => command[0] === "drawImage" && command[1] === grainTexture));
+  assert.ok(commands.some((command) => command[0] === "set" && command[1] === "strokeStyle" && command[2] === "#12345655"));
+  assert.ok(commands.some((command) => command[0] === "addColorStop" && command[2] === "#654321"));
+});
+
+test("invalid dimensions, timing, descriptors and transitions are rejected", () => {
+  const { ctx } = recordingContext();
+  const scene = testHubScenePresets[0];
+  assert.throws(() => renderTestHubSceneFrame(ctx, { ...scene, kind: "missing" }, { width: 1, height: 1 }), /Unknown Test Hub scene kind/);
+  assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 0, height: 1 }), /positive finite/);
+  assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 1, height: 1 }, { timeSeconds: NaN }), /finite/);
+  assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 1, height: 1 }, { loopSeconds: 0 }), /positive/);
+  assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 1, height: 1 }, { transition: { progress: 0.5 } }), /previous frame/);
+});
