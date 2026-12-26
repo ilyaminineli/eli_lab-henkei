@@ -1,6 +1,7 @@
 import { createLayer } from "./create-layer.js";
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
 import { TEST_HUB_COUNTDOWN_DEFAULTS, TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
+import { TEST_HUB_TITLE_SCENES } from "../../render/presets/test-hub-title-scenes.js";
 
 export const TEST_HUB_COMPOSITION_TYPES = Object.freeze({
   logo: Object.freeze({ rendererId: "test-hub-logo-frame", rendererVersion: 1, label: "Test Hub Logo" }),
@@ -14,8 +15,14 @@ const DEFAULT_PARAMETERS = Object.freeze({
     mode: "lock", palette: "paper", speed: 1, power: 1, transparentBackground: true,
   }),
   title: Object.freeze({
-    presetId: "broadcast-slate", paletteId: "signal", titleMotion: "signal",
-    svgMotion: "lock", titleText: "", subtitleText: "", yearText: "", dateIso: "",
+    presetId: TEST_HUB_TITLE_SCENES["new-year-address-2027"].presetId,
+    paletteId: TEST_HUB_TITLE_SCENES["new-year-address-2027"].paletteId,
+    titleMotion: "signal", svgMotion: "lock",
+    titleText: TEST_HUB_TITLE_SCENES["new-year-address-2027"].titleText,
+    subtitleText: TEST_HUB_TITLE_SCENES["new-year-address-2027"].subtitleText,
+    yearText: TEST_HUB_TITLE_SCENES["new-year-address-2027"].yearText,
+    dateIso: TEST_HUB_TITLE_SCENES["new-year-address-2027"].dateIso,
+    durationSeconds: TEST_HUB_TITLE_SCENES["new-year-address-2027"].durationSeconds,
     transparentBackground: true,
   }),
   text: Object.freeze({
