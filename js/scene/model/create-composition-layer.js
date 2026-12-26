@@ -57,7 +57,8 @@ export function createCompositionLayer(compositionType, {
   });
   const effectStack = normalizeRenderEffectStack(effects);
   const seconds = Number(copiedParameters.durationSeconds ?? 8);
-  if (!Number.isFinite(seconds) || seconds <= 0 || seconds > 3600) {
+  const maximumDuration = compositionType === "text" ? 120 : 3600;
+  if (!Number.isFinite(seconds) || seconds <= 0 || seconds > maximumDuration) {
     throw new RangeError("Composition durationSeconds must be positive and no greater than 3600");
   }
   const frames = durationFrames ?? Math.max(1, Math.round(seconds * fps));
