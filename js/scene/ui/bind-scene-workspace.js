@@ -13,12 +13,13 @@ import {dragLayer} from "../transform/drag-layer.js";
 import {resizeLayer} from "../transform/resize-layer.js";
 import {rotateLayer} from "../transform/rotate-layer.js";
 import {alignLayer} from "../transform/align-layer.js";
+import {snapAngle} from "../transform/snap-angle.js";
 import {updateLayer} from "../model/update-layer.js";
 import {getActiveScene} from "./get-active-scene.js";
 import {updateActiveScene} from "./update-active-scene.js";
 import {renderTransformControls} from "./render-transform-controls.js";
 export function bindSceneWorkspace({getProject,setProject}){
- let selectedLayerId=null,gesture=null;
+ let selectedLayerId=null,gesture=null,rotationSnapStep=15;
  const svg=query("#scene-svg"),list=query("#layer-list"),empty=query("#layer-empty"),inspector=query("#layer-inspector");
  const sceneFor=project=>getActiveScene(project);
  const layerFor=(project,id)=>sceneFor(project)?.layers.find(item=>item.id===id);
@@ -27,8 +28,8 @@ export function bindSceneWorkspace({getProject,setProject}){
  const point=event=>{const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
  const preview=(base,layer,guides=[])=>{const scene=sceneFor(base);const nextScene=updateLayer(scene,layer.id,layer);const project=updateActiveScene(base,nextScene);renderSceneWorkspace({project,svg,list,empty,inspector,selectedLayerId,onSelect:selectLayer});renderTransformControls(svg,layer,guides)};
  const commit=(base,layer)=>{setProject(updateActiveScene(base,updateLayer(sceneFor(base),layer.id,layer)));render()};
- for(const type of ["rect","ellipse","text"])query("#add-"+type).addEventListener("click",()=>{handleAddLayer({type,project:getProject(),setProject,onSelect:selectLayer});render()});
- query("#add-preset").addEventListener("click",()=>{const presetId=query("#scene-preset").value;if(!presetId)return;const project=getProject();if(presetId.startsWith("asset:"))handleAddAsset({assetId:presetId.slice(6),project,setProject,onSelect:selectLayer});else handleAddPreset({presetId,project,setProject,onSelect:selectLayer});render()});
+ query("#add-preset").addEventListener("click",()=>{const presetId=query("#scene-preset").value;if(!presetId)return;const project=getProject();if(presetId.startsWith("shape:"))handleAddLayer({type:presetId.slice(6),project,setProject,onSelect:selectLayer});else if(presetId.startsWith("asset:"))handleAddAsset({assetId:presetId.slice(6),project,setProject,onSelect:selectLayer});else handleAddPreset({presetId,project,setProject,onSelect:selectLayer});render()});
+ query("#rotation-snap")?.addEventListener("change",event=>{rotationSnapStep=Number(event.target.value)||0});
  query("#import-image").addEventListener("click",()=>query("#image-file").click());
  query("#image-file").addEventListener("change",async event=>{const file=event.target.files?.[0];if(!file)return;try{await handleImportImage({file,project:getProject(),setProject,onSelect:selectLayer});render()}catch(error){alert(error.message)}event.target.value=""});
  query("#delete-layer").addEventListener("click",()=>{handleRemoveLayer({project:getProject(),setProject,layerId:selectedLayerId,onSelect:selectLayer});render()});
@@ -56,7 +57,7 @@ export function bindSceneWorkspace({getProject,setProject}){
   let layer,guides=[];
   if(gesture.kind==="move"){const snapped=dragLayer(gesture.origin,delta,{layers:scene.layers,documentWidth:scene.width,documentHeight:scene.height,threshold:8/screenScale});layer=snapped.transform;guides=snapped.guides;}
   else if(gesture.kind==="resize")layer=resizeLayer(gesture.origin,gesture.handle,delta,{minimum:1,aspectLock:event.shiftKey});
-  else layer=rotateLayer(gesture.origin,gesture.start,current);
+  else {layer=rotateLayer(gesture.origin,gesture.start,current);if(!event.altKey&&rotationSnapStep>0)layer.rotation=snapAngle(layer.rotation,rotationSnapStep)}
   gesture.moved=true;preview(gesture.project,layer,guides);
  });
  const endGesture=event=>{
@@ -67,7 +68,7 @@ export function bindSceneWorkspace({getProject,setProject}){
   let layer;
   if(state.kind==="move"){const matrix=svg.getScreenCTM(),screenScale=Math.max(0.0001,Math.hypot(matrix.a,matrix.b));layer=dragLayer(state.origin,delta,{layers:scene.layers,documentWidth:scene.width,documentHeight:scene.height,threshold:8/screenScale}).transform;}
   else if(state.kind==="resize")layer=resizeLayer(state.origin,state.handle,delta,{minimum:1,aspectLock:event.shiftKey});
-  else layer=rotateLayer(state.origin,state.start,current);
+  else {layer=rotateLayer(state.origin,state.start,current);if(!event.altKey&&rotationSnapStep>0)layer.rotation=snapAngle(layer.rotation,rotationSnapStep)}
   commit(state.project,layer);
  };
  svg.addEventListener("pointerup",endGesture);
