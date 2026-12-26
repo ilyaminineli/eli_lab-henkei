@@ -18,6 +18,7 @@ export function createProject(options = {}) {
     settings,
     assets: [],
     scenes: [],
+    outputProfiles: [],
     timeline: { durationFrames: 300, tracks: [] },
     extensions: {},
   };
