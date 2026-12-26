@@ -41,7 +41,7 @@ test("composition inspector updates nested track data immutably and updates dura
     value: "神様、既読まだ？",
   });
   assert.equal(updated.parameters.tracks.primary.text, "神様、既読まだ？");
-  assert.equal(layer.parameters.tracks.primary.text, "TEXT");
+  assert.equal(layer.parameters.tracks.primary.text, "Happy New Year, my friends.");
   handleCompositionChange({
     project: current, setProject: (next) => { current = next; },
     layerId: layer.id, key: "parameters.durationSeconds", value: 12,
