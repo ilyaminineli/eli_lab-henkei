@@ -22,7 +22,7 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 - [x] Bounded undo/redo history.
 - [x] Event bus and module/workspace registries.
 - [x] Architecture, project-format, workspace and philosophy documentation.
-- [x] Automated core tests (16 H0 tests; H1 adds 7 preset tests, latest CI run pending).
+- [x] Automated foundation, scene, preset, parameter-editing and explicit-save tests (latest CI run pending).
 - [ ] Browser smoke test for local launch, explicit save/restore and JSON import/export.
 - [x] Explicit project save; editing marks the project unsaved instead of writing automatically.
 
@@ -37,7 +37,10 @@ HENKEI is a standalone local-first creative workstation for Eikyotan mixed-media
 - [x] SVG preset registry and parameterized vector layers (registration frame, geometric plate, title plate).
 - [x] Editable preset parameters and palette controls.
 - [x] Initial reusable object library: crop marks, double frame, center target, modular grid, film frame, paper label and perspective grid.
+- [x] Arithmetic-safe geometry expressions for parameterized SVG assets.
 - [ ] Expand object browser with searchable categories, thumbnails, favorites and user-defined objects.
+- [ ] Add SVG path-based objects, rounded/clipped/torn frames and non-destructive distress masks from the reference sheets.
+- [ ] Add guide/overlay layer semantics so measurement aids can be toggled independently of visible artwork.
 - [ ] External image import and source records.
 - [ ] Composition dimensions and aspect-ratio presets.
 - [ ] PNG export through the canonical renderer.
