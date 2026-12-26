@@ -319,3 +319,14 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - No browser visual QA was run. No claim of rendered browser parity or executable PNG/WebM delivery is made.
 
 **RF5 next:** complete the source-to-native coverage matrix, verify all renderer families and effect portability from explicit frame inputs, document all deliberate omissions, then reconcile H1–H6 and resume the first incomplete HENKEI milestone.
+
+
+### RF5 — Source coverage audit and handoff (complete)
+- [x] Build a source-to-native coverage matrix for Scene Plates, Logo, Titles, Texts, Countdown, analogue effects, project composition and OUTPUT.
+- [x] Retain source Title and Countdown scene JSON and add immutable runtime scene templates; expose the 10-minute source New Year Countdown scene alongside the JIHANKI clock template.
+- [x] Verify renderer modules/adapters/effect executor contain no Date.now, Math.random, performance.now, RAF, DOM, localStorage, MediaRecorder or timer dependencies. Add a static regression test for this boundary.
+- [x] Verify all five renderer families consume explicit frame/time inputs and use the shared staged effect executor; document MATERIAL's scene-plate-only effect inspector.
+- [x] Document known omissions: pixel/browser visual QA, source application shell, imported artwork UI, advanced Japanese typography, profile-driven export, PNG/WebM/audio delivery and source CLI orchestration.
+- [x] Reconcile H1–H5 roadmap status. The current roadmap has no H6 definition; do not invent one.
+
+**Audit result:** RF0–RF5 are complete. This closes the Test Hub renderer port at the shared renderer/native layer level, not the full HENKEI product roadmap. The first incomplete H1 item is the unified searchable object/asset browser. H1 still also contains preview/export parity and aspect-ratio audit work; H5 still lacks executable sequence/video/audio delivery.
