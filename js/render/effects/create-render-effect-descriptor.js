@@ -40,6 +40,14 @@ function freezeDeep(value) {
  * Create the serializable, versioned description of one non-destructive effect.
  * Rendering functions live in a registry; project data stores only this descriptor.
  */
+export const RENDER_EFFECT_STAGES = Object.freeze([
+  "underlay",
+  "pre-composition",
+  "post-composition",
+  "finish",
+  "transition",
+]);
+
 export function createRenderEffectDescriptor({
   id,
   type,
@@ -47,6 +55,7 @@ export function createRenderEffectDescriptor({
   enabled = true,
   order = 0,
   seed = null,
+  stage = "finish",
   parameters = {},
 } = {}) {
   if (typeof id !== "string" || !id.trim()) {
@@ -63,6 +72,11 @@ export function createRenderEffectDescriptor({
   }
   if (!Number.isInteger(order)) {
     throw new TypeError("Render effect order must be an integer");
+  }
+  if (!RENDER_EFFECT_STAGES.includes(stage)) {
+    throw new RangeError(
+      "Render effect stage must be one of: " + RENDER_EFFECT_STAGES.join(", "),
+    );
   }
   if (
     seed !== null &&
@@ -86,6 +100,7 @@ export function createRenderEffectDescriptor({
     enabled,
     order,
     seed,
+    stage,
     parameters: copiedParameters,
   });
 }
