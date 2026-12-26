@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { colorWithAlpha } from "../js/render/core/color-with-alpha.js";
 import { testHubScenePresets } from "../js/scene/scenes/test-hub-scene-presets.js";
 import { renderTestHubSceneArchitecture } from "../js/scene/render/test-hub-scene-architecture.js";
+import { renderTestHubSceneFrame } from "../js/scene/render/test-hub-scene-frame.js";
 
 function recordingContext() {
   const commands = [];
@@ -49,4 +50,23 @@ test("Test Hub scene architecture renders with translucent CSS accent colors", (
   );
   assert.ok(colorValues.length > 0);
   assert.ok(colorValues.every((value) => /^rgba\([^)]*\)$/.test(value)), colorValues.join("; "));
+});
+
+
+test("full scene rendering keeps analogue effect gradient stops valid for rgba accents", () => {
+  const { ctx, commands } = recordingContext();
+  const accent = "rgba(20, 180, 140, 0.4)";
+  const descriptor = { ...testHubScenePresets.find((scene) => scene.kind === "archive"), accent };
+  renderTestHubSceneFrame(
+    ctx,
+    descriptor,
+    { width: 800, height: 450 },
+    { palette: { accent, background: "#101412", glow: "#171a17", shade: "#090c0b" } },
+  );
+  const rgbaStops = commands
+    .filter((command) => command[0] === "addColorStop")
+    .map((command) => command[2])
+    .filter((value) => typeof value === "string" && value.startsWith("rgba("));
+  assert.ok(rgbaStops.length > 0);
+  assert.ok(rgbaStops.every((value) => /^rgba\\([^)]*\\)$/.test(value)), rgbaStops.join("; "));
 });
