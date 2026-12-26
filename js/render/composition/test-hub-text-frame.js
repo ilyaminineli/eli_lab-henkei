@@ -214,6 +214,7 @@ function drawTrack(ctx, track, geometry, config) {
   if (!text) return;
   const { x, y, maxWidth, size, color, reveal, phase, align, tracking, lineGap, opacity, family, weight, wrapText } = config;
   const font = weight + " " + size + "px " + family;
+  if (!TEST_HUB_TEXT_REVEALS.includes(reveal)) throw new RangeError("Unknown track reveal: " + reveal);
   const lines = wrapText(ctx, text, maxWidth, font, tracking);
   if (!Array.isArray(lines) || lines.some((line) => typeof line !== "string")) {
     throw new TypeError("Text layout adapter must return an array of strings");
@@ -355,7 +356,7 @@ export function renderTestHubTextFrame(ctx, dimensions, options = {}) {
   ctx.save();
   ctx.globalAlpha = exit * out(kickerPhase) * (kicker.opacity ?? 1);
   ctx.fillStyle = signalInk;
-  ctx.font = (kicker.weight ?? "500") + " " + kickerSize + "px " + (kicker.fontFamily ?? options.kickerFontFamily ?? '"DM Mono","Noto Sans JP",sans-serif');
+  ctx.font = (kicker.weight ?? "500") + " " + kickerSize + "px " + (kicker.fontFamily || options.kickerFontFamily || '"DM Mono","Noto Sans JP",sans-serif');
   ctx.textBaseline = "middle";
   if (kicker.text) drawTracked(ctx, String(kicker.text), textX, y - H * 0.17, kicker.tracking ?? Math.max(1, kickerSize * 0.16), align);
   ctx.restore();
@@ -363,18 +364,21 @@ export function renderTestHubTextFrame(ctx, dimensions, options = {}) {
     x: textX, y, maxWidth: mainMax, size: primarySize, color: primary.color ?? primaryInk,
     reveal: primary.reveal ?? reveal, phase, align, tracking: primary.tracking ?? Math.max(0, primarySize * 0.012),
     lineGap: primary.lineGap ?? 1.18, opacity: exit * (primary.opacity ?? 1),
-    family: primary.fontFamily ?? options.primaryFontFamily ?? '"Space Grotesk","Noto Sans JP","Yu Gothic",Arial,sans-serif',
+    family: primary.fontFamily || options.primaryFontFamily || '"Space Grotesk","Noto Sans JP","Yu Gothic",Arial,sans-serif',
     weight: primary.weight ?? "500", wrapText, oxide: palette.oxide, accent: signalInk,
   });
   ctx.save();
   ctx.globalAlpha = exit * 0.85 * out(secondaryPhase) * (secondary.opacity ?? 1);
   ctx.fillStyle = secondary.color ?? secondaryInk;
-  ctx.font = (secondary.weight ?? "400") + " " + secondarySize + "px " + (secondary.fontFamily ?? options.secondaryFontFamily ?? '"DM Mono","Noto Sans JP",sans-serif');
+  ctx.font = (secondary.weight ?? "400") + " " + secondarySize + "px " + (secondary.fontFamily || options.secondaryFontFamily || '"DM Mono","Noto Sans JP",sans-serif');
   ctx.textBaseline = "middle";
   if (secondary.text) {
     const secondaryLines = wrapText(ctx, String(secondary.text), mainMax, ctx.font, secondary.tracking ?? Math.max(1, secondarySize * 0.1));
     const tracking = secondary.tracking ?? Math.max(1, secondarySize * 0.1);
     const gap = secondarySize * (secondary.lineGap ?? 1.25);
+    if (!Array.isArray(secondaryLines) || secondaryLines.some((line) => typeof line !== "string")) {
+      throw new TypeError("Text layout adapter must return an array of strings");
+    }
     secondaryLines.forEach((line, index) => drawTracked(ctx, line, textX, y + H * 0.16 + index * gap, tracking, align));
   }
   ctx.restore();
