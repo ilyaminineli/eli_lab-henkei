@@ -41,8 +41,8 @@ test("returns rotated document-space AABB without changing the transform frame",
   assert.deepEqual(result.frame, { x: 10, y: 20, width: 100, height: 50 });
 });
 test("measures text when a renderer metric provider is supplied", () => {
-  const result = resolveLayerBounds(base({ type: "text", text: "変形" }), { measureText: () => ({ width: 84, ascent: 40, descent: 10 }) });
-  assert.deepEqual(result.visual, { x: 0, y: 0, width: 84, height: 50 });
+  const result = resolveLayerBounds(base({ type: "text", text: "変形", fontSize: 64 }), { measureText: () => ({ width: 84, ascent: 40, descent: 10 }) });
+  assert.deepEqual(result.visual, { x: 0, y: 24, width: 84, height: 50 });
   assert.equal(result.completeness.visual, true);
 });
 test("rejects invalid frame geometry", () => {

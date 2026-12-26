@@ -113,7 +113,7 @@ export function resolveLayerBounds(layer, { asset = null, measureText } = {}) {
   } else if (layer.type === "text") {
     const metrics = measureText?.(String(layer.text ?? ""), { fontSize: finite(layer.fontSize, 16), fontFamily: layer.fontFamily, fontWeight: layer.fontWeight, letterSpacing: finite(layer.letterSpacing) });
     if (Number.isFinite(metrics?.width) && Number.isFinite(metrics?.ascent) && Number.isFinite(metrics?.descent)) {
-      localVisual = rect(0, 0, metrics.width, metrics.ascent + metrics.descent);
+      localVisual = rect(0, finite(layer.fontSize, 16) - metrics.ascent, metrics.width, metrics.ascent + metrics.descent);
       visualComplete = true;
     }
   } else if (["image", "scene-plate", "composition", "rect", "ellipse"].includes(layer.type)) {
