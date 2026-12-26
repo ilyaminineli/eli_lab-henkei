@@ -114,9 +114,12 @@ test("source emulsion texture is generated deterministically through an injected
   };
   const first = createTestHubGrainTexture(makeCanvas);
   const second = createTestHubGrainTexture(makeCanvas);
+  const alternate = createTestHubGrainTexture(makeCanvas, 7);
   assert.equal(first.width, 320);
   assert.equal(first.height, 180);
   assert.deepEqual(first.stored, second.stored);
+  assert.notDeepEqual(first.stored.imageData.data, alternate.stored.imageData.data);
   assert.equal(first.stored.imageData.data[3], 255);
   assert.throws(() => createTestHubGrainTexture(), /canvas factory/);
+  assert.throws(() => createTestHubGrainTexture(makeCanvas, -1), /unsigned 32-bit/);
 });
