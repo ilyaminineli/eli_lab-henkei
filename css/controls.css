@@ -552,3 +552,18 @@
   font-size: 10px;
   line-height: 1.7;
 }
+
+.asset-browser-search {
+  width: 180px;
+  min-width: 110px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+.asset-browser-search::placeholder {
+  color: var(--muted);
+}
