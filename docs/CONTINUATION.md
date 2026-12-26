@@ -384,3 +384,17 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Current analogue registry has 13 effects. MATERIAL exposes all 13 on scene-plate layers.
 - RF2 is complete. Additional SVG/vector/image backends will be integrated alongside their respective renderer ports, not by introducing a parallel compositor.
 - Next exact task: RF3.1 — port Test Hub Titles, Logo and Texts as native HENKEI rendering capabilities, reusing the deterministic context, effect registry and editable project descriptors. Keep app DOM, RAF/live clock, recorder/encoder and app-local storage out of the port; preserve Japanese typography and MV Titler interoperability.
+
+
+## Session handoff — 2026-12-26 (RF3.1 — Test Hub Logo renderer)
+
+- Starting `main` SHA: `2c1fa8a391a66a693ab08e94273d563e0e901729`
+- Ending implementation SHA: `ecfa04143a23ec930d200bad5adeaf1362908c79`
+- Milestone / atomic task: RF3.1 — port the Test Hub Logo motion renderer and retain editable source SVG assets.
+- Files added: `assets/sources/test-hub/logo/eli_lab-logo.svg`; `assets/sources/test-hub/logo/parts/0.svg` through `5.svg`; `assets/sources/test-hub/logo/README.md`; `js/render/sources/test-hub/logo-path-data.js`; `js/render/composition/test-hub-logo-frame.js`; `tests/test-hub-logo-frame.test.js`.
+- Tests/build/browser checks: GitHub Actions [#357](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51938785768) passed unit tests and all JavaScript syntax checks. All ten motion modes were tested at 16:9, 4:3, 1:1 and 9:16. No browser visual QA was run.
+- Renderer contract: explicit Canvas 2D context, six injected path objects, dimensions, time, mode, palette, speed, power and optional shared effect descriptors. No DOM, scheduler, wall-clock or recording controller.
+- Ported modes: lock, trace, phase, drift, orbit, comet, raster, fragment, cascade and identity. Three palettes retained.
+- Source SVGs are retained as editable vector files; renderer path data is derived from the six component SVGs. Provenance points to Test Hub revision `d80bde3a96b93b471aefdedfcf63a8e6f8550ee3`.
+- Limitation: Logo renderer is a reusable composition module, not yet a native HENKEI project layer or UI control.
+- Next exact task: RF3.2 — port the Test Hub Titles renderer and five title presets as a deterministic Canvas 2D composition. Keep title copy, Reiwa date, SVG asset reference, typography/layout, palette, title motion and SVG motion separate; use HENKEI's asset registry rather than the source UI's custom SVG file controls.
