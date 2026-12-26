@@ -13,6 +13,7 @@ export function renderSceneWorkspace({
   scenePlateRenderer,
   compositionRenderer,
   editingSmartObjectId = null,
+  onSmartObjectAction = () => {},
 }) {
   const { scene, frameContext } = renderProjectFrame({
     svg,
@@ -49,5 +50,6 @@ export function renderSceneWorkspace({
     project,
     editingSmartObjectId,
     instanceCount,
+    onSmartObjectAction,
   );
 }

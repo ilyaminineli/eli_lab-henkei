@@ -17,12 +17,13 @@ function label(text) {
   node.textContent = text;
   return node;
 }
-function button(text, action) {
+function button(text, action, onAction = () => {}, detail = {}) {
   const node = document.createElement("button");
   node.type = "button";
   node.className = "quiet-button";
   node.dataset.smartObjectAction = action;
   node.textContent = text;
+  node.addEventListener("click", () => onAction({ actionName: action, element: node, ...detail }));
   return node;
 }
 function field(type, value, key, sourceEditing, options = {}) {
@@ -69,7 +70,7 @@ function pickerHex(value, fallback) {
   }
   return "#808080";
 }
-function colorControl(container, role, value, inherited, sourceEditing) {
+function colorControl(container, role, value, inherited, sourceEditing, onAction) {
   const key = "paletteOverrides." + role;
   const wrap = document.createElement("div");
   wrap.className = "scene-color-control";
@@ -88,10 +89,11 @@ function colorControl(container, role, value, inherited, sourceEditing) {
   reset.dataset.smartObjectAction = "reset-color";
   reset.dataset.colorKey = key;
   reset.textContent = "RESET";
+  reset.addEventListener("click", () => onAction({ actionName: "reset-color", key }));
   wrap.append(picker, text, reset);
   container.append(wrap);
 }
-function passControls(container, settings, sourceEditing) {
+function passControls(container, settings, sourceEditing, onAction) {
   for (const pass of TEST_HUB_SCENE_PASSES) {
     const passSettings = settings.passes[pass.id];
     const section = document.createElement("section");
@@ -102,6 +104,8 @@ function passControls(container, settings, sourceEditing) {
     const visibility = button(
       passSettings.visible ? "VISIBLE" : "HIDDEN",
       "toggle-pass",
+      onAction,
+      { passId: pass.id },
     );
     visibility.dataset.passId = pass.id;
     visibility.setAttribute("aria-pressed", String(passSettings.visible));
@@ -121,7 +125,12 @@ function passControls(container, settings, sourceEditing) {
 export function renderScenePlateControls(
   container,
   layer,
-  { project, editingSmartObjectId = null, instanceCount = 1 } = {},
+  {
+    project,
+    editingSmartObjectId = null,
+    instanceCount = 1,
+    onSmartObjectAction = () => {},
+  } = {},
 ) {
   container.replaceChildren();
   if (layer?.type !== "scene-plate") {
@@ -144,6 +153,7 @@ export function renderScenePlateControls(
     container.append(button(
       sourceEditing ? "BACK TO INSTANCE" : "OPEN ORIGINAL",
       sourceEditing ? "back" : "open",
+      onSmartObjectAction,
     ));
     const linkNote = label(
       sourceEditing
@@ -179,11 +189,11 @@ export function renderScenePlateControls(
     const value = sourceEditing
       ? colors[role] ?? ""
       : layer.instanceOverrides?.paletteOverrides?.[role] ?? "";
-    colorControl(container, role, value, inherited, sourceEditing);
+    colorControl(container, role, value, inherited, sourceEditing, onSmartObjectAction);
   }
 
   container.append(label(sourceEditing ? "SOURCE RENDER PASSES" : "INSTANCE PASS OVERRIDES"));
-  passControls(container, settings, sourceEditing);
+  passControls(container, settings, sourceEditing, onSmartObjectAction);
   if (sourceEditing) {
     const note = label("ARCHITECTURE REMAINS THE ORIGINAL PROCEDURAL DRAWER. MATERIAL EFFECTS ARE EDITED PER INSTANCE IN MATERIAL.");
     note.classList.add("smart-object-link-note");
