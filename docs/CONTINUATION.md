@@ -476,3 +476,16 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests/build/browser checks: GitHub Actions [#548](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51947485886) passed **169/169 tests** and all JavaScript syntax checks. A follow-up fix ensures item selection is distinguished from category navigation and category visibility remains stable during search. No browser visual QA was run.
 - Known limitations: entries are typographic buttons rather than thumbnail cards; preview thumbnails and richer metadata remain a future refinement. Browser search/category tests are DOM-free; browser interaction has not been exercised in an actual browser.
 - Next exact task: browser smoke-test the categorized library (open/close, category filtering, search, imported assets, scene plate insertion, material apply, keyboard focus and narrow layout), then address any integration defects before advancing H1 to canvas zoom/pan/fit.
+
+
+## Session handoff — 2026-12-26 (H1 — object library browser verification)
+
+- Starting `main` SHA: `1df859c84be878be20abf46e4ca23fcd50830a89`
+- Ending verified `main` SHA: `ec125cb20aeed9f87ca0ce60f0b269f6bff6f228`
+- Milestone / atomic task: H1 — browser-level verification of the categorized object library, keyboard focus retention and integrated project actions.
+- Files changed: `js/scene/ui/render-asset-options.js`; `index.html`; `tests/asset-browser-catalog.test.js`; `tests/material-workspace-module.test.js`; `tests/browser/asset_browser_smoke.py`; `js/material/ui/bind-material-workspace.js`; `.github/workflows/ci.yml`; `docs/ROADMAP.md`; this handoff.
+- Implementation: focus is restored to the same category/entry after DOM replacement; item collection has an accessible group role; catalog count announces changes politely. Fixed the invalid MATERIAL effect editor import path that prevented the app entry module from loading. Added a module-load regression test and a real Chromium smoke test in GitHub Actions.
+- Browser checks: details open/close; required categories; keyboard category selection and focus; search for a scene preset; keyboard insertion of a native scene plate; palette apply through the canonical project session; PNG import into `project.assets`; discovery and placement of the imported asset; and 390px responsive layout bounds/grid.
+- Tests/build/browser checks: GitHub Actions [#563](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51949269025) passed **172/172 Node tests**, JavaScript syntax checks and the Playwright Chromium browser smoke test. The workflow is pinned to `ubuntu-24.04` because the runner's `ubuntu-latest` image had moved to an unsupported Ubuntu release for the pinned Playwright version.
+- Known limitations: automated Chromium smoke coverage is not a substitute for human visual review, Firefox/Safari coverage or screen-reader testing. The browser remains typographic rather than thumbnail-based.
+- Next exact task: H1 canvas navigation — inspect `js/scene/ui/render-scene-workspace.js`, `js/scene/ui/bind-scene-workspace.js`, `css/scene.css` and `css/layout.css`; implement transient zoom, cursor-anchored wheel zoom, pan and fit-to-document without changing document coordinates or serializing viewport state into ELIHK. Add coordinate-conversion, clamping and reset tests before wiring controls.

@@ -132,3 +132,13 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - Categories include basic objects, composition presets, frames, guides, geometry, imported assets, all 36 Test Hub scene plates, palettes and analogue effects. Search matches entry labels, IDs and category names.
 - Imported media still comes exclusively from project.assets; no duplicate browser-side asset store is introduced.
 - Browser filtering is covered by pure unit tests and the layout adapts to narrow screens.
+
+
+## H1 progress — object library browser verification (2026-12-26)
+
+- Restored keyboard focus to the matching category or entry button when the browser rerenders after category selection, insertion or material application.
+- Added an accessible group role for the entry collection and a polite live status for the catalog count.
+- Added a Chromium/Playwright browser smoke test to CI. It exercises details open/close, category navigation and filtering, search, keyboard activation/focus retention, native scene-plate insertion, nonbinary palette application, PNG import, imported asset discovery and placement, and the 390px responsive layout.
+- The browser run exposed and fixed a pre-existing startup-breaking import path in `js/material/ui/bind-material-workspace.js`; a Node module-load regression test now guards it.
+- HENKEI CI [#563](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51949269025) passed **172/172 unit tests**, JavaScript syntax checks and the Chromium browser smoke test.
+- Browser smoke coverage is now automated. Cross-browser testing (Firefox/Safari), screen-reader testing and human visual review remain outside this CI check.
