@@ -142,3 +142,15 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - The browser run exposed and fixed a pre-existing startup-breaking import path in `js/material/ui/bind-material-workspace.js`; a Node module-load regression test now guards it.
 - HENKEI CI [#563](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51949269025) passed **172/172 unit tests**, JavaScript syntax checks and the Chromium browser smoke test.
 - Browser smoke coverage is now automated. Cross-browser testing (Firefox/Safari), screen-reader testing and human visual review remain outside this CI check.
+
+
+## H1 refinement — geometry, library overlay and editable scene stack (2026-12-26)
+
+See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md). This source-verified audit supersedes the previous immediate next step of canvas zoom/pan.
+
+- [ ] Define source, frame, visual and effect bounds for every layer family; include imported raster/SVG intrinsic dimensions and rotated geometry.
+- [ ] Replace the in-flow object library with a non-modal overlay and canvas/OS drag-and-drop.
+- [ ] Decompose Test Hub scene passes/components into editable per-instance data.
+- [ ] Add scene-level final post-processing above all scene layers, separate from per-layer effects.
+- [ ] Integrate MV Titler's cue/ruby/font/motion workflow as native HENKEI data and a TYPE authoring surface.
+- [ ] Add PNG still export; keep SVG SOURCE optional.

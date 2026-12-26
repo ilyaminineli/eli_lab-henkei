@@ -489,3 +489,15 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests/build/browser checks: GitHub Actions [#563](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51949269025) passed **172/172 Node tests**, JavaScript syntax checks and the Playwright Chromium browser smoke test. The workflow is pinned to `ubuntu-24.04` because the runner's `ubuntu-latest` image had moved to an unsupported Ubuntu release for the pinned Playwright version.
 - Known limitations: automated Chromium smoke coverage is not a substitute for human visual review, Firefox/Safari coverage or screen-reader testing. The browser remains typographic rather than thumbnail-based.
 - Next exact task: H1 canvas navigation — inspect `js/scene/ui/render-scene-workspace.js`, `js/scene/ui/bind-scene-workspace.js`, `css/scene.css` and `css/layout.css`; implement transient zoom, cursor-anchored wheel zoom, pan and fit-to-document without changing document coordinates or serializing viewport state into ELIHK. Add coordinate-conversion, clamping and reset tests before wiring controls.
+
+
+## Session handoff — 2026-12-26 (object geometry, scene editability and source-workflow audit)
+
+- Starting verified `main` SHA: `12fb3e9304afaa3eeeae57bd0f14bdaa3767084c`
+- Audit reference revision: `12fb3e9304afaa3eeeae57bd0f14bdaa3767084c`
+- Milestone: H1 scope refinement — inspect layer boundaries, imported media, Test Hub scene compositing, library interaction and MV Titler workflow completeness.
+- Files changed: new `docs/OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md`; updated `docs/ROADMAP.md`, `docs/WORKSPACES.md`, `docs/TEST_HUB_COVERAGE_MATRIX.md`, and this handoff.
+- Source-verified findings: imported image layers default to 640×360 without intrinsic asset dimensions; text and composition bounds are not content-aware; vector presets use artboard bounds without geometry/stroke calculation; rotated objects have unrotated selection/resize/snap controls. The asset browser expands in normal flow. Test Hub scenes are monolithic Canvas architecture branches with shared environment and finish passes. HENKEI's local scene finish runs before upper project layers and does not affect them; the registered post-composition stage is not called in the scene-frame renderer. MV Titler's cue, ruby/furigana, font, vertical layout and per-cue motion workflow is not yet integrated.
+- Source scene order recorded: gate transform; background/haze/registration; architecture; snow; fog; dust/scratch; light leak; grain/paper veil; vignette/frame; scene-switch dissolve.
+- No runtime code changed. Previous verified CI #563 remains the latest implementation verification.
+- Next exact task: H1 geometry contract — add a pure layer-bounds resolver and tests for primitive, text, vector-preset, raster/SVG asset, scene-plate and composition families. Then persist intrinsic media dimensions and correct initial placement. Only after this should the object library become a floating drag/drop overlay. Canvas zoom/pan remains deferred until geometry and drop coordinates share the same transform model.

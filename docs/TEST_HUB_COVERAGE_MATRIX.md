@@ -45,3 +45,14 @@ The source Countdown scene has a 600-second countdown and five-second zero hold.
 - RF4: Countdown native composition renderer and persistent output profiles.
 - HENKEI [CI #528](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51945227963) passed **163/163 tests** and all JavaScript syntax checks, including the source-scene-template and renderer-purity regressions.
 - Browser visual QA is still outstanding.
+
+
+## Follow-up audit — editable scenes and missing authoring workflows (2026-12-26)
+
+- The 36 source scenes are 36 architecture branches in one shared Canvas 2D draw loop, not independent vector scene graphs. HENKEI currently renders each complete scene into one native full-frame `scene-plate`. Preset, palette, loop, grain seed and effects are editable; internal architecture objects are not.
+- Source order: gate transform; background/haze/registration; architecture; snow; fog; dust/scratch; light leak; grain/paper veil; vignette/frame; scene-switch dissolve.
+- HENKEI executes local `pre-composition`, `underlay` and `finish` stages inside the scene-plate. The registered `post-composition` stage is not invoked by `test-hub-scene-frame.js`. Local finish cannot affect title/image/vector layers above the scene plate. A scene-level final stack after the full composite is required.
+- The categorized object library is in normal document flow; opening it pushes the canvas. Target: non-modal overlay with drag/drop.
+- Geometry audit: imported assets lack intrinsic dimensions and default to 640×360; text/composition bounds are not content-aware; vector presets use artboard bounds without calculated geometry/stroke bounds; rotation is not reflected in selection controls or snapping.
+- Test Hub has renderer/data ports, not full authoring-workflow ports. MV Titler's cue parser/generator/ruby/font/motion/editor workflow is a distinct, largely unimplemented integration. See `docs/OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md`.
+- OUTPUT has SVG still but no PNG still action/profile; add a separate PNG deliverable and retain SVG SOURCE as optional.
