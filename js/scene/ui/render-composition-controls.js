@@ -97,7 +97,7 @@ export function renderCompositionControls(container, layer) {
     field(container, "FONT FAMILY", "parameters.tracks." + trackId + ".fontFamily", track.fontFamily ?? (trackId === "primary" ? '"Space Grotesk","Noto Sans JP","Yu Gothic",Arial,sans-serif' : '"DM Mono","Noto Sans JP",sans-serif'), {});
     field(container, "WEIGHT", "parameters.tracks." + trackId + ".weight", track.weight ?? (trackId === "primary" ? "500" : "400"), { options: ["300", "400", "500", "600", "700"] });
     field(container, "TRACKING", "parameters.tracks." + trackId + ".tracking", track.tracking ?? 0, { type: "number", min: -5, max: 30, step: 0.1 });
-    field(container, "OPACITY", "parameters.tracks." + trackId + ".opacity", track.opacity ?? (trackId === "secondary" ? 0.85 : 1), { type: "number", min: 0, max: 1, step: 0.05 });
+    field(container, "OPACITY", "parameters.tracks." + trackId + ".opacity", track.opacity ?? 1, { type: "number", min: 0, max: 1, step: 0.05 });
     if (trackId === "primary") {
       field(container, "LINE SPACING", "parameters.tracks.primary.lineGap", track.lineGap ?? 1.18, { type: "number", min: 0.8, max: 2.5, step: 0.05 });
       field(container, "TRACK REVEAL", "parameters.tracks.primary.reveal", track.reveal ?? p.reveal ?? "register", { options: TEXT_REVEALS });
