@@ -12,6 +12,8 @@ import { bindDocumentSettings } from "./bind-document-settings.js";
 import { bindTheme } from "./bind-theme.js";
 import { bindTestHubSceneLibrary } from "../scene/ui/bind-test-hub-scene-library.js";
 import { createTestHubScenePlateRenderer } from "../scene/render/create-test-hub-scene-plate-renderer.js";
+import { bindOutputWorkspace } from "../output/bind-output-workspace.js";
+import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
 export function startApplication() {
   let store;
   try {
@@ -24,10 +26,11 @@ export function startApplication() {
       },
     };
   }
-  let sceneWorkspace;
+  let sceneWorkspace, outputWorkspace;
   const session = createProjectSession(createProject(), (project, history) => {
     renderProjectControls(project, history);
     sceneWorkspace?.render();
+    outputWorkspace?.render();
     query("#save-status").textContent = "UNSAVED";
     query("#save-status").dataset.state = "unsaved";
   });
@@ -75,6 +78,23 @@ export function startApplication() {
   bindDocumentSettings({
     getProject: session.getProject,
     setProject: session.commitProject,
+  });
+  const exportSvgFrame = createSvgFrameExporter({
+    createSvg: () =>
+      document.createElementNS("http://www.w3.org/2000/svg", "svg"),
+    serializeSvg: (svg) => new XMLSerializer().serializeToString(svg),
+    download: (content, filename, type) => {
+      const url = URL.createObjectURL(new Blob([content], { type }));
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    },
+  });
+  outputWorkspace = bindOutputWorkspace({
+    getProject: session.getProject,
+    exportSvgFrame,
   });
   bindTheme();
   async function restore() {

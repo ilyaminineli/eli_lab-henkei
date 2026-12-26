@@ -20,7 +20,7 @@ export function renderScene(
     );
     if (node) svg.append(node);
   }
-  if (scene.layers.length === 0) {
+  if (scene.layers.length === 0 && renderOptions.includeEmptyScenePlaceholder !== false) {
     const label = createSvgNode("text", {
       x: scene.width / 2,
       y: scene.height / 2,
@@ -31,6 +31,7 @@ export function renderScene(
     label.textContent = "EMPTY SCENE";
     svg.append(label);
   }
+  if (renderOptions.includeEditorGuides !== false) {
   const frame = createSvgNode("g", {
     class: "document-frame-range",
     "aria-label": "Document frame range",
@@ -81,4 +82,5 @@ export function renderScene(
     );
   }
   svg.append(frame);
+  }
 }

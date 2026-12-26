@@ -308,3 +308,68 @@
   vector-effect: non-scaling-stroke;
   pointer-events: none;
 }
+
+
+.output-workspace {
+  padding: 22px;
+  gap: 18px;
+}
+.output-panel {
+  width: min(100%, 520px);
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--panel-raised);
+}
+.output-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 18px;
+}
+.output-panel-heading h2,
+.output-note h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+}
+.output-panel-heading span {
+  color: var(--accent);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.output-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 120px;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.output-fields label {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.12em;
+}
+.output-fields .text-field {
+  width: 100%;
+  margin: 6px 0 0;
+}
+#output-export-svg {
+  width: 100%;
+}
+#output-status,
+.output-note p {
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+#output-status[data-state="error"] {
+  color: var(--danger);
+}
+.output-note {
+  max-width: 520px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}

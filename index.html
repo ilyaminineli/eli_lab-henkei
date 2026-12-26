@@ -425,21 +425,27 @@
               <div>AUDIO 02</div>
             </div>
           </div>
-          <div class="draft-workspace" data-workspace-panel="output" hidden>
-            <div class="draft-columns">
-              <section>
-                <h2>RENDER</h2>
-                <p>Composition export settings.</p>
-              </section>
-              <section>
-                <h2>FORMAT</h2>
-                <p>Still image · image sequence · video</p>
-              </section>
-              <section>
-                <h2>QUEUE</h2>
-                <p>No render jobs.</p>
-              </section>
-            </div>
+          <div class="draft-workspace output-workspace" data-workspace-panel="output" hidden>
+            <section class="output-panel">
+              <div class="output-panel-heading">
+                <h2>STILL FRAME</h2>
+                <span>SVG / VECTOR</span>
+              </div>
+              <div class="output-fields">
+                <label for="output-scene">SCENE
+                  <select id="output-scene" class="text-field"></select>
+                </label>
+                <label for="output-frame">FRAME
+                  <input id="output-frame" class="text-field" type="number" min="0" step="1" value="0" />
+                </label>
+              </div>
+              <button id="output-export-svg" class="primary-button">EXPORT SVG FRAME</button>
+              <p id="output-status" role="status" aria-live="polite">Uses the canonical SCENE frame renderer. Editor guides are excluded.</p>
+            </section>
+            <section class="output-note">
+              <h2>SEQUENCE / VIDEO</h2>
+              <p>Not available yet. Frame sequences and video delivery will use this same project-frame renderer.</p>
+            </section>
           </div>
         </section>
       </main>
