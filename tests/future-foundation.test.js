@@ -16,6 +16,8 @@ test("media registry identifies common media families and supports extensions", 
   const registry = createMediaRegistry();
   assert.equal(registry.identify({ mimeType: "image/png" }).descriptor.kind, "image");
   assert.equal(registry.identify({ extension: ".SVG" }).descriptor.id, "svg-vector");
+  assert.equal(registry.identify({ mimeType: "image/png", extension: "svg" }).confidence, "mismatch");
+  assert.equal(registry.identify({ mimeType: "application/octet-stream", extension: "png" }).confidence, "extension");
   assert.equal(registry.identify({ mimeType: "video/webm" }).descriptor.kind, "video");
   assert.equal(registry.identify({ extension: "woff2" }).descriptor.kind, "font");
   assert.equal(registry.identify({ mimeType: "application/x-unknown" }).descriptor, null);
