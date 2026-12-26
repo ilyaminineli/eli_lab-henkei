@@ -45,7 +45,7 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 
 - [ ] Unified searchable object/asset browser (presets, guides, vectors, images, materials and generated objects).
 - [x] Dedicated SCENES workspace with the complete 36-entry Test Hub scene preset registry and original five groups.
-- [ ] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
+- [x] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
   - [x] Extract all 36 original scene-kind geometry branches and drawing primitives into a DOM-free module with explicit dimensions/time inputs.
   - [x] Extract deterministic background, temporal composition, transitions, palette roles and analogue transport; assemble the full frame renderer.
   - [x] Add a versioned native scene-plate layer contract, project validation and ELIHK v1 round-trip.
@@ -73,14 +73,14 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 
 - [ ] Frame model, keyframes, interpolation, easing, procedural transforms and deterministic playback.
 - [ ] Port MV Titler's editable subtitle/cue model, Japanese ruby/furigana, responsive text layout, deterministic seeded Canvas motion and preview/export architecture as native text layers and MOTION behaviours.
-- [ ] Port Test Hub title composition recipes, logo motion studies and countdown timing as presets on the same frame engine.
+- [x] Port Test Hub title composition recipes, logo motion studies and countdown timing as presets on the same frame engine.
 - [ ] Introduce reusable workspace panels and tool contexts, not standalone copies of source app shells.
 
 ## H3 — Material
 
 - [ ] Video/image-sequence sources, non-destructive effect stack, masks, compositing and analogue treatments.
 - [ ] Port AVTranslator's visual generators, compositing/blend logic, modulation and audio-reactive control as independent material and performance modules.
-- [ ] Port Test Hub analogue transport (grain, dust, scratches, gate weave, registration drift, exposure line and light leak) as deterministic non-destructive effects.
+- [x] Port Test Hub analogue transport (grain, dust, scratches, gate weave, registration drift, exposure line and light leak) as deterministic non-destructive effects.
 - [ ] Port Waveforming / Math Cover Generator procedural geometry, scalar fields, waveform and pattern engines as native generators with deterministic seeds.
 
 ## H4 — Edit
@@ -96,6 +96,8 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - [ ] Deterministic render queue, frame sequences, WebCodecs video, audio muxing and recovery.
 - [ ] Import/export adapters for native source formats and presets; retain provenance and source asset references.
 - [ ] Shared output profiles for stills, transparent PNG sequences, subtitle files and video.
+  - [x] Persistent SVG-still, PNG-sequence and WebM-video profile metadata with exact frame range, FPS, frame count, duration and encoder fields.
+  - [ ] Subtitle profiles and executable PNG/WebM/audio exporters.
 
 ## Invariants
 
@@ -107,3 +109,5 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - Runtime handles are never serialized.
 
 - [ ] Keep typography, layout, palette, animation and timing independently editable. Test Hub remains the visual/rendering reference; MV Titler is the typography and Japanese text reference.
+
+> **Roadmap reconciliation (2026-12-26):** H2's Test Hub title/logo/countdown port and H3's Test Hub analogue transport are complete. H1's 36 scene renderer insertion work is implemented; canonical preview/export parity and the full aspect-ratio recipe audit remain open. H5 now has persistent profile metadata, but executable PNG/WebM/audio delivery and subtitle profiles remain open. This roadmap currently defines H1–H5 only; no H6 milestone is present in this file.
