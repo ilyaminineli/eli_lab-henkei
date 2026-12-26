@@ -67,3 +67,53 @@ test("composition inspector rejects invalid paths and duration without mutating 
   }), /duration/);
   assert.equal(current, before);
 });
+
+
+test("Countdown inspector persists explicit UTC targets, timezone and preset-driven sequence timing", () => {
+  const project = emptyProject();
+  let current = project;
+  const layer = handleAddCompositionLayer({
+    compositionType: "countdown", project,
+    setProject: (next) => { current = next; }, onSelect: () => {},
+  });
+  const target = handleCompositionChange({
+    project: current, setProject: (next) => { current = next; },
+    layerId: layer.id, key: "parameters.targetUtc",
+    value: "2027-01-01T09:00:00+09:00",
+  });
+  assert.equal(target.parameters.targetEpochMs, Date.UTC(2027, 0, 1));
+  handleCompositionChange({
+    project: current, setProject: (next) => { current = next; },
+    layerId: layer.id, key: "parameters.timeZone", value: "Asia/Tokyo",
+  });
+  handleCompositionChange({
+    project: current, setProject: (next) => { current = next; },
+    layerId: layer.id, key: "parameters.presetId", value: "split-flap",
+  });
+  const updated = current.scenes[0].layers[0];
+  assert.equal(updated.parameters.paletteId, "paper");
+  assert.equal(updated.parameters.format, "mmss");
+  assert.equal(updated.parameters.introSeconds, 0);
+  assert.equal(updated.parameters.outroSeconds, 0);
+  assert.equal(updated.durationFrames, 1050);
+  handleCompositionChange({
+    project: current, setProject: (next) => { current = next; },
+    layerId: layer.id, key: "parameters.countdownSeconds", value: 60,
+  });
+  assert.equal(current.scenes[0].layers[0].durationFrames, 1950);
+});
+
+test("Countdown target input rejects local timestamps without an explicit UTC offset", () => {
+  const project = emptyProject();
+  let current = project;
+  const layer = handleAddCompositionLayer({
+    compositionType: "countdown", project,
+    setProject: (next) => { current = next; }, onSelect: () => {},
+  });
+  const before = current;
+  assert.throws(() => handleCompositionChange({
+    project: current, setProject: (next) => { current = next; },
+    layerId: layer.id, key: "parameters.targetUtc", value: "2027-01-01T00:00:00",
+  }), /explicit Z or UTC offset/);
+  assert.equal(current, before);
+});
