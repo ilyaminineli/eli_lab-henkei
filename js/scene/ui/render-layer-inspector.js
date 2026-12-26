@@ -8,6 +8,7 @@ export function renderLayerInspector(
   project = null,
   editingSmartObjectId = null,
   instanceCount = 1,
+  onSmartObjectAction = () => {},
 ) {
   inspector.hidden = !layer;
   if (!layer) return;
@@ -23,6 +24,7 @@ export function renderLayerInspector(
       project,
       editingSmartObjectId,
       instanceCount,
+      onSmartObjectAction,
     });
   } else if (layer.type === "composition") {
     renderCompositionControls(query("#preset-parameters"), layer);
