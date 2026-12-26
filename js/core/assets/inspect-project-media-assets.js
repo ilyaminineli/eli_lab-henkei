@@ -37,7 +37,13 @@ function normalizeGeometry(result, providerId) {
 
   return Object.freeze({
     providerId,
-    status: result.complete === false ? "incomplete" : "measured",
+    status: result.complete === false
+      ? "incomplete"
+      : result.approximate === true
+        ? "approximate"
+        : !result.visualBounds && result.alphaEmpty !== true
+          ? "partial"
+          : "measured",
     sourceBounds: bounds(result.sourceBounds),
     visualBounds: bounds(result.visualBounds),
     effectBounds: bounds(result.effectBounds),
@@ -161,6 +167,20 @@ export async function inspectProjectMediaAssets(project, {
             severity: "info",
             message: "Geometry was measured, but one or more visual features remain unsupported or approximate.",
             unsupported: [...geometry.unsupported],
+          });
+        } else if (geometry.status === "approximate") {
+          incomplete += 1;
+          assetIssues.push({
+            code: "geometry-measurement-approximate",
+            severity: "info",
+            message: "Visible bounds rely on approximate measurement.",
+          });
+        } else if (geometry.status === "partial") {
+          incomplete += 1;
+          assetIssues.push({
+            code: "visual-bounds-unavailable",
+            severity: "info",
+            message: "Source dimensions are available, but visible-content bounds were not measured.",
           });
         } else {
           measured += 1;
