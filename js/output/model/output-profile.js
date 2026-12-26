@@ -90,9 +90,17 @@ export function validateOutputProfile(profile, project) {
       throw new Error("Output encoder " + key + " must be a positive integer or null.");
     }
   }
+  if (profile.format === "svg-still" &&
+      (encoder.container !== "svg" || encoder.mimeType !== "image/svg+xml" || encoder.status !== "available")) {
+    throw new Error("SVG still profiles require the available SVG serializer metadata.");
+  }
+  if (profile.format === "png-sequence" &&
+      (encoder.container !== "png-sequence" || encoder.mimeType !== "image/png")) {
+    throw new Error("PNG sequence profiles require PNG sequence encoder metadata.");
+  }
   if (profile.format === "webm-video") {
-    if (!encoder.videoCodec || !encoder.videoBitrateBps || encoder.container !== "webm") {
-      throw new Error("WebM output requires container, video codec and bitrate metadata.");
+    if (!encoder.videoCodec || !encoder.videoBitrateBps || encoder.container !== "webm" || !encoder.mimeType.startsWith("video/webm")) {
+      throw new Error("WebM output requires container, MIME type, video codec and bitrate metadata.");
     }
     if (profile.audio && (!encoder.audioCodec || !encoder.audioBitrateBps)) {
       throw new Error("Audio-enabled WebM output requires audio codec and bitrate metadata.");
