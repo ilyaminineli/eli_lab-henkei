@@ -21,6 +21,7 @@ test("creates versioned native Logo, Title and Text composition layers", () => {
     ["logo", "test-hub-logo-frame"],
     ["title", "test-hub-title-frame"],
     ["text", "test-hub-text-frame"],
+    ["countdown", "test-hub-countdown-frame"],
   ]) {
     const { layer } = projectWithComposition(type);
     assert.equal(layer.type, "composition");
@@ -31,9 +32,16 @@ test("creates versioned native Logo, Title and Text composition layers", () => {
     assert.equal(layer.rendererVersion, 1);
     assert.equal(layer.width, 1440);
     assert.equal(layer.height, 1080);
-    assert.equal(layer.durationFrames, 192);
+    assert.equal(layer.durationFrames, type === "countdown" ? 1584 : 192);
     assert.deepEqual(layer.timebase, { fps: 24, startFrame: 0 });
     assert.ok(Array.isArray(layer.effects));
+    if (type === "countdown") {
+      assert.equal(layer.parameters.presetId, "new-year-jihanki-clock");
+      assert.equal(layer.parameters.targetEpochMs, Date.UTC(2027, 0, 1));
+      assert.equal(layer.parameters.timeZone, "UTC");
+      assert.equal(layer.parameters.introSeconds, 6);
+      assert.equal(layer.parameters.outroSeconds, 25);
+    }
     if (type === "text") {
       assert.equal(layer.parameters.paletteId, "paper");
       assert.equal(layer.parameters.reveal, "register");
@@ -74,7 +82,8 @@ test("ELIHK v1 round-trips independent composition content, timing, effects and 
 test("composition factory and project validator reject unsupported or non-serializable state", () => {
   assert.throws(() => createCompositionLayer("missing"), /Unknown Test Hub composition type/);
   assert.throws(() => createCompositionLayer("logo", { width: 0 }), /width/);
-  assert.throws(() => createCompositionLayer("text", { parameters: { durationSeconds: 121 } }), /durationSeconds/);
+  assert.throws(() => createCompositionLayer("text", { parameters: { durationSeconds: 121 } }), /duration/);
+  assert.throws(() => createCompositionLayer("countdown", { parameters: { presetId: "unknown" } }), /preset/);
   assert.throws(() => createCompositionLayer("text", { parameters: { callback() {} } }), /structuredClone|could not be cloned/i);
   const { project } = projectWithComposition("logo");
   const invalid = structuredClone(project);
