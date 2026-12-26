@@ -1,28 +1,19 @@
-# HENKEI — Project Format
+# HENKEI — Native Project Format
 
-## Version 1
+## ELIHK v1
 
-Portable projects are UTF-8 JSON files with the `.henkei.json` suffix.
+The native extension is .elihk. Like ELI LAB MV TITLER's .elimv, it is a versioned UTF-8 JSON project document, not a ZIP container or opaque binary.
 
-- `schemaVersion`: format version; H0 uses 1.
-- `id`: stable project identifier.
-- `name`: editable title.
-- `createdAt`, `updatedAt`: ISO 8601 timestamps.
-- `settings`: composition dimensions and frame rate.
-- `assets`: source asset records (empty in the H0 shell).
-- `scenes`: scene graph roots (empty in the H0 shell).
-- `timeline`: duration in frames and ordered tracks.
-- `extensions`: namespace for forward-compatible extensions.
+The root identifies the native format with format: "ELIHK" and formatVersion: 1. The application schema remains separately versioned through schemaVersion. This keeps the file envelope and creative project model independently evolvable.
 
-Unknown fields survive JSON import/export. Runtime-only resources such as decoded images, DOM elements, workers, object URLs, canvas contexts and GPU handles are excluded.
+- settings: document dimensions, aspect ratio, frame rate and color space.
+- assets: source records. Embedded image/vector sources use data URLs so one .elihk file is portable.
+- scenes: placed objects reference assets by stable assetId; they do not duplicate source data.
+- timeline: duration in frames and tracks.
+- extensions: namespaced forward-compatible data.
 
-## Defaults
+Legacy .henkei.json project files remain importable. They are migrated in memory to ELIHK v1 conventions; the original file is not rewritten until explicit export.
 
-- Canvas: 1920 × 1080.
-- Frame rate: 30 FPS.
-- Initial timeline duration: 300 frames.
-- Schema version: 1.
+Runtime-only resources (decoded images, DOM nodes, object URLs, workers, canvas contexts and GPU handles) are never serialized.
 
-## Persistence and portability
-
-IndexedDB stores snapshots locally in the current browser profile. localStorage stores only the last active project ID. Explicit export downloads project JSON. Import validates before replacing the active project. H0 exports do not embed binary source assets; asset bundling is a later milestone.
+SVG import strips scripts, foreign objects, event handlers and external references before the source is embedded. This is a security boundary, not a lossy vector conversion.

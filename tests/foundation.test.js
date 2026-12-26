@@ -1,0 +1,35 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {setAspectRatio} from "../js/core/project/set-document-size.js";
+import {migrateProject} from "../js/core/project/migrate-project.js";
+import {serializeNativeProject} from "../js/core/project/serialize-native-project.js";
+import {parseNativeProject} from "../js/core/project/parse-native-project.js";
+import {createAsset} from "../js/core/assets/create-asset.js";
+import {addAsset} from "../js/core/assets/add-asset.js";
+import {createImageLayer} from "../js/scene/model/create-image-layer.js";
+import {snapTransform} from "../js/scene/transform/snap-transform.js";
+import {applyTransform} from "../js/scene/transform/apply-transform.js";
+const project=()=>({schemaVersion:1,id:"p1",name:"Test",createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-01T00:00:00.000Z",settings:{width:1920,height:1080,fps:30},assets:[],scenes:[{id:"s1",width:1920,height:1080,layers:[]}],timeline:{durationFrames:300,tracks:[]},extensions:{}});
+test("aspect changes update document and scene dimensions without scaling placed objects",()=>{
+ const source=project();source.scenes[0].layers.push({id:"l1",x:50,y:70,width:200,height:100});
+ const next=setAspectRatio(source,"9:16");assert.equal(next.settings.width,1080);assert.equal(next.settings.height,1920);
+ assert.equal(next.scenes[0].width,1080);assert.equal(next.scenes[0].height,1920);assert.deepEqual(next.scenes[0].layers[0],source.scenes[0].layers[0]);
+ assert.throws(()=>setAspectRatio(source,"2:1"),/unsupported/i);
+});
+test("legacy JSON migration and ELIHK v1 round trip retain project identity",()=>{
+ const migrated=migrateProject(project());assert.equal(migrated.format,"ELIHK");assert.equal(migrated.formatVersion,1);assert.equal(migrated.settings.aspectRatio,"16:9");
+ const encoded=serializeNativeProject(migrated);assert.match(encoded,/"format": "ELIHK"/);assert.equal(parseNativeProject(encoded).id,"p1");
+ assert.throws(()=>parseNativeProject(JSON.stringify({...migrated,formatVersion:99})),/unsupported.*version/i);
+});
+test("asset records retain source data and placed image layers reference assets",()=>{
+ const asset=createAsset({name:"plate.svg",mimeType:"image/svg+xml",data:"data:image/svg+xml;charset=utf-8,%3Csvg%2F%3E"});
+ const saved=addAsset(project(),asset),layer=createImageLayer(asset);assert.equal(saved.assets[0].data,asset.data);assert.equal(layer.assetId,asset.id);assert.equal(layer.type,"image");assert.equal("data" in layer,false);
+});
+test("snapping aligns bounds and centers to other objects and document guides",()=>{
+ const result=snapTransform({x:490,y:18,width:100,height:100},{documentWidth:1920,documentHeight:1080,threshold:12,objects:[{x:600,y:20,width:80,height:80}]});
+ assert.equal(result.transform.x,500);assert.equal(result.transform.y,20);assert.equal(result.guides.length,2);
+});
+test("transform validation accepts rotation and rejects invalid dimensions",()=>{
+ assert.equal(applyTransform({x:0,y:0,width:10,height:10},{rotation:45}).rotation,45);
+ assert.throws(()=>applyTransform({},{width:0}),/positive/i);assert.throws(()=>applyTransform({},{x:Infinity}),/finite/i);
+});

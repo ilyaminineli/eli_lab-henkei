@@ -1,22 +1,13 @@
 # HENKEI — Workspace Contracts
 
-| ID         | Workspace | Owns                                               | Milestone |
-| ---------- | --------- | -------------------------------------------------- | --------- |
-| `scene`    | SCENE     | Composition, layers, SVG elements and arrangement  | H1        |
-| `motion`   | MOTION    | Keyframes, interpolation and procedural movement   | H2        |
-| `material` | MATERIAL  | Source media, surface processing and effect stacks | H3        |
-| `edit`     | EDIT      | Clips, tracks, transitions and synchronization     | H4        |
-| `output`   | OUTPUT    | Render queue, encoding and delivery                | H5        |
+| ID | Workspace | Owns | Shared project inputs |
+|---|---|---|---|
+| scene | SCENE | Composition, objects, arrangement and guides | Document, assets, scene graph |
+| motion | MOTION | Keyframes, interpolation and procedural movement | Scene objects and frame model |
+| material | MATERIAL | Source media, surfaces and effect stacks | Asset registry and object materials |
+| edit | EDIT | Clips, tracks, transitions and synchronization | Scenes, media and timeline |
+| output | OUTPUT | Render settings, queue and delivery | Entire canonical project |
 
-## Registration contract
+Every workspace now has a draft surface. Controls remain disabled where the engine is not implemented; the shell must not imply that a placeholder is operational.
 
-Workspace descriptors have a stable `id`, user-facing `label`, short `description`, icon token and implementation status. The registry is the source of navigation metadata; the shell must not infer behavior from display labels.
-
-H0 exposes all five routes. SCENE is the initial available shell; the remaining routes display a reserved-workspace state rather than pretending their editing tools already exist.
-
-## Cross-workspace rules
-
-- A scene created in SCENE will be consumable by EDIT as a linked composition.
-- MOTION and MATERIAL operate on scene objects and source records; they do not own independent project copies.
-- OUTPUT evaluates the same canonical project and frame model as preview.
-- Persistent creative state belongs to the project model; transient UI state belongs to its workspace.
+Persistent creative state belongs to the project. Selection, panel layout, zoom, playback transport and other transient state belong to the workspace. Workspaces never keep private copies of the project.
