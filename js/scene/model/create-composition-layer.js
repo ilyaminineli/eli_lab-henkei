@@ -1,10 +1,12 @@
 import { createLayer } from "./create-layer.js";
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
+import { TEST_HUB_COUNTDOWN_DEFAULTS } from "../../render/composition/test-hub-countdown-frame.js";
 
 export const TEST_HUB_COMPOSITION_TYPES = Object.freeze({
   logo: Object.freeze({ rendererId: "test-hub-logo-frame", rendererVersion: 1, label: "Test Hub Logo" }),
   title: Object.freeze({ rendererId: "test-hub-title-frame", rendererVersion: 1, label: "Test Hub Title" }),
   text: Object.freeze({ rendererId: "test-hub-text-frame", rendererVersion: 1, label: "Test Hub Text" }),
+  countdown: Object.freeze({ rendererId: "test-hub-countdown-frame", rendererVersion: 1, label: "Test Hub Countdown" }),
 });
 
 const DEFAULT_PARAMETERS = Object.freeze({
@@ -25,6 +27,7 @@ const DEFAULT_PARAMETERS = Object.freeze({
       secondary: { text: "あけましておめでとうございます" },
     },
   }),
+  countdown: Object.freeze({ ...TEST_HUB_COUNTDOWN_DEFAULTS }),
 });
 
 function positiveInteger(value, label) {
