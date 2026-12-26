@@ -17,7 +17,7 @@ function setup(renderers = {}) {
   const createCanvas = () => {
     const canvas = {
       width: 0, height: 0,
-      getContext: () => ({ id: "2d-context" }),
+      getContext: () => ({ id: "2d-context", save() {}, scale() {}, fill() {}, restore() {} }),
       toDataURL: () => "data:image/png;base64,rendered",
     };
     canvases.push(canvas);
