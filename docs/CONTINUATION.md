@@ -42,7 +42,7 @@ The exact current state must be re-read from `main`; this list is a navigation a
 - Composition presets are sized from the active document at insertion using shared dimension parameters. This is an initial scaling pass, not yet intelligent layout adaptation for every aspect ratio.
 - A visible frame-range readout was added to the SCENE workspace. It reports document start/end/total frames/FPS; editable in/out points and playhead remain future work.
 - Alignment controls live in Properties; rotation snapping is configurable and Alt bypasses snapping.
-- Test Hub's actual canvas renderer is still not ported into HENKEI as a native deterministic renderer. The 36 original geometry branches and drawing primitives have now been extracted into `js/scene/render/test-hub-scene-architecture.js`; background/temporal composition, effects, native scene-plate insertion and persistence remain incomplete.
+- Test Hub's 36 original scene architectures and full text-free frame composition are now extracted into `js/scene/render/test-hub-scene-architecture.js` and `js/scene/render/test-hub-scene-frame.js`. The frame renderer includes temporal motion, haze, registration, snow/fog, dust, light leak, paper grain, vignette, transitions and shared palette roles. It is deterministic and DOM/scheduler-free; native `scene-plate` layer integration, SCENES insertion and ELIHK persistence remain incomplete.
 - Subtitle styling, title animation, character rigs, procedural generators, multitrack edit and final video export are not complete merely because their source repos are registered.
 
 ## Active execution order
@@ -186,3 +186,14 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests/build/browser checks and results: GitHub Actions run [#237](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51874831378) passed: `npm test` 45/45 and JavaScript syntax check passed. Added three Node tests (36 scene kinds × three aspect ratios, deterministic repeated evaluation, invalid-input guards). Static source audit confirms 36 unique source branches and no DOM, wall-clock, animation-frame or random references in the extracted module. No browser test was run.
 - Known limitations or blockers: the extracted module draws only the original scene architecture; it does not yet render the background/haze, time-cycle, transitions or analogue finish and is not wired to the project model or UI. The Test Hub source repository has no root LICENSE file.
 - Next exact task: extract the source composition loop and its background/haze, temporal transition and gate-movement logic from `eli_lab-test-hub/index.html` into a deterministic wrapper accepting explicit frame/time, dimensions, descriptor and palette inputs; add tests for fixed-time frame output before beginning native scene-plate insertion.
+
+
+## Session handoff — 2026-12-26 (H1.1 full-frame renderer)
+
+- Starting `main` SHA: `183fdf6cf2db74d0107080e8ee5816ebb0f5d9af`
+- Ending implementation SHA: `ec0a7870ee19877d1a3c2a3e136e8ea50b3331fc` (documentation commits follow)
+- Milestone / atomic task: H1.1 — extract the complete deterministic Test Hub scene frame composition after the geometry-only checkpoint.
+- Files changed: `js/scene/render/test-hub-scene-frame.js`; `tests/test-hub-scene-frame.test.js`; `docs/CONTINUATION.md`; `docs/ROADMAP.md`; `docs/TEST_HUB_PORT_PLAN.md`.
+- Tests/build/browser checks and results: GitHub Actions run [#248](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51875254645) passed 54/54 tests and the JavaScript syntax check. Tests cover all 36 kinds at landscape, square and portrait dimensions, deterministic inputs, explicit temporal change, transition overlay, seeded grain, shared palette integration and invalid inputs. No browser test was run.
+- Known limitations or blockers: this is a pure Canvas 2D frame renderer, not yet connected to the existing SVG scene preview, native project layer model, SCENES insertion or ELIHK round-trip. The host must supply a Canvas 2D context and may cache/inject the seeded grain tile. The source Test Hub repository has no root LICENSE file.
+- Next exact task: H1.2 / first atomic item — define a versioned `scene-plate` layer/source contract in the existing shared scene model. Inspect `create-layer.js`, `validate-project.js`, `render-layer.js`, `render-scene.js`, and the current SCENES workspace bindings. Add source scene ID, renderer version, parameter overrides, palette ID/overrides, grain seed, duration/timebase and normal transform/visibility fields; validate these fields without breaking legacy ELIHK v1 projects or unknown extensions. Add create/validate/serialize/parse round-trip tests before wiring UI insertion or claiming preview/export parity.
