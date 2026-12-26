@@ -184,3 +184,8 @@
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+.primary-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
