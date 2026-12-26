@@ -647,15 +647,17 @@
 }
 
 
-/* Native checkbox: do not inherit the full-size text-field geometry. */
-.smart-object-pass-visible .smart-object-pass-toggle {
-  display: inline-block;
-  width: 14px;
-  min-width: 14px;
-  height: 14px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  accent-color: var(--accent);
+.smart-object-pass-toggle-button {
+  margin: 0 0 8px 11px;
+  min-width: 76px;
+  height: 26px;
+  text-align: center;
+  border: 1px solid var(--line);
+  color: var(--text);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.smart-object-pass-toggle-button[aria-pressed="false"] {
+  color: var(--muted);
+  border-style: dashed;
 }

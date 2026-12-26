@@ -91,26 +91,28 @@ function colorControl(container, role, value, inherited, sourceEditing) {
   wrap.append(picker, text, reset);
   container.append(wrap);
 }
-function passControls(container, source) {
+function passControls(container, settings, sourceEditing) {
   for (const pass of TEST_HUB_SCENE_PASSES) {
-    const settings = source.defaults.passes[pass.id];
+    const passSettings = settings.passes[pass.id];
     const section = document.createElement("section");
     section.className = "smart-object-pass";
     const heading = document.createElement("h4");
     heading.textContent = pass.label;
     section.append(heading);
-    const visibleLabel = document.createElement("label");
-    visibleLabel.className = "smart-object-pass-visible";
-    const visible = field("checkbox", null, "passes." + pass.id + ".visible", true);
-    visible.checked = settings.visible;
-    visibleLabel.append(visible, document.createTextNode("VISIBLE"));
-    section.append(visibleLabel);
+    const visibility = button(
+      passSettings.visible ? "VISIBLE" : "HIDDEN",
+      "toggle-pass",
+    );
+    visibility.dataset.passId = pass.id;
+    visibility.setAttribute("aria-pressed", String(passSettings.visible));
+    visibility.classList.add("smart-object-pass-toggle-button");
+    section.append(visibility);
     section.append(label("OPACITY"));
-    section.append(field("number", settings.opacity, "passes." + pass.id + ".opacity", true, {
+    section.append(field("number", passSettings.opacity, "passes." + pass.id + ".opacity", sourceEditing, {
       min: 0, max: 1, step: 0.01,
     }));
     section.append(label("BLEND MODE"));
-    section.append(field("select", settings.blendMode, "passes." + pass.id + ".blendMode", true, {
+    section.append(field("select", passSettings.blendMode, "passes." + pass.id + ".blendMode", sourceEditing, {
       options: SMART_OBJECT_BLEND_MODES.map((mode) => [mode, mode.toUpperCase()]),
     }));
     container.append(section);
@@ -180,9 +182,9 @@ export function renderScenePlateControls(
     colorControl(container, role, value, inherited, sourceEditing);
   }
 
+  container.append(label(sourceEditing ? "SOURCE RENDER PASSES" : "INSTANCE PASS OVERRIDES"));
+  passControls(container, settings, sourceEditing);
   if (sourceEditing) {
-    container.append(label("SOURCE RENDER PASSES"));
-    passControls(container, smartObject);
     const note = label("ARCHITECTURE REMAINS THE ORIGINAL PROCEDURAL DRAWER. MATERIAL EFFECTS ARE EDITED PER INSTANCE IN MATERIAL.");
     note.classList.add("smart-object-link-note");
     container.append(note);

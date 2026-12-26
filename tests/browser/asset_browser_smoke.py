@@ -142,10 +142,15 @@ def main() -> None:
             assert source_color.count() == 1
             source_color.fill("rgba(20, 180, 140, 0.4)")
             source_pass = page.locator(
-                '#preset-parameters input[data-smart-object-key="passes.architecture.visible"]'
+                '#preset-parameters [data-smart-object-action="toggle-pass"][data-pass-id="architecture"]'
             )
             assert source_pass.count() == 1
-            source_pass.uncheck()
+            assert source_pass.inner_text() == "VISIBLE"
+            source_pass.click()
+            source_pass = page.locator(
+                '#preset-parameters [data-smart-object-action="toggle-pass"][data-pass-id="architecture"]'
+            )
+            assert source_pass.inner_text() == "HIDDEN"
             page.locator(
                 '#preset-parameters [data-smart-object-action="back"]'
             ).click()

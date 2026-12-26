@@ -3,6 +3,7 @@ import { getActiveScene } from "./get-active-scene.js";
 import { findLayer } from "./find-layer.js";
 import { updateActiveScene } from "./update-active-scene.js";
 import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
+import { SMART_OBJECT_BLEND_MODES, TEST_HUB_SCENE_PASSES } from "../model/create-test-hub-smart-object.js";
 
 export const COLOR_ROLES = new Set([
   "background",
@@ -109,6 +110,30 @@ export function handleScenePlateChange({
       paletteOverrides[role] = color;
     }
     patch = { paletteOverrides };
+  } else if (key.startsWith("passes.")) {
+    const [, passId, property] = key.split(".");
+    if (!TEST_HUB_SCENE_PASSES.some((pass) => pass.id === passId) ||
+        !["visible", "opacity", "blendMode"].includes(property)) {
+      throw new RangeError("Unsupported scene-plate pass property: " + key);
+    }
+    const pass = { ...(layer.instanceOverrides?.passes?.[passId] ?? {}) };
+    if (property === "visible") {
+      if (typeof value !== "boolean") throw new TypeError("Pass visibility must be boolean.");
+      pass.visible = value;
+    } else if (property === "opacity") {
+      const opacity = Number(value);
+      if (!Number.isFinite(opacity) || opacity < 0 || opacity > 1) {
+        throw new RangeError("Pass opacity must be between 0 and 1.");
+      }
+      pass.opacity = opacity;
+    } else {
+      const blendMode = String(value);
+      if (!SMART_OBJECT_BLEND_MODES.includes(blendMode)) {
+        throw new RangeError("Unsupported Canvas blend mode: " + blendMode);
+      }
+      pass.blendMode = blendMode;
+    }
+    patch = { instancePass: { passId, pass } };
   } else {
     throw new RangeError("Unsupported scene-plate parameter: " + key);
   }
@@ -129,6 +154,10 @@ export function handleScenePlateChange({
       else colors[role] = patch.paletteOverrides[role];
       if (Object.keys(colors).length) overrides.paletteOverrides = colors;
       else delete overrides.paletteOverrides;
+    } else if (key.startsWith("passes.")) {
+      const { passId, pass } = patch.instancePass;
+      overrides.passes = { ...(overrides.passes ?? {}), [passId]: pass };
+      delete patch.instancePass;
     }
     patch.instanceOverrides = overrides;
   }

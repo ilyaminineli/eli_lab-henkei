@@ -18,6 +18,7 @@ import { handleLayerPropertyChange } from "./handle-layer-property-change.js";
 import { handlePresetChange } from "./handle-preset-change.js";
 import { handleScenePlateChange } from "./handle-scene-plate-change.js";
 import { handleSmartObjectChange } from "./handle-smart-object-change.js";
+import { resolveTestHubSceneSmartObject } from "../model/create-test-hub-smart-object.js";
 import { dragLayer } from "../transform/drag-layer.js";
 import { resizeLayer } from "../transform/resize-layer.js";
 import { rotateLayer } from "../transform/rotate-layer.js";
@@ -248,6 +249,30 @@ export function bindSceneWorkspace({
       editingSmartObjectId = getSelectedLayer()?.smartObjectId ?? null;
     } else if (actionName === "back") {
       editingSmartObjectId = null;
+    } else if (actionName === "toggle-pass") {
+      const layer = getSelectedLayer();
+      const passId = action.dataset.passId;
+      try {
+        if (editingSmartObjectId) {
+          const source = getProject().smartObjects.find(
+            (item) => item.id === editingSmartObjectId,
+          );
+          const visible = source?.defaults?.passes?.[passId]?.visible;
+          handleSmartObjectChange({
+            project: getProject(), setProject, smartObjectId: editingSmartObjectId,
+            key: "passes." + passId + ".visible", value: !visible,
+          });
+        } else if (layer?.smartObjectId) {
+          const linked = resolveTestHubSceneSmartObject(getProject(), layer);
+          const visible = linked?.settings?.passes?.[passId]?.visible;
+          handleScenePlateChange({
+            project: getProject(), setProject, layerId: layer.id,
+            key: "passes." + passId + ".visible", value: !visible,
+          });
+        }
+      } catch (error) {
+        alert(error.message);
+      }
     } else if (actionName === "reset-color") {
       const key = action.dataset.colorKey;
       try {

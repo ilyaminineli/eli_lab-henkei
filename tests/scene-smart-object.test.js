@@ -93,8 +93,14 @@ test("original source exposes pass visibility, opacity and blend mode as shared 
     project, setProject, smartObjectId: sourceId,
     key: "passes.finish.blendMode", value: "multiply",
   }));
+  project = apply(project, (setProject) => handleScenePlateChange({
+    project, setProject, layerId: project.scenes[0].layers[1].id,
+    key: "passes.architecture.visible", value: true,
+  }));
   const settings = resolveTestHubSceneSmartObject(project, project.scenes[0].layers[1]).settings;
-  assert.equal(settings.passes.architecture.visible, false);
+  const sourceSettings = project.smartObjects[0].defaults;
+  assert.equal(sourceSettings.passes.architecture.visible, false);
+  assert.equal(settings.passes.architecture.visible, true);
   assert.equal(settings.passes.atmosphere.opacity, 0.35);
   assert.equal(settings.passes.finish.blendMode, "multiply");
 });
