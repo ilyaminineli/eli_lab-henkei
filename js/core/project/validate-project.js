@@ -1,3 +1,5 @@
+import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
+
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
@@ -23,6 +25,13 @@ function validateScenePlateLayer(layer) {
     throw new Error(
       "Scene plate parameters and paletteOverrides must be objects.",
     );
+  }
+  if (layer.effects != null) {
+    try {
+      normalizeRenderEffectStack(layer.effects);
+    } catch (error) {
+      throw new Error("Scene plate effects are invalid: " + error.message);
+    }
   }
   if (
     layer.parameters.loopSeconds != null &&
