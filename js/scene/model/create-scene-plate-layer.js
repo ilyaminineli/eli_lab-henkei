@@ -65,7 +65,7 @@ export function createScenePlateLayer(sceneId, {
     sourceKind: preset.kind,
     rendererId: RENDERER_ID,
     rendererVersion: RENDERER_VERSION,
-    parameters: { loopSeconds: 24, ...copiedParameters },
+    parameters: { ...copiedParameters, loopSeconds },
     paletteId,
     paletteOverrides: structuredClone(paletteOverrides),
     grainSeed,
