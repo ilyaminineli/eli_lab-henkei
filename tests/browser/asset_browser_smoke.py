@@ -52,7 +52,16 @@ def main() -> None:
             assert details.evaluate("(node) => node.open")
 
             categories = page.locator("#asset-browser-categories button")
-            assert categories.count() >= 8
+            assert categories.count() > 0
+            for category_name in (
+                "BASIC OBJECTS",
+                "SCENE PLATES",
+                "MATERIAL / PALETTES",
+                "MATERIAL / EFFECTS",
+            ):
+                assert page.locator(
+                    f'#asset-browser-categories button[data-category="{category_name}"]'
+                ).count() == 1, f"Missing browser category: {category_name}"
             scene_category = page.locator(
                 '#asset-browser-categories button[data-category="SCENE PLATES"]'
             )
