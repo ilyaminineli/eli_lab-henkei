@@ -10,6 +10,8 @@ import { testHubScenePresets } from "../../scene/scenes/test-hub-scene-presets.j
 import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
 import { validatePreset } from "../../scene/presets/validate-preset.js";
 import { validatePresetParameters } from "../../scene/presets/validate-preset-parameters.js";
+import { createCompositionLayer } from "../../scene/model/create-composition-layer.js";
+import { resolveCompositionSmartObject } from "../../scene/model/create-composition-smart-object.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -61,6 +63,27 @@ function validateSmartObject(object) {
     for (const [role, color] of Object.entries(object.defaults.palette)) {
       if (typeof color !== "string" || !color.trim())
         throw new Error("Vector preset smart-object palette role is invalid: " + role);
+    }
+    return;
+  }
+  if (object.kind === "composition-preset" && object.sourceLibrary === "test-hub") {
+    const descriptor = COMPOSITION_RENDERERS[object.compositionType];
+    if (!descriptor || object.rendererId !== "test-hub-composition-source" ||
+        object.rendererVersion !== 1 || !isRecord(object.defaults) ||
+        object.defaults.rendererId !== descriptor[0] ||
+        object.defaults.rendererVersion !== descriptor[1] ||
+        !isRecord(object.defaults.parameters) || !Array.isArray(object.defaults.effects) ||
+        !isJsonCompatible(object.defaults))
+      throw new Error("Composition preset smart-object source identity or defaults are invalid.");
+    try {
+      const generated = createCompositionLayer(object.compositionType, {
+        fps: 30,
+        parameters: object.defaults.parameters,
+        effects: object.defaults.effects,
+      });
+      validateCompositionLayer(generated);
+    } catch (error) {
+      throw new Error("Composition preset smart-object definition is invalid: " + error.message);
     }
     return;
   }
@@ -365,7 +388,21 @@ export function validateProject(project) {
             (!isRecord(layer.instanceOverrides) || !isJsonCompatible(layer.instanceOverrides)))
           throw new Error("Scene plate instanceOverrides must be a JSON-compatible object.");
       }
-      if (layer?.type === "composition") validateCompositionLayer(layer);
+      if (layer?.type === "composition") {
+        validateCompositionLayer(layer);
+        if (layer.smartObjectId != null) {
+          const source = (project.smartObjects ?? []).find((item) => item.id === layer.smartObjectId);
+          if (!source || source.kind !== "composition-preset" ||
+              source.compositionType !== layer.compositionType)
+            throw new Error("Composition layer references an incompatible smart object: " + layer.smartObjectId);
+          if (layer.instanceOverrides != null &&
+              (!isRecord(layer.instanceOverrides) || !isJsonCompatible(layer.instanceOverrides)))
+            throw new Error("Composition instanceOverrides must be a JSON-compatible object.");
+          const resolved = resolveCompositionSmartObject(project, layer);
+          if (!resolved) throw new Error("Composition layer source could not be resolved: " + layer.smartObjectId);
+          validateCompositionLayer(resolved.layer);
+        }
+      }
       if (layer?.type === "vector" && layer.smartObjectId != null) {
         const source = (project.smartObjects ?? []).find((item) => item.id === layer.smartObjectId);
         if (!source || source.kind !== "vector-preset" || source.sourcePresetId !== layer.presetId)
