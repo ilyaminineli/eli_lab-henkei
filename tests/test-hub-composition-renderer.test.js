@@ -53,7 +53,7 @@ test("composition adapter evaluates explicit local frame time and respects start
   const { renderer, calls } = setup();
   const layer = createCompositionLayer("text", {
     width: 1000, height: 1000, fps: 25, durationFrames: 10,
-    parameters: { durationSeconds: 4, primaryText: "Frame time" },
+    parameters: { durationSeconds: 4, tracks: { primary: { text: "Frame time" } } },
   });
   layer.timebase.startFrame = 20;
   assert.equal(renderer(layer, false, { frameContext: { frame: 19, fps: 25 } }), null);
@@ -61,7 +61,7 @@ test("composition adapter evaluates explicit local frame time and respects start
   renderer(layer, false, { frameContext: { frame: 25, fps: 25 } });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].args[2].timeSeconds, 0.2);
-  assert.equal(calls[0].args[2].primaryText, "Frame time");
+  assert.equal(calls[0].args[2].tracks.primary.text, "Frame time");
 });
 
 test("composition adapter caches identical frames and invalidates when authored parameters change", () => {
