@@ -13,7 +13,7 @@
   align-items: center;
   padding: 0 18px;
   border-bottom: 1px solid var(--line);
-  background: #0d0f0d;
+  background: var(--topbar);
 }
 .brand {
   display: grid;
@@ -36,7 +36,7 @@
   grid-column: 1;
   grid-row: 2;
   border-right: 1px solid var(--line);
-  background: #0c0e0c;
+  background: var(--rail);
   padding: 18px 9px;
 }
 .workspace-rail nav {
@@ -50,18 +50,18 @@
   border: 1px solid transparent;
   background: transparent;
   text-align: left;
-  color: #aeb3a9;
+  color: var(--muted);
   font-size: 10px;
   letter-spacing: 0.13em;
   cursor: pointer;
 }
 .workspace-button:hover {
-  background: #151a15;
+  background: var(--panel-raised);
 }
 .workspace-button.is-active {
-  border-color: #39483b;
-  background: #172019;
-  color: #d9eadb;
+  border-color: var(--line-strong);
+  background: var(--panel-raised);
+  color: var(--text);
 }
 .main-area {
   min-width: 0;
@@ -138,7 +138,7 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: #0b0d0b;
+  background: var(--stage);
 }
 .scene-canvas {
   display: block;
@@ -148,13 +148,14 @@
   max-height: 100%;
   object-fit: contain;
   aspect-ratio: 16/9;
-  border: 1px solid #343b33;
-  background: #0d100d;
+  border: 1px solid var(--line-strong);
+  background: var(--stage);
 }
 .reserved-workspace {
   flex: 1;
-  display: grid;
-  place-items: center;
+  display: flex;
+  flex-direction: column;
+  place-items: stretch;
   border: 1px solid var(--line);
   background: var(--panel);
 }
