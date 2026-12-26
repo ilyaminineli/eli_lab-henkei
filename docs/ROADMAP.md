@@ -18,7 +18,7 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
   - [x] Add MATERIAL effect-stack editing for all thirteen registered analogue effects.
 - [ ] RF3 — Titles, Logo and Texts composition/motion capabilities.
   - [x] Port the ten-mode Logo renderer and retain editable SVG source assets.
-  - [ ] Port Titles renderer and title presets.
+  - [x] Port Titles renderer and five title presets; seven palettes and independent title/SVG motion.
   - [ ] Port Texts renderer and track/reveal layouts.
   - [ ] Integrate composition renderers as native project layers.
 - [ ] RF4 — Countdown and shared render delivery.
