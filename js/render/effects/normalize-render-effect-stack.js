@@ -1,4 +1,6 @@
-import { createRenderEffectDescriptor } from "./create-render-effect-descriptor.js";
+import { createRenderEffectDescriptor, RENDER_EFFECT_STAGES } from "./create-render-effect-descriptor.js";
+
+const stageOrder = new Map(RENDER_EFFECT_STAGES.map((stage, index) => [stage, index]));
 
 /**
  * Validate, clone and order effect descriptors without executing them.
@@ -19,7 +21,9 @@ export function normalizeRenderEffectStack(effects = []) {
   });
   normalized.sort(
     (a, b) =>
-      a.descriptor.order - b.descriptor.order || a.index - b.index,
+      stageOrder.get(a.descriptor.stage) - stageOrder.get(b.descriptor.stage) ||
+      a.descriptor.order - b.descriptor.order ||
+      a.index - b.index,
   );
   return Object.freeze(normalized.map((entry) => entry.descriptor));
 }
