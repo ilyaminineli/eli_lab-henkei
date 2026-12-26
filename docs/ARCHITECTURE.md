@@ -48,3 +48,10 @@ Theme tokens are application presentation settings, not project settings. The pr
 - Validate import types and sanitize SVG before rendering.
 - Bound source sizes and detect missing/corrupt assets before expanding the asset library.
 - Keep preview and export evaluation deterministic for a given project and frame.
+
+
+## Native composition rendering
+
+Test Hub Logo, Titles and Text Insert are native `composition` layers with one versioned project contract and per-type serializable parameters. Their Canvas renderers remain pure frame functions; a browser-bound adapter supplies Canvas/Path2D and decoded source resources, then places the raster result in the existing SVG scene graph. `renderLayer` dispatches the adapter through `renderProjectFrame`. SCENE preview and OUTPUT inject the same adapters, so they share frame evaluation and renderer behavior. No separate project state or Test Hub UI shell is introduced.
+
+Composition parameters and effect descriptors are persistent; Canvas contexts, Path2D, CanvasPattern, decoded images and renderer registries are runtime resources. Text Insert's fallback line wrapper is intentionally not the Japanese typesetting system: MV Titler owns full kinsoku, ruby/furigana and vertical layout.
