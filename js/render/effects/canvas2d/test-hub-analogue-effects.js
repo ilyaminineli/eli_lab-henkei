@@ -1,3 +1,4 @@
+import { colorWithAlpha } from "../../core/color-with-alpha.js";
 import { createRenderEffectRegistry } from "../create-render-effect-registry.js";
 
 const dustPoints = Object.freeze(
@@ -181,7 +182,7 @@ function renderVignette({ surface: ctx, context, parameters }) {
 
 function renderFrameEdge({ surface: ctx, context, parameters }) {
   const { width: W, height: H } = frameMetrics(context, "frame-edge");
-  ctx.strokeStyle = context.palette.accent + parameters.accentOpacityHex;
+  ctx.strokeStyle = colorWithAlpha(context.palette.accent, parameters.accentOpacityHex);
   ctx.lineWidth = parameters.lineWidth;
   ctx.strokeRect(
     parameters.insetX,
@@ -219,8 +220,8 @@ function renderOpticalHaze({ surface: ctx, context, parameters }) {
     H * parameters.radiusRatio,
   );
   addStops(haze, [
-    [0, accent + parameters.coreOpacityHex],
-    [parameters.midpoint, accent + parameters.midOpacityHex],
+    [0, colorWithAlpha(accent, parameters.coreOpacityHex)],
+    [parameters.midpoint, colorWithAlpha(accent, parameters.midOpacityHex)],
     [1, "#00000000"],
   ]);
   ctx.fillStyle = haze;
@@ -247,7 +248,7 @@ function renderRegistrationDrift({ surface: ctx, context, parameters }) {
         [0, y],
         [W, y + Math.sin(t + index) * parameters.horizontalDrift],
       ],
-      accent + parameters.lineOpacityHex,
+      colorWithAlpha(accent, parameters.lineOpacityHex),
       parameters.lineWidth,
     );
   }
