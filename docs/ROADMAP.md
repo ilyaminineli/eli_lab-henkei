@@ -30,9 +30,10 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
   - [x] Add a versioned native scene-plate layer contract, project validation and ELIHK v1 round-trip.
   - [x] Add a Canvas-backed SVG preview adapter with explicit frame-time input, cached PNG output and deterministic grain injection.
   - [x] Add SCENES insertion into the shared active project, with selectable and independently transformable instances.
-  - [ ] Add scene-plate-specific palette, loop and grain-seed parameter editing.
+  - [x] Add scene-plate-specific palette, loop and grain-seed parameter editing.
 
-  - [ ] Verify canonical preview/export frame parity at 16:9, 4:3, 1:1 and 9:16.
+  - [x] Add deterministic frame fixtures for all 36 scenes at 16:9, 4:3, 1:1 and 9:16 using explicit time and palette inputs.
+  - [ ] Verify canonical preview/export frame parity at all supported document ratios.
 - [x] Adapt composition presets to active document dimensions and aspect ratio at insertion (shared parameter scaling).
 - [ ] Audit every composition recipe for aspect-ratio-aware layout rules; preserve composition intent across 16:9, 4:3, 1:1, 3:4, 9:16 and custom frames.
 - [x] Display the document frame boundary, corner marks and 5% safe-area guide in the canvas.
