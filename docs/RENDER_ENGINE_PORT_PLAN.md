@@ -95,11 +95,13 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [x] Capture a stable baseline proving the current 36 scene frame command traces remain unchanged at four ratios.
 
 ### RF2 — Analogue effect pipeline (highest priority)
-- [ ] Extract the analogue transport from the scene/title/logo/countdown/text render paths into reusable effect modules.
-- [ ] Model each effect independently: enabled state, intensity, scale/speed, blend/placement, seed and time inputs as appropriate.
-- [ ] Include grain, dust, scratches, gate weave, registration drift, exposure line, light leak, haze, vignette, paper veil and relevant CRT/scanline treatments.
-- [ ] Support ordered effect stacks and palette-role inputs.
-- [ ] Keep effects non-destructive and serializable; no baking into source assets or scene geometry.
+- [x] Define explicit stages — underlay, pre-composition, post-composition, finish and transition — with deterministic stage ordering and local effect order.
+- [x] Extract the Test Hub scene finish into six registered Canvas 2D effects: dust/scratches, light leak, grain, paper veil, vignette and frame edge.
+- [x] Keep runtime-only render resources (such as the cached grain texture) injected separately from serializable effect descriptors.
+- [x] Preserve the original finish ordering and all 144 scene/ratio command traces.
+- [ ] Extract gate weave, optical haze, registration drift and exposure/scanline treatments into their appropriate stages.
+- [ ] Model and persist editable effect stacks on native project layers or shared adjustment layers; expose them through MATERIAL.
+- [ ] Validate effect isolation, parameter overrides, disabled states and serialization round-trips.
 - [ ] Verify preview and export evaluate identical effect parameters at the same project frame.
 
 ### RF3 — Composition and motion capabilities
@@ -144,7 +146,7 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - Scene plates are native ELIHK layers with independent palette/loop/seed controls.
 - SCENE preview and OUTPUT SVG still-frame export call the canonical project-frame renderer.
 - OUTPUT currently supports SVG stills only; PNG, sequences and video remain open.
-- Analogue effects are still coupled to the scene-frame renderer rather than a reusable MATERIAL/effect stack.
+- The scene's six finish treatments now run through the shared registered effect stack. Effect descriptors are reusable and serializable, but project-layer persistence and MATERIAL editing are not implemented yet.
 - Test Hub Titles, Logo, Countdown and Texts renderers have not been ported as native editable HENKEI capabilities.
 
 
@@ -179,3 +181,16 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - CI [#288](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932757053) passed 90/90 tests and JavaScript syntax checks.
 - The fixture locks the current HENKEI Canvas command traces against accidental changes during extraction. It is not a pixel snapshot and does not claim pixel-level comparison against the original Test Hub browser output.
 - RF1 is complete. Next is RF2: extract the analogue treatments into independent, reusable registered effects while preserving their current ordering and scene-frame output.
+
+
+## RF2.1 completion — 2026-12-26
+
+- Added explicit render-effect stages in `js/render/effects/create-render-effect-descriptor.js`: `underlay`, `pre-composition`, `post-composition`, `finish` and `transition`. Normalization orders by stage, then authored order, preserving stable ties.
+- Extended `renderEffectStack` with stage filtering and an injected runtime-resource object. Runtime objects such as Canvas grain textures are passed to renderer functions but are not part of serializable descriptors.
+- Added `js/render/effects/canvas2d/test-hub-analogue-effects.js`. Six independently registered Canvas 2D effects now own the source finish pass: `dust-scratches`, `light-leak`, `film-grain`, `paper-veil`, `vignette` and `frame-edge`. Each has validated parameters with source-matching defaults.
+- Routed the scene-frame finish through the shared registry. Scene architecture, environmental snow/fog and the transition dissolve remain in the scene compositor; the extracted effect order matches the original.
+- GitHub Actions [#298](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51933569857) passed 95/95 tests and all JavaScript syntax checks. The 144 scene/ratio command-trace fixture remained unchanged.
+- This is command-trace equivalence against the captured HENKEI baseline, not a pixel comparison against the original Test Hub browser renderer. No browser visual QA was run.
+- Effect stacks are not yet persisted on project layers or exposed in MATERIAL.
+
+**RF2.2 next:** extract gate weave and the reusable background treatments (optical haze and registration drift) into the `pre-composition` and `underlay` stages. Keep scene-specific snow/fog and scene architecture in the scene compositor; preserve all 144 frame traces.
