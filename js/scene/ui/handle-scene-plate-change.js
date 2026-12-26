@@ -5,12 +5,29 @@ import { updateActiveScene } from "./update-active-scene.js";
 import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
 
 const COLOR_ROLES = new Set([
-  "background", "glow", "shade", "accent", "paper",
-  "secondary", "grid", "register", "orbit",
+  "background",
+  "glow",
+  "shade",
+  "accent",
+  "paper",
+  "secondary",
+  "grid",
+  "register",
+  "orbit",
 ]);
 const NAMED_COLORS = new Set([
-  "black", "white", "transparent", "red", "green", "blue",
-  "yellow", "purple", "orange", "gray", "grey", "currentcolor",
+  "black",
+  "white",
+  "transparent",
+  "red",
+  "green",
+  "blue",
+  "yellow",
+  "purple",
+  "orange",
+  "gray",
+  "grey",
+  "currentcolor",
 ]);
 const COLOR_FUNCTION =
   /^(?:rgb|rgba|hsl|hsla)\(\s*[\d.]+%?(?:\s*[,/]\s*|\s+)[\d.]+%?(?:\s*[,/]\s*|\s+)[\d.]+%?(?:\s*(?:[,/]\s*|\s+)\s*[\d.]+%?)?\s*\)$/i;
@@ -24,11 +41,19 @@ export function isScenePlateColor(value) {
   );
 }
 
-export function handleScenePlateChange({ project, setProject, layerId, key, value }) {
+export function handleScenePlateChange({
+  project,
+  setProject,
+  layerId,
+  key,
+  value,
+}) {
   const scene = getActiveScene(project);
   const layer = findLayer(scene, layerId);
   if (!layer || layer.type !== "scene-plate") {
-    throw new Error("Select a scene-plate layer before editing its parameters.");
+    throw new Error(
+      "Select a scene-plate layer before editing its parameters.",
+    );
   }
 
   let patch;
@@ -40,8 +65,14 @@ export function handleScenePlateChange({ project, setProject, layerId, key, valu
     patch = { paletteId };
   } else if (key === "parameters.loopSeconds") {
     const loopSeconds = Number(value);
-    if (!Number.isFinite(loopSeconds) || loopSeconds < 0.1 || loopSeconds > 3600) {
-      throw new RangeError("Loop duration must be between 0.1 and 3600 seconds.");
+    if (
+      !Number.isFinite(loopSeconds) ||
+      loopSeconds < 0.1 ||
+      loopSeconds > 3600
+    ) {
+      throw new RangeError(
+        "Loop duration must be between 0.1 and 3600 seconds.",
+      );
     }
     patch = {
       parameters: { ...layer.parameters, loopSeconds },
@@ -52,8 +83,14 @@ export function handleScenePlateChange({ project, setProject, layerId, key, valu
     };
   } else if (key === "grainSeed") {
     const grainSeed = Number(value);
-    if (!Number.isInteger(grainSeed) || grainSeed < 0 || grainSeed > 0xffffffff) {
-      throw new RangeError("Grain seed must be an integer from 0 to 4294967295.");
+    if (
+      !Number.isInteger(grainSeed) ||
+      grainSeed < 0 ||
+      grainSeed > 0xffffffff
+    ) {
+      throw new RangeError(
+        "Grain seed must be an integer from 0 to 4294967295.",
+      );
     }
     patch = { grainSeed };
   } else if (key.startsWith("paletteOverrides.")) {

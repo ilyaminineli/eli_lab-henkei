@@ -12,12 +12,14 @@ The intended result is a renderer foundation that every HENKEI workspace can use
 ## Port boundary
 
 **Port**
+
 - Rendering algorithms, composition recipes, scene geometry, motion/easing behaviours, palettes, temporal sequencing, deterministic analogue treatments, SVG handling rules and export/render contracts.
 - All five Test Hub render desks as reusable rendering capabilities: Scenes, Titles, Logo, Countdown and Texts.
 - Shared render effects as first-class non-destructive, serializable parameters rather than baked decoration.
 - Deterministic frame evaluation and repeatable preview/export behaviour.
 
 **Do not port**
+
 - Test Hub HTML application shell, tab navigation, DOM selectors, forms, local UI state, preview scheduling or storage.
 - Its standalone Python/Playwright application-driving renderers as a second HENKEI runtime.
 - Duplicate project/document state, private timeline state or a second asset library.
@@ -25,20 +27,19 @@ The intended result is a renderer foundation that every HENKEI workspace can use
 
 All ported capabilities must operate on HENKEI's one ELIHK project and canonical project-frame context. Workspace UI remains native HENKEI UI.
 
-
 ## Source-to-native extraction map
 
 **Audited source revision:** `eli_lab-test-hub/main` at `d80bde3a96b93b471aefdedfcf63a8e6f8550ee3`. The renderer code is embedded in `index.html`; line ranges below are from that revision and should be refreshed if the source changes.
 
-| Desk / module | Source boundaries | Render functions / reusable algorithms | App-bound responsibilities to exclude | HENKEI status |
-|---|---:|---|---|---|
-| Scenes | `index.html:3704–6290` | `polygon`, `line`, `circle`, `rect` (3954–3992); `paperTexture` (4003); `drawArchitecture` (4031); full composition `draw` (5916); transition capture in `selectScene` (6096) | scene selector, wall-clock `draw(now)`, RAF loop, tab visibility, MediaRecorder export (6116 onward) | 36 architectures + full deterministic scene frame already in HENKEI; analogue finish still coupled to this renderer |
-| Logo | `index.html:6291–6933` | `draw` (6360), `drawSolid` (6409), ten-mode selector `setMode` (6600); WebM EBML mux helpers (6665–6804) are delivery, not visual composition | DOM controls, elapsed-time controller, pause/replay, WebCodecs/MediaRecorder and mux orchestration | Not ported |
-| Titles | `index.html:6934–8030` | Reiwa date formatter (6984); easing (7078–7084); text fit (7096); SVG sanitization/loading (7105–7201); aspect/layout (7241, 7489); background (7251); SVG motion (7306); screen finish (7523); full frame `draw` (7634) | title form bindings, upload controls, live clock, RAF and WebM recording | Not ported as native editable title capability; SVG sanitization exists in HENKEI asset import |
-| Countdown | `index.html:8031–9622` | duration/date parsing (8145–8330); background/frame (8334–8408); analog (8417), digital (8552), CRT (8648), progress (8677), analog finish (8725), fireworks (8818), sequence/finale (8936–9019) | target/date form state, localStorage saved ranges, command-string UI, wall-clock preview and recording | Not ported |
-| Texts | `index.html:9623–10430` | easing (9652–9657); line wrapping/tracking (9712–9778); ground/frame (9779–9863); track layout/reveals (9864); ink treatments (9979–9984); full frame `draw` (9985) | speech-sample buttons, DOM controls, scene selector synchronization via UI, RAF and WebM recording | Not ported |
-| Shared data | `render/studio_themes.py`, `render/svg_presets.py`, `render/title_presets.json`, `render/title_scenes.json`, `render/countdown_presets.json`, `render/countdown_scenes.json` | Seven semantic palettes; nine SVG motion names; five title recipes; eight countdown recipes; scene/config payloads | Python import layer and CLI parsing | HENKEI already has seven scene palettes; remaining data registries not ported |
-| Artwork | `assets/logo/source/eli_lab-logo.svg`, `assets/logo/parts/0.svg–5.svg` | Original editable vector paths and six components | Standalone logo desk file selection | Not yet registered as HENKEI project assets |
+| Desk / module |                                                                                                                                                            Source boundaries | Render functions / reusable algorithms                                                                                                                                                                                   | App-bound responsibilities to exclude                                                                  | HENKEI status                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| Scenes        |                                                                                                                                                       `index.html:3704–6290` | `polygon`, `line`, `circle`, `rect` (3954–3992); `paperTexture` (4003); `drawArchitecture` (4031); full composition `draw` (5916); transition capture in `selectScene` (6096)                                            | scene selector, wall-clock `draw(now)`, RAF loop, tab visibility, MediaRecorder export (6116 onward)   | 36 architectures + full deterministic scene frame already in HENKEI; analogue finish still coupled to this renderer |
+| Logo          |                                                                                                                                                       `index.html:6291–6933` | `draw` (6360), `drawSolid` (6409), ten-mode selector `setMode` (6600); WebM EBML mux helpers (6665–6804) are delivery, not visual composition                                                                            | DOM controls, elapsed-time controller, pause/replay, WebCodecs/MediaRecorder and mux orchestration     | Not ported                                                                                                          |
+| Titles        |                                                                                                                                                       `index.html:6934–8030` | Reiwa date formatter (6984); easing (7078–7084); text fit (7096); SVG sanitization/loading (7105–7201); aspect/layout (7241, 7489); background (7251); SVG motion (7306); screen finish (7523); full frame `draw` (7634) | title form bindings, upload controls, live clock, RAF and WebM recording                               | Not ported as native editable title capability; SVG sanitization exists in HENKEI asset import                      |
+| Countdown     |                                                                                                                                                       `index.html:8031–9622` | duration/date parsing (8145–8330); background/frame (8334–8408); analog (8417), digital (8552), CRT (8648), progress (8677), analog finish (8725), fireworks (8818), sequence/finale (8936–9019)                         | target/date form state, localStorage saved ranges, command-string UI, wall-clock preview and recording | Not ported                                                                                                          |
+| Texts         |                                                                                                                                                      `index.html:9623–10430` | easing (9652–9657); line wrapping/tracking (9712–9778); ground/frame (9779–9863); track layout/reveals (9864); ink treatments (9979–9984); full frame `draw` (9985)                                                      | speech-sample buttons, DOM controls, scene selector synchronization via UI, RAF and WebM recording     | Not ported                                                                                                          |
+| Shared data   | `render/studio_themes.py`, `render/svg_presets.py`, `render/title_presets.json`, `render/title_scenes.json`, `render/countdown_presets.json`, `render/countdown_scenes.json` | Seven semantic palettes; nine SVG motion names; five title recipes; eight countdown recipes; scene/config payloads                                                                                                       | Python import layer and CLI parsing                                                                    | HENKEI already has seven scene palettes; remaining data registries not ported                                       |
+| Artwork       |                                                                                                       `assets/logo/source/eli_lab-logo.svg`, `assets/logo/parts/0.svg–5.svg` | Original editable vector paths and six components                                                                                                                                                                        | Standalone logo desk file selection                                                                    | Not yet registered as HENKEI project assets                                                                         |
 
 ### Cross-cutting runtime dependencies found
 
@@ -67,26 +68,28 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 
 ## Full capability inventory
 
-| Test Hub capability | What must be ported | HENKEI integration |
-|---|---|---|
-| Scenes | All 36 text-free scene architectures, scene transitions, backgrounds, loop timing and scene-specific motion | SCENES library and native scene-plate layers |
-| Analogue transport | Grain, dust, scratches, gate weave, registration drift, exposure line, light leak, haze, vignette, paper veil and print finish | Reusable MATERIAL effects and render profiles |
-| Palettes | Semantic roles and all source palette values | Shared palette registry and per-layer/project overrides |
-| Titles | Five composition recipes, bilingual/date fields, responsive layout, title reveals and SVG artwork motion | Editable title layers and MOTION presets |
-| Logo | Ten motion studies and six source SVG components, preserving vector source geometry | SVG asset + vector motion presets |
-| Countdown | Eight display presets, analog clocks, date/timezone semantics, lead-in, zero/hold/outro and fireworks sequence | Time-driven native composition and MOTION behaviour |
-| Texts | Three tracks, five layouts, six reveals, background synchronization, typography and analogue finish | Editable text tracks/layers and MATERIAL effects |
-| Delivery | Deterministic frame stepping and supported browser encoders | OUTPUT adapters around the canonical frame evaluator |
+| Test Hub capability | What must be ported                                                                                                            | HENKEI integration                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| Scenes              | All 36 text-free scene architectures, scene transitions, backgrounds, loop timing and scene-specific motion                    | SCENES library and native scene-plate layers            |
+| Analogue transport  | Grain, dust, scratches, gate weave, registration drift, exposure line, light leak, haze, vignette, paper veil and print finish | Reusable MATERIAL effects and render profiles           |
+| Palettes            | Semantic roles and all source palette values                                                                                   | Shared palette registry and per-layer/project overrides |
+| Titles              | Five composition recipes, bilingual/date fields, responsive layout, title reveals and SVG artwork motion                       | Editable title layers and MOTION presets                |
+| Logo                | Ten motion studies and six source SVG components, preserving vector source geometry                                            | SVG asset + vector motion presets                       |
+| Countdown           | Eight display presets, analog clocks, date/timezone semantics, lead-in, zero/hold/outro and fireworks sequence                 | Time-driven native composition and MOTION behaviour     |
+| Texts               | Three tracks, five layouts, six reveals, background synchronization, typography and analogue finish                            | Editable text tracks/layers and MATERIAL effects        |
+| Delivery            | Deterministic frame stepping and supported browser encoders                                                                    | OUTPUT adapters around the canonical frame evaluator    |
 
 ## Execution phases
 
 ### RF0 — Source inventory and contracts
+
 - [x] Inspect Test Hub source sections and HENKEI's current scene/output renderer.
 - [x] Create a source-to-native capability matrix with source function boundaries, inputs, dependencies, state and current HENKEI coverage.
 - [x] Define a shared render-input contract and effect descriptor contract before moving algorithms.
 - [x] Record source provenance and preserve original scene/preset identities.
 
 ### RF1 — Shared render core
+
 - [x] Generalize deterministic loop phase, loop time and easing helpers without wall-clock or scheduler dependencies.
 - [x] Add isolated seeded-random streams and deterministic seed derivation.
 - [x] Define an immutable backend-aware render context wrapping canonical project-frame identity, timing, dimensions, palette and seed.
@@ -95,6 +98,7 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [x] Capture a stable baseline proving the current 36 scene frame command traces remain unchanged at four ratios.
 
 ### RF2 — Analogue effect pipeline (highest priority)
+
 - [x] Define explicit stages — pre-composition, underlay, post-composition, finish and transition — with deterministic stage ordering and local effect order.
 - [x] Extract the Test Hub scene finish into six registered Canvas 2D effects: dust/scratches, light leak, grain, paper veil, vignette and frame edge.
 - [x] Extract gate weave, optical haze and registration drift into pre-composition and underlay stages.
@@ -108,6 +112,7 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [ ] Verify preview and export evaluate identical effect parameters at the same project frame.
 
 ### RF3 — Composition and motion capabilities (complete)
+
 - [x] Port Titles composition recipes, five presets, seven semantic palettes and SVG/title motion behaviours as data-driven modules.
 - [x] Port the ten-mode Logo motion renderer and retain its editable SVG source assets.
 - [x] Port Texts with three independent tracks, five layouts, five semantic ink palettes and six reveal behaviours.
@@ -117,14 +122,15 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [x] Keep the Japanese typography boundary on MV Titler (not Kanji Animator); Texts exposes an injectable line-layout adapter, while full kinsoku/ruby/vertical typography remains MV Titler's responsibility.
 
 ### RF4 — Countdown and render delivery (complete)
+
 - [x] Port eight Countdown display presets, seven palettes, digital/timecode, split-flap and analogue clock rendering, CRT finish, JIHANKI intro/fireworks/finale and three source aspect ratios.
 - [x] Store an absolute UTC target epoch and explicit IANA timezone separately from deterministic intro/countdown/zero-hold/outro frame timing; no local timezone or live clock is consulted.
 - [x] Integrate Countdown as a native `composition` layer and route it through the shared SCENE/OUTPUT composition adapter and canonical project-frame renderer.
 - [x] Add persistent output profiles with exact half-open frame ranges, FPS, derived frame count/duration, dimensions/color space and encoder/container/MIME/codec/bitrate metadata.
 - [x] Add cross-desk deterministic fixtures for all Countdown presets/ratios, Japanese era/timezone labels, sequence boundaries, native ELIHK round-trip, output profile validation and renderer dispatch.
 
-
 ### RF5 — Close port and return to HENKEI milestones
+
 - [ ] Complete source-to-native coverage matrix and document deliberate omissions.
 - [ ] Verify all source renderer families can be evaluated from explicit frame inputs.
 - [ ] Verify all effects are reusable outside the scene-plate renderer.
@@ -155,7 +161,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - The scene's six finish treatments now run through the shared registered effect stack. Effect descriptors are reusable and serializable, but project-layer persistence and MATERIAL editing are not implemented yet.
 - Test Hub Titles, Logo, Countdown and Texts renderers have not been ported as native editable HENKEI capabilities.
 
-
 ## RF0 completion — 2026-12-26
 
 - Added `js/render/core/create-render-context.js`: immutable backend-aware context wrapping the canonical project frame, explicit dimensions/time/FPS, semantic palette roles, output scale, seed and source identity. It rejects invalid timing/dimensions and non-JSON palette values.
@@ -166,7 +171,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - These are contracts only; no generic effect has been extracted or applied yet. Existing scene rendering is unchanged.
 
 **RF1 next:** add deterministic phase/easing/seed utilities and a renderer/effect registry/executor. Integrate the new render context into the canonical render entry point without changing existing scene-frame output.
-
 
 ## RF1 implementation checkpoint — 2026-12-26
 
@@ -179,7 +183,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 
 **RF1 remaining:** add golden source-equivalence fixtures for the 36 scene frames and confirm the follow-up context hand-off test. Then RF2 begins with extracting the shared analogue treatments as independent effect implementations, preserving source draw order and frame appearance.
 
-
 ## RF1 completion — 2026-12-26
 
 - Added a golden Canvas command-trace fixture for all 36 current HENKEI scene renderers at 16:9, 4:3, 1:1 and 9:16 (144 scene/ratio combinations), with fixed time, loop and Nonbinary palette inputs.
@@ -187,7 +190,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - CI [#288](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932757053) passed 90/90 tests and JavaScript syntax checks.
 - The fixture locks the current HENKEI Canvas command traces against accidental changes during extraction. It is not a pixel snapshot and does not claim pixel-level comparison against the original Test Hub browser output.
 - RF1 is complete. Next is RF2: extract the analogue treatments into independent, reusable registered effects while preserving their current ordering and scene-frame output.
-
 
 ## RF2.1 completion — 2026-12-26
 
@@ -201,7 +203,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 
 **RF2.2 next:** extract gate weave and the reusable background treatments (optical haze and registration drift) into the `pre-composition` and `underlay` stages. Keep scene-specific snow/fog and scene architecture in the scene compositor; preserve all 144 frame traces.
 
-
 ## RF2.2 completion — 2026-12-26
 
 - Extracted `gate-weave` as a `pre-composition` transform effect. The existing outer scene save/restore boundary owns the transform lifetime; the effect itself does not leave hidden canvas state.
@@ -211,7 +212,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - No browser visual QA or pixel comparison against the original Test Hub renderer was performed.
 
 **RF2.3 next:** design the native effect-stack data contract and persistence path. Inspect project/layer validation, ELIHK migration/round-trip and the MATERIAL workspace before deciding whether effects belong on individual layers, shared adjustment layers, or both. Do not add a second project state or renderer path.
-
 
 ## RF2.3 completion — 2026-12-26
 
@@ -225,7 +225,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 
 **RF2.4 next:** implement the first MATERIAL effect-stack editor for a selected scene-plate layer. It must edit the canonical layer data, expose enable/disable and validated parameters for the nine registered effects, invalidate preview caches through the existing descriptor-based cache key, and round-trip through ELIHK. Do not add shared adjustment layers yet.
 
-
 ## RF2.4 completion — 2026-12-26
 
 - Replaced the MATERIAL placeholder with a functional analogue effect-stack editor for the selected Test Hub scene-plate layer.
@@ -238,7 +237,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 
 **RF2.5 next:** audit the Test Hub Titles, Countdown and Texts renderers for reusable exposure-line, CRT and scanline treatments. Extract only effects with stable semantics and clear stage placement; keep text-specific ink and composition treatments with their owning renderers.
 
-
 ## RF2.5 completion — 2026-12-26
 
 - Audited Test Hub Titles, Countdown and Texts finish passes. Reusable treatments were separated from title-specific film transport marks and text-specific ink/composition styling.
@@ -249,7 +247,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - Title film-gate perforations, calibration marks and typography-specific composition remain with their owning renderers; they are not generic effects.
 
 **RF2 complete. RF3.1 next:** port the Test Hub Titles, Logo and Texts composition renderers as native HENKEI rendering capabilities. Reuse the deterministic frame context, effect registry and editable project descriptors; exclude DOM forms, RAF/live-clock controllers, recorder/encoder orchestration and app-local storage. Keep Japanese typography semantics and MV Titler interoperability explicit.
-
 
 ## RF3.1 completion — 2026-12-26 (Logo renderer foundation)
 
@@ -262,7 +259,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - The renderer is currently a reusable composition module; native project-layer dispatch and editing controls are still outstanding.
 
 **RF3.2 next:** port the Test Hub Titles composition renderer and its five title presets as a deterministic Canvas 2D renderer. Keep title copy, Reiwa date formatting, SVG source asset, typography/layout, palette, title motion and SVG motion independently editable. Use HENKEI's asset registry for source SVGs; do not bring over the source UI's custom-file controllers or recording code.
-
 
 ## RF3.2 completion — 2026-12-26 (Titles renderer)
 
@@ -293,7 +289,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 
 **RF3.4 next:** introduce one versioned native composition-layer contract for Logo, Titles and Texts, then route all three through the existing `renderLayer` → `renderProjectFrame` path. Persist only serializable content/configuration/assets/effect descriptors; keep Canvas surfaces, Path2D objects, decoded artwork and renderer registries outside ELIHK. Add per-type inspectors and round-trip/preview tests without creating a parallel project model.
 
-
 ## RF3.4 completion — 2026-12-26 (Native composition integration)
 
 - Added the versioned native `composition` layer factory and ELIHK validation. Logo, Title and Text layers carry `compositionVersion`, `sourceLibrary`, `compositionType`, `rendererId`/`rendererVersion`, JSON-compatible `parameters`, serializable `effects`, `durationFrames` and explicit `timebase` alongside common transform fields.
@@ -307,7 +302,6 @@ Test Hub currently repeats related analogue finishing logic in several independe
 
 **RF4 next:** port Countdown display presets and deterministic sequence semantics. Keep target timestamp/timezone configuration separate from deterministic frame timeline, use the shared effect registry and frame context, and route still output through the existing OUTPUT adapter. Do not port the source live clock, DOM, RAF, recorder or WebM controller.
 
-
 ## RF4 completion — 2026-12-26 (Countdown and output profile metadata)
 
 - Retained the source Countdown preset registry and palettes. Eight presets cover digital, terminal, split-flap, archive/timecode, analogue and New Year/JIHANKI variants; seven palettes include nonbinary; 16:9, 4:3 and 9:16 are regression-tested.
@@ -320,8 +314,8 @@ Test Hub currently repeats related analogue finishing logic in several independe
 
 **RF5 next:** complete the source-to-native coverage matrix, verify all renderer families and effect portability from explicit frame inputs, document all deliberate omissions, then reconcile H1–H6 and resume the first incomplete HENKEI milestone.
 
-
 ### RF5 — Source coverage audit and handoff (complete)
+
 - [x] Build a source-to-native coverage matrix for Scene Plates, Logo, Titles, Texts, Countdown, analogue effects, project composition and OUTPUT.
 - [x] Retain source Title and Countdown scene JSON and add immutable runtime scene templates; expose the 10-minute source New Year Countdown scene alongside the JIHANKI clock template.
 - [x] Verify renderer modules/adapters/effect executor contain no Date.now, Math.random, performance.now, RAF, DOM, localStorage, MediaRecorder or timer dependencies. Add a static regression test for this boundary.

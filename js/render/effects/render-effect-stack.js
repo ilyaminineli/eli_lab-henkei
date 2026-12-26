@@ -13,10 +13,17 @@ export function renderEffectStack({
   stage = null,
   resources = {},
 } = {}) {
-  if (!surface || (typeof surface !== "object" && typeof surface !== "function")) {
+  if (
+    !surface ||
+    (typeof surface !== "object" && typeof surface !== "function")
+  ) {
     throw new TypeError("An injected render surface is required");
   }
-  if (!context || typeof context !== "object" || typeof context.backend !== "string") {
+  if (
+    !context ||
+    typeof context !== "object" ||
+    typeof context.backend !== "string"
+  ) {
     throw new TypeError("A render context with a backend is required");
   }
   if (!registry || typeof registry.get !== "function") {
@@ -34,7 +41,9 @@ export function renderEffectStack({
     if (!effect.enabled) continue;
     const definition = registry.get(effect.type);
     if (!definition) {
-      throw new RangeError("No renderer registered for effect type: " + effect.type);
+      throw new RangeError(
+        "No renderer registered for effect type: " + effect.type,
+      );
     }
     if (definition.version !== effect.version) {
       throw new RangeError(
@@ -48,7 +57,9 @@ export function renderEffectStack({
     }
     const parameters = definition.validateParameters(effect.parameters);
     if (parameters === false || parameters == null) {
-      throw new TypeError("Invalid parameters for render effect: " + effect.type);
+      throw new TypeError(
+        "Invalid parameters for render effect: " + effect.type,
+      );
     }
     const result = definition.render({
       surface,
@@ -59,7 +70,9 @@ export function renderEffectStack({
       resources,
     });
     if (result && typeof result.then === "function") {
-      throw new TypeError("Render effects must be synchronous and deterministic");
+      throw new TypeError(
+        "Render effects must be synchronous and deterministic",
+      );
     }
     applied.push(effect.id);
   }

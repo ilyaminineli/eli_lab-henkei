@@ -6,9 +6,24 @@ import {
 } from "./model/output-profile.js";
 
 const PROFILE_FIELDS = Object.freeze([
-  "name", "format", "fps", "width", "height", "colorSpace",
-  "start", "end", "frame-count", "duration", "alpha", "audio", "container", "mime",
-  "video-codec", "audio-codec", "video-bitrate", "audio-bitrate",
+  "name",
+  "format",
+  "fps",
+  "width",
+  "height",
+  "colorSpace",
+  "start",
+  "end",
+  "frame-count",
+  "duration",
+  "alpha",
+  "audio",
+  "container",
+  "mime",
+  "video-codec",
+  "audio-codec",
+  "video-bitrate",
+  "audio-bitrate",
 ]);
 
 function readNullableNumber(input) {
@@ -17,9 +32,19 @@ function readNullableNumber(input) {
   return Number.isFinite(value) ? value : Number.NaN;
 }
 
-export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) {
-  if (typeof getProject !== "function" || typeof setProject !== "function" || typeof exportSvgFrame !== "function") {
-    throw new TypeError("Output workspace requires project read/write and SVG export functions");
+export function bindOutputWorkspace({
+  getProject,
+  setProject,
+  exportSvgFrame,
+}) {
+  if (
+    typeof getProject !== "function" ||
+    typeof setProject !== "function" ||
+    typeof exportSvgFrame !== "function"
+  ) {
+    throw new TypeError(
+      "Output workspace requires project read/write and SVG export functions",
+    );
   }
   const sceneSelect = query("#output-scene");
   const frameInput = query("#output-frame");
@@ -30,13 +55,24 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
   const profileDelete = query("#output-profile-delete");
   const profileSave = query("#output-profile-save");
   const profileNote = query("#output-profile-note");
-  const field = Object.fromEntries(PROFILE_FIELDS.map((name) => [name, query("#output-profile-" + (name === "colorSpace" ? "color-space" : name))]));
+  const field = Object.fromEntries(
+    PROFILE_FIELDS.map((name) => [
+      name,
+      query(
+        "#output-profile-" + (name === "colorSpace" ? "color-space" : name),
+      ),
+    ]),
+  );
 
   let selectedProfileId = "";
   let draftProfile = null;
 
   function selectedProfile(project = getProject()) {
-    return (project.outputProfiles ?? []).find((profile) => profile.id === selectedProfileId) ?? null;
+    return (
+      (project.outputProfiles ?? []).find(
+        (profile) => profile.id === selectedProfileId,
+      ) ?? null
+    );
   }
 
   function renderProfileFields(profile) {
@@ -46,7 +82,8 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
     profileSave.disabled = disabled;
     profileDelete.disabled = disabled;
     if (!profile) {
-      profileNote.textContent = "Create a profile to preserve exact frame range, FPS, duration and encoder metadata.";
+      profileNote.textContent =
+        "Create a profile to preserve exact frame range, FPS, duration and encoder metadata.";
       return;
     }
     field.name.value = profile.name;
@@ -63,14 +100,25 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
     field.mime.value = profile.encoder.mimeType;
     field["video-codec"].value = profile.encoder.videoCodec ?? "";
     field["audio-codec"].value = profile.encoder.audioCodec ?? "";
-    field["video-bitrate"].value = profile.encoder.videoBitrateBps == null ? "" : String(profile.encoder.videoBitrateBps);
-    field["audio-bitrate"].value = profile.encoder.audioBitrateBps == null ? "" : String(profile.encoder.audioBitrateBps);
+    field["video-bitrate"].value =
+      profile.encoder.videoBitrateBps == null
+        ? ""
+        : String(profile.encoder.videoBitrateBps);
+    field["audio-bitrate"].value =
+      profile.encoder.audioBitrateBps == null
+        ? ""
+        : String(profile.encoder.audioBitrateBps);
     field["frame-count"].textContent = String(profile.frameCount);
-    field.duration.textContent = profile.durationSeconds.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
-    profileNote.textContent = profile.encoder.status === "available"
-      ? "SVG still export is available separately. The profile records its target metadata; the current export button still uses project settings and the frame input."
-      : "PLANNED ENCODER — this profile preserves delivery metadata; PNG sequence and WebM exporters are not implemented yet.";
-    query("#output-profile-encoder-status").textContent = profile.encoder.status.toUpperCase();
+    field.duration.textContent = profile.durationSeconds
+      .toFixed(6)
+      .replace(/0+$/, "")
+      .replace(/\.$/, "");
+    profileNote.textContent =
+      profile.encoder.status === "available"
+        ? "SVG still export is available separately. The profile records its target metadata; the current export button still uses project settings and the frame input."
+        : "PLANNED ENCODER — this profile preserves delivery metadata; PNG sequence and WebM exporters are not implemented yet.";
+    query("#output-profile-encoder-status").textContent =
+      profile.encoder.status.toUpperCase();
   }
 
   function renderProfiles(project = getProject()) {
@@ -83,7 +131,10 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
       option.textContent = profile.name + " / " + profile.format.toUpperCase();
       profileSelect.append(option);
     }
-    const current = profiles.find((profile) => profile.id === previous) ?? profiles[0] ?? null;
+    const current =
+      profiles.find((profile) => profile.id === previous) ??
+      profiles[0] ??
+      null;
     selectedProfileId = current?.id ?? "";
     profileSelect.value = selectedProfileId;
     profileSelect.disabled = profiles.length === 0;
@@ -108,14 +159,16 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
     frameInput.max = String(duration - 1);
     const current = Number(frameInput.value);
     const fallback = Number(project.timeline?.currentFrame) || 0;
-    const frame = Number.isInteger(current) && current >= 0 && current < duration
-      ? current
-      : Math.min(duration - 1, fallback);
+    const frame =
+      Number.isInteger(current) && current >= 0 && current < duration
+        ? current
+        : Math.min(duration - 1, fallback);
     frameInput.value = String(frame);
     sceneSelect.disabled = scenes.length === 0;
     frameInput.disabled = scenes.length === 0;
     exportButton.disabled = scenes.length === 0;
-    if (scenes.length === 0) status.textContent = "Add a scene before exporting.";
+    if (scenes.length === 0)
+      status.textContent = "Add a scene before exporting.";
     renderProfiles(project);
   }
 
@@ -149,14 +202,23 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
   function previewDraft() {
     if (!draftProfile) return;
     try {
-      const updated = updateOutputProfile(draftProfile, readPatch(), getProject());
+      const updated = updateOutputProfile(
+        draftProfile,
+        readPatch(),
+        getProject(),
+      );
       draftProfile = updated;
       field["frame-count"].textContent = String(updated.frameCount);
-      field.duration.textContent = updated.durationSeconds.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
-      query("#output-profile-encoder-status").textContent = updated.encoder.status.toUpperCase();
-      profileNote.textContent = updated.encoder.status === "available"
-        ? "SVG still export is available; profile overrides are not yet applied by the export button."
-        : "PLANNED ENCODER — profile metadata only; exporter not implemented.";
+      field.duration.textContent = updated.durationSeconds
+        .toFixed(6)
+        .replace(/0+$/, "")
+        .replace(/\.$/, "");
+      query("#output-profile-encoder-status").textContent =
+        updated.encoder.status.toUpperCase();
+      profileNote.textContent =
+        updated.encoder.status === "available"
+          ? "SVG still export is available; profile overrides are not yet applied by the export button."
+          : "PLANNED ENCODER — profile metadata only; exporter not implemented.";
       status.dataset.state = "idle";
     } catch (error) {
       status.dataset.state = "error";
@@ -184,7 +246,13 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
   profileNew.addEventListener("click", () => {
     try {
       const project = getProject();
-      const frame = Math.max(0, Math.min(project.timeline.durationFrames - 1, Number(frameInput.value) || 0));
+      const frame = Math.max(
+        0,
+        Math.min(
+          project.timeline.durationFrames - 1,
+          Number(frameInput.value) || 0,
+        ),
+      );
       const profile = createOutputProfile(project, {
         format: "svg-still",
         frameRange: { startFrame: frame, endFrameExclusive: frame + 1 },
@@ -200,7 +268,10 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
 
   profileDelete.addEventListener("click", () => {
     const project = structuredClone(getProject());
-    project.outputProfiles = deleteOutputProfile(project.outputProfiles ?? [], selectedProfileId);
+    project.outputProfiles = deleteOutputProfile(
+      project.outputProfiles ?? [],
+      selectedProfileId,
+    );
     setProject(project);
     selectedProfileId = project.outputProfiles[0]?.id ?? "";
     render();
@@ -209,7 +280,11 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
   profileSave.addEventListener("click", () => {
     if (!draftProfile) return;
     try {
-      const updated = updateOutputProfile(draftProfile, readPatch(), getProject());
+      const updated = updateOutputProfile(
+        draftProfile,
+        readPatch(),
+        getProject(),
+      );
       commitProfile(updated);
       status.dataset.state = "success";
       status.textContent = "Saved output profile: " + updated.name;
@@ -222,7 +297,11 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
   field.format.addEventListener("change", () => {
     if (!draftProfile) return;
     try {
-      draftProfile = updateOutputProfile(draftProfile, { format: field.format.value }, getProject());
+      draftProfile = updateOutputProfile(
+        draftProfile,
+        { format: field.format.value },
+        getProject(),
+      );
       renderProfileFields(draftProfile);
     } catch (error) {
       status.dataset.state = "error";
@@ -232,7 +311,11 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
   field.audio.addEventListener("change", () => {
     if (!draftProfile) return;
     try {
-      draftProfile = updateOutputProfile(draftProfile, { audio: field.audio.checked }, getProject());
+      draftProfile = updateOutputProfile(
+        draftProfile,
+        { audio: field.audio.checked },
+        getProject(),
+      );
       renderProfileFields(draftProfile);
     } catch (error) {
       status.dataset.state = "error";
@@ -240,7 +323,20 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
     }
   });
 
-  for (const name of ["fps", "width", "height", "colorSpace", "start", "end", "alpha", "video-codec", "audio-codec", "video-bitrate", "audio-bitrate", "name"]) {
+  for (const name of [
+    "fps",
+    "width",
+    "height",
+    "colorSpace",
+    "start",
+    "end",
+    "alpha",
+    "video-codec",
+    "audio-codec",
+    "video-bitrate",
+    "audio-bitrate",
+    "name",
+  ]) {
     field[name].addEventListener("input", previewDraft);
     field[name].addEventListener("change", previewDraft);
   }
@@ -248,7 +344,11 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
   exportButton.addEventListener("click", () => {
     const project = getProject();
     const frame = Number(frameInput.value);
-    if (!Number.isInteger(frame) || frame < 0 || frame >= project.timeline.durationFrames) {
+    if (
+      !Number.isInteger(frame) ||
+      frame < 0 ||
+      frame >= project.timeline.durationFrames
+    ) {
       status.dataset.state = "error";
       status.textContent = "Frame must be inside the project duration.";
       frameInput.focus();

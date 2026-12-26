@@ -18,16 +18,35 @@
   "$defs": {
     "renderEffect": {
       "type": "object",
-      "required": ["id", "type", "version", "enabled", "order", "seed", "stage", "parameters"],
+      "required": [
+        "id",
+        "type",
+        "version",
+        "enabled",
+        "order",
+        "seed",
+        "stage",
+        "parameters"
+      ],
       "properties": {
         "id": { "type": "string", "minLength": 1 },
         "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
         "version": { "type": "integer", "minimum": 1 },
         "enabled": { "type": "boolean" },
         "order": { "type": "integer" },
-        "seed": { "type": ["integer", "null"], "minimum": 0, "maximum": 4294967295 },
+        "seed": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 4294967295
+        },
         "stage": {
-          "enum": ["pre-composition", "underlay", "post-composition", "finish", "transition"]
+          "enum": [
+            "pre-composition",
+            "underlay",
+            "post-composition",
+            "finish",
+            "transition"
+          ]
         },
         "parameters": { "type": "object" }
       },

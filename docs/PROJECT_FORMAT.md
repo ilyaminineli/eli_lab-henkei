@@ -18,13 +18,11 @@ Runtime-only resources (decoded images, DOM nodes, object URLs, workers, canvas 
 
 SVG import strips scripts, foreign objects, event handlers and external references before the source is embedded. This is a security boundary, not a lossy vector conversion.
 
-
 ## Layer effect stacks
 
 Scene-plate layers may carry an optional `effects` array. Each entry is a serializable, versioned descriptor containing a stable instance ID, effect type/version, enabled state, stage, order, optional seed and JSON-compatible parameters. Descriptors contain no renderer functions or runtime resources. The runtime registry resolves their effect types and backend implementations.
 
 ELIHK v1 projects without an `effects` field remain valid. On newly created Test Hub scene plates, the source-matching analogue stack is stored explicitly so its settings travel with the project and can be edited independently per layer. The Canvas grain texture remains a runtime cache and is never serialized.
-
 
 ## Native composition layers
 
@@ -33,7 +31,6 @@ Logo, Title and Text Insert compositions use one versioned native layer type rat
 `parameters` contain authored copy, track typography, layout, palette, motion and other JSON-compatible settings. They are independent per layer and survive ELIHK v1 serialization. Canvas surfaces, Path2D objects, CanvasPattern instances, decoded artwork, DOM nodes and runtime renderer registries are never serialized. The native composition adapter resolves those runtime resources at the render boundary and emits the same SVG image-layer representation for SCENE preview and OUTPUT still export.
 
 The composition effect array uses the same serializable descriptor contract as scene-plate effects. Renderer functions and decoded resources remain runtime-only.
-
 
 ## Output profiles
 

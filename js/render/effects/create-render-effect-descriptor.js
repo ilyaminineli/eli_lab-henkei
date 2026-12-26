@@ -17,7 +17,10 @@ function cloneJsonValue(value, path) {
       cloneJsonValue(item, path + "[" + index + "]"),
     );
   }
-  if (typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+  if (
+    typeof value === "object" &&
+    Object.getPrototypeOf(value) === Object.prototype
+  ) {
     const copy = {};
     for (const [key, item] of Object.entries(value)) {
       if (!key) throw new TypeError(path + " contains an empty key");
@@ -82,7 +85,9 @@ export function createRenderEffectDescriptor({
     seed !== null &&
     (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
   ) {
-    throw new RangeError("Render effect seed must be null or an unsigned 32-bit integer");
+    throw new RangeError(
+      "Render effect seed must be null or an unsigned 32-bit integer",
+    );
   }
   if (
     !parameters ||

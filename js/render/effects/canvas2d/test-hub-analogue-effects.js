@@ -1,13 +1,15 @@
 import { createRenderEffectRegistry } from "../create-render-effect-registry.js";
 
 const dustPoints = Object.freeze(
-  Array.from({ length: 34 }, (_, index) => Object.freeze({
-    x: ((index * 97) % 997) / 997,
-    y: ((index * 193) % 991) / 991,
-    cycles: 1 + (index % 3),
-    phase: index * 1.71,
-    size: 1 + (index % 3),
-  })),
+  Array.from({ length: 34 }, (_, index) =>
+    Object.freeze({
+      x: ((index * 97) % 997) / 997,
+      y: ((index * 193) % 991) / 991,
+      cycles: 1 + (index % 3),
+      phase: index * 1.71,
+      size: 1 + (index % 3),
+    }),
+  ),
 );
 
 function addStops(gradient, stops) {
@@ -42,12 +44,18 @@ function drawCircle(ctx, x, y, radius, fill, stroke, width = 2) {
 function frameMetrics(context, effectType) {
   const { width, height, phase, progress } = context;
   if (
-    !Number.isFinite(width) || width <= 0 ||
-    !Number.isFinite(height) || height <= 0 ||
+    !Number.isFinite(width) ||
+    width <= 0 ||
+    !Number.isFinite(height) ||
+    height <= 0 ||
     !Number.isFinite(phase) ||
-    !Number.isFinite(progress) || progress < 0 || progress > 1
+    !Number.isFinite(progress) ||
+    progress < 0 ||
+    progress > 1
   ) {
-    throw new TypeError(effectType + " requires explicit dimensions, phase and loop progress");
+    throw new TypeError(
+      effectType + " requires explicit dimensions, phase and loop progress",
+    );
   }
   return { width, height, phase, progress };
 }
@@ -65,7 +73,9 @@ function parametersWithDefaults(parameters, defaults, validate) {
 function finiteRange(parameters, key, minimum, maximum) {
   const value = parameters[key];
   if (!Number.isFinite(value) || value < minimum || value > maximum) {
-    throw new RangeError(key + " must be between " + minimum + " and " + maximum);
+    throw new RangeError(
+      key + " must be between " + minimum + " and " + maximum,
+    );
   }
 }
 
@@ -82,8 +92,12 @@ function validateOpacityHex(value, key) {
 }
 
 function renderDustAndScratches({ surface: ctx, context, parameters }) {
-  const { width: W, height: H, phase: t, progress } =
-    frameMetrics(context, "dust-scratches");
+  const {
+    width: W,
+    height: H,
+    phase: t,
+    progress,
+  } = frameMetrics(context, "dust-scratches");
   ctx.save();
   ctx.globalCompositeOperation = "screen";
   dustPoints.slice(0, parameters.dustCount).forEach((point) => {
@@ -177,7 +191,6 @@ function renderFrameEdge({ surface: ctx, context, parameters }) {
   );
 }
 
-
 function renderGateWeave({ surface: ctx, context, parameters }) {
   const { phase } = frameMetrics(context, "gate-weave");
   ctx.translate(
@@ -187,10 +200,16 @@ function renderGateWeave({ surface: ctx, context, parameters }) {
 }
 
 function renderOpticalHaze({ surface: ctx, context, parameters }) {
-  const { width: W, height: H, phase: t } = frameMetrics(context, "optical-haze");
+  const {
+    width: W,
+    height: H,
+    phase: t,
+  } = frameMetrics(context, "optical-haze");
   const accent = context.palette.accent;
-  const hx = W * (parameters.centerX + parameters.horizontalDrift * Math.sin(t));
-  const hy = H * (parameters.centerY + parameters.verticalDrift * Math.sin(t * 2));
+  const hx =
+    W * (parameters.centerX + parameters.horizontalDrift * Math.sin(t));
+  const hy =
+    H * (parameters.centerY + parameters.verticalDrift * Math.sin(t * 2));
   const haze = ctx.createRadialGradient(
     hx,
     hy,
@@ -209,13 +228,18 @@ function renderOpticalHaze({ surface: ctx, context, parameters }) {
 }
 
 function renderRegistrationDrift({ surface: ctx, context, parameters }) {
-  const { width: W, height: H, phase: t } = frameMetrics(context, "registration-drift");
+  const {
+    width: W,
+    height: H,
+    phase: t,
+  } = frameMetrics(context, "registration-drift");
   const accent = context.palette.accent;
   ctx.globalAlpha = parameters.opacity;
   ctx.strokeStyle = accent;
   ctx.lineWidth = parameters.baseLineWidth;
   for (let index = 0; index < parameters.lineCount; index++) {
-    const y = H * (parameters.startRatio + index * parameters.stepRatio) +
+    const y =
+      H * (parameters.startRatio + index * parameters.stepRatio) +
       Math.sin(t + index) * parameters.verticalDrift;
     drawLine(
       ctx,
@@ -229,7 +253,6 @@ function renderRegistrationDrift({ surface: ctx, context, parameters }) {
   }
   ctx.globalAlpha = 1;
 }
-
 
 function renderScanlines({ surface: ctx, context, parameters }) {
   const { width: W, height: H } = frameMetrics(context, "scanlines");
@@ -259,7 +282,11 @@ function renderScreenReflection({ surface: ctx, context, parameters }) {
 }
 
 function renderExposureLine({ surface: ctx, context, parameters }) {
-  const { width: W, height: H, progress } = frameMetrics(context, "exposure-line");
+  const {
+    width: W,
+    height: H,
+    progress,
+  } = frameMetrics(context, "exposure-line");
   const y = H * (parameters.startRatio + parameters.travelRatio * progress);
   ctx.globalAlpha = parameters.opacity;
   ctx.fillStyle = parameters.color;
@@ -312,7 +339,11 @@ export function createTestHubAnalogueEffectRegistry() {
             scratchColor: "#e6dcc0",
           },
           (value) => {
-            if (!Number.isInteger(value.dustCount) || value.dustCount < 0 || value.dustCount > 34) {
+            if (
+              !Number.isInteger(value.dustCount) ||
+              value.dustCount < 0 ||
+              value.dustCount > 34
+            ) {
               throw new RangeError("dustCount must be an integer from 0 to 34");
             }
             finiteRange(value, "dustBaseOpacity", 0, 1);
@@ -366,7 +397,11 @@ export function createTestHubAnalogueEffectRegistry() {
             if (!Number.isFinite(value.phaseMultiplier)) {
               throw new TypeError("phaseMultiplier must be finite");
             }
-            if (!["soft-light", "overlay", "multiply", "screen"].includes(value.blendMode)) {
+            if (
+              !["soft-light", "overlay", "multiply", "screen"].includes(
+                value.blendMode,
+              )
+            ) {
               throw new RangeError("Unsupported film-grain blendMode");
             }
           },
@@ -418,10 +453,17 @@ export function createTestHubAnalogueEffectRegistry() {
             finiteRange(value, "innerRadiusRatio", 0, 2);
             finiteRange(value, "outerRadiusRatio", 0, 2);
             if (value.outerRadiusRatio < value.innerRadiusRatio) {
-              throw new RangeError("outerRadiusRatio must be at least innerRadiusRatio");
+              throw new RangeError(
+                "outerRadiusRatio must be at least innerRadiusRatio",
+              );
             }
-            if (typeof value.edgeColor !== "string" || !/^#[0-9a-f]{8}$/i.test(value.edgeColor)) {
-              throw new TypeError("edgeColor must be an eight-digit hexadecimal color");
+            if (
+              typeof value.edgeColor !== "string" ||
+              !/^#[0-9a-f]{8}$/i.test(value.edgeColor)
+            ) {
+              throw new TypeError(
+                "edgeColor must be an eight-digit hexadecimal color",
+              );
             }
           },
         );
@@ -521,8 +563,14 @@ export function createTestHubAnalogueEffectRegistry() {
           (value) => {
             finiteRange(value, "opacity", 0, 1);
             finiteRange(value, "baseLineWidth", 0.1, 100);
-            if (!Number.isInteger(value.lineCount) || value.lineCount < 0 || value.lineCount > 200) {
-              throw new RangeError("lineCount must be an integer from 0 to 200");
+            if (
+              !Number.isInteger(value.lineCount) ||
+              value.lineCount < 0 ||
+              value.lineCount > 200
+            ) {
+              throw new RangeError(
+                "lineCount must be an integer from 0 to 200",
+              );
             }
             finiteRange(value, "startRatio", -2, 2);
             finiteRange(value, "stepRatio", 0, 2);

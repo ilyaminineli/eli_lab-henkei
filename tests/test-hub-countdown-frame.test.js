@@ -13,25 +13,39 @@ import { TEST_HUB_COUNTDOWN_PALETTES } from "../js/render/palettes/test-hub-coun
 
 function recordingContext() {
   const commands = [];
-  const gradient = { addColorStop: (...args) => commands.push(["addColorStop", ...args]) };
-  const ctx = new Proxy({}, {
-    get(target, key) {
-      if (key in target) return target[key];
-      if (key === "measureText") return (value) => {
-        const size = Number.parseFloat(String(target.font ?? "16")) || 16;
-        return { width: Array.from(String(value)).length * size * 0.55 };
-      };
-      return (...args) => {
-        commands.push([String(key), ...args]);
-        if (String(key).startsWith("create") && String(key).endsWith("Gradient")) return gradient;
-      };
+  const gradient = {
+    addColorStop: (...args) => commands.push(["addColorStop", ...args]),
+  };
+  const ctx = new Proxy(
+    {},
+    {
+      get(target, key) {
+        if (key in target) return target[key];
+        if (key === "measureText")
+          return (value) => {
+            const size = Number.parseFloat(String(target.font ?? "16")) || 16;
+            return { width: Array.from(String(value)).length * size * 0.55 };
+          };
+        return (...args) => {
+          commands.push([String(key), ...args]);
+          if (
+            String(key).startsWith("create") &&
+            String(key).endsWith("Gradient")
+          )
+            return gradient;
+        };
+      },
+      set(target, key, value) {
+        target[key] = value;
+        commands.push([
+          "set",
+          String(key),
+          value === gradient ? "[gradient]" : value,
+        ]);
+        return true;
+      },
     },
-    set(target, key, value) {
-      target[key] = value;
-      commands.push(["set", String(key), value === gradient ? "[gradient]" : value]);
-      return true;
-    },
-  });
+  );
   return { ctx, commands };
 }
 
@@ -53,15 +67,34 @@ const base = {
 
 test("Countdown retains eight source presets, seven palettes and three document ratios", () => {
   assert.deepEqual(Object.keys(TEST_HUB_COUNTDOWN_PRESETS), [
-    "signal-digital", "jihanki-terminal", "new-year-jihanki", "split-flap",
-    "archive-timecode", "analog-broadcast", "analog-classic", "new-year-jihanki-clock",
+    "signal-digital",
+    "jihanki-terminal",
+    "new-year-jihanki",
+    "split-flap",
+    "archive-timecode",
+    "analog-broadcast",
+    "analog-classic",
+    "new-year-jihanki-clock",
   ]);
   assert.deepEqual(Object.keys(TEST_HUB_COUNTDOWN_PALETTES), [
-    "signal", "paper", "oxide", "mono", "cobalt", "amber", "nonbinary",
+    "signal",
+    "paper",
+    "oxide",
+    "mono",
+    "cobalt",
+    "amber",
+    "nonbinary",
   ]);
   assert.deepEqual(TEST_HUB_COUNTDOWN_RATIOS, ["16:9", "4:3", "9:16"]);
-  assert.deepEqual(TEST_HUB_COUNTDOWN_FORMATS, ["auto", "mmss", "hhmmss", "ddhhmmss"]);
-  assert.ok(Object.isFrozen(TEST_HUB_COUNTDOWN_PRESETS["new-year-jihanki-clock"]));
+  assert.deepEqual(TEST_HUB_COUNTDOWN_FORMATS, [
+    "auto",
+    "mmss",
+    "hhmmss",
+    "ddhhmmss",
+  ]);
+  assert.ok(
+    Object.isFrozen(TEST_HUB_COUNTDOWN_PRESETS["new-year-jihanki-clock"]),
+  );
 });
 
 test("all presets render deterministic frames at every source ratio", () => {
@@ -69,10 +102,26 @@ test("all presets render deterministic frames at every source ratio", () => {
     for (const ratio of TEST_HUB_COUNTDOWN_RATIOS) {
       const first = recordingContext();
       const second = recordingContext();
-      const options = { ...base, presetId, paletteId: TEST_HUB_COUNTDOWN_PRESETS[presetId].palette };
-      const a = renderTestHubCountdownFrame(first.ctx, dimensions[ratio], options);
-      const b = renderTestHubCountdownFrame(second.ctx, dimensions[ratio], options);
-      assert.deepEqual(first.commands, second.commands, presetId + " / " + ratio);
+      const options = {
+        ...base,
+        presetId,
+        paletteId: TEST_HUB_COUNTDOWN_PRESETS[presetId].palette,
+      };
+      const a = renderTestHubCountdownFrame(
+        first.ctx,
+        dimensions[ratio],
+        options,
+      );
+      const b = renderTestHubCountdownFrame(
+        second.ctx,
+        dimensions[ratio],
+        options,
+      );
+      assert.deepEqual(
+        first.commands,
+        second.commands,
+        presetId + " / " + ratio,
+      );
       assert.deepEqual(a, b);
       assert.equal(a.presetId, presetId);
       assert.equal(a.width, dimensions[ratio].width);
@@ -127,18 +176,26 @@ test("Japanese calendar labels use the explicit target timezone and Reiwa era bo
   assert.ok(utc.includes("令和元年"));
   assert.ok(utc.includes("00:00"));
   assert.notEqual(tokyo, utc);
-  const target = formatTestHubCountdownTarget(Date.UTC(2027, 0, 1), "Asia/Tokyo");
+  const target = formatTestHubCountdownTarget(
+    Date.UTC(2027, 0, 1),
+    "Asia/Tokyo",
+  );
   assert.ok(target.includes("令和9年"));
 });
 
 test("target timezone changes analog clock labels without consulting the machine timezone", () => {
   const { ctx } = recordingContext();
   const tokyo = renderTestHubCountdownFrame(ctx, dimensions["16:9"], {
-    ...base, presetId: "new-year-jihanki-clock", timeSeconds: 6,
+    ...base,
+    presetId: "new-year-jihanki-clock",
+    timeSeconds: 6,
   });
   const { ctx: ctx2 } = recordingContext();
   const utc = renderTestHubCountdownFrame(ctx2, dimensions["16:9"], {
-    ...base, presetId: "new-year-jihanki-clock", timeZone: "UTC", timeSeconds: 6,
+    ...base,
+    presetId: "new-year-jihanki-clock",
+    timeZone: "UTC",
+    timeSeconds: 6,
   });
   assert.notEqual(tokyo.targetLabel, utc.targetLabel);
   assert.equal(tokyo.timeZone, "Asia/Tokyo");
@@ -151,7 +208,13 @@ test("shared effect stages integrate with Countdown rendering", () => {
     ...base,
     presetId: "jihanki-terminal",
     effects: [
-      { id: "countdown-scan", type: "scanlines", stage: "finish", enabled: true, order: 1 },
+      {
+        id: "countdown-scan",
+        type: "scanlines",
+        stage: "finish",
+        enabled: true,
+        order: 1,
+      },
     ],
   });
   assert.equal(result.presetId, "jihanki-terminal");
@@ -161,16 +224,69 @@ test("shared effect stages integrate with Countdown rendering", () => {
 test("Countdown validates target epoch, timezone, durations, preset, palette and format", () => {
   const { ctx } = recordingContext();
   const size = dimensions["16:9"];
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, targetEpochMs: NaN }), /targetEpochMs/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, timeZone: "Mars/Olympus" }), /timezone/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, countdownSeconds: 0 }), /duration/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, countdownSeconds: 86401 }), /duration/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, holdSeconds: 0 }), /hold/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, introSeconds: 61 }), /intro/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, outroSeconds: 61 }), /outro/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, timeSeconds: -1 }), /timeSeconds/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, presetId: "missing" }), /preset/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, paletteId: "missing" }), /palette/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, format: "missing" }), /format/);
-  assert.throws(() => renderTestHubCountdownFrame(ctx, size, { ...base, label: "x".repeat(49) }), /label/);
+  assert.throws(
+    () =>
+      renderTestHubCountdownFrame(ctx, size, { ...base, targetEpochMs: NaN }),
+    /targetEpochMs/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubCountdownFrame(ctx, size, {
+        ...base,
+        timeZone: "Mars/Olympus",
+      }),
+    /timezone/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubCountdownFrame(ctx, size, { ...base, countdownSeconds: 0 }),
+    /duration/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubCountdownFrame(ctx, size, {
+        ...base,
+        countdownSeconds: 86401,
+      }),
+    /duration/,
+  );
+  assert.throws(
+    () => renderTestHubCountdownFrame(ctx, size, { ...base, holdSeconds: 0 }),
+    /hold/,
+  );
+  assert.throws(
+    () => renderTestHubCountdownFrame(ctx, size, { ...base, introSeconds: 61 }),
+    /intro/,
+  );
+  assert.throws(
+    () => renderTestHubCountdownFrame(ctx, size, { ...base, outroSeconds: 61 }),
+    /outro/,
+  );
+  assert.throws(
+    () => renderTestHubCountdownFrame(ctx, size, { ...base, timeSeconds: -1 }),
+    /timeSeconds/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubCountdownFrame(ctx, size, { ...base, presetId: "missing" }),
+    /preset/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubCountdownFrame(ctx, size, { ...base, paletteId: "missing" }),
+    /palette/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubCountdownFrame(ctx, size, { ...base, format: "missing" }),
+    /format/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubCountdownFrame(ctx, size, {
+        ...base,
+        label: "x".repeat(49),
+      }),
+    /label/,
+  );
 });

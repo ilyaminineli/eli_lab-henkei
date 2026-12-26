@@ -28,7 +28,10 @@ function fakeDocument() {
 }
 
 function setup() {
-  const project = createProject({ name: "Test Project", settings: { fps: 24 } });
+  const project = createProject({
+    name: "Test Project",
+    settings: { fps: 24 },
+  });
   project.timeline.durationFrames = 120;
   const scene = createScene({ width: 1440, height: 1080, name: "Main Scene" });
   scene.layers.push(createLayer("rect"));
@@ -75,7 +78,10 @@ test("SVG still export uses canonical frame renderer and excludes editor-only gu
     assert.equal(svg.attributes.width, "1440");
     assert.equal(svg.attributes.height, "1080");
     assert.equal(svg.attributes.xmlns, "http://www.w3.org/2000/svg");
-    assert.deepEqual(svg.children.map((child) => child.tag), ["rect"]);
+    assert.deepEqual(
+      svg.children.map((child) => child.tag),
+      ["rect"],
+    );
     assert.equal(result.frameContext.frame, 36);
     assert.equal(result.frameContext.timeSeconds, 1.5);
     assert.equal(result.filename, "Test-Project-Main-Scene-f000036.svg");

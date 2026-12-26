@@ -324,8 +324,6 @@ test("registered semantic palettes resolve into the scene-frame color roles", ()
   );
 });
 
-
-
 function frameTraceHash(commands) {
   const serialized = JSON.stringify(commands);
   let hash = 2166136261;
@@ -362,7 +360,6 @@ test("all 36 Test Hub scene frames match the captured source baseline at four ra
   }
 });
 
-
 test("Test Hub analogue effects are registered and have a serializable project preset", async () => {
   const { createTestHubAnalogueEffectRegistry } =
     await import("../js/render/effects/canvas2d/test-hub-analogue-effects.js");
@@ -394,7 +391,6 @@ test("Test Hub analogue effects are registered and have a serializable project p
   assert.ok(TEST_HUB_SCENE_EFFECT_STACK.every((effect) => effect.parameters));
 });
 
-
 test("CRT scanline and reflection effects execute in the post-composition stage", async () => {
   const { createTestHubAnalogueEffectRegistry } =
     await import("../js/render/effects/canvas2d/test-hub-analogue-effects.js");
@@ -414,13 +410,31 @@ test("CRT scanline and reflection effects execute in the post-composition stage"
     },
     stage: "post-composition",
     effects: [
-      { id: "crt-scan", type: "scanlines", stage: "post-composition", order: 10 },
-      { id: "glass-reflection", type: "screen-reflection", stage: "post-composition", order: 20 },
-      { id: "disabled-scan", type: "scanlines", stage: "post-composition", enabled: false, order: 30 },
+      {
+        id: "crt-scan",
+        type: "scanlines",
+        stage: "post-composition",
+        order: 10,
+      },
+      {
+        id: "glass-reflection",
+        type: "screen-reflection",
+        stage: "post-composition",
+        order: 20,
+      },
+      {
+        id: "disabled-scan",
+        type: "scanlines",
+        stage: "post-composition",
+        enabled: false,
+        order: 30,
+      },
     ],
   });
   assert.deepEqual(applied, ["crt-scan", "glass-reflection"]);
-  assert.ok(commands.some((command) => command[0] === "fillRect" && command[4] === 1));
+  assert.ok(
+    commands.some((command) => command[0] === "fillRect" && command[4] === 1),
+  );
   assert.ok(commands.some((command) => command[0] === "createLinearGradient"));
 });
 
@@ -448,6 +462,8 @@ test("exposure line and halation execute as deterministic finish effects", async
     ],
   });
   assert.deepEqual(applied, ["exposure", "halation"]);
-  assert.ok(commands.some((command) => command[0] === "fillRect" && command[4] === 1));
+  assert.ok(
+    commands.some((command) => command[0] === "fillRect" && command[4] === 1),
+  );
   assert.ok(commands.some((command) => command[0] === "createRadialGradient"));
 });

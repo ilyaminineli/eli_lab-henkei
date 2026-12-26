@@ -11,7 +11,9 @@ import {
 } from "../js/scene/ui/handle-scene-plate-change.js";
 
 function projectWithPlates() {
-  const project = createProject({ settings: { width: 1440, height: 1080, fps: 24 } });
+  const project = createProject({
+    settings: { width: 1440, height: 1080, fps: 24 },
+  });
   const scene = createScene({ width: 1440, height: 1080 });
   scene.layers.push(
     createScenePlateLayer("winter-archive", { grainSeed: 12, fps: 24 }),
@@ -25,7 +27,9 @@ function change(project, layerId, key, value) {
   let next;
   const layer = handleScenePlateChange({
     project,
-    setProject(result) { next = result; },
+    setProject(result) {
+      next = result;
+    },
     layerId,
     key,
     value,
@@ -57,11 +61,19 @@ test("palette role overrides accept CSS colours and can be reset to source defau
   const id = project.scenes[0].layers[0].id;
   let result = change(project, id, "paletteOverrides.accent", "#123456");
   assert.equal(result.layer.paletteOverrides.accent, "#123456");
-  result = change(result.project, id, "paletteOverrides.grid", "rgba(1, 2, 3, .25)");
+  result = change(
+    result.project,
+    id,
+    "paletteOverrides.grid",
+    "rgba(1, 2, 3, .25)",
+  );
   assert.equal(result.layer.paletteOverrides.grid, "rgba(1, 2, 3, .25)");
   result = change(result.project, id, "paletteOverrides.accent", "");
   assert.equal(Object.hasOwn(result.layer.paletteOverrides, "accent"), false);
-  assert.equal(result.project.scenes[0].layers[1].paletteOverrides.accent, undefined);
+  assert.equal(
+    result.project.scenes[0].layers[1].paletteOverrides.accent,
+    undefined,
+  );
 });
 
 test("invalid palette, loop, seed, colour and role values are rejected without committing", () => {
@@ -77,18 +89,31 @@ test("invalid palette, loop, seed, colour and role values are rejected without c
     ["paletteOverrides.unknown", "#ffffff"],
   ]) {
     let commits = 0;
-    assert.throws(() => handleScenePlateChange({
-      project, setProject() { commits += 1; }, layerId: id, key, value,
-    }));
+    assert.throws(() =>
+      handleScenePlateChange({
+        project,
+        setProject() {
+          commits += 1;
+        },
+        layerId: id,
+        key,
+        value,
+      }),
+    );
     assert.equal(commits, 0);
   }
 });
 
 test("CSS colour validation accepts the source palette syntax", () => {
   for (const value of [
-    "#09080D", "#fff", "rgba(185,138,224,.13)",
-    "rgb(10 20 30 / 50%)", "white", "transparent",
-  ]) assert.equal(isScenePlateColor(value), true, value);
+    "#09080D",
+    "#fff",
+    "rgba(185,138,224,.13)",
+    "rgb(10 20 30 / 50%)",
+    "white",
+    "transparent",
+  ])
+    assert.equal(isScenePlateColor(value), true, value);
   for (const value of ["", "var(--accent)", "url(x)", "red;display:none"]) {
     assert.equal(isScenePlateColor(value), false, value);
   }

@@ -126,7 +126,6 @@ For the full multi-chat execution protocol and next exact tasks, see [CONTINUATI
 
 **State at this checkpoint:** the scene-plate model was persisted but not yet rendered or inserted. The following H1.2 integration checkpoint records those next steps as completed.
 
-
 ## H1.2 Canvas preview and SCENES insertion — 2026-12-26
 
 - Added `js/scene/render/create-test-hub-scene-plate-renderer.js`, a browser-bound adapter that invokes the deterministic `renderTestHubSceneFrame` with an explicit frame, per-layer timebase, loop duration, resolved palette and seeded grain texture.
@@ -137,7 +136,6 @@ For the full multi-chat execution protocol and next exact tasks, see [CONTINUATI
 - No browser/manual visual QA was run. The preview currently evaluates `timeline.currentFrame` when present and otherwise frame 0; the MOTION playhead/playback model does not exist yet. No preview/export pixel parity is claimed.
 
 **Next:** add scene-plate-specific editing controls for `paletteId`, `paletteOverrides`, `parameters.loopSeconds` and `grainSeed` in the existing layer inspector, with validation and ELIHK round-trip coverage. Keep the controls attached to the selected native layer; do not create private SCENES state or a separate editor.
-
 
 ## Rendering contract and source boundaries — confirmed 2026-12-26
 
@@ -170,7 +168,6 @@ Use `eli_lab-mv-titler` as the authoritative typography reference:
 
 Character/face rigs are not required in HENKEI. Kanji Animator is excluded as a source implementation because its final implementation was non-working.
 
-
 ## Canonical project-frame evaluation — 2026-12-26
 
 - Added `js/core/timeline/evaluate-project-frame.js`. It validates the requested frame against the project duration, resolves project FPS and scene dimensions, and returns a frozen context containing project/scene identity, frame index, seconds, duration and aspect ratio.
@@ -180,7 +177,6 @@ Character/face rigs are not required in HENKEI. Kanji Animator is excluded as a 
 - Added tests for default and explicit frame selection, custom scene dimensions, invalid timebases/ranges/references, immutable context and the shared rendering hand-off.
 
 **Still incomplete:** OUTPUT does not yet have an SVG/still/video delivery adapter. Canonical preview/export pixel parity is therefore not established.
-
 
 ## OUTPUT — canonical SVG still-frame delivery — 2026-12-26
 

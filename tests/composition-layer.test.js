@@ -12,9 +12,16 @@ import { serializeNativeProject } from "../js/core/project/serialize-native-proj
 import { parseNativeProject } from "../js/core/project/parse-native-project.js";
 
 function projectWithComposition(type, options = {}) {
-  const project = createProject({ settings: { width: 1440, height: 1080, fps: 24 } });
+  const project = createProject({
+    settings: { width: 1440, height: 1080, fps: 24 },
+  });
   const scene = createScene({ width: 1440, height: 1080 });
-  const layer = createCompositionLayer(type, { width: scene.width, height: scene.height, fps: 24, ...options });
+  const layer = createCompositionLayer(type, {
+    width: scene.width,
+    height: scene.height,
+    fps: 24,
+    ...options,
+  });
   project.scenes.push(addLayer(scene, layer));
   return { project, layer };
 }
@@ -51,18 +58,30 @@ test("creates versioned native Logo, Title and Text composition layers", () => {
       assert.equal(layer.parameters.position, 61);
       assert.equal(layer.parameters.grain, 0.42);
       assert.equal(layer.parameters.frame, "full");
-      assert.equal(layer.parameters.tracks.primary.text, "Happy New Year, my friends.");
-      assert.equal(layer.parameters.tracks.secondary.text, "あけましておめでとうございます");
+      assert.equal(
+        layer.parameters.tracks.primary.text,
+        "Happy New Year, my friends.",
+      );
+      assert.equal(
+        layer.parameters.tracks.secondary.text,
+        "あけましておめでとうございます",
+      );
     }
-    assert.doesNotThrow(() => validateProject(projectWithComposition(type).project));
+    assert.doesNotThrow(() =>
+      validateProject(projectWithComposition(type).project),
+    );
   }
 });
 
 test("ELIHK v1 round-trips independent composition content, timing, effects and extensions", () => {
   const { project } = projectWithComposition("text", {
-    x: 40, y: 80, durationFrames: 480,
+    x: 40,
+    y: 80,
+    durationFrames: 480,
     parameters: {
-      layoutId: "terminal", paletteId: "oxide", reveal: "type",
+      layoutId: "terminal",
+      paletteId: "oxide",
+      reveal: "type",
       tracks: {
         kicker: { text: "ARCHIVE / 001", weight: "600" },
         primary: { text: "神様、既読まだ？", fontFamily: "Noto Sans JP" },
@@ -70,7 +89,14 @@ test("ELIHK v1 round-trips independent composition content, timing, effects and 
       },
       futureOption: { enabled: true },
     },
-    effects: [{ id: "text-scan", type: "scanlines", stage: "post-composition", enabled: false }],
+    effects: [
+      {
+        id: "text-scan",
+        type: "scanlines",
+        stage: "post-composition",
+        enabled: false,
+      },
+    ],
   });
   project.scenes[0].layers[0].futureCompositionField = { preserved: true };
   const restored = parseNativeProject(serializeNativeProject(project));
@@ -83,15 +109,34 @@ test("ELIHK v1 round-trips independent composition content, timing, effects and 
 });
 
 test("composition factory and project validator reject unsupported or non-serializable state", () => {
-  assert.throws(() => createCompositionLayer("missing"), /Unknown Test Hub composition type/);
+  assert.throws(
+    () => createCompositionLayer("missing"),
+    /Unknown Test Hub composition type/,
+  );
   assert.throws(() => createCompositionLayer("logo", { width: 0 }), /width/);
-  assert.throws(() => createCompositionLayer("text", { parameters: { durationSeconds: 121 } }), /duration/);
-  assert.throws(() => createCompositionLayer("countdown", { parameters: { presetId: "unknown" } }), /preset/);
+  assert.throws(
+    () =>
+      createCompositionLayer("text", { parameters: { durationSeconds: 121 } }),
+    /duration/,
+  );
+  assert.throws(
+    () =>
+      createCompositionLayer("countdown", {
+        parameters: { presetId: "unknown" },
+      }),
+    /preset/,
+  );
   const title = createCompositionLayer("title");
-  assert.equal(title.parameters.titleText, TEST_HUB_TITLE_SCENES["new-year-address-2027"].titleText);
+  assert.equal(
+    title.parameters.titleText,
+    TEST_HUB_TITLE_SCENES["new-year-address-2027"].titleText,
+  );
   assert.equal(title.parameters.subtitleText, "New Year Address");
   assert.equal(title.parameters.dateIso, "2026-12-31");
-  assert.equal(TEST_HUB_COUNTDOWN_SCENES["new-year-2027"].countdownSeconds, 600);
+  assert.equal(
+    TEST_HUB_COUNTDOWN_SCENES["new-year-2027"].countdownSeconds,
+    600,
+  );
   assert.equal(TEST_HUB_COUNTDOWN_SCENES["new-year-2027"].holdSeconds, 5);
   const sourceCountdown = createCompositionLayer("countdown", {
     parameters: { sceneTemplateId: "new-year-2027" },
@@ -101,7 +146,10 @@ test("composition factory and project validator reject unsupported or non-serial
   assert.equal(sourceCountdown.parameters.paletteId, "signal");
   assert.equal(sourceCountdown.durationFrames, 18150);
   assert.equal(sourceCountdown.parameters.sceneTemplateId, "new-year-2027");
-  assert.throws(() => createCompositionLayer("text", { parameters: { callback() {} } }), /structuredClone|could not be cloned/i);
+  assert.throws(
+    () => createCompositionLayer("text", { parameters: { callback() {} } }),
+    /structuredClone|could not be cloned/i,
+  );
   const { project } = projectWithComposition("logo");
   const invalid = structuredClone(project);
   invalid.scenes[0].layers[0].rendererId = "unknown";
@@ -126,7 +174,8 @@ test("Countdown native layer round-trips explicit target timezone and sequence p
   invalid.scenes[0].layers[0].parameters.timeZone = "Mars/Olympus";
   assert.throws(() => validateProject(invalid), /IANA timezone/);
   const invalidTarget = structuredClone(project);
-  invalidTarget.scenes[0].layers[0].parameters.targetEpochMs = "not-a-timestamp";
+  invalidTarget.scenes[0].layers[0].parameters.targetEpochMs =
+    "not-a-timestamp";
   assert.throws(() => validateProject(invalidTarget), /targetEpochMs/);
 });
 

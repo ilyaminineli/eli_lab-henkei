@@ -43,7 +43,10 @@ export function createTestHubScenePlateRenderer({
   if (typeof createCanvas !== "function") {
     throw new TypeError("A canvas factory is required for scene-plate preview");
   }
-  if (typeof createSvgNode !== "function" || typeof renderFrame !== "function") {
+  if (
+    typeof createSvgNode !== "function" ||
+    typeof renderFrame !== "function"
+  ) {
     throw new TypeError("SVG node and frame renderer functions are required");
   }
 
@@ -57,13 +60,19 @@ export function createTestHubScenePlateRenderer({
     return texture;
   }
 
-  return function renderScenePlateLayer(layer, selected = false, renderOptions = {}) {
+  return function renderScenePlateLayer(
+    layer,
+    selected = false,
+    renderOptions = {},
+  ) {
     if (!layer || layer.type !== "scene-plate") return null;
     const frameContext = renderOptions.frameContext ?? null;
     const frame = frameContext?.frame ?? renderOptions.frame ?? 0;
     const fps = frameContext?.fps ?? renderOptions.fps ?? 30;
     if (!Number.isInteger(frame) || frame < 0) {
-      throw new RangeError("Scene preview frame must be a non-negative integer");
+      throw new RangeError(
+        "Scene preview frame must be a non-negative integer",
+      );
     }
     if (!Number.isFinite(fps) || fps <= 0) {
       throw new RangeError("Scene preview FPS must be positive and finite");
@@ -120,7 +129,9 @@ export function createTestHubScenePlateRenderer({
       layer.parameters?.loopSeconds ?? DEFAULT_LOOP_SECONDS,
     );
     if (!Number.isFinite(loopSeconds) || loopSeconds <= 0) {
-      throw new RangeError("Scene plate loopSeconds must be positive and finite");
+      throw new RangeError(
+        "Scene plate loopSeconds must be positive and finite",
+      );
     }
     const grainSeed = Number(layer.grainSeed);
     if (

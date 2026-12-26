@@ -1,6 +1,11 @@
-import { createRenderEffectDescriptor, RENDER_EFFECT_STAGES } from "./create-render-effect-descriptor.js";
+import {
+  createRenderEffectDescriptor,
+  RENDER_EFFECT_STAGES,
+} from "./create-render-effect-descriptor.js";
 
-const stageOrder = new Map(RENDER_EFFECT_STAGES.map((stage, index) => [stage, index]));
+const stageOrder = new Map(
+  RENDER_EFFECT_STAGES.map((stage, index) => [stage, index]),
+);
 
 /**
  * Validate, clone and order effect descriptors without executing them.

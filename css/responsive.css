@@ -85,7 +85,6 @@
   }
 }
 
-
 .material-workspace {
   display: flex;
   flex: 1;
@@ -103,7 +102,6 @@
     gap: 7px;
   }
 }
-
 
 @media (max-width: 640px) {
   .output-profile-grid,

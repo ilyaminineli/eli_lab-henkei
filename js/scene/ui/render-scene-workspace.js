@@ -17,7 +17,10 @@ export function renderSceneWorkspace({
     svg,
     project,
     selectedLayerId,
-    renderOptions: { renderScenePlate: scenePlateRenderer, renderComposition: compositionRenderer },
+    renderOptions: {
+      renderScenePlate: scenePlateRenderer,
+      renderComposition: compositionRenderer,
+    },
   });
   const frameCount = frameContext.durationFrames;
   const fps = frameContext.fps;

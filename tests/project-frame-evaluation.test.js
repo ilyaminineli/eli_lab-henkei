@@ -51,10 +51,22 @@ test("explicit frame and scene override workspace defaults", () => {
 
 test("rejects invalid frames, duration, timebase and scene references", () => {
   const project = projectFixture();
-  assert.throws(() => evaluateProjectFrame(project, { frame: -1 }), /inside the project duration/);
-  assert.throws(() => evaluateProjectFrame(project, { frame: 240 }), /inside the project duration/);
-  assert.throws(() => evaluateProjectFrame(project, { frame: 1.5 }), /integer inside/);
-  assert.throws(() => evaluateProjectFrame({ ...project, settings: { fps: 0 } }), /FPS/);
+  assert.throws(
+    () => evaluateProjectFrame(project, { frame: -1 }),
+    /inside the project duration/,
+  );
+  assert.throws(
+    () => evaluateProjectFrame(project, { frame: 240 }),
+    /inside the project duration/,
+  );
+  assert.throws(
+    () => evaluateProjectFrame(project, { frame: 1.5 }),
+    /integer inside/,
+  );
+  assert.throws(
+    () => evaluateProjectFrame({ ...project, settings: { fps: 0 } }),
+    /FPS/,
+  );
   assert.throws(
     () => evaluateProjectFrame({ ...project, timeline: { durationFrames: 0 } }),
     /durationFrames/,

@@ -1,5 +1,8 @@
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
-import { TEST_HUB_COUNTDOWN_FORMATS, TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
+import {
+  TEST_HUB_COUNTDOWN_FORMATS,
+  TEST_HUB_COUNTDOWN_PRESETS,
+} from "../../render/presets/test-hub-countdown-presets.js";
 import { TEST_HUB_COUNTDOWN_PALETTES } from "../../render/palettes/test-hub-countdown-palettes.js";
 import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
 import { validateOutputProfile } from "../../output/model/output-profile.js";
@@ -9,10 +12,15 @@ function isRecord(value) {
 }
 
 function isJsonCompatible(value, seen = new Set()) {
-  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (value === null || typeof value === "string" || typeof value === "boolean")
+    return true;
   if (typeof value === "number") return Number.isFinite(value);
   if (typeof value !== "object" || seen.has(value)) return false;
-  if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return false;
+  if (
+    !Array.isArray(value) &&
+    Object.getPrototypeOf(value) !== Object.prototype
+  )
+    return false;
   seen.add(value);
   const valid = Array.isArray(value)
     ? value.every((item) => isJsonCompatible(item, seen))
@@ -29,11 +37,16 @@ const COMPOSITION_RENDERERS = Object.freeze({
 });
 
 function validateCompositionLayer(layer) {
-  if (layer.compositionVersion !== 1) throw new Error("Composition requires compositionVersion 1.");
-  if (layer.sourceLibrary !== "test-hub") throw new Error("Composition sourceLibrary must be test-hub.");
+  if (layer.compositionVersion !== 1)
+    throw new Error("Composition requires compositionVersion 1.");
+  if (layer.sourceLibrary !== "test-hub")
+    throw new Error("Composition sourceLibrary must be test-hub.");
   const expected = COMPOSITION_RENDERERS[layer.compositionType];
   if (!expected) throw new Error("Composition compositionType is unsupported.");
-  if (layer.rendererId !== expected[0] || layer.rendererVersion !== expected[1]) {
+  if (
+    layer.rendererId !== expected[0] ||
+    layer.rendererVersion !== expected[1]
+  ) {
     throw new Error("Composition renderer identity or version is unsupported.");
   }
   if (!isRecord(layer.parameters) || !isJsonCompatible(layer.parameters)) {
@@ -49,49 +62,91 @@ function validateCompositionLayer(layer) {
   if (!Number.isInteger(layer.durationFrames) || layer.durationFrames < 1) {
     throw new Error("Composition durationFrames must be a positive integer.");
   }
-  if (!isRecord(layer.timebase) || !Number.isFinite(layer.timebase.fps) ||
-      layer.timebase.fps <= 0 || !Number.isInteger(layer.timebase.startFrame) ||
-      layer.timebase.startFrame < 0) {
-    throw new Error("Composition timebase requires positive FPS and a non-negative startFrame.");
+  if (
+    !isRecord(layer.timebase) ||
+    !Number.isFinite(layer.timebase.fps) ||
+    layer.timebase.fps <= 0 ||
+    !Number.isInteger(layer.timebase.startFrame) ||
+    layer.timebase.startFrame < 0
+  ) {
+    throw new Error(
+      "Composition timebase requires positive FPS and a non-negative startFrame.",
+    );
   }
   for (const key of ["x", "y", "width", "height"]) {
-    if (!Number.isFinite(layer[key])) throw new Error("Composition " + key + " must be finite.");
+    if (!Number.isFinite(layer[key]))
+      throw new Error("Composition " + key + " must be finite.");
   }
-  if (layer.width <= 0 || layer.height <= 0) throw new Error("Composition dimensions must be positive.");
-  if (!Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1) {
+  if (layer.width <= 0 || layer.height <= 0)
+    throw new Error("Composition dimensions must be positive.");
+  if (
+    !Number.isFinite(layer.opacity) ||
+    layer.opacity < 0 ||
+    layer.opacity > 1
+  ) {
     throw new Error("Composition opacity must be between 0 and 1.");
   }
   if (layer.rotation != null && !Number.isFinite(layer.rotation)) {
     throw new Error("Composition rotation must be finite.");
   }
   const maximumDuration = layer.compositionType === "text" ? 120 : 3600;
-  if (layer.parameters.durationSeconds != null &&
-      (!Number.isFinite(layer.parameters.durationSeconds) || layer.parameters.durationSeconds <= 0 || layer.parameters.durationSeconds > maximumDuration)) {
+  if (
+    layer.parameters.durationSeconds != null &&
+    (!Number.isFinite(layer.parameters.durationSeconds) ||
+      layer.parameters.durationSeconds <= 0 ||
+      layer.parameters.durationSeconds > maximumDuration)
+  ) {
     throw new Error("Composition durationSeconds must be positive and finite.");
   }
-  if (layer.parameters.artworkAssetId != null &&
-      (typeof layer.parameters.artworkAssetId !== "string" || !layer.parameters.artworkAssetId.trim())) {
-    throw new Error("Composition artworkAssetId must be a non-empty string when provided.");
+  if (
+    layer.parameters.artworkAssetId != null &&
+    (typeof layer.parameters.artworkAssetId !== "string" ||
+      !layer.parameters.artworkAssetId.trim())
+  ) {
+    throw new Error(
+      "Composition artworkAssetId must be a non-empty string when provided.",
+    );
   }
   if (layer.compositionType === "countdown") {
     const p = layer.parameters;
-    if (!Object.hasOwn(TEST_HUB_COUNTDOWN_PRESETS, p.presetId)) throw new Error("Countdown presetId is unsupported.");
-    if (!Object.hasOwn(TEST_HUB_COUNTDOWN_SCENE_TEMPLATES, p.sceneTemplateId)) throw new Error("Countdown sceneTemplateId is unsupported.");
-    if (!Object.hasOwn(TEST_HUB_COUNTDOWN_PALETTES, p.paletteId)) throw new Error("Countdown paletteId is unsupported.");
-    if (!TEST_HUB_COUNTDOWN_FORMATS.includes(p.format)) throw new Error("Countdown format is unsupported.");
-    if (!Number.isSafeInteger(p.targetEpochMs) || p.targetEpochMs <= 0 || p.targetEpochMs > 8640000000000000) {
-      throw new Error("Countdown targetEpochMs must be a valid positive timestamp.");
+    if (!Object.hasOwn(TEST_HUB_COUNTDOWN_PRESETS, p.presetId))
+      throw new Error("Countdown presetId is unsupported.");
+    if (!Object.hasOwn(TEST_HUB_COUNTDOWN_SCENE_TEMPLATES, p.sceneTemplateId))
+      throw new Error("Countdown sceneTemplateId is unsupported.");
+    if (!Object.hasOwn(TEST_HUB_COUNTDOWN_PALETTES, p.paletteId))
+      throw new Error("Countdown paletteId is unsupported.");
+    if (!TEST_HUB_COUNTDOWN_FORMATS.includes(p.format))
+      throw new Error("Countdown format is unsupported.");
+    if (
+      !Number.isSafeInteger(p.targetEpochMs) ||
+      p.targetEpochMs <= 0 ||
+      p.targetEpochMs > 8640000000000000
+    ) {
+      throw new Error(
+        "Countdown targetEpochMs must be a valid positive timestamp.",
+      );
     }
-    if (typeof p.timeZone !== "string" || !p.timeZone.trim()) throw new Error("Countdown timeZone is required.");
+    if (typeof p.timeZone !== "string" || !p.timeZone.trim())
+      throw new Error("Countdown timeZone is required.");
     try {
-      new Intl.DateTimeFormat("en-US", { timeZone: p.timeZone }).format(new Date(p.targetEpochMs));
+      new Intl.DateTimeFormat("en-US", { timeZone: p.timeZone }).format(
+        new Date(p.targetEpochMs),
+      );
     } catch {
       throw new Error("Countdown timeZone must be a supported IANA timezone.");
     }
-    if (!Number.isInteger(p.countdownSeconds) || p.countdownSeconds < 1 || p.countdownSeconds > 86400) {
+    if (
+      !Number.isInteger(p.countdownSeconds) ||
+      p.countdownSeconds < 1 ||
+      p.countdownSeconds > 86400
+    ) {
       throw new Error("Countdown countdownSeconds must be from 1 to 86400.");
     }
-    if (!Number.isInteger(p.holdSeconds) || p.holdSeconds < 1 || p.holdSeconds > 120) {
+    if (
+      !Number.isInteger(p.holdSeconds) ||
+      p.holdSeconds < 1 ||
+      p.holdSeconds > 120
+    ) {
       throw new Error("Countdown holdSeconds must be from 1 to 120.");
     }
     for (const key of ["introSeconds", "outroSeconds"]) {
@@ -99,8 +154,10 @@ function validateCompositionLayer(layer) {
         throw new Error("Countdown " + key + " must be from 0 to 60.");
       }
     }
-    if (typeof p.label !== "string" || p.label.length > 48) throw new Error("Countdown label must be at most 48 characters.");
-    if (typeof p.showTarget !== "boolean") throw new Error("Countdown showTarget must be boolean.");
+    if (typeof p.label !== "string" || p.label.length > 48)
+      throw new Error("Countdown label must be at most 48 characters.");
+    if (typeof p.showTarget !== "boolean")
+      throw new Error("Countdown showTarget must be boolean.");
   }
 }
 
@@ -210,7 +267,8 @@ export function validateProject(project) {
   const profileIds = new Set();
   for (const profile of project.outputProfiles ?? []) {
     validateOutputProfile(profile, project);
-    if (profileIds.has(profile.id)) throw new Error("Output profile IDs must be unique.");
+    if (profileIds.has(profile.id))
+      throw new Error("Output profile IDs must be unique.");
     profileIds.add(profile.id);
   }
   for (const scene of project.scenes) {

@@ -55,7 +55,9 @@ export function startApplication() {
   });
   const createCanvas = () => document.createElement("canvas");
   const scenePlateRenderer = createTestHubScenePlateRenderer({ createCanvas });
-  const compositionRenderer = createTestHubCompositionRenderer({ createCanvas });
+  const compositionRenderer = createTestHubCompositionRenderer({
+    createCanvas,
+  });
   sceneWorkspace = bindSceneWorkspace({
     getProject: session.getProject,
     setProject: session.commitProject,

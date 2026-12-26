@@ -25,9 +25,7 @@ export const easing = Object.freeze({
   easeOut: (value) => 1 - Math.pow(1 - clamp01(value), 3),
   easeInOut: (value) => {
     const t = clamp01(value);
-    return t < 0.5
-      ? 4 * t * t * t
-      : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
   },
   backOut: (value) => {
     const t = clamp01(value) - 1;

@@ -12,7 +12,9 @@ import {
 } from "../js/output/model/output-profile.js";
 
 function project() {
-  const value = createProject({ settings: { width: 1440, height: 1080, fps: 24 } });
+  const value = createProject({
+    settings: { width: 1440, height: 1080, fps: 24 },
+  });
   value.timeline.durationFrames = 240;
   return value;
 }
@@ -49,13 +51,19 @@ test("profile updates recalculate derived duration and preserve half-open frame 
   const updated = updateOutputProfile(profile, { fps: 48 }, p);
   assert.equal(updated.frameCount, 96);
   assert.equal(updated.durationSeconds, 2);
-  assert.deepEqual(updated.frameRange, { startFrame: 24, endFrameExclusive: 120 });
+  assert.deepEqual(updated.frameRange, {
+    startFrame: 24,
+    endFrameExclusive: 120,
+  });
   const still = updateOutputProfile(updated, { format: "svg-still" }, p);
   assert.equal(still.frameCount, 1);
   assert.deepEqual(still.frameRange, { startFrame: 24, endFrameExclusive: 25 });
   const sequence = updateOutputProfile(still, { format: "png-sequence" }, p);
   assert.equal(sequence.frameCount, 240);
-  assert.deepEqual(sequence.frameRange, { startFrame: 0, endFrameExclusive: 240 });
+  assert.deepEqual(sequence.frameRange, {
+    startFrame: 0,
+    endFrameExclusive: 240,
+  });
 });
 
 test("audio and codec metadata stay consistent with format capabilities", () => {
@@ -67,25 +75,60 @@ test("audio and codec metadata stay consistent with format capabilities", () => 
   const silent = updateOutputProfile(withAudio, { audio: false }, p);
   assert.equal(silent.encoder.audioCodec, null);
   assert.equal(silent.encoder.audioBitrateBps, null);
-  assert.throws(() => updateOutputProfile(createOutputProfile(p), {
-    encoder: { videoCodec: "vp9" },
-  }, p), /cannot declare audio or video codecs/);
+  assert.throws(
+    () =>
+      updateOutputProfile(
+        createOutputProfile(p),
+        {
+          encoder: { videoCodec: "vp9" },
+        },
+        p,
+      ),
+    /cannot declare audio or video codecs/,
+  );
 });
 
 test("invalid ranges, derived values, frame bounds and encoder metadata are rejected", () => {
   const p = project();
   const profile = createOutputProfile(p, { format: "png-sequence" });
-  assert.throws(() => validateOutputProfile({
-    ...profile, frameCount: 239,
-  }, p), /frameCount/);
-  assert.throws(() => validateOutputProfile({
-    ...profile, durationSeconds: 11,
-  }, p), /durationSeconds/);
-  assert.throws(() => updateOutputProfile(profile, {
-    frameRange: { startFrame: 0, endFrameExclusive: 300 },
-  }, p), /exceeds the project timeline/);
+  assert.throws(
+    () =>
+      validateOutputProfile(
+        {
+          ...profile,
+          frameCount: 239,
+        },
+        p,
+      ),
+    /frameCount/,
+  );
+  assert.throws(
+    () =>
+      validateOutputProfile(
+        {
+          ...profile,
+          durationSeconds: 11,
+        },
+        p,
+      ),
+    /durationSeconds/,
+  );
+  assert.throws(
+    () =>
+      updateOutputProfile(
+        profile,
+        {
+          frameRange: { startFrame: 0, endFrameExclusive: 300 },
+        },
+        p,
+      ),
+    /exceeds the project timeline/,
+  );
   assert.throws(() => updateOutputProfile(profile, { fps: 0 }, p), /FPS/);
-  assert.throws(() => createOutputProfile(p, { format: "unsupported" }), /Unsupported output profile format/);
+  assert.throws(
+    () => createOutputProfile(p, { format: "unsupported" }),
+    /Unsupported output profile format/,
+  );
 });
 
 test("output profiles survive ELIHK v1 round-trip and participate in project validation", () => {
@@ -99,5 +142,8 @@ test("output profiles survive ELIHK v1 round-trip and participate in project val
   const invalid = structuredClone(p);
   invalid.outputProfiles[0].id = invalid.outputProfiles[1].id;
   assert.throws(() => validateProject(invalid), /IDs must be unique/);
-  assert.deepEqual(deleteOutputProfile(p.outputProfiles, p.outputProfiles[0].id), [p.outputProfiles[1]]);
+  assert.deepEqual(
+    deleteOutputProfile(p.outputProfiles, p.outputProfiles[0].id),
+    [p.outputProfiles[1]],
+  );
 });

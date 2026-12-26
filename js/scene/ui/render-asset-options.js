@@ -37,10 +37,16 @@ export function renderAssetOptions(select, assets) {
 export function filterAssetOptions(select, searchText = "") {
   const term = String(searchText).trim().toLowerCase();
   for (const option of select.querySelectorAll("option")) {
-    if (!option.value) { option.hidden = false; continue; }
+    if (!option.value) {
+      option.hidden = false;
+      continue;
+    }
     const group = option.parentElement;
-    const groupMatch = group?.tagName === "OPTGROUP" && group.label.toLowerCase().includes(term);
-    option.hidden = Boolean(term) && !groupMatch &&
+    const groupMatch =
+      group?.tagName === "OPTGROUP" && group.label.toLowerCase().includes(term);
+    option.hidden =
+      Boolean(term) &&
+      !groupMatch &&
       !option.textContent.toLowerCase().includes(term) &&
       !option.value.toLowerCase().includes(term);
   }

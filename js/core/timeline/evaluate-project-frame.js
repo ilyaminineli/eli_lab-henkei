@@ -38,7 +38,9 @@ export function evaluateProjectFrame(
     !Number.isInteger(height) ||
     height < 1
   ) {
-    throw new RangeError("Project frame scene dimensions must be positive integers");
+    throw new RangeError(
+      "Project frame scene dimensions must be positive integers",
+    );
   }
   return Object.freeze({
     projectId: project.id,

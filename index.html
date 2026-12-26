@@ -100,7 +100,13 @@
                 accept="image/png,image/jpeg,image/webp,image/svg+xml"
                 hidden
               />
-              <input id="asset-browser-search" class="quiet-select asset-browser-search" type="search" placeholder="SEARCH OBJECTS / ASSETS" aria-label="Search object and asset library" />
+              <input
+                id="asset-browser-search"
+                class="quiet-select asset-browser-search"
+                type="search"
+                placeholder="SEARCH OBJECTS / ASSETS"
+                aria-label="Search object and asset library"
+              />
               <label class="visually-hidden" for="scene-preset">OBJECT</label>
               <select
                 id="scene-preset"
@@ -122,7 +128,9 @@
                   <option value="composition:logo">LOGO / MOTION</option>
                   <option value="composition:title">TITLE / MOTION</option>
                   <option value="composition:text">TEXT INSERT</option>
-                  <option value="composition:countdown">COUNTDOWN / TEMPORAL</option>
+                  <option value="composition:countdown">
+                    COUNTDOWN / TEMPORAL
+                  </option>
                 </optgroup>
                 <optgroup label="FRAMES">
                   <option value="double-frame">DOUBLE FRAME</option>
@@ -366,16 +374,19 @@
           >
             <div class="scenes-library-intro">
               <p>
-                36 text-free background plates ported from eli_lab-test-hub. Original scene
-                identities, groups, palette roles and source kinds are preserved.
-                Inserted plates become editable layers in the active document.
+                36 text-free background plates ported from eli_lab-test-hub.
+                Original scene identities, groups, palette roles and source
+                kinds are preserved. Inserted plates become editable layers in
+                the active document.
               </p>
               <span>36 PRESETS / 5 GROUPS</span>
             </div>
             <div class="scenes-library-controls">
               <label for="test-hub-scene-select">SCENE PRESET</label
               ><select id="test-hub-scene-select" class="text-field"></select>
-              <button id="insert-test-hub-scene" class="primary-button">ADD TO SCENE</button>
+              <button id="insert-test-hub-scene" class="primary-button">
+                ADD TO SCENE
+              </button>
             </div>
             <div class="scene-preset-detail">
               <div id="test-hub-scene-swatch" class="scene-preset-swatch"></div>
@@ -407,16 +418,23 @@
               <div>OPACITY</div>
             </div>
           </div>
-          <div class="draft-workspace material-workspace" data-workspace-panel="material" hidden>
+          <div
+            class="draft-workspace material-workspace"
+            data-workspace-panel="material"
+            hidden
+          >
             <header class="material-workspace-heading">
               <div>
                 <h2>ANALOGUE EFFECT STACK</h2>
                 <p id="material-selected-layer">NO SCENE PLATE SELECTED</p>
               </div>
-              <span id="material-status" role="status" aria-live="polite">PROJECT LAYER DATA</span>
+              <span id="material-status" role="status" aria-live="polite"
+                >PROJECT LAYER DATA</span
+              >
             </header>
             <p class="material-workspace-note">
-              Effects are stored on the selected scene-plate layer. Changes update the canonical project and refresh its render cache.
+              Effects are stored on the selected scene-plate layer. Changes
+              update the canonical project and refresh its render cache.
             </p>
             <div id="material-effect-list" class="material-effect-list"></div>
           </div>
@@ -429,66 +447,203 @@
               <div>AUDIO 02</div>
             </div>
           </div>
-          <div class="draft-workspace output-workspace" data-workspace-panel="output" hidden>
+          <div
+            class="draft-workspace output-workspace"
+            data-workspace-panel="output"
+            hidden
+          >
             <section class="output-panel">
               <div class="output-panel-heading">
                 <h2>STILL FRAME</h2>
                 <span>SVG / VECTOR</span>
               </div>
               <div class="output-fields">
-                <label for="output-scene">SCENE
+                <label for="output-scene"
+                  >SCENE
                   <select id="output-scene" class="text-field"></select>
                 </label>
-                <label for="output-frame">FRAME
-                  <input id="output-frame" class="text-field" type="number" min="0" step="1" value="0" />
+                <label for="output-frame"
+                  >FRAME
+                  <input
+                    id="output-frame"
+                    class="text-field"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                  />
                 </label>
               </div>
               <section class="output-profile-panel" aria-label="Output profile">
                 <div class="output-profile-header">
-                  <label for="output-profile-select">OUTPUT PROFILE
-                    <select id="output-profile-select" class="text-field"></select>
+                  <label for="output-profile-select"
+                    >OUTPUT PROFILE
+                    <select
+                      id="output-profile-select"
+                      class="text-field"
+                    ></select>
                   </label>
                   <button id="output-profile-new" type="button">NEW</button>
-                  <button id="output-profile-delete" type="button">DELETE</button>
+                  <button id="output-profile-delete" type="button">
+                    DELETE
+                  </button>
                 </div>
                 <div class="output-profile-grid">
-                  <label for="output-profile-name">NAME<input id="output-profile-name" class="text-field" type="text" maxlength="80" /></label>
-                  <label for="output-profile-format">FORMAT
+                  <label for="output-profile-name"
+                    >NAME<input
+                      id="output-profile-name"
+                      class="text-field"
+                      type="text"
+                      maxlength="80"
+                  /></label>
+                  <label for="output-profile-format"
+                    >FORMAT
                     <select id="output-profile-format" class="text-field">
                       <option value="svg-still">SVG STILL</option>
                       <option value="png-sequence">PNG SEQUENCE</option>
                       <option value="webm-video">WEBM VIDEO</option>
                     </select>
                   </label>
-                  <label for="output-profile-fps">FPS<input id="output-profile-fps" class="text-field" type="number" min="1" max="240" step="0.001" /></label>
-                  <label for="output-profile-width">WIDTH<input id="output-profile-width" class="text-field" type="number" min="1" step="1" /></label>
-                  <label for="output-profile-height">HEIGHT<input id="output-profile-height" class="text-field" type="number" min="1" step="1" /></label>
-                  <label for="output-profile-color-space">COLOR SPACE<input id="output-profile-color-space" class="text-field" type="text" /></label>
-                  <label for="output-profile-start">START FRAME<input id="output-profile-start" class="text-field" type="number" min="0" step="1" /></label>
-                  <label for="output-profile-end">END FRAME (EXCLUSIVE)<input id="output-profile-end" class="text-field" type="number" min="1" step="1" /></label>
-                  <label>FRAME COUNT<output id="output-profile-frame-count">—</output></label>
-                  <label>DURATION / SECONDS<output id="output-profile-duration">—</output></label>
-                  <label for="output-profile-alpha">ALPHA<input id="output-profile-alpha" type="checkbox" /></label>
-                  <label for="output-profile-audio">AUDIO<input id="output-profile-audio" type="checkbox" /></label>
+                  <label for="output-profile-fps"
+                    >FPS<input
+                      id="output-profile-fps"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      max="240"
+                      step="0.001"
+                  /></label>
+                  <label for="output-profile-width"
+                    >WIDTH<input
+                      id="output-profile-width"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      step="1"
+                  /></label>
+                  <label for="output-profile-height"
+                    >HEIGHT<input
+                      id="output-profile-height"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      step="1"
+                  /></label>
+                  <label for="output-profile-color-space"
+                    >COLOR SPACE<input
+                      id="output-profile-color-space"
+                      class="text-field"
+                      type="text"
+                  /></label>
+                  <label for="output-profile-start"
+                    >START FRAME<input
+                      id="output-profile-start"
+                      class="text-field"
+                      type="number"
+                      min="0"
+                      step="1"
+                  /></label>
+                  <label for="output-profile-end"
+                    >END FRAME (EXCLUSIVE)<input
+                      id="output-profile-end"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      step="1"
+                  /></label>
+                  <label
+                    >FRAME COUNT<output id="output-profile-frame-count"
+                      >—</output
+                    ></label
+                  >
+                  <label
+                    >DURATION / SECONDS<output id="output-profile-duration"
+                      >—</output
+                    ></label
+                  >
+                  <label for="output-profile-alpha"
+                    >ALPHA<input id="output-profile-alpha" type="checkbox"
+                  /></label>
+                  <label for="output-profile-audio"
+                    >AUDIO<input id="output-profile-audio" type="checkbox"
+                  /></label>
                 </div>
                 <div class="output-encoder-grid">
-                  <label>ENCODER STATUS<output id="output-profile-encoder-status">—</output></label>
-                  <label for="output-profile-container">CONTAINER<input id="output-profile-container" class="text-field" type="text" readonly /></label>
-                  <label for="output-profile-mime">MIME TYPE<input id="output-profile-mime" class="text-field" type="text" readonly /></label>
-                  <label for="output-profile-video-codec">VIDEO CODEC<input id="output-profile-video-codec" class="text-field" type="text" /></label>
-                  <label for="output-profile-audio-codec">AUDIO CODEC<input id="output-profile-audio-codec" class="text-field" type="text" /></label>
-                  <label for="output-profile-video-bitrate">VIDEO BITRATE / BPS<input id="output-profile-video-bitrate" class="text-field" type="number" min="1" step="1" /></label>
-                  <label for="output-profile-audio-bitrate">AUDIO BITRATE / BPS<input id="output-profile-audio-bitrate" class="text-field" type="number" min="1" step="1" /></label>
+                  <label
+                    >ENCODER STATUS<output id="output-profile-encoder-status"
+                      >—</output
+                    ></label
+                  >
+                  <label for="output-profile-container"
+                    >CONTAINER<input
+                      id="output-profile-container"
+                      class="text-field"
+                      type="text"
+                      readonly
+                  /></label>
+                  <label for="output-profile-mime"
+                    >MIME TYPE<input
+                      id="output-profile-mime"
+                      class="text-field"
+                      type="text"
+                      readonly
+                  /></label>
+                  <label for="output-profile-video-codec"
+                    >VIDEO CODEC<input
+                      id="output-profile-video-codec"
+                      class="text-field"
+                      type="text"
+                  /></label>
+                  <label for="output-profile-audio-codec"
+                    >AUDIO CODEC<input
+                      id="output-profile-audio-codec"
+                      class="text-field"
+                      type="text"
+                  /></label>
+                  <label for="output-profile-video-bitrate"
+                    >VIDEO BITRATE / BPS<input
+                      id="output-profile-video-bitrate"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      step="1"
+                  /></label>
+                  <label for="output-profile-audio-bitrate"
+                    >AUDIO BITRATE / BPS<input
+                      id="output-profile-audio-bitrate"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      step="1"
+                  /></label>
                 </div>
-                <button id="output-profile-save" class="primary-button" type="button">SAVE PROFILE</button>
-                <p id="output-profile-note" class="output-profile-note">Profiles preserve timing and encoder targets. SVG still export is available separately; profile overrides are not yet applied by the export button.</p>
+                <button
+                  id="output-profile-save"
+                  class="primary-button"
+                  type="button"
+                >
+                  SAVE PROFILE
+                </button>
+                <p id="output-profile-note" class="output-profile-note">
+                  Profiles preserve timing and encoder targets. SVG still export
+                  is available separately; profile overrides are not yet applied
+                  by the export button.
+                </p>
               </section>
-              <button id="output-export-svg" class="primary-button">EXPORT SVG FRAME</button>
-              <p id="output-status" role="status" aria-live="polite">Uses the canonical SCENE frame renderer. Editor guides are excluded.</p>
+              <button id="output-export-svg" class="primary-button">
+                EXPORT SVG FRAME
+              </button>
+              <p id="output-status" role="status" aria-live="polite">
+                Uses the canonical SCENE frame renderer. Editor guides are
+                excluded.
+              </p>
             </section>
             <section class="output-note">
               <h2>SEQUENCE / VIDEO</h2>
-              <p>Not available yet. Frame sequences and video delivery will use this same project-frame renderer.</p>
+              <p>
+                Not available yet. Frame sequences and video delivery will use
+                this same project-frame renderer.
+              </p>
             </section>
           </div>
         </section>

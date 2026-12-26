@@ -9,14 +9,23 @@ import { createSvgFrameExporter } from "../js/output/create-svg-frame-exporter.j
 
 function surface() {
   return {
-    attributes: {}, children: [],
-    replaceChildren() { this.children = []; },
-    setAttribute(key, value) { this.attributes[key] = value; },
-    append(node) { this.children.push(node); },
+    attributes: {},
+    children: [],
+    replaceChildren() {
+      this.children = [];
+    },
+    setAttribute(key, value) {
+      this.attributes[key] = value;
+    },
+    append(node) {
+      this.children.push(node);
+    },
   };
 }
 function projectWithComposition() {
-  const project = createProject({ settings: { width: 1280, height: 720, fps: 30 } });
+  const project = createProject({
+    settings: { width: 1280, height: 720, fps: 30 },
+  });
   project.timeline.durationFrames = 300;
   const scene = createScene({ width: 1280, height: 720 });
   const layer = createCompositionLayer("text", { width: 1280, height: 720 });
@@ -33,7 +42,9 @@ test("SCENE canonical frame path dispatches native composition layers with the e
     return { setAttribute() {}, append() {}, dataset: {} };
   };
   const result = renderProjectFrame({
-    svg, project, frame: 42,
+    svg,
+    project,
+    frame: 42,
     renderOptions: { includeEditorGuides: false, renderComposition },
   });
   assert.equal(result.frameContext.frame, 42);

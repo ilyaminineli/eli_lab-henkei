@@ -3,11 +3,13 @@ import { renderProjectFrame } from "../scene/render/render-project-frame.js";
 const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 function safeName(value) {
-  return String(value ?? "henkei")
-    .normalize("NFKD")
-    .replace(/[^\p{Letter}\p{Number}._-]+/gu, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80) || "henkei";
+  return (
+    String(value ?? "henkei")
+      .normalize("NFKD")
+      .replace(/[^\p{Letter}\p{Number}._-]+/gu, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80) || "henkei"
+  );
 }
 
 /**
@@ -26,7 +28,9 @@ export function createSvgFrameExporter({
     typeof serializeSvg !== "function" ||
     typeof download !== "function"
   ) {
-    throw new TypeError("SVG creation, serialization and download adapters are required");
+    throw new TypeError(
+      "SVG creation, serialization and download adapters are required",
+    );
   }
 
   return function exportSvgFrame({

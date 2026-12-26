@@ -5,7 +5,10 @@ import { handleAddCompositionLayer } from "./handle-add-composition-layer.js";
 import { handleCompositionChange } from "./handle-composition-change.js";
 import { handleAddPreset } from "./handle-add-preset.js";
 import { handleImportImage } from "./handle-import-image.js";
-import { renderAssetOptions, filterAssetOptions } from "./render-asset-options.js";
+import {
+  renderAssetOptions,
+  filterAssetOptions,
+} from "./render-asset-options.js";
 import { handleAddScenePlate } from "./handle-add-scene-plate.js";
 import { handleAddAsset } from "./handle-add-asset.js";
 import { handleRemoveLayer } from "./handle-remove-layer.js";
@@ -58,7 +61,8 @@ export function bindSceneWorkspace({
     query("#delete-layer").disabled = !selectedLayerId;
     renderTransformControls(svg, layerFor(project, selectedLayerId));
   };
-  const getSelectedLayer = () => layerFor(getProject(), selectedLayerId) ?? null;
+  const getSelectedLayer = () =>
+    layerFor(getProject(), selectedLayerId) ?? null;
   const selectLayer = (id) => {
     selectedLayerId = id;
     render();
@@ -115,7 +119,12 @@ export function bindSceneWorkspace({
         onSelect: selectLayer,
       });
     else if (presetId.startsWith("scene:"))
-      handleAddScenePlate({ sceneId: presetId.slice(6), project, setProject, onSelect: selectLayer });
+      handleAddScenePlate({
+        sceneId: presetId.slice(6),
+        project,
+        setProject,
+        onSelect: selectLayer,
+      });
     else if (presetId.startsWith("asset:"))
       handleAddAsset({
         assetId: presetId.slice(6),

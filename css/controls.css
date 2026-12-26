@@ -309,7 +309,6 @@
   pointer-events: none;
 }
 
-
 .output-workspace {
   padding: 22px;
   gap: 18px;
@@ -373,7 +372,6 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
-
 
 .material-workspace {
   min-height: 0;
@@ -483,7 +481,6 @@
 #material-status[data-state="error"] {
   color: var(--danger);
 }
-
 
 .output-profile-panel {
   margin-top: 20px;

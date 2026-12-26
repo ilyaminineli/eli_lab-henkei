@@ -31,7 +31,9 @@ export function migrateProject(project) {
         rotation: 0,
         ...layer,
         assetId: layer.assetId ?? null,
-        ...(layer.type === "composition" && layer.compositionType === "countdown" && !layer.parameters?.sceneTemplateId
+        ...(layer.type === "composition" &&
+        layer.compositionType === "countdown" &&
+        !layer.parameters?.sceneTemplateId
           ? { parameters: { ...layer.parameters, sceneTemplateId: "custom" } }
           : {}),
       })),

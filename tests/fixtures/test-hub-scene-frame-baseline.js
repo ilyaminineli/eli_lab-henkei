@@ -1,5 +1,4 @@
-export const testHubSceneFrameBaseline = Object.freeze(
-{
+export const testHubSceneFrameBaseline = Object.freeze({
   "winter-archive|16:9": "598f8b9a",
   "winter-archive|4:3": "b3109ba9",
   "winter-archive|1:1": "addbefa3",
@@ -143,6 +142,5 @@ export const testHubSceneFrameBaseline = Object.freeze(
   "train-window|16:9": "54f15416",
   "train-window|4:3": "1604ce5e",
   "train-window|1:1": "b3b42f01",
-  "train-window|9:16": "45adfa1b"
-}
-);
+  "train-window|9:16": "45adfa1b",
+});

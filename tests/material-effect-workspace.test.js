@@ -10,8 +10,14 @@ test("MATERIAL effect editing toggles one effect without mutating its source lay
     effectId: target.id,
     enabled: false,
   });
-  assert.equal(updated.effects.find((effect) => effect.id === target.id).enabled, false);
-  assert.equal(layer.effects.find((effect) => effect.id === target.id).enabled, true);
+  assert.equal(
+    updated.effects.find((effect) => effect.id === target.id).enabled,
+    false,
+  );
+  assert.equal(
+    layer.effects.find((effect) => effect.id === target.id).enabled,
+    true,
+  );
   assert.equal(updated.effects.length, layer.effects.length);
 });
 
@@ -26,21 +32,27 @@ test("MATERIAL effect editing validates parameters and updates only the selected
   const changed = updated.effects.find((effect) => effect.id === target.id);
   assert.equal(changed.parameters.baseOpacity, 0.42);
   assert.equal(changed.parameters.blendMode, "soft-light");
-  assert.equal(layer.effects.find((effect) => effect.id === target.id).parameters.baseOpacity, 0.075);
+  assert.equal(
+    layer.effects.find((effect) => effect.id === target.id).parameters
+      .baseOpacity,
+    0.075,
+  );
   assert.throws(
-    () => updateScenePlateEffect(layer, {
-      effectId: target.id,
-      parameter: "baseOpacity",
-      value: 1.5,
-    }),
+    () =>
+      updateScenePlateEffect(layer, {
+        effectId: target.id,
+        parameter: "baseOpacity",
+        value: 1.5,
+      }),
     /baseOpacity/,
   );
   assert.throws(
-    () => updateScenePlateEffect(layer, {
-      effectId: target.id,
-      parameter: "blendMode",
-      value: "unsupported",
-    }),
+    () =>
+      updateScenePlateEffect(layer, {
+        effectId: target.id,
+        parameter: "blendMode",
+        value: "unsupported",
+      }),
     /blendMode/,
   );
 });
@@ -48,19 +60,25 @@ test("MATERIAL effect editing validates parameters and updates only the selected
 test("MATERIAL effect editing rejects missing layers, effects and parameters", () => {
   const layer = createScenePlateLayer("winter-archive");
   assert.throws(
-    () => updateScenePlateEffect({ type: "rect" }, { effectId: "x", enabled: false }),
+    () =>
+      updateScenePlateEffect(
+        { type: "rect" },
+        { effectId: "x", enabled: false },
+      ),
     /scene-plate layer/,
   );
   assert.throws(
-    () => updateScenePlateEffect(layer, { effectId: "missing", enabled: false }),
+    () =>
+      updateScenePlateEffect(layer, { effectId: "missing", enabled: false }),
     /Unknown scene-plate effect/,
   );
   assert.throws(
-    () => updateScenePlateEffect(layer, {
-      effectId: layer.effects[0].id,
-      parameter: "not-a-parameter",
-      value: 1,
-    }),
+    () =>
+      updateScenePlateEffect(layer, {
+        effectId: layer.effects[0].id,
+        parameter: "not-a-parameter",
+        value: 1,
+      }),
     /Unknown parameter/,
   );
 });

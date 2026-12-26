@@ -175,18 +175,20 @@ test("adapter rejects unsupported renderers, malformed timing and palette IDs", 
   );
 });
 
-
 test("scene-plate frame cache identity includes effect stack state", () => {
   const { renderer, stats } = setupRenderer();
   const base = createScenePlateLayer("winter-archive");
   const changed = {
     ...base,
     effects: base.effects.map((effect, index) =>
-      index === 0 ? { ...effect, enabled: false } : effect
+      index === 0 ? { ...effect, enabled: false } : effect,
     ),
   };
   renderer(base, false, { frame: 3, fps: 30 });
   renderer(changed, false, { frame: 3, fps: 30 });
   assert.equal(stats.frames.length, 2);
-  assert.notDeepEqual(stats.frames[0].options.effects, stats.frames[1].options.effects);
+  assert.notDeepEqual(
+    stats.frames[0].options.effects,
+    stats.frames[1].options.effects,
+  );
 });

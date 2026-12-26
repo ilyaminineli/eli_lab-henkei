@@ -26,11 +26,17 @@ export function updateScenePlateEffect(
   if (!target) throw new RangeError("Unknown scene-plate effect: " + effectId);
   let nextDescriptor;
   if (parameter != null) {
-    if (typeof parameter !== "string" || !Object.hasOwn(target.parameters, parameter)) {
-      throw new RangeError("Unknown parameter for " + target.type + ": " + parameter);
+    if (
+      typeof parameter !== "string" ||
+      !Object.hasOwn(target.parameters, parameter)
+    ) {
+      throw new RangeError(
+        "Unknown parameter for " + target.type + ": " + parameter,
+      );
     }
     const definition = registry.get(target.type);
-    if (!definition) throw new RangeError("No renderer registered for " + target.type);
+    if (!definition)
+      throw new RangeError("No renderer registered for " + target.type);
     const nextParameters = { ...target.parameters, [parameter]: value };
     const validated = definition.validateParameters(nextParameters);
     nextDescriptor = createRenderEffectDescriptor({
@@ -43,7 +49,9 @@ export function updateScenePlateEffect(
     throw new TypeError("An enabled state or parameter change is required");
   }
   const effects = normalizeRenderEffectStack(
-    layer.effects.map((effect) => effect.id === effectId ? nextDescriptor : effect),
+    layer.effects.map((effect) =>
+      effect.id === effectId ? nextDescriptor : effect,
+    ),
   );
   return { ...layer, effects };
 }

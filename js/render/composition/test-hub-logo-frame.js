@@ -3,19 +3,35 @@ import { renderEffectStack } from "../effects/render-effect-stack.js";
 import { TEST_HUB_LOGO_VIEWBOX } from "../sources/test-hub/logo-path-data.js";
 
 export const TEST_HUB_LOGO_MODES = Object.freeze([
-  "lock", "trace", "phase", "drift", "orbit",
-  "comet", "raster", "fragment", "cascade", "identity",
+  "lock",
+  "trace",
+  "phase",
+  "drift",
+  "orbit",
+  "comet",
+  "raster",
+  "fragment",
+  "cascade",
+  "identity",
 ]);
 export const TEST_HUB_LOGO_PALETTES = Object.freeze({
   paper: Object.freeze({ mark: "#edf1eb", accent: "#c8d1c9", echo: "#dbe5dc" }),
-  signal: Object.freeze({ mark: "#d6f36a", accent: "#a3c7bb", echo: "#d6f36a" }),
+  signal: Object.freeze({
+    mark: "#d6f36a",
+    accent: "#a3c7bb",
+    echo: "#d6f36a",
+  }),
   oxide: Object.freeze({ mark: "#e4a18e", accent: "#cbbab3", echo: "#e4a18e" }),
 });
 export const TEST_HUB_LOGO_DURATION_SECONDS = 8;
 
 const OFFSETS = Object.freeze([
-  [-210, 132], [185, -142], [-250, -20],
-  [168, 120], [-112, 185], [0, -210],
+  [-210, 132],
+  [185, -142],
+  [-250, -20],
+  [168, 120],
+  [-112, 185],
+  [0, -210],
 ]);
 const CASCADE_ORDER = Object.freeze([5, 2, 4, 0, 1, 3]);
 const effectRegistry = createTestHubAnalogueEffectRegistry();
@@ -39,7 +55,12 @@ function validateInput(ctx, paths, dimensions, options) {
   }
   const width = Number(dimensions?.width);
   const height = Number(dimensions?.height);
-  if (!Number.isInteger(width) || width < 1 || !Number.isInteger(height) || height < 1) {
+  if (
+    !Number.isInteger(width) ||
+    width < 1 ||
+    !Number.isInteger(height) ||
+    height < 1
+  ) {
     throw new RangeError("Logo frame dimensions must be positive integers");
   }
   const mode = options.mode ?? "lock";
@@ -47,21 +68,52 @@ function validateInput(ctx, paths, dimensions, options) {
   const speed = options.speed ?? 1;
   const power = options.power ?? 1;
   const timeSeconds = options.timeSeconds ?? 0;
-  const durationSeconds = options.durationSeconds ?? TEST_HUB_LOGO_DURATION_SECONDS;
-  if (!TEST_HUB_LOGO_MODES.includes(mode)) throw new RangeError("Unknown Test Hub logo mode: " + mode);
-  if (!Object.hasOwn(TEST_HUB_LOGO_PALETTES, palette)) throw new RangeError("Unknown Test Hub logo palette: " + palette);
-  if (!Number.isFinite(speed) || speed <= 0) throw new RangeError("Logo speed must be positive and finite");
-  if (!Number.isFinite(power) || power < 0) throw new RangeError("Logo power must be non-negative and finite");
-  if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new RangeError("Logo timeSeconds must be non-negative and finite");
-  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 3600) throw new RangeError("Logo durationSeconds must be positive and no greater than 3600");
-  return { width, height, mode, palette, speed, power, timeSeconds, durationSeconds };
+  const durationSeconds =
+    options.durationSeconds ?? TEST_HUB_LOGO_DURATION_SECONDS;
+  if (!TEST_HUB_LOGO_MODES.includes(mode))
+    throw new RangeError("Unknown Test Hub logo mode: " + mode);
+  if (!Object.hasOwn(TEST_HUB_LOGO_PALETTES, palette))
+    throw new RangeError("Unknown Test Hub logo palette: " + palette);
+  if (!Number.isFinite(speed) || speed <= 0)
+    throw new RangeError("Logo speed must be positive and finite");
+  if (!Number.isFinite(power) || power < 0)
+    throw new RangeError("Logo power must be non-negative and finite");
+  if (!Number.isFinite(timeSeconds) || timeSeconds < 0)
+    throw new RangeError("Logo timeSeconds must be non-negative and finite");
+  if (
+    !Number.isFinite(durationSeconds) ||
+    durationSeconds <= 0 ||
+    durationSeconds > 3600
+  )
+    throw new RangeError(
+      "Logo durationSeconds must be positive and no greater than 3600",
+    );
+  return {
+    width,
+    height,
+    mode,
+    palette,
+    speed,
+    power,
+    timeSeconds,
+    durationSeconds,
+  };
 }
 
 export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
   const input = validateInput(ctx, paths, dimensions, options);
-  const { width: W, height: H, mode, palette, speed, power, timeSeconds, durationSeconds } = input;
+  const {
+    width: W,
+    height: H,
+    mode,
+    palette,
+    speed,
+    power,
+    timeSeconds,
+    durationSeconds,
+  } = input;
   const p = TEST_HUB_LOGO_PALETTES[palette];
-  const phase = ((timeSeconds * speed) % durationSeconds);
+  const phase = (timeSeconds * speed) % durationSeconds;
   const progress = phase / TEST_HUB_LOGO_DURATION_SECONDS;
   const scale = (W * 0.71) / TEST_HUB_LOGO_VIEWBOX.width;
   const x0 = (W - TEST_HUB_LOGO_VIEWBOX.width * scale) / 2;
@@ -93,15 +145,19 @@ export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
   applyStage("pre-composition");
   if (!options.transparentBackground) {
     const bg = ctx.createRadialGradient(
-      W * 0.5, H * 0.46, H * 0.04,
-      W * 0.5, H * 0.5, W * 0.72,
+      W * 0.5,
+      H * 0.46,
+      H * 0.04,
+      W * 0.5,
+      H * 0.5,
+      W * 0.72,
     );
     bg.addColorStop(0, "#19211b");
     bg.addColorStop(0.7, "#0c100d");
     bg.addColorStop(1, "#090b0a");
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, W, H);
-  
+
     ctx.save();
     ctx.strokeStyle = "rgba(139,154,141,.035)";
     ctx.lineWidth = 1;
@@ -140,15 +196,28 @@ export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
     ctx.globalAlpha = alpha;
     ctx.translate(dx, dy);
     if (localScale !== 1) {
-      ctx.translate(TEST_HUB_LOGO_VIEWBOX.width / 2, TEST_HUB_LOGO_VIEWBOX.height / 2);
+      ctx.translate(
+        TEST_HUB_LOGO_VIEWBOX.width / 2,
+        TEST_HUB_LOGO_VIEWBOX.height / 2,
+      );
       ctx.scale(localScale, localScale);
-      ctx.translate(-TEST_HUB_LOGO_VIEWBOX.width / 2, -TEST_HUB_LOGO_VIEWBOX.height / 2);
+      ctx.translate(
+        -TEST_HUB_LOGO_VIEWBOX.width / 2,
+        -TEST_HUB_LOGO_VIEWBOX.height / 2,
+      );
     }
     ctx.fillStyle = p.mark;
     ctx.fill(paths[index]);
     ctx.restore();
   };
-  const drawStroke = (index, alpha = 1, dash = 0, offset = 0, color = p.accent, width = 2.4) => {
+  const drawStroke = (
+    index,
+    alpha = 1,
+    dash = 0,
+    offset = 0,
+    color = p.accent,
+    width = 2.4,
+  ) => {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.strokeStyle = color;
@@ -165,7 +234,7 @@ export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
     paths.forEach((path, i) => {
       const v = smooth(
         (phase * speed - (0.08 + i * 0.09)) /
-        (mode === "identity" ? 1.9 : 1.55),
+          (mode === "identity" ? 1.9 : 1.55),
       );
       const d = mode === "identity" ? 1 : power;
       const dx = OFFSETS[i][0] * (1 - ease(v)) * d;
@@ -180,7 +249,8 @@ export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
       ctx.fillStyle = p.accent;
       ctx.fillRect(
         -80,
-        TEST_HUB_LOGO_VIEWBOX.height * (0.18 + 0.64 * smooth((phase - 1.95) / 1)),
+        TEST_HUB_LOGO_VIEWBOX.height *
+          (0.18 + 0.64 * smooth((phase - 1.95) / 1)),
         TEST_HUB_LOGO_VIEWBOX.width + 160,
         2 / scale,
       );
@@ -195,7 +265,9 @@ export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
     });
   } else if (mode === "phase") {
     const fade = 1 - smooth((phase - 1.7) / 1.1);
-    paths.forEach((path, i) => drawSolid(i, fade * 0.55, Math.sin(phase * 2 + i) * 12, 0));
+    paths.forEach((path, i) =>
+      drawSolid(i, fade * 0.55, Math.sin(phase * 2 + i) * 12, 0),
+    );
     paths.forEach((path) => {
       ctx.save();
       ctx.globalAlpha = fade * 0.55;
@@ -228,7 +300,10 @@ export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
     ctx.strokeStyle = p.accent;
     ctx.globalAlpha = 0.38;
     ctx.lineWidth = 1.2;
-    ctx.translate(TEST_HUB_LOGO_VIEWBOX.width / 2, TEST_HUB_LOGO_VIEWBOX.height / 2);
+    ctx.translate(
+      TEST_HUB_LOGO_VIEWBOX.width / 2,
+      TEST_HUB_LOGO_VIEWBOX.height / 2,
+    );
     ctx.rotate(phase * 0.28);
     for (const radius of [260, 315, 370]) {
       ctx.beginPath();
@@ -294,13 +369,16 @@ export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
   ctx.fillStyle = p.accent;
   ctx.globalAlpha = 0.12;
   for (let i = 0; i < 5; i++) {
-    const x = W * (0.12 + ((i * 37) % 75) / 100) + Math.sin(timeSeconds * 1.2 + i) * 1.5;
+    const x =
+      W * (0.12 + ((i * 37) % 75) / 100) +
+      Math.sin(timeSeconds * 1.2 + i) * 1.5;
     const y = H * (((i * 29) % 89) / 100);
     ctx.fillRect(x, y, 1.2, 1.2);
   }
   ctx.strokeStyle = p.accent;
   ctx.globalAlpha = 0.12;
-  const scan = H * (0.12 + 0.76 * ((timeSeconds / TEST_HUB_LOGO_DURATION_SECONDS) % 1));
+  const scan =
+    H * (0.12 + 0.76 * ((timeSeconds / TEST_HUB_LOGO_DURATION_SECONDS) % 1));
   ctx.beginPath();
   ctx.moveTo(W * 0.08, scan);
   ctx.lineTo(W * 0.92, scan);

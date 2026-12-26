@@ -212,7 +212,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations or blockers: scene plates are now model data only. `renderLayer` still does not rasterize scene plates into the SVG workspace; the SCENES library remains a selector/preview-only panel and does not insert layers. No preview/export parity is claimed.
 - State at the end of this checkpoint: the Canvas-backed SVG adapter and SCENES insertion were still pending; those tasks are completed in the next handoff entry.
 
-
 ## Session handoff — 2026-12-26 (H1.2 Canvas adapter and native insertion)
 
 - Starting `main` SHA: `1c7d2eb25f3a4fd5040a8fe916d6625f06bad708`
@@ -222,7 +221,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests/build/browser checks and results: GitHub Actions run [#265](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51926804423) passed `npm test` 67/67 and `find js tests -name '*.js' -print0 | xargs -0 -n1 node --check`. Tests cover layer-to-SVG adaptation, explicit frame/timebase, start/duration boundaries, palette merging, grain/frame cache reuse, native render dispatch and independent multi-instance insertion. No browser/manual visual QA was run.
 - Known limitations or blockers: the preview reads `timeline.currentFrame` when available and defaults to frame 0 because the MOTION playhead/playback model is not implemented. Per-plate palette, loop and grain-seed controls are not yet exposed in the inspector. No preview/export pixel parity is claimed. The source Test Hub repository has no root `LICENSE` file.
 - Next exact task: extend `js/scene/ui/render-layer-inspector.js` and `js/scene/ui/bind-scene-workspace.js` with validated controls for a selected scene plate's `paletteId`, `paletteOverrides`, `parameters.loopSeconds` and `grainSeed`. Persist changes through the existing project session and cover save/load plus independent-instance behavior; do not add private SCENES state.
-
 
 ## Session handoff — 2026-12-26 (H1.2 inspector and deterministic ratio fixtures)
 
@@ -235,7 +233,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: HENKEI still has no canonical OUTPUT frame renderer; no preview/export pixel parity is claimed. The MOTION playhead/playback system is not implemented, so scene preview defaults to frame 0. No browser pixel snapshots were taken. Test Hub has no root `LICENSE` file.
 - Next exact task: inspect the current SVG scene renderer and OUTPUT workspace contracts, then define a canonical project-frame evaluator shared by SCENE preview and future OUTPUT rendering. Start with `js/scene/render/render-scene.js`, `js/scene/render/render-layer.js` and the OUTPUT workspace files; retain one rendering path and explicit frame context.
 
-
 ## Session handoff — 2026-12-26 (canonical project-frame evaluation)
 
 - Starting `main` SHA: `88bd1f24821eb5ecf92e23a12b2176297f44b98f`
@@ -247,7 +244,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: OUTPUT remains a draft surface with no delivery adapter; the playhead defaults to frame 0; no preview/export pixel parity or browser pixel snapshot is claimed.
 - Next exact task: implement an OUTPUT still-frame SVG export adapter that creates an offscreen SVG surface, calls `renderProjectFrame` with an explicit scene ID/frame, and serializes that same SVG. Add deterministic tests for SVG dimensions, scene/layer content, and frame selection; do not add an independent layer renderer.
 
-
 ## Session handoff — 2026-12-26 (OUTPUT SVG still-frame export)
 
 - Starting `main` SHA: `7ca8ee5459e4f21bd1ac4b2b2b933180230796e5`
@@ -258,7 +254,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Architecture: OUTPUT creates an offscreen SVG, calls `renderProjectFrame({ project, sceneId, frame })`, serializes the result and downloads it. Editor frame/safe-area guides and the empty-scene placeholder are excluded from delivery. No duplicate layer renderer or output-only project state was added.
 - Known limitations: SVG still-frame only. PNG raster export, image sequences, video, audio muxing and browser verification remain incomplete. MOTION playback still defaults to the project frame fallback (frame 0 unless a frame is supplied).
 - Next exact task: implement PNG still-frame export by rasterizing the SVG produced by the same `renderProjectFrame` path at the selected scene's exact dimensions. Inject image decode, canvas creation and download adapters so it remains testable without browser globals; do not add a second project/layer renderer.
-
 
 ## Session handoff — 2026-12-26 (priority reset: complete Test Hub renderer port)
 
@@ -272,7 +267,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Scope: Scenes (36), analogue transport, palettes, Titles, Logo, Countdown and Texts. Keep Japanese typography implementation anchored to MV Titler. Face rigs remain out of scope.
 - Next exact task: define the shared render-input and effect-descriptor contracts in `js/render/core/` and `js/render/effects/` from the completed source inventory. The contract must support explicit project frame/time/FPS/dimensions, deterministic seed, semantic palette roles, effect ordering, per-effect parameters and backend context without DOM or scheduler dependencies.
 
-
 ## Session handoff — 2026-12-26 (RF0 source inventory)
 
 - Source revision audited: `eli_lab-test-hub/main` `d80bde3a96b93b471aefdedfcf63a8e6f8550ee3`.
@@ -280,7 +274,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Completed: mapped the source line boundaries for Scenes, Logo, Titles, Countdown and Texts; identified reusable drawing/easing/layout/sequence functions, DOM/scheduler/storage dependencies, export-only APIs, source data registries and SVG artwork assets. Added the source-to-native table and runtime dependency audit to `docs/RENDER_ENGINE_PORT_PLAN.md`.
 - RF0 source inventory and provenance items are complete. Shared render-input/effect descriptor contracts remain pending.
 - Next exact task: define backend-aware but deterministic render context and serializable effect descriptor contracts. Do not extract a generic analogue stack until effect inputs/order and scene-renderer compatibility are explicit.
-
 
 ## Session handoff — 2026-12-26 (RF0 contracts complete)
 
@@ -293,7 +286,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: the effect registry/executor is not implemented; no Test Hub effect has been generalized or attached to native project layers yet. Existing scene rendering remains unchanged.
 - Next exact task: RF1 — implement deterministic phase/easing/seed utilities plus a registry/executor for render effects, integrate `createRenderContext` into `renderProjectFrame`, and prove the existing 36-scene frame fixtures remain deterministic and unchanged.
 
-
 ## Session handoff — 2026-12-26 (RF1 deterministic core and effect executor)
 
 - Starting implementation SHA: `9ddee8a43719720e0afff41c7be01af1ab610c95`
@@ -304,7 +296,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Architecture: one canonical frame context is wrapped in a backend-aware immutable render context; effect data is serializable and separate from runtime effect functions. The executor is synchronous and seeded; no DOM, wall clock, RAF or unseeded randomness is introduced.
 - Known limitations: effect registry is not yet populated with Test Hub visual effects; no native project effect stack is persisted or shown in MATERIAL yet. The current scene-frame renderer remains unchanged.
 - Next exact task: complete RF1 golden-frame fixture baseline for representative source scenes and all 36 at the four target ratios; then start RF2 by extracting the analogue effects (grain, dust, scratches, gate weave, registration drift, exposure line, light leak, haze, vignette and paper veil) into independent registered implementations without changing source draw order or scene output.
-
 
 ## Session handoff — 2026-12-26 (RF1 complete: render core and frame baselines)
 
@@ -318,7 +309,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: the registry has no Test Hub effect implementations yet; effect stacks are not yet persisted on project layers or exposed in MATERIAL. Titles, Logo, Countdown and Texts remain unported.
 - Next exact task: RF2.1 — extract the source's analogue finish from `js/scene/render/test-hub-scene-frame.js` into registered effect modules. Start with grain, dust/scratches and light leak/vignette; preserve the original composition order and make the existing 144 command-trace fixtures pass unchanged. Keep scene-specific snow/fog and architecture in the scene compositor unless the source audit proves they are reusable effects.
 
-
 ## Session handoff — 2026-12-26 (RF2.1 — reusable scene finish effects)
 
 - Starting `main` SHA: `1719b52382a127986e426087a436025707744a32`
@@ -331,7 +321,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: effect descriptors are not yet persisted on project layers/shared adjustment layers or exposed in MATERIAL. The current test proves HENKEI command-trace preservation, not pixel parity against Test Hub's original browser output.
 - Next exact task: RF2.2 — extract gate weave and reusable optical haze/registration treatments into the pre-composition and underlay stages, retaining scene-specific snow/fog and scene architecture in the compositor and keeping all 144 command-trace fixtures unchanged.
 
-
 ## Session handoff — 2026-12-26 (RF2.2 — staged gate weave and optical underlay)
 
 - Starting `main` SHA: `efc44cce15f9c2a145946dc6ea25f8e6ad3b5873`
@@ -343,7 +332,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Pipeline stage order: pre-composition → underlay → post-composition → finish → transition.
 - Limitations: no browser visual QA; no pixel comparison against Test Hub original; no project-level effect stack persistence or MATERIAL controls yet.
 - Next exact task: RF2.3 — inspect the native project/layer model, validation, ELIHK persistence and MATERIAL workspace, then define where effect stacks belong without duplicating project state or render entry points. Consider per-layer stacks and shared adjustment layers only if both fit existing architecture.
-
 
 ## Session handoff — 2026-12-26 (RF2.3 — native scene-plate effect stacks)
 
@@ -358,7 +346,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Limitations: MATERIAL controls are not yet implemented. Effects are currently supported on Test Hub scene plates only; generic SVG/vector/image effect backends and shared adjustment layers are not implemented. No browser visual QA was run.
 - Next exact task: RF2.4 — build the first MATERIAL effect-stack editor for a selected scene-plate layer, using canonical project state, with per-effect enable/disable and validated parameters for all nine registered effects. Preserve preview-cache invalidation and ELIHK round-trip.
 
-
 ## Session handoff — 2026-12-26 (RF2.4 — MATERIAL effect-stack editor)
 
 - Starting `main` SHA: `f76066beb1f781508879a8cfa36185061c3cd52f`
@@ -370,7 +357,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Architecture: no duplicate state, no separate project model. A pure update function validates parameters via the runtime effect registry and returns a new layer.
 - Limitations: current UI/effect execution is scoped to Test Hub scene-plate layers. Generic SVG/vector/image processing and shared adjustment layers are not implemented.
 - Next exact task: RF2.5 — inspect Titles, Countdown and Texts source renderers for exposure-line, CRT and scanline treatments. Extract only generic effects with clearly reusable semantics and explicit stage placement; preserve title/text-specific composition and ink treatments in their respective renderer modules.
-
 
 ## Session handoff — 2026-12-26 (RF2.5 — CRT and exposure treatments; RF2 complete)
 
@@ -385,7 +371,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - RF2 is complete. Additional SVG/vector/image backends will be integrated alongside their respective renderer ports, not by introducing a parallel compositor.
 - Next exact task: RF3.1 — port Test Hub Titles, Logo and Texts as native HENKEI rendering capabilities, reusing the deterministic context, effect registry and editable project descriptors. Keep app DOM, RAF/live clock, recorder/encoder and app-local storage out of the port; preserve Japanese typography and MV Titler interoperability.
 
-
 ## Session handoff — 2026-12-26 (RF3.1 — Test Hub Logo renderer)
 
 - Starting `main` SHA: `2c1fa8a391a66a693ab08e94273d563e0e901729`
@@ -398,7 +383,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Source SVGs are retained as editable vector files; renderer path data is derived from the six component SVGs. Provenance points to Test Hub revision `d80bde3a96b93b471aefdedfcf63a8e6f8550ee3`.
 - Limitation: Logo renderer is a reusable composition module, not yet a native HENKEI project layer or UI control.
 - Next exact task: RF3.2 — port the Test Hub Titles renderer and five title presets as a deterministic Canvas 2D composition. Keep title copy, Reiwa date, SVG asset reference, typography/layout, palette, title motion and SVG motion separate; use HENKEI's asset registry rather than the source UI's custom SVG file controls.
-
 
 ## Session handoff — 2026-12-26 (RF3.2 — Test Hub Titles renderer)
 
@@ -415,7 +399,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Limitations: no browser visual QA; renderer is not yet a native project layer, timeline object or editable workspace UI.
 - Next exact task: RF3.3 — port Test Hub Texts multi-track renderer, five layouts, line wrapping/tracking, reveal behaviours and track-specific ink treatments. Keep content/track geometry/type/palette/reveal separate; do not introduce English-only wrapping assumptions, and coordinate Japanese line breaks/ruby with MV Titler.
 
-
 ## Session handoff — 2026-12-26 (RF3.3 Texts renderer)
 
 - Starting `main` SHA: `eeffda833914dde5d468455bb3c1d070f7f288d3`
@@ -425,7 +408,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests/build/browser checks and results: HENKEI [CI #378](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51939943338) passed **127/127 tests** and JavaScript syntax checks. The first CI attempt (#377) exposed a test fixture mistake (a single newline was incorrectly expected to create a blank paragraph); the fixture was corrected to use an explicit blank line, then the full suite passed. Tests cover 120 layout/reveal/aspect combinations, track-level typography, Japanese text wrapping, injected MV Titler layout, scene-background resources, shared effect stages and validation. No browser visual QA was run.
 - Known limitations: the fallback wrapper is conservative, not a complete Japanese line-layout implementation. Ruby/furigana, vertical typography and complete kinsoku remain MV Titler responsibilities. The renderer is not yet a native project layer or UI editor. The source Test Hub repository has no root LICENSE file.
 - Next exact task: RF3.4 — add a versioned native `composition` layer contract for Logo, Titles and Texts; preserve independent editable configuration and ELIHK v1 round-trip; add a Canvas-to-SVG adapter and renderer dispatch through `renderLayer`/`renderProjectFrame`; then expose per-type editing controls through the existing SCENE inspector and shared project session. Keep runtime Path2D, CanvasImageSource and Canvas resources out of serialized project data.
-
 
 ## Session handoff — 2026-12-26 (RF3.4 — Native composition integration)
 
@@ -440,7 +422,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations: composition layers are rasterized into PNG images embedded in SVG still output. PNG sequence/video/audio export remains incomplete. External artwork loading is an injectable runtime resolver; the UI currently uses built-in Logo artwork for Titles. MATERIAL effect editing is still limited to scene plates. Text wrapping is conservative; MV Titler remains responsible for full Japanese kinsoku, ruby/furigana and vertical typesetting.
 - RF3 is complete. Continue on `main`; do not create a branch.
 - Next exact task: RF4 — Countdown renderer. Audit the Test Hub Countdown source and port its presets/sequence as deterministic frame rendering. Separate target timestamp/timezone settings from render timeline; no live clock, RAF, DOM or recorder. Keep output on the canonical renderer path and add deterministic ratio/time/date tests.
-
 
 ## Session handoff — 2026-12-26 (RF4 — Countdown and output profiles)
 

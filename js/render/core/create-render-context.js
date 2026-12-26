@@ -1,5 +1,9 @@
 function cloneAndFreeze(value, path) {
-  if (value === null || typeof value === "string" || typeof value === "boolean") {
+  if (
+    value === null ||
+    typeof value === "string" ||
+    typeof value === "boolean"
+  ) {
     return value;
   }
   if (typeof value === "number") {
@@ -10,10 +14,15 @@ function cloneAndFreeze(value, path) {
   }
   if (Array.isArray(value)) {
     return Object.freeze(
-      value.map((item, index) => cloneAndFreeze(item, path + "[" + index + "]")),
+      value.map((item, index) =>
+        cloneAndFreeze(item, path + "[" + index + "]"),
+      ),
     );
   }
-  if (typeof value === "object" && Object.getPrototypeOf(value) === Object.prototype) {
+  if (
+    typeof value === "object" &&
+    Object.getPrototypeOf(value) === Object.prototype
+  ) {
     const copy = {};
     for (const [key, item] of Object.entries(value)) {
       if (!key) throw new TypeError(path + " contains an empty key");
@@ -58,7 +67,10 @@ export function createRenderContext(
   }
   positiveFinite(frameContext.fps, "Render context FPS");
   positiveFinite(frameContext.durationSeconds, "Render context duration");
-  if (!Number.isFinite(frameContext.timeSeconds) || frameContext.timeSeconds < 0) {
+  if (
+    !Number.isFinite(frameContext.timeSeconds) ||
+    frameContext.timeSeconds < 0
+  ) {
     throw new RangeError("Render context time must be non-negative and finite");
   }
   if (
@@ -72,9 +84,13 @@ export function createRenderContext(
   if (
     !Number.isFinite(frameContext.aspectRatio) ||
     frameContext.aspectRatio <= 0 ||
-    Math.abs(frameContext.aspectRatio - frameContext.width / frameContext.height) > 1e-9
+    Math.abs(
+      frameContext.aspectRatio - frameContext.width / frameContext.height,
+    ) > 1e-9
   ) {
-    throw new RangeError("Render context aspect ratio must match its dimensions");
+    throw new RangeError(
+      "Render context aspect ratio must match its dimensions",
+    );
   }
   if (typeof frameContext.sceneId !== "string" || !frameContext.sceneId) {
     throw new TypeError("Render context sceneId is required");
@@ -100,7 +116,9 @@ export function createRenderContext(
   }
   for (const [role, color] of Object.entries(frozenPalette)) {
     if (typeof color !== "string" || !color.trim()) {
-      throw new TypeError("Palette role " + role + " must be a non-empty color string");
+      throw new TypeError(
+        "Palette role " + role + " must be a non-empty color string",
+      );
     }
   }
   return Object.freeze({

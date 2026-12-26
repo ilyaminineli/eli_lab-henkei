@@ -9,7 +9,9 @@ const groupLabels = Object.fromEntries(
 );
 export function bindTestHubSceneLibrary({ getProject, setProject, onSelect }) {
   if (typeof getProject !== "function" || typeof setProject !== "function") {
-    throw new TypeError("The SCENES library requires the shared project session");
+    throw new TypeError(
+      "The SCENES library requires the shared project session",
+    );
   }
   const select = query("#test-hub-scene-select"),
     label = query("#test-hub-scene-label"),

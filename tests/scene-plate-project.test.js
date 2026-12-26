@@ -54,8 +54,21 @@ test("ELIHK v1 round-trips scene-plate source, timing, palette and extension fie
     grainSeed: 1234,
     parameters: { loopSeconds: 18, futureParameter: { enabled: true } },
     effects: [
-      { id: "grain-custom", type: "film-grain", stage: "finish", order: 10, enabled: false, parameters: { baseOpacity: 0.2 } },
-      { id: "haze-custom", type: "optical-haze", stage: "underlay", order: 5, parameters: { radiusRatio: 0.5 } },
+      {
+        id: "grain-custom",
+        type: "film-grain",
+        stage: "finish",
+        order: 10,
+        enabled: false,
+        parameters: { baseOpacity: 0.2 },
+      },
+      {
+        id: "haze-custom",
+        type: "optical-haze",
+        stage: "underlay",
+        order: 5,
+        parameters: { radiusRatio: 0.5 },
+      },
     ],
   });
   project.scenes[0].layers[0].futureRendererField = { retained: true };
@@ -79,18 +92,23 @@ test("ELIHK v1 round-trips scene-plate source, timing, palette and extension fie
 
 test("scene-plate effect stacks reject duplicate IDs and non-serializable descriptors", () => {
   assert.throws(
-    () => createScenePlateLayer("winter-archive", {
-      effects: [
-        { id: "duplicate", type: "film-grain" },
-        { id: "duplicate", type: "vignette" },
-      ],
-    }),
+    () =>
+      createScenePlateLayer("winter-archive", {
+        effects: [
+          { id: "duplicate", type: "film-grain" },
+          { id: "duplicate", type: "vignette" },
+        ],
+      }),
     /Duplicate render effect id/,
   );
   const { project } = projectWithPlate();
   const duplicate = structuredClone(project);
-  duplicate.scenes[0].layers[0].effects[1].id = duplicate.scenes[0].layers[0].effects[0].id;
-  assert.throws(() => validateProject(duplicate), /effects are invalid.*Duplicate/);
+  duplicate.scenes[0].layers[0].effects[1].id =
+    duplicate.scenes[0].layers[0].effects[0].id;
+  assert.throws(
+    () => validateProject(duplicate),
+    /effects are invalid.*Duplicate/,
+  );
   const badStage = structuredClone(project);
   badStage.scenes[0].layers[0].effects[0].stage = "middle";
   assert.throws(() => validateProject(badStage), /effects are invalid.*stage/);

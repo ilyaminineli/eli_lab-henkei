@@ -9,49 +9,143 @@ const registry = createTestHubAnalogueEffectRegistry();
 
 const controls = {
   "gate-weave": [
-    { key: "horizontalAmplitude", label: "HORIZONTAL AMPLITUDE", min: 0, max: 100, step: 0.1 },
-    { key: "verticalAmplitude", label: "VERTICAL AMPLITUDE", min: 0, max: 100, step: 0.1 },
+    {
+      key: "horizontalAmplitude",
+      label: "HORIZONTAL AMPLITUDE",
+      min: 0,
+      max: 100,
+      step: 0.1,
+    },
+    {
+      key: "verticalAmplitude",
+      label: "VERTICAL AMPLITUDE",
+      min: 0,
+      max: 100,
+      step: 0.1,
+    },
   ],
   "optical-haze": [
     { key: "centerX", label: "CENTER X", min: -2, max: 2, step: 0.01 },
-    { key: "horizontalDrift", label: "HORIZONTAL DRIFT", min: 0, max: 2, step: 0.001 },
+    {
+      key: "horizontalDrift",
+      label: "HORIZONTAL DRIFT",
+      min: 0,
+      max: 2,
+      step: 0.001,
+    },
     { key: "centerY", label: "CENTER Y", min: -2, max: 2, step: 0.01 },
-    { key: "verticalDrift", label: "VERTICAL DRIFT", min: 0, max: 2, step: 0.001 },
+    {
+      key: "verticalDrift",
+      label: "VERTICAL DRIFT",
+      min: 0,
+      max: 2,
+      step: 0.001,
+    },
     { key: "innerRadius", label: "INNER RADIUS", min: 0, max: 10000, step: 1 },
-    { key: "radiusRatio", label: "RADIUS RATIO", min: 0.001, max: 4, step: 0.001 },
+    {
+      key: "radiusRatio",
+      label: "RADIUS RATIO",
+      min: 0.001,
+      max: 4,
+      step: 0.001,
+    },
     { key: "coreOpacityHex", label: "CORE ALPHA", text: true },
     { key: "midpoint", label: "MIDPOINT", min: 0.001, max: 0.999, step: 0.001 },
     { key: "midOpacityHex", label: "MID ALPHA", text: true },
   ],
   "registration-drift": [
     { key: "opacity", label: "OPACITY", min: 0, max: 1, step: 0.01 },
-    { key: "baseLineWidth", label: "BASE LINE WIDTH", min: 0.1, max: 100, step: 0.1 },
+    {
+      key: "baseLineWidth",
+      label: "BASE LINE WIDTH",
+      min: 0.1,
+      max: 100,
+      step: 0.1,
+    },
     { key: "lineCount", label: "LINE COUNT", min: 0, max: 200, step: 1 },
     { key: "startRatio", label: "START RATIO", min: -2, max: 2, step: 0.01 },
     { key: "stepRatio", label: "STEP RATIO", min: 0, max: 2, step: 0.001 },
-    { key: "verticalDrift", label: "VERTICAL DRIFT", min: 0, max: 10000, step: 0.1 },
-    { key: "horizontalDrift", label: "HORIZONTAL DRIFT", min: 0, max: 10000, step: 0.1 },
+    {
+      key: "verticalDrift",
+      label: "VERTICAL DRIFT",
+      min: 0,
+      max: 10000,
+      step: 0.1,
+    },
+    {
+      key: "horizontalDrift",
+      label: "HORIZONTAL DRIFT",
+      min: 0,
+      max: 10000,
+      step: 0.1,
+    },
     { key: "lineOpacityHex", label: "LINE ALPHA", text: true },
     { key: "lineWidth", label: "LINE WIDTH", min: 0.1, max: 100, step: 0.1 },
   ],
   "dust-scratches": [
     { key: "dustCount", label: "DUST COUNT", min: 0, max: 34, step: 1 },
-    { key: "dustBaseOpacity", label: "DUST BASE OPACITY", min: 0, max: 1, step: 0.01 },
-    { key: "dustOpacityRange", label: "DUST OPACITY RANGE", min: 0, max: 1, step: 0.01 },
-    { key: "scratchOpacity", label: "SCRATCH OPACITY", min: 0, max: 1, step: 0.01 },
+    {
+      key: "dustBaseOpacity",
+      label: "DUST BASE OPACITY",
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    {
+      key: "dustOpacityRange",
+      label: "DUST OPACITY RANGE",
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    {
+      key: "scratchOpacity",
+      label: "SCRATCH OPACITY",
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
     { key: "scratchColor", label: "SCRATCH COLOR", text: true },
   ],
   "light-leak": [
     { key: "color", label: "LEAK COLOR", text: true },
     { key: "opacityHex", label: "LEAK ALPHA", text: true },
-    { key: "widthRatio", label: "WIDTH RATIO", min: 0.001, max: 1, step: 0.001 },
-    { key: "verticalReach", label: "VERTICAL REACH", min: 0.001, max: 2, step: 0.001 },
+    {
+      key: "widthRatio",
+      label: "WIDTH RATIO",
+      min: 0.001,
+      max: 1,
+      step: 0.001,
+    },
+    {
+      key: "verticalReach",
+      label: "VERTICAL REACH",
+      min: 0.001,
+      max: 2,
+      step: 0.001,
+    },
   ],
   "film-grain": [
     { key: "baseOpacity", label: "BASE OPACITY", min: 0, max: 1, step: 0.01 },
-    { key: "opacityAmplitude", label: "OPACITY AMPLITUDE", min: 0, max: 1, step: 0.01 },
-    { key: "phaseMultiplier", label: "PHASE MULTIPLIER", min: -100, max: 100, step: 0.1 },
-    { key: "blendMode", label: "BLEND MODE", options: ["soft-light", "overlay", "multiply", "screen"] },
+    {
+      key: "opacityAmplitude",
+      label: "OPACITY AMPLITUDE",
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    {
+      key: "phaseMultiplier",
+      label: "PHASE MULTIPLIER",
+      min: -100,
+      max: 100,
+      step: 0.1,
+    },
+    {
+      key: "blendMode",
+      label: "BLEND MODE",
+      options: ["soft-light", "overlay", "multiply", "screen"],
+    },
   ],
   "paper-veil": [
     { key: "opacity", label: "OPACITY", min: 0, max: 1, step: 0.01 },
@@ -61,10 +155,34 @@ const controls = {
   ],
   vignette: [
     { key: "centerX", label: "CENTER X", min: 0, max: 1, step: 0.01 },
-    { key: "innerCenterY", label: "INNER CENTER Y", min: 0, max: 1, step: 0.01 },
-    { key: "outerCenterY", label: "OUTER CENTER Y", min: 0, max: 1, step: 0.01 },
-    { key: "innerRadiusRatio", label: "INNER RADIUS", min: 0, max: 2, step: 0.01 },
-    { key: "outerRadiusRatio", label: "OUTER RADIUS", min: 0, max: 2, step: 0.01 },
+    {
+      key: "innerCenterY",
+      label: "INNER CENTER Y",
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    {
+      key: "outerCenterY",
+      label: "OUTER CENTER Y",
+      min: 0,
+      max: 1,
+      step: 0.01,
+    },
+    {
+      key: "innerRadiusRatio",
+      label: "INNER RADIUS",
+      min: 0,
+      max: 2,
+      step: 0.01,
+    },
+    {
+      key: "outerRadiusRatio",
+      label: "OUTER RADIUS",
+      min: 0,
+      max: 2,
+      step: 0.01,
+    },
     { key: "edgeColor", label: "EDGE COLOR / RGBA HEX", text: true },
   ],
   "frame-edge": [
@@ -83,7 +201,13 @@ const controls = {
   "screen-reflection": [
     { key: "startX", label: "START X", min: -2, max: 2, step: 0.01 },
     { key: "endX", label: "END X", min: -2, max: 2, step: 0.01 },
-    { key: "verticalReach", label: "VERTICAL REACH", min: 0.001, max: 4, step: 0.001 },
+    {
+      key: "verticalReach",
+      label: "VERTICAL REACH",
+      min: 0.001,
+      max: 4,
+      step: 0.001,
+    },
     { key: "midpoint", label: "MIDPOINT", min: 0.001, max: 0.999, step: 0.001 },
     { key: "color", label: "REFLECTION COLOR", text: true },
     { key: "startOpacityHex", label: "START ALPHA", text: true },
@@ -92,10 +216,34 @@ const controls = {
   halation: [
     { key: "centerX", label: "CENTER X", min: -2, max: 2, step: 0.01 },
     { key: "centerY", label: "CENTER Y", min: -2, max: 2, step: 0.01 },
-    { key: "heightRadiusRatio", label: "HEIGHT RADIUS", min: 0.001, max: 2, step: 0.001 },
-    { key: "widthRadiusRatio", label: "WIDTH RADIUS", min: 0.001, max: 2, step: 0.001 },
-    { key: "innerRadiusScale", label: "INNER SCALE", min: 0, max: 4, step: 0.01 },
-    { key: "outerRadiusScale", label: "OUTER SCALE", min: 0.001, max: 8, step: 0.01 },
+    {
+      key: "heightRadiusRatio",
+      label: "HEIGHT RADIUS",
+      min: 0.001,
+      max: 2,
+      step: 0.001,
+    },
+    {
+      key: "widthRadiusRatio",
+      label: "WIDTH RADIUS",
+      min: 0.001,
+      max: 2,
+      step: 0.001,
+    },
+    {
+      key: "innerRadiusScale",
+      label: "INNER SCALE",
+      min: 0,
+      max: 4,
+      step: 0.01,
+    },
+    {
+      key: "outerRadiusScale",
+      label: "OUTER SCALE",
+      min: 0.001,
+      max: 8,
+      step: 0.01,
+    },
     { key: "midpoint", label: "MIDPOINT", min: 0.001, max: 0.999, step: 0.001 },
     { key: "color", label: "HALATION COLOR", text: true },
     { key: "opacityHex", label: "HALATION ALPHA", text: true },
@@ -103,7 +251,13 @@ const controls = {
   "exposure-line": [
     { key: "startRatio", label: "START RATIO", min: -2, max: 2, step: 0.01 },
     { key: "travelRatio", label: "TRAVEL RATIO", min: 0, max: 4, step: 0.01 },
-    { key: "horizontalMargin", label: "HORIZONTAL MARGIN", min: 0, max: 0.5, step: 0.001 },
+    {
+      key: "horizontalMargin",
+      label: "HORIZONTAL MARGIN",
+      min: 0,
+      max: 0.5,
+      step: 0.001,
+    },
     { key: "lineHeight", label: "LINE HEIGHT", min: 0.1, max: 100, step: 0.1 },
     { key: "opacity", label: "OPACITY", min: 0, max: 1, step: 0.01 },
     { key: "color", label: "LINE COLOR", text: true },
@@ -117,7 +271,9 @@ function makeField(effect, specification) {
   caption.textContent = specification.label;
   label.append(caption);
 
-  const input = document.createElement(specification.options ? "select" : "input");
+  const input = document.createElement(
+    specification.options ? "select" : "input",
+  );
   input.className = "text-field";
   input.dataset.effectId = effect.id;
   input.dataset.effectParameter = specification.key;
@@ -176,14 +332,20 @@ function makeEffectPanel(effect, openIds) {
   return details;
 }
 
-export function bindMaterialWorkspace({ getProject, setProject, getSelectedLayer }) {
+export function bindMaterialWorkspace({
+  getProject,
+  setProject,
+  getSelectedLayer,
+}) {
   const selectedLabel = query("#material-selected-layer");
   const list = query("#material-effect-list");
   const status = query("#material-status");
 
   function render() {
     const openIds = new Set(
-      [...list.querySelectorAll("details[open]")].map((node) => node.dataset.effectId),
+      [...list.querySelectorAll("details[open]")].map(
+        (node) => node.dataset.effectId,
+      ),
     );
     const layer = getSelectedLayer();
     list.replaceChildren();
@@ -191,7 +353,8 @@ export function bindMaterialWorkspace({ getProject, setProject, getSelectedLayer
       selectedLabel.textContent = "NO SCENE PLATE SELECTED";
       const empty = document.createElement("p");
       empty.className = "material-empty";
-      empty.textContent = "Select a Test Hub scene plate in SCENE to inspect and edit its analogue effect stack.";
+      empty.textContent =
+        "Select a Test Hub scene plate in SCENE to inspect and edit its analogue effect stack.";
       list.append(empty);
       return;
     }
