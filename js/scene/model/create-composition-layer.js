@@ -1,6 +1,7 @@
 import { createLayer } from "./create-layer.js";
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
 import { TEST_HUB_COUNTDOWN_DEFAULTS } from "../../render/composition/test-hub-countdown-frame.js";
+import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
 
 export const TEST_HUB_COMPOSITION_TYPES = Object.freeze({
   logo: Object.freeze({ rendererId: "test-hub-logo-frame", rendererVersion: 1, label: "Test Hub Logo" }),
@@ -54,15 +55,24 @@ export function createCompositionLayer(compositionType, {
   if (!parameters || typeof parameters !== "object" || Array.isArray(parameters)) {
     throw new TypeError("Composition parameters must be an object");
   }
-  const copiedParameters = structuredClone({
+  const mergedParameters = {
     ...DEFAULT_PARAMETERS[compositionType],
     ...parameters,
-  });
+  };
+  if (compositionType === "countdown" && parameters.presetId) {
+    const preset = TEST_HUB_COUNTDOWN_PRESETS[parameters.presetId];
+    if (!preset) throw new RangeError("Unknown Test Hub countdown preset: " + parameters.presetId);
+    mergedParameters.paletteId = parameters.paletteId ?? preset.palette;
+    mergedParameters.format = parameters.format ?? preset.display_format;
+    mergedParameters.introSeconds = parameters.introSeconds ?? preset.intro_seconds ?? 0;
+    mergedParameters.outroSeconds = parameters.outroSeconds ?? preset.outro_seconds ?? 0;
+  }
+  const copiedParameters = structuredClone(mergedParameters);
   const effectStack = normalizeRenderEffectStack(effects);
   const seconds = Number(copiedParameters.durationSeconds ?? 8);
   const maximumDuration = compositionType === "text" ? 120 : 3600;
   if (!Number.isFinite(seconds) || seconds <= 0 || seconds > maximumDuration) {
-    throw new RangeError("Composition durationSeconds must be positive and no greater than 3600");
+    throw new RangeError("Composition duration exceeds the renderer limit");
   }
   const frames = durationFrames ?? Math.max(1, Math.round(seconds * fps));
   positiveInteger(frames, "Composition durationFrames");
