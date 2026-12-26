@@ -8,12 +8,8 @@ import { renderTestHubSceneArchitecture } from "./test-hub-scene-architecture.js
 import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
 import { getTestHubPalette } from "../../material/palettes/test-hub-palettes.js";
 import { renderEffectStack } from "../../render/effects/render-effect-stack.js";
-import {
-  createTestHubAnalogueEffectRegistry,
-  createTestHubSceneFinishEffectStack,
-  createTestHubScenePreCompositionEffectStack,
-  createTestHubSceneUnderlayEffectStack,
-} from "../../render/effects/canvas2d/test-hub-analogue-effects.js";
+import { createTestHubAnalogueEffectRegistry } from "../../render/effects/canvas2d/test-hub-analogue-effects.js";
+import { TEST_HUB_SCENE_EFFECT_STACK } from "../../render/presets/test-hub-scene-effects.js";
 
 const sceneKinds = new Set(testHubScenePresets.map((scene) => scene.kind));
 const snowKinds = new Set([
@@ -47,9 +43,7 @@ const fogKinds = new Set([
 ]);
 const TAU = Math.PI * 2;
 const sceneAnalogueEffectRegistry = createTestHubAnalogueEffectRegistry();
-const sceneFinishEffects = createTestHubSceneFinishEffectStack();
-const scenePreCompositionEffects = createTestHubScenePreCompositionEffectStack();
-const sceneUnderlayEffects = createTestHubSceneUnderlayEffectStack();
+const sceneEffects = TEST_HUB_SCENE_EFFECT_STACK;
 
 /** Build the source's deterministic 320×180 emulsion tile using an injected canvas factory. */
 export function createTestHubGrainTexture(createCanvas, seed = 912731) {
@@ -142,6 +136,7 @@ export function renderTestHubSceneFrame(
     palette = {},
     grainTexture = null,
     transition = null,
+    effects = null,
   } = {},
 ) {
   if (!ctx || typeof ctx.save !== "function") {
@@ -203,6 +198,7 @@ export function renderTestHubSceneFrame(
   };
   const middle = paletteRoles.glow ?? paletteRoles.middle ?? "#171a17";
   const shade = paletteRoles.shade ?? "#090c0b";
+  const effectStack = effects ?? sceneEffects;
   const progress =
     (((timeSeconds % loopSeconds) + loopSeconds) % loopSeconds) / loopSeconds;
   const t = progress * TAU;
@@ -212,7 +208,7 @@ export function renderTestHubSceneFrame(
   ctx.save();
   renderEffectStack({
     surface: ctx,
-    effects: scenePreCompositionEffects,
+    effects: effectStack,
     context: {
       backend: "canvas2d",
       width: W,
@@ -238,7 +234,7 @@ export function renderTestHubSceneFrame(
   // Reusable optical underlay treatments retain their source position.
   renderEffectStack({
     surface: ctx,
-    effects: sceneUnderlayEffects,
+    effects: effectStack,
     context: {
       backend: "canvas2d",
       width: W,
@@ -304,7 +300,7 @@ export function renderTestHubSceneFrame(
   // Reusable analogue finish effects retain the source's original draw order.
   renderEffectStack({
     surface: ctx,
-    effects: sceneFinishEffects,
+    effects: effectStack,
     context: {
       backend: "canvas2d",
       width: W,
