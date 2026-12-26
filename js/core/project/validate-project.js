@@ -1,6 +1,7 @@
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
 import { TEST_HUB_COUNTDOWN_FORMATS, TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
 import { TEST_HUB_COUNTDOWN_PALETTES } from "../../render/palettes/test-hub-countdown-palettes.js";
+import { validateOutputProfile } from "../../output/model/output-profile.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -200,8 +201,16 @@ export function validateProject(project) {
     throw new Error("Project name must be a non-empty string.");
   if (!Array.isArray(project.assets) || !Array.isArray(project.scenes))
     throw new Error("Project assets and scenes must be arrays.");
+  if (project.outputProfiles != null && !Array.isArray(project.outputProfiles))
+    throw new Error("Project outputProfiles must be an array.");
   if (!project.timeline || !Array.isArray(project.timeline.tracks))
     throw new Error("Project timeline.tracks must be an array.");
+  const profileIds = new Set();
+  for (const profile of project.outputProfiles ?? []) {
+    validateOutputProfile(profile, project);
+    if (profileIds.has(profile.id)) throw new Error("Output profile IDs must be unique.");
+    profileIds.add(profile.id);
+  }
   for (const scene of project.scenes) {
     if (!Array.isArray(scene?.layers)) continue;
     for (const layer of scene.layers) {
