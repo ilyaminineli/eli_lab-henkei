@@ -252,7 +252,7 @@ export function bindSceneWorkspace({
     } else if (actionName === "toggle-pass") {
       const layer = getSelectedLayer();
       const passId = action.dataset.passId;
-      const nextVisible = action.getAttribute("aria-pressed") !== "true";
+      const nextVisible = action.textContent.trim().toUpperCase() === "HIDDEN";
       const currentProject = getProject();
       try {
         if (editingSmartObjectId) {
