@@ -527,3 +527,25 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Verification: GitHub Actions #675 passed 225/225 Node tests and the JavaScript syntax check. The Chromium smoke test failed at tests/browser/asset_browser_smoke.py:189: after smart-object source-edit Back to Instance, the expected instance colour control was not restored. This task changed no UI/source-editor files; treat that failure as a separate existing branch blocker.
 - Known limitations: the facade is intentionally not integrated into project-open UI, import, placement or ELIHK persistence. Browser smoke coverage for asset inspection itself does not exist because the facade is a pure async diagnostics API.
 - Next exact task: inspect the smart-object source editor's Back to Instance transition and restore the instance-level inspector controls while preserving the browser assertion. Candidate starting points: the smart-object source-editor bind/render modules, the source-edit action handler, and the project/selected-layer inspector rebinding path.
+
+## Session handoff — 2026-12-26 (Smart Object Inspector Restoration)
+
+- Working branch: `future/foundation-readiness`.
+- Starting branch SHA: `646b800786e1b3865e0264e563df409838e04691`.
+- Production `main` was inspected as a read-only reference. No writes, merges or cherry-picks were made to `main`.
+- Implementation checkpoint SHA: `6d09d19ee41064754f1dbbe2cd5c796f786a94cd` (documentation commits follow).
+- Milestone: restore instance-level SCENE inspector controls after Smart Object original-source editing and remove the synchronous inspector rerender/focus race.
+- Files changed:
+  - `js/scene/ui/render-scene-workspace.js`
+  - `js/scene/ui/bind-scene-workspace.js`
+  - `js/render/core/color-with-alpha.js` and compatibility re-export `js/scene/render/color-with-alpha.js`
+  - `js/scene/render/test-hub-scene-architecture.js`
+  - `js/scene/render/test-hub-scene-frame.js`
+  - `js/render/effects/canvas2d/test-hub-analogue-effects.js`
+  - `js/render/composition/test-hub-text-frame.js`
+  - `tests/color-with-alpha.test.js`
+- Inspector fix: the layer list and inspector now refresh before canonical project-frame preview rendering, so a preview exception cannot leave source-edit controls mounted. Inspector field commits pass `preserveInspector` while the focused field is being committed; the layer list and preview still refresh, but the active inspector subtree is not replaced during blur. The change handler has a scoped reentrancy guard. Explicit Smart Object actions (including Back to Instance) perform the ordinary full inspector refresh.
+- Renderer fix exposed by the browser flow: original scene/effect renderers appended hex alpha bytes directly to editable accent colors. Added a shared render-core helper that multiplies alpha for CSS `rgb()/rgba()/hsl()/hsla()` colors while preserving exact 8-digit hex output and authored hex casing for existing Test Hub source parity. Applied it to scene architecture, scene effects and Texts frame accents.
+- Verification: HENKEI CI [#718](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51962972644) passed **229/229 Node tests**, all JavaScript syntax checks, and the Chromium asset-browser/Smart Object smoke test. The browser test now verifies the instance color control returns after Back to Instance and the browser console has no invalid CanvasGradient color errors.
+- Known limitations: the inspector behavior is browser-verified through the repository's Chromium smoke path; no Firefox/Safari run was performed. The new alpha helper deliberately handles the CSS color forms accepted by the existing scene color inspector and keeps unsupported future syntaxes on the legacy fallback path.
+- Next exact task: geometry integration — consume `resolveLayerBounds` for actual SCENE selection, snapping and resize-handle geometry. Start with primitive and vector-preset layers, then add imported raster/SVG, scene-plate and composition providers. Keep the persisted frame rectangle separate from measured visual/effect bounds; do not serialize runtime measurement output into ELIHK.
