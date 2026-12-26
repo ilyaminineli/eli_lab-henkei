@@ -1,7 +1,7 @@
 import { createSvgNode } from "./create-svg-node.js";
 import { renderVectorLayer } from "./render-vector-layer.js";
 import { renderImageLayer } from "./render-image-layer.js";
-export function renderLayer(layer, selected = false, assets = []) {
+export function renderLayer(layer, selected = false, assets = [], renderOptions = {}) {
   if (!layer.visible) return null;
   if (layer.type === "vector") return renderVectorLayer(layer, selected);
   if (layer.type === "image")
@@ -10,6 +10,9 @@ export function renderLayer(layer, selected = false, assets = []) {
       assets.find((asset) => asset.id === layer.assetId),
       selected,
     );
+  if (layer.type === "scene-plate") {
+    return renderOptions.renderScenePlate?.(layer, selected, renderOptions) ?? null;
+  }
   let node;
   if (layer.type === "rect")
     node = createSvgNode("rect", {

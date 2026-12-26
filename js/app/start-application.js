@@ -11,6 +11,7 @@ import { query } from "../shared/dom/query.js";
 import { bindDocumentSettings } from "./bind-document-settings.js";
 import { bindTheme } from "./bind-theme.js";
 import { bindTestHubSceneLibrary } from "../scene/ui/bind-test-hub-scene-library.js";
+import { createTestHubScenePlateRenderer } from "../scene/render/create-test-hub-scene-plate-renderer.js";
 export function startApplication() {
   let store;
   try {
@@ -46,9 +47,13 @@ export function startApplication() {
       if (status !== "SAVING") query("#save-project").disabled = false;
     },
   });
+  const scenePlateRenderer = createTestHubScenePlateRenderer({
+    createCanvas: () => document.createElement("canvas"),
+  });
   sceneWorkspace = bindSceneWorkspace({
     getProject: session.getProject,
     setProject: session.commitProject,
+    scenePlateRenderer,
   });
   bindProjectControls({
     getProject: session.getProject,
@@ -62,7 +67,11 @@ export function startApplication() {
     saveProject,
   });
   bindWorkspaceNavigation();
-  bindTestHubSceneLibrary();
+  bindTestHubSceneLibrary({
+    getProject: session.getProject,
+    setProject: session.commitProject,
+    onSelect: sceneWorkspace.selectLayer,
+  });
   bindDocumentSettings({
     getProject: session.getProject,
     setProject: session.commitProject,

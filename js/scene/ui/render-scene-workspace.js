@@ -11,10 +11,15 @@ export function renderSceneWorkspace({
   inspector,
   selectedLayerId,
   onSelect,
+  scenePlateRenderer,
 }) {
   const scene = getActiveScene(project);
   if (!scene) return;
-  renderScene(svg, scene, selectedLayerId, project.assets);
+  renderScene(svg, scene, selectedLayerId, project.assets, {
+    frame: Math.max(0, Math.floor(Number(project.timeline?.currentFrame) || 0)),
+    fps: Math.max(1, Number(project.settings?.fps) || 30),
+    renderScenePlate: scenePlateRenderer,
+  });
   const frameCount = Math.max(
     1,
     Math.floor(Number(project.timeline?.durationFrames) || 1),

@@ -1,12 +1,23 @@
 import { createSvgNode } from "./create-svg-node.js";
 import { renderLayer } from "./render-layer.js";
-export function renderScene(svg, scene, selectedLayerId = null, assets = []) {
+export function renderScene(
+  svg,
+  scene,
+  selectedLayerId = null,
+  assets = [],
+  renderOptions = {},
+) {
   svg.replaceChildren();
   svg.setAttribute("viewBox", "0 0 " + scene.width + " " + scene.height);
   svg.setAttribute("aria-label", scene.name);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   for (const layer of scene.layers) {
-    const node = renderLayer(layer, layer.id === selectedLayerId, assets);
+    const node = renderLayer(
+      layer,
+      layer.id === selectedLayerId,
+      assets,
+      renderOptions,
+    );
     if (node) svg.append(node);
   }
   if (scene.layers.length === 0) {
