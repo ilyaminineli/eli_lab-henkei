@@ -57,3 +57,31 @@ These are tracked to avoid losing project provenance. They are not presumed to b
 ## Register maintenance
 
 Add every newly mentioned repository here. Keep candidate, inspected, adapted, integrated and deferred states distinct. If a repository URL is uncertain, record the name without inventing a link.
+
+
+## Cross-repository integration programme
+
+The register is a capability map, not a promise to copy whole applications. Every source is audited for algorithms, data contracts, asset formats, runtime assumptions and licensing before porting.
+
+| Source repository | Capabilities to absorb | HENKEI destination | Priority |
+|---|---|---|---|
+| [eli_lab-test-hub](https://github.com/ilyaminineli/eli_lab-test-hub) | 36 text-free scene plates, title recipes, logo studies, countdown, text tracks, palettes, analogue transport | SCENES / SCENE / MOTION / MATERIAL / OUTPUT | P0 |
+| [eli_lab-mv-titler](https://github.com/ilyaminineli/eli_lab-mv-titler) | MV title layouts, animation engine, typography, subtitle parsing, Japanese ruby/furigana, preview/export | SCENE / MOTION / EDIT / OUTPUT | P0 |
+| [eli_lab-kanji-animator](https://github.com/ilyaminineli/eli_lab-kanji-animator) | Glyph library, Japanese glyph composition, transparent PNG sequence rendering, caption timing | SCENE / MOTION / OUTPUT | P1 |
+| [eli_lab-av-translator](https://github.com/ilyaminineli/eli_lab-av-translator) | Generative layers, visual grammar, composition controls, modulation, audio analysis, performance macros, OSC | MATERIAL / MOTION / EDIT | P1 |
+| [eli_lab-character-design](https://github.com/ilyaminineli/eli_lab-character-design) + [eli_lab-face-rig](https://github.com/ilyaminineli/eli_lab-face-rig) | Modular geometry, anatomy constraints, editable facial components, phonemes, pose and presentation systems | SCENE / MOTION | P1 |
+| [eli_lab-math-cover-generator](https://github.com/ilyaminineli/eli_lab-math-cover-generator) + [eli_lab-waveforming](https://github.com/ilyaminineli/eli_lab-waveforming) + [eli_lab-pattern-generator](https://github.com/ilyaminineli/eli_lab-pattern-generator) | Scalar fields, coupled visual methods, mathematical layouts, waveforms and procedural patterns | SCENE / MATERIAL | P1 |
+| [eli_lab-multimedia-framework](https://github.com/ilyaminineli/eli_lab-multimedia-framework) | Asset registry, validation, media processing, workspace and production-pipeline patterns | Core / MATERIAL / OUTPUT | P1 |
+| [eli_lab-midi-sequencer](https://github.com/ilyaminineli/eli_lab-midi-sequencer) + [eli_lab-reawarp](https://github.com/ilyaminineli/eli_lab-reawarp) | MIDI clock/events, generative rhythm, synchronized modulation and performance control | MOTION / EDIT | P2 |
+| [jihanki-site](https://github.com/ilyaminineli/jihanki-site) + [eli_lab-archive](https://github.com/ilyaminineli/eli_lab-archive) | Media provenance, archive metadata, spatial presentation and integrity checks | Core / MATERIAL / OUTPUT | P2 |
+| [eli_lab-channel-cover-creator](https://github.com/ilyaminineli/eli_lab-channel-cover-creator) + [eli_lab-math-cover-generator](https://github.com/ilyaminineli/eli_lab-math-cover-generator) | Editorial cover systems, thumbnail/export profiles and mathematical composition | SCENE / OUTPUT | P2 |
+
+### Integration rules
+
+- Port algorithms and creative capabilities, not duplicate app shells or their private state models.
+- All persistent creative data must map to the shared ELIHK project model; workspace navigation and panels are views over that model.
+- Keep source text/caption/title tracks separate from text-free scene plates.
+- Preserve source identifiers, geometry, palette roles, timing and asset provenance where meaningful.
+- Every imported feature needs a deterministic preview/export path, tests, and a documented native equivalent before being marked complete.
+- Do not import Python/Qt application layers into the browser runtime; extract contracts and algorithms or build a compatible adapter.
+- Audit licenses and bundled assets before copying source code, fonts, glyphs or media.
