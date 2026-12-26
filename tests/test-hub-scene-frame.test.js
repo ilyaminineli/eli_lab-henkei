@@ -39,25 +39,49 @@ function recordingContext() {
   return { ctx, commands };
 }
 
-test("complete scene frame renders all 36 kinds at landscape, square and portrait sizes", () => {
+test("all 36 scene kinds render deterministically at 16:9, 4:3, 1:1 and 9:16", () => {
   assert.equal(testHubScenePresets.length, 36);
+  const formats = [
+    { id: "16:9", width: 1920, height: 1080 },
+    { id: "4:3", width: 1440, height: 1080 },
+    { id: "1:1", width: 1080, height: 1080 },
+    { id: "9:16", width: 1080, height: 1920 },
+  ];
   for (const scene of testHubScenePresets) {
-    for (const dimensions of [
-      { width: 1920, height: 1080 },
-      { width: 1080, height: 1080 },
-      { width: 1080, height: 1920 },
-    ]) {
-      const { ctx, commands } = recordingContext();
-      const frame = renderTestHubSceneFrame(ctx, scene, dimensions, {
+    for (const format of formats) {
+      const first = recordingContext();
+      const second = recordingContext();
+      const dimensions = { width: format.width, height: format.height };
+      const options = {
         timeSeconds: 3.25,
-      });
-      assert.equal(frame.kind, scene.kind);
-      assert.ok(
-        commands.length > 100,
-        scene.kind + " should render the complete frame",
+        loopSeconds: 24,
+        palette: "nonbinary",
+      };
+      const frame = renderTestHubSceneFrame(
+        first.ctx,
+        scene,
+        dimensions,
+        options,
       );
-      assert.equal(commands[0][0], "save");
-      assert.equal(commands.at(-1)[0], "restore");
+      const repeated = renderTestHubSceneFrame(
+        second.ctx,
+        scene,
+        dimensions,
+        options,
+      );
+      assert.equal(frame.kind, scene.kind, scene.id + " / " + format.id);
+      assert.ok(
+        first.commands.length > 100,
+        scene.kind + " should render the complete frame at " + format.id,
+      );
+      assert.equal(first.commands[0][0], "save");
+      assert.equal(first.commands.at(-1)[0], "restore");
+      assert.deepEqual(
+        first.commands,
+        second.commands,
+        scene.id + " should be deterministic at " + format.id,
+      );
+      assert.deepEqual(frame, repeated);
     }
   }
 });
