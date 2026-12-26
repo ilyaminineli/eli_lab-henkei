@@ -26,8 +26,8 @@ function field(container, title, key, value, options = {}) {
     node = document.createElement("select");
     for (const valueOption of options.options) {
       const option = document.createElement("option");
-      option.value = valueOption;
-      option.textContent = valueOption.toUpperCase();
+      option.value = typeof valueOption === "string" ? valueOption : valueOption.value;
+      option.textContent = typeof valueOption === "string" ? valueOption.toUpperCase() : valueOption.label;
       node.append(option);
     }
   } else {
@@ -63,10 +63,10 @@ export function renderCompositionControls(container, layer) {
   section(container, "TEST HUB / " + layer.compositionType.toUpperCase() + " COMPOSITION");
   if (layer.compositionType === "countdown") {
     field(container, "SCENE TEMPLATE", "parameters.sceneTemplateId", p.sceneTemplateId ?? "new-year-jihanki-clock", {
-      options: Object.keys(TEST_HUB_COUNTDOWN_SCENE_TEMPLATES),
+      options: Object.entries(TEST_HUB_COUNTDOWN_SCENE_TEMPLATES).map(([value, template]) => ({ value, label: template.label })),
     });
     field(container, "PRESET", "parameters.presetId", p.presetId ?? "new-year-jihanki-clock", {
-      options: Object.keys(TEST_HUB_COUNTDOWN_PRESETS),
+      options: Object.entries(TEST_HUB_COUNTDOWN_PRESETS).map(([value, preset]) => ({ value, label: preset.label })),
     });
     field(container, "EVENT LABEL", "parameters.label", p.label ?? "NEW YEAR 2027", { maxLength: 48 });
     field(container, "TARGET / ISO-8601 (Z OR OFFSET)", "parameters.targetUtc",
