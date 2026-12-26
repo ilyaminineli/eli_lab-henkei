@@ -65,7 +65,7 @@ export function renderCompositionControls(container, layer) {
       options: Object.keys(TEST_HUB_COUNTDOWN_PRESETS),
     });
     field(container, "EVENT LABEL", "parameters.label", p.label ?? "NEW YEAR 2027", { maxLength: 48 });
-    field(container, "TARGET / ISO-8601 UTC", "parameters.targetUtc",
+    field(container, "TARGET / ISO-8601 (Z OR OFFSET)", "parameters.targetUtc",
       new Date(p.targetEpochMs ?? Date.UTC(2027, 0, 1)).toISOString().replace(".000Z", "Z"), {});
     field(container, "DISPLAY TIMEZONE / IANA", "parameters.timeZone", p.timeZone ?? "UTC", {});
     field(container, "COUNTDOWN RANGE / SECONDS", "parameters.countdownSeconds", p.countdownSeconds ?? 30, {
