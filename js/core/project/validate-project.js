@@ -8,6 +8,8 @@ import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hu
 import { validateOutputProfile } from "../../output/model/output-profile.js";
 import { testHubScenePresets } from "../../scene/scenes/test-hub-scene-presets.js";
 import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
+import { validatePreset } from "../../scene/presets/validate-preset.js";
+import { validatePresetParameters } from "../../scene/presets/validate-preset-parameters.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -39,11 +41,31 @@ const SMART_OBJECT_BLEND_MODES = new Set([
 function validateSmartObject(object) {
   if (!isRecord(object) || object.type !== "smart-object" || object.version !== 1)
     throw new Error("Smart object requires type smart-object and version 1.");
-  if (object.kind !== "test-hub-scene" || object.sourceLibrary !== "test-hub")
-    throw new Error("Unsupported smart-object kind or source library.");
   if (typeof object.id !== "string" || !object.id.trim() ||
       typeof object.name !== "string" || !object.name.trim())
     throw new Error("Smart object id and name are required.");
+  if (object.kind === "vector-preset" && object.sourceLibrary === "henkei-presets") {
+    if (typeof object.sourcePresetId !== "string" || !object.sourcePresetId.trim() ||
+        object.rendererId !== "henkei-vector-preset" || object.rendererVersion !== 1 ||
+        !isRecord(object.defaults) || object.defaults.id !== object.sourcePresetId)
+      throw new Error("Vector preset smart-object source identity is invalid.");
+    try {
+      validatePreset(object.defaults);
+      validatePresetParameters(object.defaults, object.defaults.defaults);
+    } catch (error) {
+      throw new Error("Vector preset smart-object definition is invalid: " + error.message);
+    }
+    if (!isRecord(object.defaults.defaults) || !isRecord(object.defaults.parameters) ||
+        !isRecord(object.defaults.palette) || !isJsonCompatible(object.defaults))
+      throw new Error("Vector preset smart-object defaults must be complete JSON data.");
+    for (const [role, color] of Object.entries(object.defaults.palette)) {
+      if (typeof color !== "string" || !color.trim())
+        throw new Error("Vector preset smart-object palette role is invalid: " + role);
+    }
+    return;
+  }
+  if (object.kind !== "test-hub-scene" || object.sourceLibrary !== "test-hub")
+    throw new Error("Unsupported smart-object kind or source library.");
   const preset = testHubScenePresets.find((item) => item.id === object.sourceSceneId);
   if (!preset || preset.kind !== object.sourceKind ||
       object.rendererId !== "test-hub-scene-frame" || object.rendererVersion !== 1)
