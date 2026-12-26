@@ -1,0 +1,105 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  decodeSvgDataUrl, parseSvgViewport, measureSvgAsset, measureRasterAsset,
+  parseSvgPathBounds, measureVectorElements, measurePresetBounds,
+  measureRendererContentBounds,
+} from "../js/scene/geometry/index.js";
+import { registrationFrame } from "../js/scene/presets/definitions/registration-frame.js";
+import { titlePlate } from "../js/scene/presets/definitions/title-plate.js";
+
+test("parses SVG viewBox coordinates and intrinsic viewport units", () => {
+  const result = parseSvgViewport('<svg xmlns="http://www.w3.org/2000/svg" width="2in" height="25.4mm" viewBox="-10 5 200 100"></svg>');
+  assert.deepEqual(result.viewport, { width: 192, height: 96 });
+  assert.deepEqual(result.sourceBounds, { x: -10, y: 5, width: 200, height: 100 });
+  assert.equal(result.aspectRatio, 2);
+});
+
+test("derives missing SVG viewport dimensions from viewBox and rejects unresolved viewports", () => {
+  const result = parseSvgViewport('<svg viewBox="0 0 640 360" width="100%"></svg>');
+  assert.deepEqual(result.viewport, { width: 640, height: 360 });
+  assert.equal(result.dimensionsFromViewBox, true);
+  assert.throws(() => parseSvgViewport('<svg width="100%" height="100%"></svg>'), /viewBox/i);
+  assert.throws(() => parseSvgViewport('<svg viewBox="0 0 0 100"></svg>'), /viewBox/i);
+});
+
+test("decodes SVG data URLs and measures SVG asset viewport without DOM dependencies", () => {
+  const source = '<svg width="640" height="360" viewBox="10 20 640 360"></svg>';
+  const encoded = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(source);
+  assert.equal(decodeSvgDataUrl(encoded), source);
+  const base64 = "data:image/svg+xml;base64," + btoa(source);
+  assert.equal(decodeSvgDataUrl(base64), source);
+  const measured = measureSvgAsset({ kind: "vector", mimeType: "image/svg+xml", data: encoded });
+  assert.deepEqual(measured.sourceBounds, { x: 10, y: 20, width: 640, height: 360 });
+  assert.equal(measured.visualBounds, null);
+  assert.equal(measured.complete, true);
+  assert.throws(() => measureSvgAsset({ kind: "image", mimeType: "image/png", data: encoded }), /SVG asset/i);
+});
+
+test("measures raster dimensions through an injected decoder adapter", async () => {
+  const asset = { kind: "image", mimeType: "image/png", data: "data:image/png;base64,AA==" };
+  const measured = await measureRasterAsset(asset, { decodeImage: async () => ({ naturalWidth: 2048, naturalHeight: 1024 }) });
+  assert.deepEqual(measured.sourceBounds, { x: 0, y: 0, width: 2048, height: 1024 });
+  assert.equal(measured.aspectRatio, 2);
+  await assert.rejects(() => measureRasterAsset(asset), /decode adapter/i);
+  await assert.rejects(() => measureRasterAsset(asset, { decodeImage: async () => ({ width: 0, height: 10 }) }), /width/i);
+});
+
+test("parses line and quadratic/cubic SVG path control hulls conservatively", () => {
+  const quadratic = parseSvgPathBounds("M 10 20 Q 50 100 90 20");
+  assert.deepEqual(quadratic, { x: 10, y: 20, width: 80, height: 80, basis: "control-point-hull", conservative: true });
+  const cubic = parseSvgPathBounds("M0 0 C10 100 90 100 100 0");
+  assert.deepEqual(cubic, { x: 0, y: 0, width: 100, height: 100, basis: "control-point-hull", conservative: true });
+  assert.equal(parseSvgPathBounds("M0 0 A20 20 0 0 1 40 40"), null);
+});
+
+test("measures vector primitives, strokes and fallback typography without claiming exact text metrics", () => {
+  const measured = measureVectorElements([
+    { type: "rect", x: 10, y: 20, width: 100, height: 50, stroke: "#fff", strokeWidth: 2 },
+    { type: "circle", cx: 180, cy: 60, r: 20 },
+    { type: "text", x: 30, y: 150, text: "HENKEI", fontSize: 20 },
+  ]);
+  assert.equal(measured.complete, true);
+  assert.equal(measured.approximate, true);
+  assert.deepEqual(measured.visualBounds, { x: 9, y: 19, width: 191, height: 141 });
+  const exact = measureVectorElements([
+    { type: "text", x: 100, y: 100, text: "abc", fontSize: 24 },
+  ], { textMetrics: () => ({ width: 42, actualBoundingBoxLeft: 1, actualBoundingBoxRight: 41, actualBoundingBoxAscent: 18, actualBoundingBoxDescent: 5 }) });
+  assert.equal(exact.approximate, false);
+  assert.deepEqual(exact.visualBounds, { x: 99, y: 82, width: 42, height: 23 });
+});
+
+test("incomplete path measurement returns no authoritative visual bounds", () => {
+  const result = measureVectorElements([
+    { type: "rect", x: 0, y: 0, width: 10, height: 10 },
+    { type: "path", d: "M0 0 A20 20 0 0 1 40 40" },
+  ]);
+  assert.equal(result.complete, false);
+  assert.equal(result.visualBounds, null);
+  assert.ok(result.partialBounds);
+  assert.equal(result.unsupported[0].type, "path");
+});
+
+test("measures registered vector presets and reports text-estimate quality", () => {
+  const frame = measurePresetBounds(registrationFrame);
+  assert.equal(frame.presetId, "registration-frame");
+  assert.equal(frame.complete, true);
+  assert.ok(frame.visualBounds.width > 0 && frame.visualBounds.height > 0);
+  const title = measurePresetBounds(titlePlate, { parameters: { title: "HENKEI / 変形" } });
+  assert.equal(title.complete, true);
+  assert.equal(title.approximate, true);
+  const exact = measurePresetBounds(titlePlate, { textMetrics: ({ text, fontSize }) => ({ width: Array.from(text).length * fontSize * 0.5, actualBoundingBoxAscent: fontSize * 0.8, actualBoundingBoxDescent: fontSize * 0.2 }) });
+  assert.equal(exact.approximate, false);
+});
+
+test("normalizes renderer-supplied visual and effect bounds as an explicit adapter contract", () => {
+  const result = measureRendererContentBounds(
+    ({ width, height }) => ({ visualBounds: { x: 100, y: 200, width: width / 2, height: height / 3 }, effectBounds: { x: 90, y: 190, width: width / 2 + 20, height: height / 3 + 20 }, frameIndependent: false }),
+    { width: 1000, height: 600, frame: 12 },
+  );
+  assert.equal(result.available, true);
+  assert.deepEqual(result.visualBounds, { x: 100, y: 200, width: 500, height: 200 });
+  assert.deepEqual(result.effectBounds, { x: 90, y: 190, width: 520, height: 220 });
+  assert.throws(() => measureRendererContentBounds(() => ({ visualBounds: { x: -1, y: 0, width: 10, height: 10 } }), { width: 100, height: 100 }), /fit inside/i);
+  assert.equal(measureRendererContentBounds(null, { width: 100, height: 100 }).available, false);
+});
