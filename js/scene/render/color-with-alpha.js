@@ -36,7 +36,7 @@ function parseRgbChannel(value) {
 
 function hueDegrees(value) {
   const parsed = String(value).trim().toLowerCase();
-  const match = /^([+-]?(?:\\d+\\.?\\d*|\\.\\d+))(deg|rad|turn)?$/.exec(parsed);
+  const match = /^([+-]?(?:\d+\.?\d*|\.\d+))(deg|rad|turn)?$/.exec(parsed);
   if (!match) return null;
   const amount = Number(match[1]);
   const degrees = match[2] === "rad"
@@ -70,12 +70,12 @@ function hslToRgb(hue, saturation, lightness) {
 }
 
 function components(body) {
-  return body.trim().replace(/,/g, " ").replace(/\\s*\\/\\s*/g, " / ")
-    .split(/\\s+/).filter(Boolean);
+  return body.trim().replace(/,/g, " ").replace(/\s*\/\s*/g, " / ")
+    .split(/\s+/).filter(Boolean);
 }
 
 function parseFunctionalColor(value) {
-  const match = /^(rgb|rgba|hsl|hsla)\\((.*)\\)$/i.exec(value);
+  const match = /^(rgb|rgba|hsl|hsla)\((.*)\)$/i.exec(value);
   if (!match) return null;
   const kind = match[1].toLowerCase();
   const values = components(match[2]);
@@ -107,7 +107,7 @@ function parseFunctionalColor(value) {
 function parseCssColor(value) {
   const color = String(value ?? "").trim().toLowerCase();
   if (Object.hasOwn(NAMED_COLORS, color)) return NAMED_COLORS[color];
-  const hex = /^#([\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})$/i.exec(color);
+  const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.exec(color);
   if (hex) {
     let digits = hex[1];
     if (digits.length <= 4) digits = [...digits].map((part) => part + part).join("");
@@ -132,7 +132,7 @@ function parseCssColor(value) {
  */
 export function colorWithAlpha(color, alphaHex) {
   const alphaText = String(alphaHex ?? "");
-  if (!/^[\\da-f]{2}$/i.test(alphaText))
+  if (!/^[\da-f]{2}$/i.test(alphaText))
     throw new TypeError("Alpha multiplier must be a two-digit hexadecimal byte.");
   const parsed = parseCssColor(color);
   if (!parsed) {
@@ -142,5 +142,5 @@ export function colorWithAlpha(color, alphaHex) {
   const [red, green, blue, baseAlpha] = parsed;
   const alpha = clamp(baseAlpha * (Number.parseInt(alphaText, 16) / 255), 0, 1);
   const rounded = (number) => Math.round(number * 1000) / 1000;
-  return `rgba(${Math.round(red)}, ${Math.round(green)}, ${Math.round(blue)}, ${rounded(alpha)})`;
+  return \`rgba(\${Math.round(red)}, \${Math.round(green)}, \${Math.round(blue)}, \${rounded(alpha)})\`;
 }
