@@ -398,3 +398,19 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Source SVGs are retained as editable vector files; renderer path data is derived from the six component SVGs. Provenance points to Test Hub revision `d80bde3a96b93b471aefdedfcf63a8e6f8550ee3`.
 - Limitation: Logo renderer is a reusable composition module, not yet a native HENKEI project layer or UI control.
 - Next exact task: RF3.2 — port the Test Hub Titles renderer and five title presets as a deterministic Canvas 2D composition. Keep title copy, Reiwa date, SVG asset reference, typography/layout, palette, title motion and SVG motion separate; use HENKEI's asset registry rather than the source UI's custom SVG file controls.
+
+
+## Session handoff — 2026-12-26 (RF3.2 — Test Hub Titles renderer)
+
+- Starting `main` SHA: `bdd33c4125000fe7a97c43a7d1430c2cda11f364`
+- Ending implementation SHA: `9a99e9922c3adf90ad221d8204ad3880ef514ca0`
+- Milestone / atomic task: RF3.2 — port Test Hub Titles composition renderer and source presets.
+- Files added: `js/render/composition/test-hub-title-frame.js`; `js/render/presets/test-hub-title-presets.js`; `js/render/palettes/test-hub-title-palettes.js`; `js/render/presets/test-hub-title-presets.json`; `assets/sources/test-hub/title-presets.json`; `tests/test-hub-title-frame.test.js`.
+- Renderer: explicit Canvas 2D surface, dimensions, time, duration, title/subtitle/year/date, preset/palette, title and SVG motion, optional already-decoded artwork, optional film pattern, font family overrides, effect descriptors/registry/resources. No DOM, live clock, scheduler, storage or encoder.
+- Ported five presets, seven palettes, four title motion behaviours, nine SVG motion behaviours, background/layout frames, title hierarchy, Reiwa date, CRT and film-gate finish.
+- SVG loading/sanitization intentionally remains outside the renderer. Callers must pass an already-decoded CanvasImageSource; HENKEI's existing asset pipeline owns sanitization and asset persistence.
+- Japanese text is rendered as supplied, with injectable font family. Ruby/furigana, vertical composition and line-breaking are not implemented here; use MV Titler for those features.
+- Tests: all five presets × four aspect ratios, all title/SVG motion combinations, Reiwa era boundary and invalid dates, deterministic command traces, shared effect stages and invalid inputs.
+- CI [#368](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51939317414) passed **117/117 tests** and JavaScript syntax checks.
+- Limitations: no browser visual QA; renderer is not yet a native project layer, timeline object or editable workspace UI.
+- Next exact task: RF3.3 — port Test Hub Texts multi-track renderer, five layouts, line wrapping/tracking, reveal behaviours and track-specific ink treatments. Keep content/track geometry/type/palette/reveal separate; do not introduce English-only wrapping assumptions, and coordinate Japanese line breaks/ruby with MV Titler.
