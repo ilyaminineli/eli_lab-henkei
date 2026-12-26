@@ -104,11 +104,10 @@ export function renderAssetBrowser(categoryRoot, itemRoot, select, {
   searchText = "", activeCategory = "ALL", onChoose = () => {},
 } = {}) {
   const groups = Array.from(select.querySelectorAll("optgroup"))
-    .filter((group) => !group.hidden)
     .map((group) => ({
       category: group.label,
       items: Array.from(group.querySelectorAll("option"))
-        .filter((option) => option.value && !option.hidden)
+        .filter((option) => option.value)
         .map((option) => ({ category: group.label, value: option.value, label: option.textContent.trim() })),
     })).filter((group) => group.items.length);
   const items = groups.flatMap((group) => group.items);
@@ -132,7 +131,7 @@ export function renderAssetBrowser(categoryRoot, itemRoot, select, {
     button.dataset.assetValue = item.value;
     button.textContent = item.label;
     button.setAttribute("aria-label", item.label + " — " + item.category);
-    button.addEventListener("click", () => onChoose(item.value, activeCategory));
+    button.addEventListener("click", () => onChoose(item.value));
     itemRoot.append(button);
   }
   if (!visible.length) {
