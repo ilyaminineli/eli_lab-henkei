@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { createCompositionLayer } from "../js/scene/model/create-composition-layer.js";
 import { createTestHubCompositionRenderer } from "../js/scene/render/create-test-hub-composition-renderer.js";
 
@@ -86,4 +87,23 @@ test("title artwork is resolved to a decoded runtime resource and never serializ
   renderer(layer, false, { frame: 0, fps: 30 }, [{ id: "asset-logo", kind: "vector" }]);
   assert.equal(calls[0].args[2].artwork.id, "decoded:asset-logo");
   assert.equal(layer.parameters.artwork, undefined);
+});
+
+
+test("native frame renderers and adapters remain free of wall-clock, random, DOM and recorder dependencies", () => {
+  const paths = [
+    "../js/render/composition/test-hub-logo-frame.js",
+    "../js/render/composition/test-hub-title-frame.js",
+    "../js/render/composition/test-hub-text-frame.js",
+    "../js/render/composition/test-hub-countdown-frame.js",
+    "../js/scene/render/test-hub-scene-frame.js",
+    "../js/scene/render/create-test-hub-scene-plate-renderer.js",
+    "../js/scene/render/create-test-hub-composition-renderer.js",
+    "../js/render/effects/render-effect-stack.js",
+  ];
+  const forbidden = /Date\\.now|Math\\.random|performance\\.now|requestAnimationFrame|cancelAnimationFrame|localStorage|document\\.|window\\.|MediaRecorder|setTimeout|setInterval/;
+  for (const path of paths) {
+    const source = readFileSync(new URL(path, import.meta.url), "utf8");
+    assert.doesNotMatch(source, forbidden, path);
+  }
 });
