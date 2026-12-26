@@ -39,7 +39,7 @@ test("native composition adapter dispatches each composition type into the share
     const layer = createCompositionLayer(type, { width: 1280, height: 720 });
     const node = renderer(layer, true, { frameContext: { frame: 0, fps: 30 } }, []);
     assert.equal(node.tag, "g");
-    assert.equal(node.dataset.layerId, layer.id);
+    assert.equal(node.attributes["data-layer-id"], layer.id);
     assert.equal(node.children.length, 2);
     assert.equal(node.children[0].tag, "image");
   }
