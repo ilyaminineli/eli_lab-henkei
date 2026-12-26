@@ -1,48 +1,49 @@
 # HENKEI — Repository Register
 
-This register tracks projects explicitly identified as part of the HENKEI integration discussion. Listing a repository records provenance and a possible integration boundary; it does not authorize copying its entire implementation. Each port must be inspected, reduced to reusable behavior, and adapted to HENKEI's project model, renderer, module boundaries and licensing constraints.
+This is the working register of repositories and creative tools mentioned across the ELI LAB projects. It is intentionally broader than the immediate port queue: a record preserves provenance, not a promise to transplant code. Each integration must be inspected, reduced to a capability, checked for license/runtime assumptions, and adapted to HENKEI's shared project model.
 
-## Named integration candidates
+## Web and creative tools — port candidates
 
-| Repository | Intended contribution / review target | Status |
+| Repository | Intended HENKEI relationship | Status |
 |---|---|---|
-| [jihanki-site](https://github.com/ilyaminineli/jihanki-site) | Archive-oriented composition, media handling, spatial presentation and interaction patterns. | Candidate — inspect modules before extraction |
-| [eli_lab-test-hub](https://github.com/ilyaminineli/eli_lab-test-hub) | Visual language and rendering approach: scene plates, independent visual studios, deterministic frame evaluation, analogue film transport, gate weave, grain, dust, scratches, registration drift and shared preview/export rendering. | Candidate — visual/render architecture review |
-| [eli_lab-channel-cover-creator](https://github.com/ilyaminineli/eli_lab-channel-cover-creator) | Cover/layout composition, typography and export-oriented design controls. | Candidate — SCENE preset study |
-| [eli_lab-mv-titler](https://github.com/ilyaminineli/eli_lab-mv-titler) | Motion-title construction, typography, timing and title animation. | Candidate — SCENE/MOTION study |
-| [eli_lab-av-translator](https://github.com/ilyaminineli/eli_lab-av-translator) | Audio-visual signal processing, generators, palettes and performance-oriented visual behavior. | Candidate — MATERIAL/MOTION study |
-| [eli_lab-unfixed](https://github.com/ilyaminineli/eli_lab-unfixed) | Visual language, identity system and editorial treatment. | Candidate — visual reference, not a code-port assumption |
+| [eli_lab-test-hub](https://github.com/ilyaminineli/eli_lab-test-hub) | Scene visual language, independent creative studios, deterministic frame evaluation, clean text-free plates, analogue film transport, gate weave, grain, dust, scratches, registration drift and shared preview/export rendering. | Reference inspected; rendering architecture study |
+| [jihanki-site](https://github.com/ilyaminineli/jihanki-site) | Archive composition, media provenance, spatial presentation, map and interaction patterns. | Review |
+| [eli_lab-channel-cover-creator](https://github.com/ilyaminineli/eli_lab-channel-cover-creator) | Cover composition, editorial layouts, typography and export controls. | Review |
+| [eli_lab-mv-titler](https://github.com/ilyaminineli/eli_lab-mv-titler) | Motion titles, typography, timing and title animation. | Review |
+| [eli_lab-av-translator](https://github.com/ilyaminineli/eli_lab-av-translator) | Audio-reactive visuals, generators, palettes, OSC and performance tools. | Review |
+| [eli_lab-waveforming](https://github.com/ilyaminineli/eli_lab-waveforming) | Procedural visual generation and waveform-driven composition. | Review |
+| [eli_lab-reawarp](https://github.com/ilyaminineli/eli_lab-reawarp) | Algorithmic music, reactive audio/visual systems and improvisation logic. | Review |
+| [eli_lab-character-design](https://github.com/ilyaminineli/eli_lab-character-design) | Modular vector anatomy and reusable character components. | Review |
+| [eli_lab-face-rig](https://github.com/ilyaminineli/eli_lab-face-rig) | Editable facial vector rig, phoneme shapes and animation controls. | Review |
+| [eli_lab-kanji-animator](https://github.com/ilyaminineli/eli_lab-kanji-animator) | Japanese typography, kanji geometry and character animation. | Review |
+| [eli_lab-midi-sequencer](https://github.com/ilyaminineli/eli_lab-midi-sequencer) | MIDI event timing and synchronized MOTION/EDIT control. | Review |
+| [eli_lab-math-cover-generator](https://github.com/ilyaminineli/eli_lab-math-cover-generator) | Mathematical composition, cover geometry and layout generation. | Review |
+| [eli_lab-pattern-generator](https://github.com/ilyaminineli/eli_lab-pattern-generator) | Procedural patterns and repeatable geometric systems. | Review |
+| [eli_lab-new_year-site](https://github.com/ilyaminineli/eli_lab-new_year-site) | Web-based composition, scene transitions and interactive animation patterns. | Review |
+| [eli_lab-official](https://github.com/ilyaminineli/eli_lab_official) | Portfolio/site presentation and visual identity patterns. | Review |
+| [eli_lab-unfixed](https://github.com/ilyaminineli/eli_lab-unfixed) | Editorial language and visual identity reference. | Visual reference |
+| [eli_lab-multimedia-framework](https://github.com/ilyaminineli/eli_lab-multimedia-framework) | Shared multimedia architecture and possible media/rendering primitives. | Review |
+| [eli_lab-archive](https://github.com/ilyaminineli/eli_lab-archive) | Archive metadata, media integrity and preservation patterns. | Review |
+| [eli_lab-youtube](https://github.com/ilyaminineli/eli_lab-youtube) | Archive-oriented publishing metadata and output workflows. | Review |
+| [eli_lab-davinci-mv-tools](https://github.com/ilyaminineli/eli_lab-davinci-mv-tools) | Existing video-editing workflow utilities. | Review |
+| [eli_lab-blender-scripts](https://github.com/ilyaminineli/eli_lab-blender-scripts) | 3D and pseudo-3D production utilities. | Review |
+| [eli_lab-audio-tools](https://github.com/ilyaminineli/eli_lab-audio-tools) | Audio analysis and processing utilities. | Review |
+| [eli_lab-mv-autocutter](https://github.com/ilyaminineli/eli_lab-mv-autocutter) | Automated video cutting and timing workflows. | Review |
+| [eli_lab-image-reconciler](https://github.com/ilyaminineli/eli_lab-image-reconciler) | Media integrity and source reconciliation patterns. | Review |
+| [sonicpi_eli_lab](https://github.com/ilyaminineli/sonicpi_eli_lab) | Generative audio, Sonic Pi and OSC-driven performance systems. | Review |
 
-## Related repository ecosystem
+## Other repositories and creative data
 
-These repositories are known parts of the wider ELI LAB toolchain. They are recorded so future integration work has provenance, but are not yet approved as HENKEI ports.
+These are tracked to avoid losing project provenance. They are not presumed to be HENKEI code ports.
 
-| Repository | Relationship to HENKEI | Status |
+| Project / repository | Relationship | Status |
 |---|---|---|
-| [eli_lab-multimedia-framework](https://github.com/ilyaminineli/eli_lab-multimedia-framework) | Shared multimedia concepts and possible media/rendering primitives. | Review later |
-| [eli_lab-waveforming](https://github.com/ilyaminineli/eli_lab-waveforming) | Generative visual systems and waveform-driven composition. | Review later |
-| [eli_lab-reawarp](https://github.com/ilyaminineli/eli_lab-reawarp) | Algorithmic music and reactive audio/visual relationships. | Review later |
-| [eli_lab-character-design](https://github.com/ilyaminineli/eli_lab-character-design) | Modular vector anatomy and component-based character construction. | Review later |
-| [eli_lab-face-rig](https://github.com/ilyaminineli/eli_lab-face-rig) | Editable facial vector rig and animation components. | Review later |
-| [eli_lab-kanji-animator](https://github.com/ilyaminineli/eli_lab-kanji-animator) | Japanese typography and character animation. | Review later |
-| [eli_lab-midi-sequencer](https://github.com/ilyaminineli/eli_lab-midi-sequencer) | MIDI timing and sequencer concepts for MOTION/EDIT synchronization. | Review later |
-| [eli_lab-math-cover-generator](https://github.com/ilyaminineli/eli_lab-math-cover-generator) | Mathematical cover composition and generative layout. | Review later |
-| [eli_lab-pattern-generator](https://github.com/ilyaminineli/eli_lab-pattern-generator) | Procedural pattern generation. | Review later |
-| [eli_lab-archive](https://github.com/ilyaminineli/eli_lab-archive) | Archive presentation, media metadata and preservation patterns. | Review later |
-| [eli_lab-davinci-mv-tools](https://github.com/ilyaminineli/eli_lab-davinci-mv-tools) | Existing video-editing workflow utilities. | Review later |
-| [eli_lab-blender-scripts](https://github.com/ilyaminineli/eli_lab-blender-scripts) | 3D and pseudo-3D production utilities. | Review later |
-| [eli_lab-audio-tools](https://github.com/ilyaminineli/eli_lab-audio-tools) | Audio analysis and processing utilities. | Review later |
-| [sonicpi_eli_lab](https://github.com/ilyaminineli/sonicpi_eli_lab) | Generative audio and OSC-driven performance systems. | Review later |
-| [eli_lab-mv-autocutter](https://github.com/ilyaminineli/eli_lab-mv-autocutter) | Automated video cutting and timing workflows. | Review later |
-| [eli_lab-new_year-site](https://github.com/ilyaminineli/eli_lab-new_year-site) | Interactive web composition and animation patterns. | Review later |
-| [eli_lab-youtube](https://github.com/ilyaminineli/eli_lab-youtube) | Archive-oriented publishing metadata and output workflows. | Review later |
-| [eli_lab-image-reconciler](https://github.com/ilyaminineli/eli_lab-image-reconciler) | Media integrity and source reconciliation patterns. | Review later |
-| [eli_lab-mv-titler](https://github.com/ilyaminineli/eli_lab-mv-titler) | Video title authoring and motion graphics. | Review later |
-| [eli_lab-av-translator](https://github.com/ilyaminineli/eli_lab-av-translator) | Live audiovisual transformation and visual generators. | Review later |
-| [eli_lab-official](https://github.com/ilyaminineli/eli_lab-official) | Portfolio/site presentation patterns. | Review later |
-| [eli_lab-math-cover-generator](https://github.com/ilyaminineli/eli_lab-math-cover-generator) | Mathematical cover composition and generative layout. | Review later |
-| [eli_lab-mv-titler](https://github.com/ilyaminineli/eli_lab-mv-titler) | Video title authoring and motion graphics. | Review later |
-| [text-to-ust](https://github.com/ilyaminineli/text-to-ust) | Text-to-music event conversion; possible timing interchange research. | Review later |
+| [text-to-ust](https://github.com/ilyaminineli/text-to-ust) | Text-to-music event conversion and possible timing interchange. | Reference |
+| [eli_lab-voicebox](https://github.com/ELIASADAMS/eli_lab-voicebox) | Voicebank catalog and listening/archive workflow. | Separate product |
+| [Iirai](https://github.com/ELIASADAMS/Iirai) | UTAU voicebank and voice data. | Asset/source project |
+| `eugene-utau` | UTAU voicebank project. | URL not yet verified |
+| `SPIDER` | UTAU voicebank project. | URL not yet verified |
+| `whereiseugene` | Timer / memorial web utility. | URL not yet verified |
 
 ## Porting contract
 
@@ -55,4 +56,4 @@ These repositories are known parts of the wider ELI LAB toolchain. They are reco
 
 ## Register maintenance
 
-Add every newly named repository here when it becomes relevant to HENKEI. Keep candidate, inspected, adapted, integrated and deferred states distinct. Related repositories may be documented separately without implying that they are approved ports.
+Add every newly mentioned repository here. Keep candidate, inspected, adapted, integrated and deferred states distinct. If a repository URL is uncertain, record the name without inventing a link.
