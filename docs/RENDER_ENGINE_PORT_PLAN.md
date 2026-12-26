@@ -100,11 +100,11 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [x] Extract gate weave, optical haze and registration drift into pre-composition and underlay stages.
 - [x] Keep runtime-only render resources (such as the cached grain texture) injected separately from serializable effect descriptors.
 - [x] Preserve the original composition order and all 144 scene/ratio command traces.
-- [ ] Extract remaining source treatments such as exposure line and relevant CRT/scanline treatments after auditing their renderer-specific semantics.
+- [x] Extract remaining reusable source treatments: CRT scanlines, screen reflection, travelling exposure line and warm halation.
 - [x] Persist versioned effect descriptors on native Test Hub scene-plate layers and include them in render-cache identity.
 - [x] Validate effect-stack shape, unique IDs, stages and JSON-compatible parameters; round-trip them through ELIHK v1.
-- [x] Expose scene-plate effect-stack editing through MATERIAL with enable/disable and validated parameters for all nine registered effects.
-- [ ] Support effect processing on additional layer/source backends.
+- [x] Expose scene-plate effect-stack editing through MATERIAL with enable/disable and validated parameters for all thirteen registered effects.
+- [ ] Extend effect execution to additional source/backends as those renderer integrations are ported in RF3.
 - [ ] Verify preview and export evaluate identical effect parameters at the same project frame.
 
 ### RF3 — Composition and motion capabilities
@@ -234,3 +234,15 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - Scope: MATERIAL currently edits effects on scene-plate layers only. SVG/vector/image backend effects and shared adjustment layers remain out of scope until their compositing paths exist.
 
 **RF2.5 next:** audit the Test Hub Titles, Countdown and Texts renderers for reusable exposure-line, CRT and scanline treatments. Extract only effects with stable semantics and clear stage placement; keep text-specific ink and composition treatments with their owning renderers.
+
+
+## RF2.5 completion — 2026-12-26
+
+- Audited Test Hub Titles, Countdown and Texts finish passes. Reusable treatments were separated from title-specific film transport marks and text-specific ink/composition styling.
+- Added registered Canvas 2D effects: `scanlines`, `screen-reflection`, `exposure-line` and `halation`.
+- Added these four descriptors to the scene-plate preset disabled by default. This exposes them to MATERIAL without changing the established scene look or the 144 command-trace baseline.
+- Added MATERIAL controls for every new parameter and stage-specific execution tests.
+- HENKEI [CI #343](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51938397873) passed unit tests and JavaScript syntax checks. No browser visual QA was run.
+- Title film-gate perforations, calibration marks and typography-specific composition remain with their owning renderers; they are not generic effects.
+
+**RF2 complete. RF3.1 next:** port the Test Hub Titles, Logo and Texts composition renderers as native HENKEI rendering capabilities. Reuse the deterministic frame context, effect registry and editable project descriptors; exclude DOM forms, RAF/live-clock controllers, recorder/encoder orchestration and app-local storage. Keep Japanese typography semantics and MV Titler interoperability explicit.
