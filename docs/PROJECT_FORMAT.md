@@ -17,3 +17,10 @@ Legacy .henkei.json project files remain importable. They are migrated in memory
 Runtime-only resources (decoded images, DOM nodes, object URLs, workers, canvas contexts and GPU handles) are never serialized.
 
 SVG import strips scripts, foreign objects, event handlers and external references before the source is embedded. This is a security boundary, not a lossy vector conversion.
+
+
+## Layer effect stacks
+
+Scene-plate layers may carry an optional `effects` array. Each entry is a serializable, versioned descriptor containing a stable instance ID, effect type/version, enabled state, stage, order, optional seed and JSON-compatible parameters. Descriptors contain no renderer functions or runtime resources. The runtime registry resolves their effect types and backend implementations.
+
+ELIHK v1 projects without an `effects` field remain valid. On newly created Test Hub scene plates, the source-matching analogue stack is stored explicitly so its settings travel with the project and can be edited independently per layer. The Canvas grain texture remains a runtime cache and is never serialized.
