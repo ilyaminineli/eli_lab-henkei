@@ -322,3 +322,37 @@ test("registered semantic palettes resolve into the scene-frame color roles", ()
     /Unknown Test Hub palette/,
   );
 });
+
+
+test("temporary source-frame baseline capture for the full scene library", () => {
+  const formats = [
+    { id: "16:9", width: 1920, height: 1080 },
+    { id: "4:3", width: 1440, height: 1080 },
+    { id: "1:1", width: 1080, height: 1080 },
+    { id: "9:16", width: 1080, height: 1920 },
+  ];
+  const records = [];
+  for (const scene of testHubScenePresets) {
+    for (const format of formats) {
+      const { ctx, commands } = recordingContext();
+      renderTestHubSceneFrame(
+        ctx,
+        scene,
+        { width: format.width, height: format.height },
+        { timeSeconds: 3.25, loopSeconds: 24, palette: "nonbinary" },
+      );
+      const serialized = JSON.stringify(commands);
+      let hash = 2166136261;
+      for (let i = 0; i < serialized.length; i++) {
+        hash = Math.imul(hash ^ serialized.charCodeAt(i), 16777619) >>> 0;
+      }
+      records.push({
+        sceneId: scene.id,
+        ratio: format.id,
+        hash: hash.toString(16).padStart(8, "0"),
+      });
+    }
+  }
+  console.log("TEST_HUB_FRAME_BASELINE=" + JSON.stringify(records));
+  assert.equal(records.length, 144);
+});
