@@ -94,7 +94,13 @@ export function bindSceneWorkspace({
     const presetId = query("#scene-preset").value;
     if (!presetId) return;
     const project = getProject();
-    if (presetId.startsWith("composition:"))\n      handleAddCompositionLayer({\n        compositionType: presetId.slice("composition:".length),\n        project,\n        setProject,\n        onSelect: selectLayer,\n      });\n    else if (presetId.startsWith("shape:"))
+    if (presetId.startsWith("composition:"))
+      handleAddCompositionLayer({
+        compositionType: presetId.slice("composition:".length),
+        project,
+        setProject,
+        onSelect: selectLayer,
+      });\n    else if (presetId.startsWith("shape:"))
       handleAddLayer({
         type: presetId.slice(6),
         project,
