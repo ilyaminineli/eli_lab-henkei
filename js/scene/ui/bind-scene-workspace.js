@@ -10,14 +10,23 @@ import {handleReorderLayer} from "./handle-reorder-layer.js";
 import {handleLayerPropertyChange} from "./handle-layer-property-change.js";
 import {handlePresetChange} from "./handle-preset-change.js";
 import {dragLayer} from "../transform/drag-layer.js";
+import {resizeLayer} from "../transform/resize-layer.js";
+import {rotateLayer} from "../transform/rotate-layer.js";
+import {alignLayer} from "../transform/align-layer.js";
 import {updateLayer} from "../model/update-layer.js";
 import {getActiveScene} from "./get-active-scene.js";
 import {updateActiveScene} from "./update-active-scene.js";
+import {renderTransformControls} from "./render-transform-controls.js";
 export function bindSceneWorkspace({getProject,setProject}){
- let selectedLayerId=null,dragState=null;
+ let selectedLayerId=null,gesture=null;
  const svg=query("#scene-svg"),list=query("#layer-list"),empty=query("#layer-empty"),inspector=query("#layer-inspector");
+ const sceneFor=project=>getActiveScene(project);
+ const layerFor=(project,id)=>sceneFor(project)?.layers.find(item=>item.id===id);
+ const render=()=>{const project=getProject();renderSceneWorkspace({project,svg,list,empty,inspector,selectedLayerId,onSelect:selectLayer});renderAssetOptions(query("#scene-preset"),project.assets);query("#delete-layer").disabled=!selectedLayerId;renderTransformControls(svg,layerFor(project,selectedLayerId));};
  const selectLayer=id=>{selectedLayerId=id;render()};
- const render=()=>{const project=getProject();renderSceneWorkspace({project,svg,list,empty,inspector,selectedLayerId,onSelect:selectLayer});renderAssetOptions(query("#scene-preset"),project.assets);query("#delete-layer").disabled=!selectedLayerId};
+ const point=event=>{const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
+ const preview=(base,layer)=>{const scene=sceneFor(base);const nextScene=updateLayer(scene,layer.id,layer);const project=updateActiveScene(base,nextScene);renderSceneWorkspace({project,svg,list,empty,inspector,selectedLayerId,onSelect:selectLayer});renderTransformControls(svg,layer)};
+ const commit=(base,layer)=>{setProject(updateActiveScene(base,updateLayer(sceneFor(base),layer.id,layer)));render()};
  for(const type of ["rect","ellipse","text"])query("#add-"+type).addEventListener("click",()=>{handleAddLayer({type,project:getProject(),setProject,onSelect:selectLayer});render()});
  query("#add-preset").addEventListener("click",()=>{const presetId=query("#scene-preset").value;if(!presetId)return;const project=getProject();if(presetId.startsWith("asset:"))handleAddAsset({assetId:presetId.slice(6),project,setProject,onSelect:selectLayer});else handleAddPreset({presetId,project,setProject,onSelect:selectLayer});render()});
  query("#import-image").addEventListener("click",()=>query("#image-file").click());
@@ -26,10 +35,46 @@ export function bindSceneWorkspace({getProject,setProject}){
  for(const [selector,direction] of [["#layer-up",1],["#layer-down",-1]])query(selector).addEventListener("click",()=>{handleReorderLayer({project:getProject(),setProject,layerId:selectedLayerId,direction});render()});
  for(const key of ["name","x","y","width","height","fill","rotation"]) {const input=query("#layer-"+key);if(input)input.addEventListener("change",event=>{handleLayerPropertyChange({project:getProject(),setProject,layerId:selectedLayerId,key,value:event.target.value});render()})}
  query("#preset-parameters").addEventListener("change",event=>{const input=event.target.closest("[data-preset-key]");if(!input||!selectedLayerId)return;const value=input.type==="checkbox"?input.checked:input.type==="number"?Number(input.value):input.value;try{handlePresetChange({project:getProject(),setProject,layerId:selectedLayerId,key:input.dataset.presetKey,value});input.setCustomValidity("");render()}catch(error){input.setCustomValidity(error.message);input.reportValidity()}});
- const point=event=>{const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
- svg.addEventListener("pointerdown",event=>{const target=event.target.closest("[data-layer-id]");if(!target)return;const project=getProject(),scene=getActiveScene(project),layer=scene?.layers.find(item=>item.id===target.dataset.layerId);if(!layer||layer.locked||event.button!==0)return;selectLayer(layer.id);dragState={id:layer.id,start:point(event),moved:false};svg.setPointerCapture(event.pointerId)});
- svg.addEventListener("pointerup",event=>{if(!dragState)return;const state=dragState;dragState=null;const project=getProject(),scene=getActiveScene(project),layer=scene?.layers.find(item=>item.id===state.id);if(!layer)return;const end=point(event),delta={x:end.x-state.start.x,y:end.y-state.start.y};if(Math.abs(delta.x)<0.5&&Math.abs(delta.y)<0.5)return;const matrix=svg.getScreenCTM(),screenScale=Math.max(0.0001,Math.hypot(matrix.a,matrix.b));const result=dragLayer(layer,delta,{layers:scene.layers,documentWidth:scene.width,documentHeight:scene.height,threshold:8/screenScale});setProject(updateActiveScene(project,updateLayer(scene,layer.id,{x:result.transform.x,y:result.transform.y})));render()});
- svg.addEventListener("pointercancel",()=>{dragState=null});
+ const align=query("#frame-alignment");align?.addEventListener("click",event=>{const button=event.target.closest("[data-align-frame]");if(!button||!selectedLayerId)return;const project=getProject(),scene=sceneFor(project),layer=layerFor(project,selectedLayerId);if(!scene||!layer)return;commit(project,alignLayer(layer,button.dataset.alignFrame,{width:scene.width,height:scene.height}))});
+ svg.addEventListener("pointerdown",event=>{
+  if(event.button!==0)return;
+  const handle=event.target.closest("[data-transform-handle]");
+  const target=event.target.closest("[data-layer-id]");
+  const id=handle?selectedLayerId:target?.dataset.layerId;
+  if(!id)return;
+  const project=getProject(),scene=sceneFor(project),layer=layerFor(project,id);
+  if(!layer||layer.locked)return;
+  if(selectedLayerId!==id){selectedLayerId=id;render()}
+  gesture={id,kind:handle?.dataset.transformHandle==="rotate"?"rotate":handle?"resize":"move",handle:handle?.dataset.transformHandle??null,start:point(event),origin:{...layer},project,moved:false};
+  svg.setPointerCapture(event.pointerId);event.preventDefault();
+ });
+ svg.addEventListener("pointermove",event=>{
+  if(!gesture)return;
+  const current=point(event),delta={x:current.x-gesture.start.x,y:current.y-gesture.start.y};
+  if(Math.hypot(delta.x,delta.y)<0.35)return;
+  const scene=sceneFor(gesture.project),matrix=svg.getScreenCTM(),screenScale=Math.max(0.0001,Math.hypot(matrix.a,matrix.b));
+  let layer;
+  if(gesture.kind==="move")layer=dragLayer(gesture.origin,delta,{layers:scene.layers,documentWidth:scene.width,documentHeight:scene.height,threshold:8/screenScale}).transform;
+  else if(gesture.kind==="resize")layer=resizeLayer(gesture.origin,gesture.handle,delta,{minimum:1,aspectLock:event.shiftKey});
+  else layer=rotateLayer(gesture.origin,gesture.start,current);
+  gesture.moved=true;preview(gesture.project,layer);
+ });
+ const finish=()=>{if(!gesture)return;const state=gesture;gesture=null;if(!state.moved){render();return;}const current=pointFromLast??null;};
+ let pointFromLast=null;
+ svg.addEventListener("pointermove",event=>{if(gesture)pointFromLast=point(event)});
+ const endGesture=event=>{
+  if(!gesture)return;
+  const state=gesture;gesture=null;
+  if(!state.moved){render();return;}
+  const current=point(event),delta={x:current.x-state.start.x,y:current.y-state.start.y},scene=sceneFor(state.project);
+  let layer;
+  if(state.kind==="move"){const matrix=svg.getScreenCTM(),screenScale=Math.max(0.0001,Math.hypot(matrix.a,matrix.b));layer=dragLayer(state.origin,delta,{layers:scene.layers,documentWidth:scene.width,documentHeight:scene.height,threshold:8/screenScale}).transform;}
+  else if(state.kind==="resize")layer=resizeLayer(state.origin,state.handle,delta,{minimum:1,aspectLock:event.shiftKey});
+  else layer=rotateLayer(state.origin,state.start,current);
+  commit(state.project,layer);
+ };
+ svg.addEventListener("pointerup",endGesture);
+ svg.addEventListener("pointercancel",()=>{gesture=null;render()});
  svg.addEventListener("click",event=>{const target=event.target.closest("[data-layer-id]");if(target)selectLayer(target.dataset.layerId)});
  render();return Object.freeze({render,selectedLayerId:()=>selectedLayerId});
 }
