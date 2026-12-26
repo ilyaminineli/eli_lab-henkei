@@ -4,6 +4,7 @@ import { findLayer } from "./find-layer.js";
 import { updateActiveScene } from "./update-active-scene.js";
 import { validateProject } from "../../core/project/validate-project.js";
 import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
+import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
 
 function setPath(target, path, value) {
   const parts = path.split(".");
@@ -49,8 +50,14 @@ export function handleCompositionChange({ project, setProject, layerId, key, val
   const parameters = structuredClone(layer.parameters ?? {});
   if (layer.compositionType === "countdown" && key === "parameters.targetUtc") {
     parameters.targetEpochMs = parseExplicitIsoTimestamp(value);
+    parameters.sceneTemplateId = "custom";
+  } else if (layer.compositionType === "countdown" && key === "parameters.sceneTemplateId") {
+    const template = TEST_HUB_COUNTDOWN_SCENE_TEMPLATES[value];
+    if (!template) throw new RangeError("Unknown Test Hub countdown scene template: " + value);
+    Object.assign(parameters, template.parameters, { sceneTemplateId: value });
   } else {
     setPath({ parameters }, key, value);
+    if (layer.compositionType === "countdown") parameters.sceneTemplateId = "custom";
   }
   const patch = { parameters };
   if (layer.compositionType === "countdown") {
@@ -63,8 +70,8 @@ export function handleCompositionChange({ project, setProject, layerId, key, val
       parameters.outroSeconds = preset.outro_seconds ?? 0;
     }
     if ([
-      "parameters.presetId", "parameters.countdownSeconds", "parameters.holdSeconds",
-      "parameters.introSeconds", "parameters.outroSeconds",
+      "parameters.sceneTemplateId", "parameters.presetId", "parameters.countdownSeconds",
+      "parameters.holdSeconds", "parameters.introSeconds", "parameters.outroSeconds",
     ].includes(key)) {
       const totalSeconds = parameters.countdownSeconds + parameters.holdSeconds +
         parameters.introSeconds + parameters.outroSeconds;
