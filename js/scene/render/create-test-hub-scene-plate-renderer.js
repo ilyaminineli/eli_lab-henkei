@@ -149,6 +149,7 @@ export function createTestHubScenePlateRenderer({
       loopSeconds,
       paletteKey,
       grainSeed,
+      layer.effects ?? null,
     ]);
 
     let href = frameCache.get(cacheKey);
@@ -172,6 +173,7 @@ export function createTestHubScenePlateRenderer({
           loopSeconds,
           palette,
           grainTexture: grainFor(grainSeed),
+          effects: layer.effects ?? null,
         },
       );
       if (typeof canvas.toDataURL !== "function") {
