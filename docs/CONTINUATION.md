@@ -463,3 +463,11 @@ Never write “continue with the rest” as the only next step. Name the next co
 - RF0–RF5 are complete. Coverage matrix explicitly records remaining gaps: no browser visual QA/pixel parity, no profile-driven SVG export, no PNG/WebM/audio exporters, no imported artwork UI, no advanced Japanese ruby/vertical typography, and MATERIAL effect editing remains scene-plate-only.
 - Roadmap reconciliation: H2 Test Hub title/logo/countdown port is complete; H3 Test Hub analogue transport is complete; H1 scene renderer insertion is implemented but preview/export parity and ratio audit remain open; H5 output profiles exist as metadata but executable delivery remains open. Current `docs/ROADMAP.md` defines H1–H5 only; no H6 is present.
 - **Next task:** H1 — unified searchable object/asset browser. Before implementation, inspect current SCENES preset insertion, asset/library model, MATERIAL source selection and shared workspace panel architecture. Do not create a parallel browser or duplicate asset state. Continue on `main`.
+
+## H1 progress — searchable object library (2026-12-26)
+
+- Added `#asset-browser-search` to the SCENE workspace. It filters existing static object/preset/guide/composition options and imported image/vector options without duplicating asset state.
+- Added all 36 Test Hub scene-plate presets to the same object selector and a dedicated insertion handler that creates native scene-plate layers using the active scene dimensions and project FPS.
+- The current surface is intentionally a search-filtered select, not yet the final rich categorized browser. Material palettes/effects and apply actions are not included yet.
+- HENKEI [CI #540](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51945885173) passed **164/164 tests** and JavaScript syntax checks.
+- Next exact task: continue H1 browser integration by adding material/palette/effect catalog entries with compatibility-aware apply actions, then decide whether the select should be replaced by a richer categorized panel. Keep the canonical `project.assets` collection as the only imported-asset state.
