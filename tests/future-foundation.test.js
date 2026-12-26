@@ -41,9 +41,14 @@ test("rational time arithmetic stays exact for fractional frame rates", () => {
   assert.deepEqual(multiplyRational(createRational(3, 4), createRational(2, 3)), { numerator: 1, denominator: 2 });
   assert.deepEqual(divideRational(createRational(3, 4), createRational(2, 3)), { numerator: 9, denominator: 8 });
   assert.equal(compareRational(createRational(1, 3), createRational(2, 6)), 0);
+  const max = Number.MAX_SAFE_INTEGER;
+  assert.deepEqual(addRational(createRational(1, max), createRational(1, max)), { numerator: 2, denominator: max });
+  assert.equal(compareRational(createRational(1, max), createRational(1, max - 1)), -1);
   assert.equal(timeToFrame(frameToTime(123456, ntsc), ntsc), 123456);
   assert.equal(timeToFrame(createRational(1, 10), createFrameRate(24), { rounding: "floor" }), 2);
   assert.equal(timeToFrame(createRational(1, 10), createFrameRate(24), { rounding: "ceil" }), 3);
+  assert.equal(timeToFrame(createRational(-1, 10), createFrameRate(24), { rounding: "floor" }), -3);
+  assert.equal(timeToFrame(createRational(-1, 10), createFrameRate(24), { rounding: "nearest" }), -2);
   assert.throws(() => createRational(1, 0), /zero/i);
   assert.throws(() => createFrameRate(0), /positive/i);
 });
