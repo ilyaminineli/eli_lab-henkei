@@ -1,23 +1,9 @@
 import { renderEffectStack } from "../effects/render-effect-stack.js";
 import { createTestHubAnalogueEffectRegistry } from "../effects/canvas2d/test-hub-analogue-effects.js";
 import { TEST_HUB_COUNTDOWN_PALETTES } from "../palettes/test-hub-countdown-palettes.js";
-import { TEST_HUB_COUNTDOWN_PRESETS } from "../presets/test-hub-countdown-presets.js";
+import { TEST_HUB_COUNTDOWN_PRESETS, TEST_HUB_COUNTDOWN_DEFAULTS, TEST_HUB_COUNTDOWN_FORMATS, TEST_HUB_COUNTDOWN_RATIOS } from "../presets/test-hub-countdown-presets.js";
+export { TEST_HUB_COUNTDOWN_DEFAULTS, TEST_HUB_COUNTDOWN_FORMATS, TEST_HUB_COUNTDOWN_RATIOS } from "../presets/test-hub-countdown-presets.js";
 
-export const TEST_HUB_COUNTDOWN_FORMATS = Object.freeze(["auto", "mmss", "hhmmss", "ddhhmmss"]);
-export const TEST_HUB_COUNTDOWN_RATIOS = Object.freeze(["16:9", "4:3", "9:16"]);
-export const TEST_HUB_COUNTDOWN_DEFAULTS = Object.freeze({
-  presetId: "new-year-jihanki-clock",
-  paletteId: "amber",
-  format: "mmss",
-  countdownSeconds: 30,
-  holdSeconds: 5,
-  introSeconds: 6,
-  outroSeconds: 25,
-  label: "NEW YEAR 2027",
-  targetEpochMs: Date.UTC(2027, 0, 1, 0, 0, 0),
-  timeZone: "UTC",
-  showTarget: true,
-});
 
 const effectRegistry = createTestHubAnalogueEffectRegistry();
 const clamp = (value, min = 0, max = 1) => Math.max(min, Math.min(max, value));
