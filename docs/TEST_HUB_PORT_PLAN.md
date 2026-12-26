@@ -103,3 +103,16 @@ For the full multi-chat execution protocol and next exact tasks, see [CONTINUATI
 - Source provenance: `eli_lab-test-hub/index.html`, `drawArchitecture` (source lines around 4031–5910 on the inspected main revision). The source repository has no root `LICENSE` file; both repositories are under the same owner. Preserve this provenance and do not treat the extraction as a third-party permissive-license grant.
 
 **Still incomplete:** this is the geometry core, not the complete scene renderer or a native `scene-plate` layer. The source's background/haze, time-cycle, scene transitions, gate movement, analogue finish and palette-role composition remain to be extracted and made deterministic. Native project insertion, ELIHK persistence and preview/export parity have not been implemented.
+
+
+## H1.1 full-frame extraction — 2026-12-26
+
+- Added `js/scene/render/test-hub-scene-frame.js`, composing the existing 36-kind geometry module with the source `draw(now)` frame path: background gradient, moving optical haze, registration drift, gate weave, scene-specific snow and fog, drifting dust, scratches, moving light leak, print-paper veil, vignette, frame edge and explicit previous-frame dissolve.
+- Added `createTestHubGrainTexture(createCanvas, seed)`, preserving the source 320×180 LCG emulsion texture while injecting the canvas factory and exposing the seed. No DOM lookup, scheduler, wall clock, recording or hidden mutable transition state is used by the renderer.
+- The frame renderer accepts explicit dimensions, `timeSeconds`, `loopSeconds`, palette role overrides or one of the seven shared Test Hub palette IDs, optional cached grain texture, and an explicit previous-frame transition/progress object. It returns frame evaluation metadata and does not render text.
+- Palette roles are mapped from the existing shared registry: background/sky, glow/middle, shade and accent. The original descriptor accent/sky remain the fallback.
+- Added tests for all 36 kinds across landscape/square/portrait dimensions, deterministic repeated evaluation, time-dependent output, transition compositing, seeded grain, palette resolution and invalid inputs.
+- CI run [#248](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51875254645) passed: 54/54 tests and JavaScript syntax check.
+- Source provenance includes `paperTexture`, dust setup, `drawArchitecture`, `draw(now)` and `selectScene` from `eli_lab-test-hub/index.html`. The previous-frame capture remains a caller responsibility by design; scene selection and scheduling are not part of the reusable renderer.
+
+**H1.1 source extraction is complete.** The renderer is not yet integrated as a native layer: H1.2 must add a versioned `scene-plate` layer/source contract to the shared project model and ELIHK validation/round-trip, then connect rendering and SCENES insertion. Do not treat the renderer module alone as an end-user scene insertion feature.
