@@ -3,6 +3,7 @@ import { renderPresetControls } from "./render-preset-controls.js";
 import { renderScenePlateControls } from "./render-scene-plate-controls.js";
 import { renderCompositionControls } from "./render-composition-controls.js";
 import { resolveVectorPresetSmartObject } from "../model/create-vector-preset-smart-object.js";
+import { resolveCompositionSmartObject } from "../model/create-composition-smart-object.js";
 
 export function renderLayerInspector(
   inspector, layer, project = null, editingSmartObjectId = null,
@@ -14,7 +15,9 @@ export function renderLayerInspector(
   if (!layer) return;
   const resolved = layer.type === "vector"
     ? resolveVectorPresetSmartObject(project, layer)?.layer ?? layer
-    : layer;
+    : layer.type === "composition"
+      ? resolveCompositionSmartObject(project, layer)?.layer ?? layer
+      : layer;
   const sourceEditing = Boolean(layer.smartObjectId && layer.smartObjectId === editingSmartObjectId);
   const nameInput = query("#layer-name");
   nameInput.value = layer.name;
@@ -32,7 +35,11 @@ export function renderLayerInspector(
       project, editingSmartObjectId, instanceCount, onSmartObjectAction,
     });
   } else if (layer.type === "composition") {
-    renderCompositionControls(query("#preset-parameters"), layer);
+    renderCompositionControls(query("#preset-parameters"), resolved, {
+      project,
+      editingSmartObjectId,
+      onSmartObjectAction,
+    });
   } else {
     renderPresetControls(query("#preset-parameters"), layer, {
       project, editingSmartObjectId, onSmartObjectAction,
