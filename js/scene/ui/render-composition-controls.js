@@ -58,7 +58,7 @@ export function renderCompositionControls(container, layer) {
   const p = layer.parameters ?? {};
   section(container, "TEST HUB / " + layer.compositionType.toUpperCase() + " COMPOSITION");
   field(container, "DURATION / SECONDS", "parameters.durationSeconds", p.durationSeconds ?? 8, {
-    type: "number", min: 2, max: 3600, step: 0.1,
+    type: "number", min: 2, max: layer.compositionType === "text" ? 120 : 3600, step: 0.1,
   });
   if (layer.compositionType === "logo") {
     field(container, "MOTION MODE", "parameters.mode", p.mode ?? "lock", { options: LOGO_MODES });
