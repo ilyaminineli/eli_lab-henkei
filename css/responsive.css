@@ -103,3 +103,14 @@
     gap: 7px;
   }
 }
+
+
+@media (max-width: 640px) {
+  .output-profile-grid,
+  .output-encoder-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .output-profile-header {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+}
