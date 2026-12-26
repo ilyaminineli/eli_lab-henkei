@@ -13,7 +13,8 @@
 - [x] Dark/light theme tokens and persisted application theme.
 - [x] Draft surfaces for MOTION, MATERIAL, EDIT and OUTPUT.
 - [x] Direct manipulation: drag, eight resize handles, rotation handle and live preview.
-- [ ] Visible smart guides, configurable snap controls and theme token migration.
+- [x] Visible smart alignment guides during object movement.
+- [ ] Configurable snap controls and theme token migration.
 - [ ] Asset integrity, size limits, duplicate detection and missing-source recovery.
 - [ ] Browser integration tests for import, theme, dimensions and .elihk round-trip.
 
