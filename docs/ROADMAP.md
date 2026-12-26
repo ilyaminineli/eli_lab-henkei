@@ -184,3 +184,18 @@ Verification: HENKEI CI #675 passed 225/225 Node tests and JavaScript syntax che
 This remains an isolated foundation capability. It does not change the production workspace, render path, ELIHK schema or asset lifecycle.
 
 **Next:** fix the smart-object source editor Back to Instance restoration so the existing browser smoke assertion sees the instance-level inspector controls again.
+
+## Future foundation — Smart Object Inspector Restoration (2026-12-26)
+
+- [x] Refresh SCENE layer list and selected-layer inspector before project-frame preview rendering so a preview failure cannot leave source-edit controls mounted.
+- [x] Preserve the focused inspector DOM during synchronous field commits while still updating shared project state, layer list and preview.
+- [x] Add a scoped reentrancy guard for inspector change events; explicit Smart Object actions perform a full inspector refresh.
+- [x] Verify Back to Instance restores the selected instance's color/parameter controls.
+- [x] Normalize alpha composition for editable CSS colors across Test Hub scene architecture, analogue effects and Texts rendering.
+- [x] Preserve captured Test Hub source-frame hashes for legacy hex palettes.
+
+Verification: HENKEI CI [#718](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51962972644) passed **229/229 Node tests**, JavaScript syntax checks and the Chromium smoke test, including source-edit/Back-to-Instance interaction and browser console checks.
+
+This is committed only on `future/foundation-readiness`; production `main` remains untouched.
+
+**Next:** integrate the existing pure geometry contract into SCENE selection, snapping and resize-handle calculations, beginning with primitive and vector-preset objects while preserving the persisted frame-bounds contract.
