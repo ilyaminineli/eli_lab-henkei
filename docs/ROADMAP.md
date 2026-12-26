@@ -17,6 +17,10 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
   - [x] Persist versioned effect stacks on scene-plate layers with ELIHK validation and cache identity.
   - [x] Add MATERIAL effect-stack editing for all thirteen registered analogue effects.
 - [ ] RF3 — Titles, Logo and Texts composition/motion capabilities.
+  - [x] Port the ten-mode Logo renderer and retain editable SVG source assets.
+  - [ ] Port Titles renderer and title presets.
+  - [ ] Port Texts renderer and track/reveal layouts.
+  - [ ] Integrate composition renderers as native project layers.
 - [ ] RF4 — Countdown and shared render delivery.
 - [ ] RF5 — Coverage audit, regression verification and return to H1–H6.
 
