@@ -12,15 +12,15 @@
 - [x] Transform validation, rotation support and reusable snapping math.
 - [x] Dark/light theme tokens and persisted application theme.
 - [x] Draft surfaces for MOTION, MATERIAL, EDIT and OUTPUT.
-- [ ] Direct manipulation: drag, resize/rotation handles and visible smart guides.
-- [ ] Complete snap controls and theme token migration.
+- [x] Direct manipulation: drag, eight resize handles, rotation handle and live preview.
+- [ ] Visible smart guides, configurable snap controls and theme token migration.
 - [ ] Asset integrity, size limits, duplicate detection and missing-source recovery.
 - [ ] Browser integration tests for import, theme, dimensions and .elihk round-trip.
 
 ## H1 — Scene Studio
 - [ ] Unified searchable object/asset browser (presets, guides, vectors, images, materials and generated objects).
 - [ ] Grouping, clipping, masks and non-destructive effects.
-- [ ] Full transform UI with bounds, handles and smart alignment guides.
+- [x] Full transform UI with bounds, resize/rotation handles and frame alignment presets.
 - [ ] Canvas zoom, pan and fit-to-document.
 - [ ] Object metadata, lock/visibility and guide semantics.
 - [ ] PNG and SVG export through the canonical renderer.
