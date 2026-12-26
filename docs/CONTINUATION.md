@@ -414,3 +414,14 @@ Never write “continue with the rest” as the only next step. Name the next co
 - CI [#368](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51939317414) passed **117/117 tests** and JavaScript syntax checks.
 - Limitations: no browser visual QA; renderer is not yet a native project layer, timeline object or editable workspace UI.
 - Next exact task: RF3.3 — port Test Hub Texts multi-track renderer, five layouts, line wrapping/tracking, reveal behaviours and track-specific ink treatments. Keep content/track geometry/type/palette/reveal separate; do not introduce English-only wrapping assumptions, and coordinate Japanese line breaks/ruby with MV Titler.
+
+
+## Session handoff — 2026-12-26 (RF3.3 Texts renderer)
+
+- Starting `main` SHA: `eeffda833914dde5d468455bb3c1d070f7f288d3`
+- Ending implementation SHA: `2ddddb1c9f6333bbd4d678dd49f5041d8de57573`
+- Milestone / atomic task: RF3.3 — port the Test Hub Texts renderer as a deterministic Canvas 2D composition module.
+- Files changed: `js/render/composition/test-hub-text-frame.js`; `js/render/palettes/test-hub-text-palettes.js`; `js/render/presets/test-hub-text-layouts.js`; `assets/sources/test-hub/texts/README.md`; `tests/test-hub-text-frame.test.js`; `docs/RENDER_ENGINE_PORT_PLAN.md`; `docs/ROADMAP.md`; this handoff.
+- Tests/build/browser checks and results: HENKEI [CI #378](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51939943338) passed **127/127 tests** and JavaScript syntax checks. The first CI attempt (#377) exposed a test fixture mistake (a single newline was incorrectly expected to create a blank paragraph); the fixture was corrected to use an explicit blank line, then the full suite passed. Tests cover 120 layout/reveal/aspect combinations, track-level typography, Japanese text wrapping, injected MV Titler layout, scene-background resources, shared effect stages and validation. No browser visual QA was run.
+- Known limitations: the fallback wrapper is conservative, not a complete Japanese line-layout implementation. Ruby/furigana, vertical typography and complete kinsoku remain MV Titler responsibilities. The renderer is not yet a native project layer or UI editor. The source Test Hub repository has no root LICENSE file.
+- Next exact task: RF3.4 — add a versioned native `composition` layer contract for Logo, Titles and Texts; preserve independent editable configuration and ELIHK v1 round-trip; add a Canvas-to-SVG adapter and renderer dispatch through `renderLayer`/`renderProjectFrame`; then expose per-type editing controls through the existing SCENE inspector and shared project session. Keep runtime Path2D, CanvasImageSource and Canvas resources out of serialized project data.
