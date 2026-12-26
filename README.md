@@ -9,6 +9,7 @@ Built with HTML, CSS and native JavaScript modules. It runs locally in a browser
 ## Workspaces
 
 - **SCENE** — composition and layer construction.
+- **SCENES** — reusable background scene plates ported from Test Hub.
 - **MOTION** — keyframes and procedural movement.
 - **MATERIAL** — source media and analogue processing.
 - **EDIT** — multitrack video/audio assembly.
@@ -18,9 +19,9 @@ All workspaces share one versioned project model.
 
 ## Development
 
-See the [Development Roadmap](docs/ROADMAP.md), [Architecture](docs/ARCHITECTURE.md), [Workspace Contracts](docs/WORKSPACES.md), [Theme Foundation](docs/THEME.md), [Native Project Format](docs/PROJECT_FORMAT.md), [Foundation Status](docs/FOUNDATION_STATUS.md), [Repository Register](docs/REPOSITORY_REGISTER.md), [Visual Language](docs/VISUAL_LANGUAGE.md) and [Editor UI Contract](docs/EDITOR_UI.md).
+See the [Development Roadmap](docs/ROADMAP.md), [Architecture](docs/ARCHITECTURE.md), [Workspace Contracts](docs/WORKSPACES.md), [Theme Foundation](docs/THEME.md), [Native Project Format](docs/PROJECT_FORMAT.md), [Foundation Status](docs/FOUNDATION_STATUS.md), [Repository Register](docs/REPOSITORY_REGISTER.md), [Visual Language](docs/VISUAL_LANGUAGE.md) and [Editor UI Contract](docs/EDITOR_UI.md) and [Test Hub Port Plan](docs/TEST_HUB_PORT_PLAN.md).
 
-Projects are saved explicitly with **SAVE**; editing marks the current project as unsaved. The SCENE insertion library combines reusable vector objects with imported raster and SVG assets. Native projects use the versioned, inspectable `.elihk` JSON format; legacy `.json` projects remain importable. Document dimensions, aspect ratios, dark/light themes and snapped object movement are part of the shared foundation. The other workspaces have draft layouts while their engines remain under development. H0 is still open: resize/rotation handles, visible smart guides, asset integrity and browser-level smoke tests remain. See [module boundaries](docs/MODULE_BOUNDARIES.md) for the single-responsibility file policy.
+Projects are saved explicitly with **SAVE**; editing marks the current project as unsaved. The SCENE insertion library combines reusable vector objects with imported raster and SVG assets. Native projects use the versioned, inspectable `.elihk` JSON format; legacy `.json` projects remain importable. Document dimensions, aspect ratios, dark/light themes, configurable rotation snapping, frame alignment and direct object transforms are part of the shared foundation. SCENES currently exposes the 36-entry Test Hub preset registry; its native renderer and insertion adapter are the next port. MOTION, MATERIAL, EDIT and OUTPUT retain draft layouts while their engines are under development. H0 remains open for positional snap controls, asset integrity, theme cleanup and browser-level smoke tests. See [module boundaries](docs/MODULE_BOUNDARIES.md) for the single-responsibility file policy.
 
 ## Run locally
 
