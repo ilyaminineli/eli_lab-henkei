@@ -13,6 +13,7 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - [ ] RF2 — Reusable non-destructive analogue effect pipeline.
   - [x] Define render-effect stages and stable stage-local ordering.
   - [x] Extract six reusable Test Hub scene-finish effects without changing the 144 frame traces.
+  - [x] Extract gate weave, optical haze and registration drift into staged effects.
   - [ ] Complete remaining analogue treatments and project/MATERIAL integration.
 - [ ] RF3 — Titles, Logo and Texts composition/motion capabilities.
 - [ ] RF4 — Countdown and shared render delivery.
