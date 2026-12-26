@@ -100,7 +100,8 @@ export function bindSceneWorkspace({
         project,
         setProject,
         onSelect: selectLayer,
-      });\n    else if (presetId.startsWith("shape:"))
+      });
+    else if (presetId.startsWith("shape:"))
       handleAddLayer({
         type: presetId.slice(6),
         project,
