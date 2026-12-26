@@ -295,7 +295,7 @@ export function renderTestHubSceneFrame(
           y,
           1 + (i % 3) * 0.7,
           null,
-          "#e5e7df",
+          paletteRoles.paper ?? "#e5e7df",
           1,
         );
       }
@@ -306,15 +306,18 @@ export function renderTestHubSceneFrame(
     if (fogKinds.has(s.kind)) {
       ctx.save();
       ctx.globalCompositeOperation = "screen";
+      const secondary = paletteRoles.secondary;
       for (let band = 0; band < 3; band++) {
         const fy = H * (0.48 + band * 0.12) + Math.sin(t + band) * 18;
         const fog = ctx.createLinearGradient(0, fy - 70, 0, fy + 70);
         addStop(fog, [
           [0, "#d8ded800"],
-          [0.5, s.accent + "0d"],
+          [0.5, secondary ?? s.accent + "0d"],
           [1, "#d8ded800"],
         ]);
-        ctx.globalAlpha = 0.55;
+        // The source descriptor's color already carries its original alpha;
+        // explicit palette-role colors use context alpha instead.
+        ctx.globalAlpha = secondary ? 0.028 : 0.55;
         rect(ctx, 0, fy - 70, W, 140, fog);
       }
       ctx.restore();

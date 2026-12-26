@@ -645,3 +645,17 @@
 .smart-object-pass-visible input {
   accent-color: var(--accent);
 }
+
+
+/* Native checkbox: do not inherit the full-size text-field geometry. */
+.smart-object-pass-visible .smart-object-pass-toggle {
+  display: inline-block;
+  width: 14px;
+  min-width: 14px;
+  height: 14px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--accent);
+}

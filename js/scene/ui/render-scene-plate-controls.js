@@ -27,7 +27,7 @@ function button(text, action) {
 }
 function field(type, value, key, sourceEditing, options = {}) {
   const node = document.createElement(type === "select" ? "select" : "input");
-  node.className = "text-field";
+  node.className = type === "checkbox" ? "smart-object-pass-toggle" : "text-field";
   node.dataset[sourceEditing ? "smartObjectKey" : "scenePlateKey"] = key;
   if (type === "select") {
     for (const [optionValue, text] of options.options ?? []) {
@@ -48,7 +48,18 @@ function field(type, value, key, sourceEditing, options = {}) {
   return node;
 }
 function sourceColor(role, descriptor, palette) {
-  return palette?.[role] ?? (role === "background" ? descriptor?.sky : role === "accent" ? descriptor?.accent : "");
+  const sourceDefaults = {
+    background: descriptor?.sky,
+    glow: "#171a17",
+    shade: "#090c0b",
+    accent: descriptor?.accent,
+    paper: "#e5e7df",
+    secondary: descriptor?.accent,
+    grid: "rgba(160,178,164,.055)",
+    register: "rgba(160,178,164,.22)",
+    orbit: "rgba(214,243,106,.17)",
+  };
+  return palette?.[role] ?? sourceDefaults[role] ?? "";
 }
 function pickerHex(value, fallback) {
   const color = String(value ?? fallback ?? "#808080").trim();
