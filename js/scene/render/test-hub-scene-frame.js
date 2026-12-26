@@ -26,6 +26,36 @@ const dust = Array.from({ length: 34 }, (_, i) => ({
 }));
 const TAU = Math.PI * 2;
 
+/** Build the source's deterministic 320×180 emulsion tile using an injected canvas factory. */
+export function createTestHubGrainTexture(createCanvas) {
+  if (typeof createCanvas !== "function") {
+    throw new TypeError("A canvas factory is required to create the grain texture");
+  }
+  const canvas = createCanvas();
+  if (!canvas || typeof canvas.getContext !== "function") {
+    throw new TypeError("Canvas factory must return a canvas-like surface");
+  }
+  canvas.width = 320;
+  canvas.height = 180;
+  const grainContext = canvas.getContext("2d");
+  if (!grainContext || typeof grainContext.createImageData !== "function" ||
+      typeof grainContext.putImageData !== "function") {
+    throw new TypeError("Canvas factory must provide a Canvas 2D context");
+  }
+  const imageData = grainContext.createImageData(320, 180);
+  let seed = 912731;
+  for (let i = 0; i < imageData.data.length; i += 4) {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    const value = 105 + ((seed >>> 24) % 120);
+    imageData.data[i] = value;
+    imageData.data[i + 1] = value;
+    imageData.data[i + 2] = value;
+    imageData.data[i + 3] = 255;
+  }
+  grainContext.putImageData(imageData, 0, 0);
+  return canvas;
+}
+
 function line(ctx, points, color, width = 2) {
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
@@ -116,9 +146,9 @@ export function renderTestHubSceneFrame(
   const s = {
     ...descriptor,
     accent: palette.accent ?? descriptor.accent,
-    sky: palette.sky ?? descriptor.sky,
+    sky: palette.background ?? palette.sky ?? descriptor.sky,
   };
-  const middle = palette.middle ?? "#171a17";
+  const middle = palette.glow ?? palette.middle ?? "#171a17";
   const shade = palette.shade ?? "#090c0b";
   const progress = ((timeSeconds % loopSeconds) + loopSeconds) % loopSeconds / loopSeconds;
   const t = progress * TAU;
