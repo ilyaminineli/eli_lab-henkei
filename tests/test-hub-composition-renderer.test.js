@@ -44,7 +44,7 @@ test("native composition adapter dispatches each composition type into the share
     assert.equal(node.children[0].tag, "image");
   }
   assert.deepEqual(calls.map((call) => call.type), ["logo", "title", "text"]);
-  assert.equal(canvases.length, 3);
+  assert.equal(canvases.length, 4);
   assert.equal(calls[0].args[1].length, 6);
   assert.equal(calls[0].args[3].transparentBackground, true);
 });
