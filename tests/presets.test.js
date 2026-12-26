@@ -43,3 +43,10 @@ test("all built-in presets instantiate without unresolved parameter tokens", () 
     }
   }
 });
+
+test("evaluates bounded arithmetic expressions without dynamic code execution", async () => {
+  const { evaluatePresetExpression } = await import("../js/scene/presets/evaluate-preset-expression.js");
+  assert.equal(evaluatePresetExpression("width-2*inset", { width: 1600, inset: 72 }), 1456);
+  assert.equal(evaluatePresetExpression("margin+innerWidth*3/8", { margin: 64, innerWidth: 1472 }), 616);
+  assert.throws(() => evaluatePresetExpression("globalThis.alert(1)", {}), /invalid preset expression/i);
+});
