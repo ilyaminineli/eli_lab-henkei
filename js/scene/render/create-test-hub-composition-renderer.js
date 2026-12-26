@@ -37,6 +37,13 @@ export function createTestHubCompositionRenderer({
   }
 
   const frameCache = new Map();
+  const runtimeResourceIds = new WeakMap();
+  let nextRuntimeResourceId = 1;
+  const resourceId = (value) => {
+    if (!value || (typeof value !== "object" && typeof value !== "function")) return null;
+    if (!runtimeResourceIds.has(value)) runtimeResourceIds.set(value, nextRuntimeResourceId++);
+    return runtimeResourceIds.get(value);
+  };
   let logoPaths = null;
   let logoArtwork = null;
   let textNoiseTexture = null;
