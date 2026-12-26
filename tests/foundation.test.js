@@ -15,6 +15,7 @@ import {resizeLayer} from "../js/scene/transform/resize-layer.js";
 import {rotateLayer} from "../js/scene/transform/rotate-layer.js";
 import {snapAngle} from "../js/scene/transform/snap-angle.js";
 import {testHubScenePresets,testHubSceneGroups} from "../js/scene/scenes/test-hub-scene-presets.js";
+import {testHubPalettes,getTestHubPalette} from "../js/material/palettes/test-hub-palettes.js";
 const project=()=>({schemaVersion:1,id:"p1",name:"Test",createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-01T00:00:00.000Z",settings:{width:1920,height:1080,fps:30},assets:[],scenes:[{id:"s1",width:1920,height:1080,layers:[]}],timeline:{durationFrames:300,tracks:[]},extensions:{}});
 test("aspect changes update document and scene dimensions without scaling placed objects",()=>{
  const source=project();source.scenes[0].layers.push({id:"l1",x:50,y:70,width:200,height:100});
@@ -77,4 +78,10 @@ test("Test Hub scene registry preserves all 36 plates and five original groups",
  assert.deepEqual(testHubSceneGroups.map(group=>group.count),[5,3,10,8,10]);
  assert.equal(new Set(testHubScenePresets.map(scene=>scene.id)).size,36);
  assert.ok(testHubScenePresets.some(scene=>scene.id==="ceramic-kiln"));
+});
+
+test("Test Hub semantic palette roles are ported independently from presets",()=>{
+ assert.deepEqual(Object.keys(testHubPalettes),["signal","paper","oxide","mono","cobalt","amber","nonbinary"]);
+ assert.equal(getTestHubPalette("nonbinary").accent,"#FCF434");
+ assert.equal(getTestHubPalette("unknown"),null);
 });
