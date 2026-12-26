@@ -4,7 +4,7 @@ import { findLayer } from "./find-layer.js";
 import { updateActiveScene } from "./update-active-scene.js";
 import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
 
-export export const COLOR_ROLES = new Set([
+export const COLOR_ROLES = new Set([
   "background",
   "glow",
   "shade",
