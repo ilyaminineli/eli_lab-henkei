@@ -223,3 +223,15 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - [x] Add regression tests for migration, propagation, local override isolation, source-effect editing and duration derivation across per-instance FPS.
 - HENKEI CI [#757](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51965205816) passed **224/224 Node tests**, syntax checks and the Chromium object-library browser smoke test.
 - Follow-up: add browser smoke coverage for OPEN ORIGINAL / BACK TO INSTANCE on vector and composition instances, then revisit nested scene source editing and source-schema migration/versioning.
+
+
+## Foundation readiness — diagnostics and infrastructure (2026-12-26)
+
+- [x] Add read-only project structure, asset-integrity and combined readiness reports with deterministic issue codes and severity scopes.
+- [x] Add media-family identification and project-wide media/geometry inspection with explicit confidence, unsupported and per-asset failure states.
+- [x] Add provider-based geometry measurement for raster alpha, SVG DOM/viewBox, vector elements, presets, renderer content and typography.
+- [x] Add reusable rational-time, coordinate-space, effect-stack, renderer-registry and cancellable job-runner contracts.
+- [x] Restore the Smart Object Inspector's instance controls after original-source editing; preserve the focused inspector subtree during field commits.
+- [x] Add regression coverage for CSS color-alpha composition in Test Hub render paths.
+
+The provider-based geometry package is an opt-in measurement layer. Reconcile it with production `js/scene/transform/resolve-layer-bounds.js` before consumer migration; do not introduce a second authoritative bounds path. Diagnostics and infrastructure remain non-persistent APIs until a specific workspace integration is approved.

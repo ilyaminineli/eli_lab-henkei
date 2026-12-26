@@ -40,7 +40,8 @@ export function bindSceneWorkspace({
   let selectedLayerId = null,
     gesture = null,
     rotationSnapStep = 15,
-    editingSmartObjectId = null;
+    editingSmartObjectId = null,
+    handlingInspectorChange = false;
   const svg = query("#scene-svg"),
     list = query("#layer-list"),
     empty = query("#layer-empty"),
@@ -90,6 +91,7 @@ export function bindSceneWorkspace({
         compositionRenderer,
         editingSmartObjectId,
         onSmartObjectAction: handleSmartObjectAction,
+        preserveInspector: handlingInspectorChange,
       });
       renderAssetOptions(objectSelect, project.assets);
       filterAssetOptions(objectSelect, query("#asset-browser-search").value);
@@ -310,6 +312,9 @@ export function bindSceneWorkspace({
     render();
   };
   query("#preset-parameters").addEventListener("change", (event) => {
+    if (handlingInspectorChange) return;
+    handlingInspectorChange = true;
+    try {
     const smartObjectInput = event.target.closest("[data-smart-object-key]");
     if (smartObjectInput && editingSmartObjectId) {
       const value = smartObjectInput.type === "checkbox"
@@ -400,6 +405,9 @@ export function bindSceneWorkspace({
     } catch (error) {
       input.setCustomValidity(error.message);
       input.reportValidity();
+    }
+    } finally {
+      handlingInspectorChange = false;
     }
   });
   const align = query("#frame-alignment");

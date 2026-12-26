@@ -576,3 +576,12 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Remaining source-system work: consider scene-level source editing beyond scene-plate presets, version/migrate source definitions if renderer schemas evolve, and add source-edit browser coverage for the vector/composition inspectors.
 - Remaining geometry work: exact SVG path/curve bounds, raster alpha bounds, browser-measured text, clipping/mask intersections and complete effect reach.
 - Next H1 work should return to geometry/interaction completeness: add source-aware transform bounds for nested composition content, exact vector paths and renderer effect reach. Keep the floating object-library overlay deferred until this shared bounds model covers every object family.
+
+
+## Foundation integration handoff — 2026-12-26
+
+- Reviewed `future/foundation-readiness` at `18aaa8ed62435b8fbd78ef5791226ddd14fe83ae` against production `main` at `dcca865fcbb08deeac8391fa6b6dd7d3d763f1fc`.
+- The package adds read-only readiness/media diagnostics, geometry measurement providers, rational time, coordinate-space, effect-stack, renderer-registry and job-runner contracts, plus the verified Smart Object Inspector return-to-instance fix.
+- Base reconciliation retains the production transform-bounds resolver and existing render-core `withAlpha` utility; it does not introduce a duplicate alpha helper or replace current renderer code wholesale.
+- The provider-based geometry contract remains opt-in until reconciled with the production bounds resolver. This is an explicit integration follow-up, not a claim that all object families now share one unified measurement authority.
+- Pre-reconciliation branch CI: [#51963160067](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51963160067) passed 229/229 Node tests, syntax checks and Chromium browser smoke.
