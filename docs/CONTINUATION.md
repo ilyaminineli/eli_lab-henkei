@@ -357,3 +357,16 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Persistence: project validation normalizes and checks effect descriptors and duplicate IDs. ELIHK v1 retains the data; JSON Schema and format docs describe the optional field.
 - Limitations: MATERIAL controls are not yet implemented. Effects are currently supported on Test Hub scene plates only; generic SVG/vector/image effect backends and shared adjustment layers are not implemented. No browser visual QA was run.
 - Next exact task: RF2.4 — build the first MATERIAL effect-stack editor for a selected scene-plate layer, using canonical project state, with per-effect enable/disable and validated parameters for all nine registered effects. Preserve preview-cache invalidation and ELIHK round-trip.
+
+
+## Session handoff — 2026-12-26 (RF2.4 — MATERIAL effect-stack editor)
+
+- Starting `main` SHA: `f76066beb1f781508879a8cfa36185061c3cd52f`
+- Ending implementation SHA: `3bd742f1b8ef8717a49bac1e17e93f181ac5e31d`
+- Milestone / atomic task: RF2.4 — edit persisted scene-plate effect stacks from MATERIAL.
+- Files changed: new `js/material/effects/update-scene-plate-effect.js`; new `js/material/ui/bind-material-workspace.js`; `js/scene/ui/bind-scene-workspace.js`; `js/app/start-application.js`; `index.html`; `css/controls.css`; `css/responsive.css`; new `tests/material-effect-workspace.test.js`; plan, roadmap and workspace handoff docs.
+- Tests/build/browser checks: GitHub Actions [#333](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51938101870) passed unit tests and JavaScript syntax checks. No browser interaction/visual QA was run.
+- UI: MATERIAL now follows SCENE selection and edits the selected scene-plate's nine effects. Each effect has an enable toggle and validated controls for all declared parameters. Changes update the canonical project session; SCENE preview refreshes and cache identity includes the changed descriptors.
+- Architecture: no duplicate state, no separate project model. A pure update function validates parameters via the runtime effect registry and returns a new layer.
+- Limitations: current UI/effect execution is scoped to Test Hub scene-plate layers. Generic SVG/vector/image processing and shared adjustment layers are not implemented.
+- Next exact task: RF2.5 — inspect Titles, Countdown and Texts source renderers for exposure-line, CRT and scanline treatments. Extract only generic effects with clearly reusable semantics and explicit stage placement; preserve title/text-specific composition and ink treatments in their respective renderer modules.
