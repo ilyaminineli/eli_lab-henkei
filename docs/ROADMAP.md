@@ -28,7 +28,8 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
   - [x] Extract all 36 original scene-kind geometry branches and drawing primitives into a DOM-free module with explicit dimensions/time inputs.
   - [x] Extract deterministic background, temporal composition, transitions, palette roles and analogue transport; assemble the full frame renderer.
   - [x] Add a versioned native scene-plate layer contract, project validation and ELIHK v1 round-trip.
-  - [x] Add a Canvas-backed SVG preview adapter with explicit frame-time input, cached PNG output and deterministic grain injection.
+  - [x] Add a Canvas-backed SVG scene-plate adapter with deterministic grain injection and bounded runtime caches.
+  - [x] Add an immutable canonical project-frame evaluator and one project-to-SVG rendering entry point for SCENE and future OUTPUT consumers.
   - [x] Add SCENES insertion into the shared active project, with selectable and independently transformable instances.
   - [x] Add scene-plate-specific palette, loop and grain-seed parameter editing.
 

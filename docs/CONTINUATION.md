@@ -42,7 +42,7 @@ The exact current state must be re-read from `main`; this list is a navigation a
 - Composition presets are sized from the active document at insertion using shared dimension parameters. This is an initial scaling pass, not yet intelligent layout adaptation for every aspect ratio.
 - A visible frame-range readout was added to the SCENE workspace. It reports document start/end/total frames/FPS; editable in/out points and playhead remain future work.
 - Alignment controls live in Properties; rotation snapping is configurable and Alt bypasses snapping.
-- Test Hub's 36 original scene architectures and full text-free frame composition are extracted into `js/scene/render/test-hub-scene-architecture.js` and `js/scene/render/test-hub-scene-frame.js`. A versioned `scene-plate` layer factory, ELIHK v1 validation/round-trip, Canvas-backed SVG image adapter and SCENES insertion flow now exist. The preview accepts an explicit project frame (currently defaulting to frame 0); scene-specific parameter controls, live playback and preview/export parity remain open.
+- Test Hub's 36 original scene architectures and full text-free frame composition are extracted into `js/scene/render/test-hub-scene-architecture.js` and `js/scene/render/test-hub-scene-frame.js`. A versioned `scene-plate` layer factory, ELIHK v1 validation/round-trip, Canvas-backed SVG adapter, SCENES insertion and native palette/loop/seed controls now exist. `evaluateProjectFrame` and `renderProjectFrame` provide the canonical project-frame and project-to-SVG composition contracts; SCENE uses them. OUTPUT still needs a delivery adapter; playback and preview/export parity remain open.
 - Subtitle styling, title animation, character rigs, procedural generators, multitrack edit and final video export are not complete merely because their source repos are registered.
 
 ## Active execution order
@@ -234,3 +234,15 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Source decisions: Test Hub is the rendering/visual baseline, including explicit deterministic frame evaluation, phase-locked loop timing, text-free plates and restrained analogue transport. MV Titler is the typography/Japanese text reference, including separate cue/text data, layout, motion, ruby/furigana, vertical layout and deterministic Canvas preview/export. Face/character rigs are out of scope; Kanji Animator is excluded as a non-working implementation reference.
 - Known limitations: HENKEI still has no canonical OUTPUT frame renderer; no preview/export pixel parity is claimed. The MOTION playhead/playback system is not implemented, so scene preview defaults to frame 0. No browser pixel snapshots were taken. Test Hub has no root `LICENSE` file.
 - Next exact task: inspect the current SVG scene renderer and OUTPUT workspace contracts, then define a canonical project-frame evaluator shared by SCENE preview and future OUTPUT rendering. Start with `js/scene/render/render-scene.js`, `js/scene/render/render-layer.js` and the OUTPUT workspace files; retain one rendering path and explicit frame context.
+
+
+## Session handoff — 2026-12-26 (canonical project-frame evaluation)
+
+- Starting `main` SHA: `88bd1f24821eb5ecf92e23a12b2176297f44b98f`
+- Ending implementation SHA: `170562d074fa4f431a9eda5d23a41ff7c66c15ea`
+- Milestone / atomic task: H1.2 — define the canonical project-frame context and shared project-to-SVG rendering entry point.
+- Files changed: `js/core/timeline/evaluate-project-frame.js`; `js/scene/render/render-project-frame.js`; `js/scene/render/create-test-hub-scene-plate-renderer.js`; `js/scene/ui/render-scene-workspace.js`; `tests/project-frame-evaluation.test.js`.
+- Tests/build/browser checks: GitHub Actions [#273](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51931323981) passed the unit-test step and JavaScript syntax check. The test suite now includes canonical frame evaluation, scene selection/dimensions, frame-range validation and the shared renderer hand-off. No browser/manual visual QA was run.
+- Architecture: `evaluateProjectFrame(project, { frame, sceneId })` is the immutable project timebase contract. `renderProjectFrame({ svg, project, sceneId, frame })` is the single composition entry point; SCENE uses it. OUTPUT must call the same entry point and may only add serialization/encoding around its SVG result.
+- Known limitations: OUTPUT remains a draft surface with no delivery adapter; the playhead defaults to frame 0; no preview/export pixel parity or browser pixel snapshot is claimed.
+- Next exact task: implement an OUTPUT still-frame SVG export adapter that creates an offscreen SVG surface, calls `renderProjectFrame` with an explicit scene ID/frame, and serializes that same SVG. Add deterministic tests for SVG dimensions, scene/layer content, and frame selection; do not add an independent layer renderer.

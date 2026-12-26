@@ -30,7 +30,7 @@
 - The five source groups are preserved: 5 speech plates, 3 places, 10 personal environments, 8 atmospheric intercuts and 10 art/insert/pass-by plates.
 - The seven semantic palettes are ported to js/material/palettes/test-hub-palettes.js with their original role names and values.
 - The SCENES workspace inserts native `scene-plate` layers into the shared project. The existing SCENE SVG renderer displays a cached PNG frame produced by the deterministic Canvas renderer; instances retain independent IDs and shared transform/selection behaviour.
-- Frame evaluation receives an explicit project frame and FPS (currently frame 0 until the MOTION playhead exists). Scene-specific palette/loop/seed controls and preview/export parity remain incomplete.
+- Scene plates have native palette/loop/seed controls. `evaluateProjectFrame` resolves an immutable frame context from the shared project timebase and scene dimensions; `renderProjectFrame` is the canonical project-to-SVG composition entry point. SCENE uses it now; OUTPUT still needs its delivery adapter. The playhead defaults to frame 0 until MOTION implements transport.
 
 ## Port sequence
 
@@ -169,3 +169,14 @@ Use `eli_lab-mv-titler` as the authoritative typography reference:
 - Preview and export must consume the same project state and deterministic frame evaluation.
 
 Character/face rigs are not required in HENKEI. Kanji Animator is excluded as a source implementation because its final implementation was non-working.
+
+
+## Canonical project-frame evaluation — 2026-12-26
+
+- Added `js/core/timeline/evaluate-project-frame.js`. It validates the requested frame against the project duration, resolves project FPS and scene dimensions, and returns a frozen context containing project/scene identity, frame index, seconds, duration and aspect ratio.
+- Added `js/scene/render/render-project-frame.js` as the single project-to-SVG composition entry point. It resolves the scene and calls the existing `renderScene` / `renderLayer` stack; it does not introduce a second layer renderer.
+- SCENE preview now calls this entry point. The Test Hub scene-plate adapter consumes the canonical context while retaining legacy direct frame/FPS arguments for existing internal callers.
+- OUTPUT can use the same entry point with an explicit scene ID and frame, then hand the SVG surface to a format-specific serializer/encoder. OUTPUT must not duplicate scene or layer evaluation.
+- Added tests for default and explicit frame selection, custom scene dimensions, invalid timebases/ranges/references, immutable context and the shared rendering hand-off.
+
+**Still incomplete:** OUTPUT does not yet have an SVG/still/video delivery adapter. Canonical preview/export pixel parity is therefore not established.
