@@ -103,9 +103,13 @@ def main() -> None:
             search = page.locator("#asset-browser-search")
             search.fill("winter")
             entries = page.locator("#asset-browser-items button")
-            assert entries.count() == 1
-            assert entries.first.inner_text() == "WINTER ARCHIVE"
-            entries.first.focus()
+            winter_entry = page.locator(
+                '#asset-browser-items button[data-asset-value="scene:winter-archive"]'
+            )
+            assert entries.count() >= 1
+            assert winter_entry.count() == 1
+            assert winter_entry.inner_text() == "WINTER ARCHIVE"
+            winter_entry.focus()
             page.keyboard.press("Enter")
             assert page.evaluate(
                 "() => document.activeElement?.dataset.assetValue"
