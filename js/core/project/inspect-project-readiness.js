@@ -25,12 +25,12 @@ function freezeReport(report) {
  */
 export function inspectProjectReadiness(project, { maxAssetBytes } = {}) {
   const issues = [];
-  let structuralValid = true;
+  let schemaValid = true;
 
   try {
     validateProject(project);
   } catch (error) {
-    structuralValid = false;
+    schemaValid = false;
     issues.push({
       code: "invalid-project",
       severity: "error",
@@ -126,7 +126,7 @@ export function inspectProjectReadiness(project, { maxAssetBytes } = {}) {
   }
 
   let assetReport = null;
-  if (structuralValid) {
+  if (schemaValid) {
     assetReport = inspectProjectAssets(
       project,
       maxAssetBytes === undefined ? {} : { maxAssetBytes },
@@ -151,7 +151,7 @@ export function inspectProjectReadiness(project, { maxAssetBytes } = {}) {
   const totals = assetReport?.totals;
   return freezeReport({
     valid: structuralValid && counts.errors === 0,
-    complete: structuralValid,
+    complete: schemaValid,
     summary: {
       ...counts,
       scenes: scenes.length,
