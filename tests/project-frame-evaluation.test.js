@@ -107,6 +107,7 @@ test("canonical project-frame renderer passes the same explicit context to scene
     },
   };
   let received;
+  let receivedRenderContext;
   try {
     const result = renderProjectFrame({
       svg,
@@ -115,6 +116,7 @@ test("canonical project-frame renderer passes the same explicit context to scene
       renderOptions: {
         renderScenePlate(_layer, _selected, options) {
           received = options.frameContext;
+          receivedRenderContext = options.renderContext;
           return { rendered: true };
         },
       },
@@ -122,6 +124,10 @@ test("canonical project-frame renderer passes the same explicit context to scene
     assert.equal(result.frameContext.frame, 72);
     assert.equal(result.frameContext.timeSeconds, 3);
     assert.equal(received, result.frameContext);
+    assert.equal(receivedRenderContext.frame, 72);
+    assert.equal(receivedRenderContext.timeSeconds, 3);
+    assert.equal(receivedRenderContext.backend, "svg");
+    assert.equal(receivedRenderContext.seed, 0);
     assert.equal(svg.attributes.viewBox, "0 0 1280 720");
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
