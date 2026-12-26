@@ -4,6 +4,7 @@ import { withAlpha } from "../js/render/color/with-alpha.js";
 
 test("converts short, long and alpha-bearing hex colors", () => {
   assert.equal(withAlpha("#abc", "80"), "#aabbcc80");
+  assert.equal(withAlpha("#FCF434", "55"), "#FCF43455");
   assert.equal(withAlpha("#12345678", "80"), "rgba(18, 52, 86, 0.23622)");
 });
 test("multiplies existing rgb/rgba alpha instead of concatenating invalid suffixes", () => {

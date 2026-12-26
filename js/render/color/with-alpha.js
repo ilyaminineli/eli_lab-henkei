@@ -52,7 +52,7 @@ const named = Object.freeze({
 });
 function parseColor(value) {
   const color = String(value ?? "").trim();
-  const hex = color.match(/^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i);
+  const hex = color.match(/^#([0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
   if (hex) {
     let digits = hex[1];
     if (digits.length <= 4) digits = [...digits].map((part) => part + part).join("");
@@ -68,7 +68,7 @@ function parseColor(value) {
 }
 /** Apply a two-digit hexadecimal alpha multiplier to any supported CSS color. */
 export function withAlpha(color, alphaHex) {
-  if (!/^[\da-f]{2}$/i.test(String(alphaHex))) throw new TypeError("Alpha must be a two-digit hexadecimal value.");
+  if (!/^[0-9a-f]{2}$/i.test(String(alphaHex))) throw new TypeError("Alpha must be a two-digit hexadecimal value.");
   const factor = Number.parseInt(alphaHex, 16) / 255;
   const raw = String(color ?? "").trim();
   const simpleHex = raw.match(/^#([\\da-f]{3}|[\\da-f]{6})$/i);
