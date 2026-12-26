@@ -11,6 +11,8 @@ import { renderEffectStack } from "../../render/effects/render-effect-stack.js";
 import {
   createTestHubAnalogueEffectRegistry,
   createTestHubSceneFinishEffectStack,
+  createTestHubScenePreCompositionEffectStack,
+  createTestHubSceneUnderlayEffectStack,
 } from "../../render/effects/canvas2d/test-hub-analogue-effects.js";
 
 const sceneKinds = new Set(testHubScenePresets.map((scene) => scene.kind));
@@ -46,6 +48,8 @@ const fogKinds = new Set([
 const TAU = Math.PI * 2;
 const sceneAnalogueEffectRegistry = createTestHubAnalogueEffectRegistry();
 const sceneFinishEffects = createTestHubSceneFinishEffectStack();
+const scenePreCompositionEffects = createTestHubScenePreCompositionEffectStack();
+const sceneUnderlayEffects = createTestHubSceneUnderlayEffectStack();
 
 /** Build the source's deterministic 320×180 emulsion tile using an injected canvas factory. */
 export function createTestHubGrainTexture(createCanvas, seed = 912731) {
@@ -85,16 +89,6 @@ export function createTestHubGrainTexture(createCanvas, seed = 912731) {
   return canvas;
 }
 
-function line(ctx, points, color, width = 2) {
-  ctx.beginPath();
-  ctx.moveTo(points[0][0], points[0][1]);
-  for (let i = 1; i < points.length; i++)
-    ctx.lineTo(points[i][0], points[i][1]);
-  ctx.strokeStyle = color;
-  ctx.lineWidth = width;
-  ctx.stroke();
-}
-
 function circle(ctx, x, y, radius, fill, stroke, width = 2) {
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, TAU);
@@ -119,10 +113,6 @@ function rect(ctx, x, y, width, height, fill, stroke, lineWidth = 2) {
     ctx.lineWidth = lineWidth;
     ctx.strokeRect(x, y, width, height);
   }
-}
-
-function addStop(gradient, stops) {
-  for (const [offset, color] of stops) gradient.addColorStop(offset, color);
 }
 
 /**
@@ -216,7 +206,21 @@ export function renderTestHubSceneFrame(
   const breath = 0.5 + 0.5 * Math.sin(t * 2);
 
   ctx.save();
-  ctx.translate(gate, Math.sin(t) * 1.3);
+  renderEffectStack({
+    surface: ctx,
+    effects: scenePreCompositionEffects,
+    context: {
+      backend: "canvas2d",
+      width: W,
+      height: H,
+      phase: t,
+      progress,
+      palette: { accent: s.accent },
+      sceneKind: s.kind,
+    },
+    registry: sceneAnalogueEffectRegistry,
+    stage: "pre-composition",
+  });
 
   const bg = ctx.createLinearGradient(0, 0, W, H);
   addStop(bg, [
@@ -227,35 +231,22 @@ export function renderTestHubSceneFrame(
   ctx.fillStyle = bg;
   ctx.fillRect(-8, -8, W + 16, H + 16);
 
-  // Slowly wandering optical haze.
-  const hx = W * (0.7 + 0.05 * Math.sin(t));
-  const hy = H * (0.28 + 0.035 * Math.sin(t * 2));
-  const haze = ctx.createRadialGradient(hx, hy, 5, hx, hy, H * 0.72);
-  addStop(haze, [
-    [0, s.accent + "28"],
-    [0.55, s.accent + "0b"],
-    [1, "#00000000"],
-  ]);
-  ctx.fillStyle = haze;
-  ctx.fillRect(0, 0, W, H);
-
-  // Paper registration lines and slight color-plate drift.
-  ctx.globalAlpha = 0.18;
-  ctx.strokeStyle = s.accent;
-  ctx.lineWidth = 2;
-  for (let k = 0; k < 13; k++) {
-    const y = H * (0.08 + k * 0.067) + Math.sin(t + k) * 3;
-    line(
-      ctx,
-      [
-        [0, y],
-        [W, y + Math.sin(t + k) * 4],
-      ],
-      s.accent + "18",
-      1,
-    );
-  }
-  ctx.globalAlpha = 1;
+  // Reusable optical underlay treatments retain their source position.
+  renderEffectStack({
+    surface: ctx,
+    effects: sceneUnderlayEffects,
+    context: {
+      backend: "canvas2d",
+      width: W,
+      height: H,
+      phase: t,
+      progress,
+      palette: { accent: s.accent },
+      sceneKind: s.kind,
+    },
+    registry: sceneAnalogueEffectRegistry,
+    stage: "underlay",
+  });
   renderTestHubSceneArchitecture(
     ctx,
     s,
