@@ -51,8 +51,11 @@ test("measures raster dimensions through an injected decoder adapter", async () 
   const measured = await measureRasterAsset(asset, { decodeImage: async () => ({ width: 4, height: 3, data: pixels }) });
   assert.deepEqual(measured.alphaBounds, { x: 1, y: 1, width: 2, height: 2 });
   assert.equal(measured.visualComplete, true);
-  assert.deepEqual(measured.sourceBounds, { x: 0, y: 0, width: 2048, height: 1024 });
-  assert.equal(measured.aspectRatio, 2);
+  assert.deepEqual(measured.sourceBounds, { x: 0, y: 0, width: 4, height: 3 });
+  assert.equal(measured.aspectRatio, 4 / 3);
+  const intrinsic = await measureRasterAsset(asset, { decodeImage: async () => ({ naturalWidth: 2048, naturalHeight: 1024 }) });
+  assert.deepEqual(intrinsic.sourceBounds, { x: 0, y: 0, width: 2048, height: 1024 });
+  assert.equal(intrinsic.aspectRatio, 2);
   await assert.rejects(() => measureRasterAsset(asset), /decode adapter/i);
   await assert.rejects(() => measureRasterAsset(asset, { decodeImage: async () => ({ width: 0, height: 10 }) }), /width/i);
 });
