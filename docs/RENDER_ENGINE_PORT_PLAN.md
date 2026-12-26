@@ -101,8 +101,9 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [x] Keep runtime-only render resources (such as the cached grain texture) injected separately from serializable effect descriptors.
 - [x] Preserve the original composition order and all 144 scene/ratio command traces.
 - [ ] Extract remaining source treatments such as exposure line and relevant CRT/scanline treatments after auditing their renderer-specific semantics.
-- [ ] Model and persist editable effect stacks on native project layers or shared adjustment layers; expose them through MATERIAL.
-- [ ] Validate effect isolation, parameter overrides, disabled states and serialization round-trips.
+- [x] Persist versioned effect descriptors on native Test Hub scene-plate layers and include them in render-cache identity.
+- [x] Validate effect-stack shape, unique IDs, stages and JSON-compatible parameters; round-trip them through ELIHK v1.
+- [ ] Expose effect-stack editing through MATERIAL and support effects on additional layer/source backends.
 - [ ] Verify preview and export evaluate identical effect parameters at the same project frame.
 
 ### RF3 — Composition and motion capabilities
@@ -206,3 +207,16 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - No browser visual QA or pixel comparison against the original Test Hub renderer was performed.
 
 **RF2.3 next:** design the native effect-stack data contract and persistence path. Inspect project/layer validation, ELIHK migration/round-trip and the MATERIAL workspace before deciding whether effects belong on individual layers, shared adjustment layers, or both. Do not add a second project state or renderer path.
+
+
+## RF2.3 completion — 2026-12-26
+
+- Added `js/render/presets/test-hub-scene-effects.js`, separating serializable source-matching effect presets from Canvas 2D renderer implementations.
+- Newly created Test Hub scene-plate layers now persist their own nine-effect descriptor stack. Callers can supply a custom stack; descriptors are normalized, cloned and immutable.
+- Scene-plate rendering now evaluates the layer's stack through the shared registry. The frame cache key includes the full effect descriptor data, preventing stale pixels after toggles or parameter edits.
+- Project validation checks optional scene-plate effect stacks for descriptor validity and duplicate IDs. ELIHK v1 serialization retains all descriptors; older scene plates without the field remain valid and render with the source default stack.
+- Added JSON Schema documentation for effect descriptors and updated the native format/workspace contracts.
+- HENKEI [CI #319](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51937772157) passed unit tests and JavaScript syntax checks, including the 144 scene/ratio baseline.
+- Effects are currently persisted and evaluated on Test Hub scene plates. MATERIAL editing UI and additional layer/backend integrations remain outstanding. Shared adjustment layers are not introduced until there is a real compositing path for them.
+
+**RF2.4 next:** implement the first MATERIAL effect-stack editor for a selected scene-plate layer. It must edit the canonical layer data, expose enable/disable and validated parameters for the nine registered effects, invalidate preview caches through the existing descriptor-based cache key, and round-trip through ELIHK. Do not add shared adjustment layers yet.
