@@ -45,7 +45,8 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
 - [ ] Editable work range, in/out points and current-frame playhead.
 - [ ] Layer visibility and lock controls.
 - [ ] Object metadata, lock/visibility and guide semantics.
-- [ ] PNG and SVG export through the canonical renderer.
+- [x] SVG still-frame export through the canonical project-frame renderer, excluding editor-only guides and placeholders.
+- [ ] PNG stills, image sequences and video export through canonical frame output.
 
 ## H2 — Motion
 

@@ -30,7 +30,7 @@
 - The five source groups are preserved: 5 speech plates, 3 places, 10 personal environments, 8 atmospheric intercuts and 10 art/insert/pass-by plates.
 - The seven semantic palettes are ported to js/material/palettes/test-hub-palettes.js with their original role names and values.
 - The SCENES workspace inserts native `scene-plate` layers into the shared project. The existing SCENE SVG renderer displays a cached PNG frame produced by the deterministic Canvas renderer; instances retain independent IDs and shared transform/selection behaviour.
-- Scene plates have native palette/loop/seed controls. `evaluateProjectFrame` resolves an immutable frame context from the shared project timebase and scene dimensions; `renderProjectFrame` is the canonical project-to-SVG composition entry point. SCENE uses it now; OUTPUT still needs its delivery adapter. The playhead defaults to frame 0 until MOTION implements transport.
+- Scene plates have native palette/loop/seed controls. `evaluateProjectFrame` resolves an immutable frame context from the shared project timebase and scene dimensions; `renderProjectFrame` is the canonical project-to-SVG composition entry point. SCENE and OUTPUT SVG still-frame export use it. The playhead defaults to frame 0 until MOTION implements transport.
 
 ## Port sequence
 
@@ -180,3 +180,15 @@ Character/face rigs are not required in HENKEI. Kanji Animator is excluded as a 
 - Added tests for default and explicit frame selection, custom scene dimensions, invalid timebases/ranges/references, immutable context and the shared rendering hand-off.
 
 **Still incomplete:** OUTPUT does not yet have an SVG/still/video delivery adapter. Canonical preview/export pixel parity is therefore not established.
+
+
+## OUTPUT — canonical SVG still-frame delivery — 2026-12-26
+
+- Added `js/output/create-svg-frame-exporter.js`. It creates an offscreen SVG surface, calls `renderProjectFrame` with an explicit scene ID and frame, serializes the resulting SVG and hands it to an injected download adapter.
+- Added `js/output/bind-output-workspace.js` and connected it to the shared project session. OUTPUT now offers scene selection, a project-frame index and an SVG still-frame export action.
+- The canonical scene renderer now has explicit output flags to omit editor-only frame/safe-area guides and the empty-scene UI placeholder. Preview defaults remain unchanged.
+- The export adapter does not draw layers or evaluate time independently. Scene plate layers, imported images, vectors and primitives all pass through the same existing `renderProjectFrame` → `renderScene` → `renderLayer` path.
+- Added tests for explicit frame/time, dimensions, output filename/MIME, excluded editor guides, invalid frame ranges and injected delivery adapters.
+- CI [#276](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51931570347) passed 78/78 tests and the JavaScript syntax check.
+
+**Still incomplete:** PNG raster output, image sequences, video encoding, audio muxing and browser/manual download QA are not implemented. Do not claim pixel parity for any format other than the shared SVG composition path.

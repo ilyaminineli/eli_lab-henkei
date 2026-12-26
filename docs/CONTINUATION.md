@@ -42,7 +42,7 @@ The exact current state must be re-read from `main`; this list is a navigation a
 - Composition presets are sized from the active document at insertion using shared dimension parameters. This is an initial scaling pass, not yet intelligent layout adaptation for every aspect ratio.
 - A visible frame-range readout was added to the SCENE workspace. It reports document start/end/total frames/FPS; editable in/out points and playhead remain future work.
 - Alignment controls live in Properties; rotation snapping is configurable and Alt bypasses snapping.
-- Test Hub's 36 original scene architectures and full text-free frame composition are extracted into `js/scene/render/test-hub-scene-architecture.js` and `js/scene/render/test-hub-scene-frame.js`. A versioned `scene-plate` layer factory, ELIHK v1 validation/round-trip, Canvas-backed SVG adapter, SCENES insertion and native palette/loop/seed controls now exist. `evaluateProjectFrame` and `renderProjectFrame` provide the canonical project-frame and project-to-SVG composition contracts; SCENE uses them. OUTPUT still needs a delivery adapter; playback and preview/export parity remain open.
+- Test Hub's 36 original scene architectures and full text-free frame composition are extracted into `js/scene/render/test-hub-scene-architecture.js` and `js/scene/render/test-hub-scene-frame.js`. A versioned `scene-plate` layer factory, ELIHK v1 validation/round-trip, Canvas-backed SVG adapter, SCENES insertion and native palette/loop/seed controls now exist. `evaluateProjectFrame` and `renderProjectFrame` provide the canonical project-frame and project-to-SVG composition contracts. SCENE preview and OUTPUT SVG still-frame export use this path. Playback, PNG/video delivery and browser QA remain open.
 - Subtitle styling, title animation, character rigs, procedural generators, multitrack edit and final video export are not complete merely because their source repos are registered.
 
 ## Active execution order
@@ -246,3 +246,15 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Architecture: `evaluateProjectFrame(project, { frame, sceneId })` is the immutable project timebase contract. `renderProjectFrame({ svg, project, sceneId, frame })` is the single composition entry point; SCENE uses it. OUTPUT must call the same entry point and may only add serialization/encoding around its SVG result.
 - Known limitations: OUTPUT remains a draft surface with no delivery adapter; the playhead defaults to frame 0; no preview/export pixel parity or browser pixel snapshot is claimed.
 - Next exact task: implement an OUTPUT still-frame SVG export adapter that creates an offscreen SVG surface, calls `renderProjectFrame` with an explicit scene ID/frame, and serializes that same SVG. Add deterministic tests for SVG dimensions, scene/layer content, and frame selection; do not add an independent layer renderer.
+
+
+## Session handoff — 2026-12-26 (OUTPUT SVG still-frame export)
+
+- Starting `main` SHA: `7ca8ee5459e4f21bd1ac4b2b2b933180230796e5`
+- Ending implementation SHA: `c4b7c6a0a4396304af72e6430c8de465d4b87c4d`
+- Milestone / atomic task: H5 — first OUTPUT delivery path: deterministic SVG still-frame export using the canonical project renderer.
+- Files changed: `js/output/create-svg-frame-exporter.js`; `js/output/bind-output-workspace.js`; `js/scene/render/render-scene.js`; `js/app/start-application.js`; `index.html`; `css/controls.css`; `tests/svg-frame-export.test.js`.
+- Tests/build/browser checks: the first run exposed a missing `dataset` property in the fake SVG DOM test fixture; corrected. GitHub Actions [#276](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51931570347) then passed 78/78 tests and JavaScript syntax checks. No browser/manual download QA was run.
+- Architecture: OUTPUT creates an offscreen SVG, calls `renderProjectFrame({ project, sceneId, frame })`, serializes the result and downloads it. Editor frame/safe-area guides and the empty-scene placeholder are excluded from delivery. No duplicate layer renderer or output-only project state was added.
+- Known limitations: SVG still-frame only. PNG raster export, image sequences, video, audio muxing and browser verification remain incomplete. MOTION playback still defaults to the project frame fallback (frame 0 unless a frame is supplied).
+- Next exact task: implement PNG still-frame export by rasterizing the SVG produced by the same `renderProjectFrame` path at the selected scene's exact dimensions. Inject image decode, canvas creation and download adapters so it remains testable without browser globals; do not add a second project/layer renderer.
