@@ -83,3 +83,12 @@
 - Native save/load preserves scene source identity, parameters and asset dependencies.
 - Preview and export produce the same frame for the same project and frame index.
 - Existing HENKEI object, asset and transform tests remain green.
+
+
+## Source extraction note — 2026-12-26
+
+The live Test Hub scene script contains 36 scene descriptor objects. Its status label currently displays `SCENE 01 / 26`, which is stale and must not be treated as the authoritative scene count. The descriptor array is the source of truth; the port must preserve all 36 identities and inspect every drawing branch, not only the descriptor metadata. The HENKEI 36-entry registry remains metadata/palette only until the native renderer and insertion adapter are implemented.
+
+The original renderer is embedded in `eli_lab-test-hub/index.html` rather than maintained as a separate JS source file. Extract it from that script into pure modules; do not copy the entire page or its DOM-bound studio controller.
+
+For the full multi-chat execution protocol and next exact tasks, see [CONTINUATION.md](CONTINUATION.md).
