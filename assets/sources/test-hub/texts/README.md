@@ -12,7 +12,7 @@ five layouts (center, terminal, caption, lower, archive), five ink palettes
 HENKEI retains the composition and timing semantics as data-driven Canvas 2D
 rendering. DOM controls, scene-picker mirroring, live RAF clock, readout,
 localStorage, MediaRecorder and WebM delivery are deliberately excluded.
-Scene backgrounds are injected as decoded CanvasImageSource resources.
+Scene backgrounds are injected as decoded CanvasImageSource resources. HENKEI native Text layers default to a transparent backdrop so they can composite over lower project layers; archive, paper and oxide grounds remain selectable.
 Japanese copy is preserved as authored text. The renderer provides a
 replaceable line-layout callback; MV Titler remains responsible for full
 Japanese line breaking, ruby/furigana and vertical typography.
