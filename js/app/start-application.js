@@ -12,6 +12,7 @@ import { bindDocumentSettings } from "./bind-document-settings.js";
 import { bindTheme } from "./bind-theme.js";
 import { bindTestHubSceneLibrary } from "../scene/ui/bind-test-hub-scene-library.js";
 import { createTestHubScenePlateRenderer } from "../scene/render/create-test-hub-scene-plate-renderer.js";
+import { createTestHubCompositionRenderer } from "../scene/render/create-test-hub-composition-renderer.js";
 import { bindOutputWorkspace } from "../output/bind-output-workspace.js";
 import { bindMaterialWorkspace } from "../material/ui/bind-material-workspace.js";
 import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
@@ -52,13 +53,14 @@ export function startApplication() {
       if (status !== "SAVING") query("#save-project").disabled = false;
     },
   });
-  const scenePlateRenderer = createTestHubScenePlateRenderer({
-    createCanvas: () => document.createElement("canvas"),
-  });
+  const createCanvas = () => document.createElement("canvas");
+  const scenePlateRenderer = createTestHubScenePlateRenderer({ createCanvas });
+  const compositionRenderer = createTestHubCompositionRenderer({ createCanvas });
   sceneWorkspace = bindSceneWorkspace({
     getProject: session.getProject,
     setProject: session.commitProject,
     scenePlateRenderer,
+    compositionRenderer,
     onSelectionChange: () => materialWorkspace?.render(),
   });
   materialWorkspace = bindMaterialWorkspace({
