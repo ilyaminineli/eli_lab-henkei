@@ -132,9 +132,9 @@ function renderLightLeak({ surface: ctx, context, parameters }) {
     H * parameters.verticalReach,
   );
   addStops(leak, [
-    [0, parameters.color + "00"],
-    [0.5, parameters.color + parameters.opacityHex],
-    [1, parameters.color + "00"],
+    [0, colorWithAlpha(parameters.color, "00")],
+    [0.5, colorWithAlpha(parameters.color, parameters.opacityHex)],
+    [1, colorWithAlpha(parameters.color, "00")],
   ]);
   ctx.fillStyle = leak;
   ctx.fillRect(0, 0, W, H);
@@ -274,9 +274,9 @@ function renderScreenReflection({ surface: ctx, context, parameters }) {
     H * parameters.verticalReach,
   );
   addStops(reflection, [
-    [0, parameters.color + parameters.startOpacityHex],
-    [parameters.midpoint, parameters.color + parameters.midOpacityHex],
-    [1, parameters.color + "00"],
+    [0, colorWithAlpha(parameters.color, parameters.startOpacityHex)],
+    [parameters.midpoint, colorWithAlpha(parameters.color, parameters.midOpacityHex)],
+    [1, colorWithAlpha(parameters.color, "00")],
   ]);
   ctx.fillStyle = reflection;
   ctx.fillRect(0, 0, W, H);
@@ -316,7 +316,7 @@ function renderHalation({ surface: ctx, context, parameters }) {
   );
   addStops(halo, [
     [0, "#00000000"],
-    [parameters.midpoint, parameters.color + parameters.opacityHex],
+    [parameters.midpoint, colorWithAlpha(parameters.color, parameters.opacityHex)],
     [1, "#00000000"],
   ]);
   ctx.fillStyle = halo;
