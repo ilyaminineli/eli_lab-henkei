@@ -21,3 +21,5 @@
 .stage-column {
   min-height: 0;
 }
+
+.document-frame-range{opacity:1}.document-frame-outline{stroke:var(--accent);stroke-width:2;vector-effect:non-scaling-stroke;opacity:.9}.document-safe-area{stroke:var(--muted);stroke-width:1;stroke-dasharray:7 7;vector-effect:non-scaling-stroke;opacity:.58}.document-frame-corner{stroke:var(--accent);stroke-width:3;vector-effect:non-scaling-stroke;opacity:1}
