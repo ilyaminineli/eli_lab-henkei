@@ -93,18 +93,18 @@ Work in small, integrated milestones. Each item must be implemented and verified
 - Retain source SVG geometry as assets; don't flatten into bitmaps.
 - Separate content, typography, layout, palette, animation and timing parameters.
 
-**H2.3 Japanese typography**
+**H2.3 Japanese typography and subtitles — MV Titler reference**
 
-- Inspect `eli_lab-kanji-animator` and MV Titler's Japanese text/furigana implementation.
-- Port glyph/vector assets only after license review.
-- Support Japanese line breaking, ruby/furigana, glyph sequences and deterministic transparent sequence output.
-- Ensure Japanese font fallback and glyph coverage are tested; do not silently substitute incompatible fonts.
+- Use `eli_lab-mv-titler` as the implementation reference; do not use Kanji Animator.
+- Keep original text/cue data separate from generated ruby/furigana and rendered glyph output.
+- Support Japanese-aware line breaking, explicit and dictionary furigana, true vertical Japanese layout, and Japanese-capable font fallback.
+- Port MV Titler's separation of parser, cue model, layout/generation, motion evaluation, Canvas preview and deterministic export.
+- Keep seeded variation reproducible; use one target graph for character/word/line choreography and separate layout metrics from animation.
 
-**H2.4 Character and face rigs**
+**Out of scope**
 
-- Inspect `eli_lab-character-design` and `eli_lab-face-rig`.
-- Port geometry contracts, modular components, facial elements, phoneme shapes and pose sequences as editable vector/rigger objects.
-- Preserve the source's geometry standards and front/side/back/reference semantics where applicable.
+- Character/face rigs, phoneme rigs and anatomy systems are not part of HENKEI.
+- `eli_lab-kanji-animator` is not an implementation reference; its final implementation was non-working.
 
 ### H3 — Material and Generative Visuals
 
@@ -144,11 +144,8 @@ Consult [`docs/UI_REFERENCES.md`](UI_REFERENCES.md) when designing or revising w
 
 See `docs/REPOSITORY_REGISTER.md` for the full list. Core references:
 
-- Test Hub: https://github.com/ilyaminineli/eli_lab-test-hub
-- MV Titler: https://github.com/ilyaminineli/eli_lab-mv-titler
-- Kanji Animator: https://github.com/ilyaminineli/eli_lab-kanji-animator
-- Character Design: https://github.com/ilyaminineli/eli_lab-character-design
-- Face Rig: https://github.com/ilyaminineli/eli_lab-face-rig
+- Test Hub (primary visual/rendering reference): https://github.com/ilyaminineli/eli_lab-test-hub
+- MV Titler (primary typography/Japanese text/motion reference): https://github.com/ilyaminineli/eli_lab-mv-titler
 - AVTranslator: https://github.com/ilyaminineli/eli_lab-av-translator
 - Waveforming: https://github.com/ilyaminineli/eli_lab-waveforming
 - Math Cover Generator: https://github.com/ilyaminineli/eli_lab-math-cover-generator

@@ -9,6 +9,7 @@ import { handleRemoveLayer } from "./handle-remove-layer.js";
 import { handleReorderLayer } from "./handle-reorder-layer.js";
 import { handleLayerPropertyChange } from "./handle-layer-property-change.js";
 import { handlePresetChange } from "./handle-preset-change.js";
+import { handleScenePlateChange } from "./handle-scene-plate-change.js";
 import { dragLayer } from "../transform/drag-layer.js";
 import { resizeLayer } from "../transform/resize-layer.js";
 import { rotateLayer } from "../transform/rotate-layer.js";
@@ -158,6 +159,28 @@ export function bindSceneWorkspace({ getProject, setProject, scenePlateRenderer 
       });
   }
   query("#preset-parameters").addEventListener("change", (event) => {
+    const scenePlateInput = event.target.closest("[data-scene-plate-key]");
+    if (scenePlateInput && selectedLayerId) {
+      const value =
+        scenePlateInput.type === "number"
+          ? Number(scenePlateInput.value)
+          : scenePlateInput.value;
+      try {
+        handleScenePlateChange({
+          project: getProject(),
+          setProject,
+          layerId: selectedLayerId,
+          key: scenePlateInput.dataset.scenePlateKey,
+          value,
+        });
+        scenePlateInput.setCustomValidity("");
+        render();
+      } catch (error) {
+        scenePlateInput.setCustomValidity(error.message);
+        scenePlateInput.reportValidity();
+      }
+      return;
+    }
     const input = event.target.closest("[data-preset-key]");
     if (!input || !selectedLayerId) return;
     const value =

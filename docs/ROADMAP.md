@@ -48,10 +48,8 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
 ## H2 — Motion
 
 - [ ] Frame model, keyframes, interpolation, easing, procedural transforms and deterministic playback.
-- [ ] Port MV Titler's title composition, animation, typography and Japanese ruby/furigana capabilities as native text layers and motion presets.
-- [ ] Port Kanji Animator's glyph collection, mixed Japanese glyph handling and transparent sequence workflow as editable vector/glyph assets.
-- [ ] Port Test Hub title reveal, logo motion studies and countdown timing as presets on the same frame engine.
-- [ ] Port Character Design / Face Rig as modular vector rigs, reusable components, phoneme shapes and pose sequences; retain the source's geometry and anatomy standards.
+- [ ] Port MV Titler's editable subtitle/cue model, Japanese ruby/furigana, responsive text layout, deterministic seeded Canvas motion and preview/export architecture as native text layers and MOTION behaviours.
+- [ ] Port Test Hub title composition recipes, logo motion studies and countdown timing as presets on the same frame engine.
 - [ ] Introduce reusable workspace panels and tool contexts, not standalone copies of source app shells.
 
 ## H3 — Material
@@ -65,7 +63,7 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
 
 - [ ] Multitrack timeline, clips, trim/split, transitions and synchronization.
 - [ ] Subtitle/caption track with SRT import, cue editing, speaker/style presets, per-word emphasis, karaoke timing and multilingual typography.
-- [ ] Port MV Titler subtitle parsing, Japanese ruby/furigana, line wrapping and caption preview; port Kanji Animator caption timing only where its implementation is reusable.
+- [ ] Port MV Titler's editable subtitle/cue model, Japanese ruby/furigana, responsive text layout, deterministic seeded Canvas motion and preview/export architecture as native text layers and MOTION behaviours.
 - [ ] Subtitle style editor: font, weight, size, fill, outline, shadow, background, placement, margins, line spacing, reveal and per-cue overrides.
 - [ ] Preserve editable cue data separately from rendered text; export SRT/ASS/VTT and burn-in through the canonical renderer.
 
@@ -83,3 +81,5 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
 - Preview and export evaluate the same canonical project.
 - ELIHK is versioned, inspectable UTF-8 JSON; unknown extension fields survive.
 - Runtime handles are never serialized.
+
+- [ ] Keep typography, layout, palette, animation and timing independently editable. Test Hub remains the visual/rendering reference; MV Titler is the typography and Japanese text reference.

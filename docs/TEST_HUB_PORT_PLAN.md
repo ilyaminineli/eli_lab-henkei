@@ -137,3 +137,35 @@ For the full multi-chat execution protocol and next exact tasks, see [CONTINUATI
 - No browser/manual visual QA was run. The preview currently evaluates `timeline.currentFrame` when present and otherwise frame 0; the MOTION playhead/playback model does not exist yet. No preview/export pixel parity is claimed.
 
 **Next:** add scene-plate-specific editing controls for `paletteId`, `paletteOverrides`, `parameters.loopSeconds` and `grainSeed` in the existing layer inspector, with validation and ELIHK round-trip coverage. Keep the controls attached to the selected native layer; do not create private SCENES state or a separate editor.
+
+
+## Rendering contract and source boundaries — confirmed 2026-12-26
+
+### Test Hub: visual and rendering baseline
+
+Use `eli_lab-test-hub` as the authoritative reference for HENKEI's scene and frame-rendering approach:
+
+- Keep scene plates text-free; titles, captions and subtitles are independent editable objects/tracks.
+- Treat a scene preset as a composition recipe/descriptor, not a flattened image or a colour-only preset.
+- Evaluate frames from explicit frame/time inputs and deterministic project state. Do not use wall-clock playback time or real-time capture scheduling as the source of exported frames.
+- Keep the same rendering function and parameters for preview and final output; export advances explicit frame timestamps and frame counts.
+- Phase-lock scene motion to its configured loop duration. The source's selected scene duration is also its seamless loop period.
+- Compose analogue transport as restrained, parameterized effects (grain, gate weave, dust, scratches, registration drift, exposure movement and light leak). Avoid a giant opaque full-frame noise layer.
+- Keep composition, palette, motion and material treatment independently adjustable. Preserve source geometry and semantic palette roles.
+
+The current HENKEI scene-plate adapter is an intermediate preview integration. It does not yet establish a shared export renderer or preview/export pixel parity. The next render milestones must converge on one canonical frame evaluator rather than adding a second export-only implementation.
+
+### MV Titler: typography and Japanese text baseline
+
+Use `eli_lab-mv-titler` as the authoritative typography reference:
+
+- Keep subtitle/cue source text and timing data separate from generated styles, ruby/furigana and rendered glyphs.
+- Separate parsing, cue/project data, text layout, procedural generation, motion evaluation, preview and final rendering.
+- Use layout-aware line breaking and normalized/ratio-based positioning where responsive aspect ratios require it.
+- Keep Japanese-capable font fallback, explicit ruby syntax and dictionary-generated furigana; preserve the original text.
+- Treat vertical Japanese as a real top-to-bottom, right-to-left layout path, not rotated horizontal text.
+- Use deterministic seeds for generated font/style/motion variation and record enough parameters to reproduce a frame.
+- Use one target model for character, word, ruby-group and line choreography; keep layout metrics independent from animation.
+- Preview and export must consume the same project state and deterministic frame evaluation.
+
+Character/face rigs are not required in HENKEI. Kanji Animator is excluded as a source implementation because its final implementation was non-working.
