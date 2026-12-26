@@ -34,7 +34,7 @@ These repositories are known parts of the wider ELI LAB toolchain. They are reco
 | [eli_lab-audio-tools](https://github.com/ilyaminineli/eli_lab-audio-tools) | Audio analysis and processing utilities. | Review later |
 | [sonicpi_eli_lab](https://github.com/ilyaminineli/sonicpi_eli_lab) | Generative audio and OSC-driven performance systems. | Review later |
 | [eli_lab-mv-autocutter](https://github.com/ilyaminineli/eli_lab-mv-autocutter) | Automated video cutting and timing workflows. | Review later |
-| [eli_lab-new-year-site](https://github.com/ilyaminineli/eli_lab-new-year-site) | Interactive web composition and animation patterns. | Review later |
+| [eli_lab-new_year-site](https://github.com/ilyaminineli/eli_lab-new_year-site) | Interactive web composition and animation patterns. | Review later |
 | [eli_lab-youtube](https://github.com/ilyaminineli/eli_lab-youtube) | Archive-oriented publishing metadata and output workflows. | Review later |
 | [eli_lab-image-reconciler](https://github.com/ilyaminineli/eli_lab-image-reconciler) | Media integrity and source reconciliation patterns. | Review later |
 | [eli_lab-mv-titler](https://github.com/ilyaminineli/eli_lab-mv-titler) | Video title authoring and motion graphics. | Review later |
