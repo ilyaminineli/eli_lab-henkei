@@ -67,3 +67,21 @@ All of these modules are isolated contracts. No production project schema, works
 ## Verification additions
 
 `tests/future-foundation.test.js` covers MIME/extension identification, exact fractional frame arithmetic, coordinate conversion and fit modes, immutable effect-stack updates and ordering, renderer priority/fallback diagnostics, and job concurrency/priority/cancellation.
+
+
+## Project readiness report — isolated foundation milestone
+
+Added `inspectProjectReadiness(project, options)` in `js/core/project/inspect-project-readiness.js`.
+
+- Composes schema validation, stable structural identity checks and asset integrity findings into one read-only report.
+- Normalizes issue codes with explicit scopes (`project`, `scene`, `layer`, `asset`) and severity counts.
+- Reports project totals, embedded asset bytes, referenced/unused assets and per-asset findings in a single immutable snapshot.
+- The report is deterministic: it does not include wall-clock timestamps or runtime handles.
+- Structural identity defects remain visible while asset inspection still runs when the underlying ELIHK schema is valid. Invalid schema skips asset inspection and returns structured validation diagnostics.
+- Does not mutate projects, persist diagnostics, change ELIHK v1, add UI, or alter the production render/workspace path.
+
+Tests: `tests/project-readiness.test.js` covers deterministic snapshots, immutability, combined issue scopes/severities, unresolved references, byte limits, schema failures and duplicate identities.
+
+### Next atomic task
+
+Add a small read-only asset inspection facade that joins the media registry and geometry provider registry for each embedded asset, returning media-family identity plus source/visual bounds and measurement confidence without persisting metadata or changing import/placement behaviour. Exercise raster and SVG adapters with injected decoders/DOM providers and retain explicit incomplete/approximate states.
