@@ -1,6 +1,8 @@
 import { createLayer } from "./create-layer.js";
 import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
 import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
+import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
+import { createTestHubSceneEffectStack } from "../../render/presets/test-hub-scene-effects.js";
 
 const RENDERER_ID = "test-hub-scene-frame";
 const RENDERER_VERSION = 1;
@@ -24,6 +26,7 @@ export function createScenePlateLayer(
     grainSeed = 912731,
     durationFrames,
     parameters = {},
+    effects = createTestHubSceneEffectStack(),
   } = {},
 ) {
   const preset = testHubScenePresets.find((scene) => scene.id === sceneId);
@@ -57,6 +60,7 @@ export function createScenePlateLayer(
     throw new TypeError("Scene plate parameters must be an object");
   }
   const copiedParameters = structuredClone(parameters);
+  const effectStack = normalizeRenderEffectStack(effects);
   const loopSeconds = copiedParameters.loopSeconds ?? 24;
   if (!Number.isFinite(loopSeconds) || loopSeconds <= 0) {
     throw new RangeError("Scene plate loopSeconds must be positive and finite");
@@ -80,6 +84,7 @@ export function createScenePlateLayer(
     rendererId: RENDERER_ID,
     rendererVersion: RENDERER_VERSION,
     parameters: { ...copiedParameters, loopSeconds },
+    effects: effectStack,
     paletteId,
     paletteOverrides: structuredClone(paletteOverrides),
     grainSeed,
