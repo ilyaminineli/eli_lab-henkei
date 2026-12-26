@@ -2,54 +2,80 @@ function integer(value, label) {
   if (!Number.isSafeInteger(value)) throw new TypeError(label + " must be a safe integer.");
   return value;
 }
-function gcd(a, b) {
-  a = Math.abs(a); b = Math.abs(b);
+function gcdBigInt(a, b) {
+  a = a < 0n ? -a : a; b = b < 0n ? -b : b;
   while (b) [a, b] = [b, a % b];
-  return a || 1;
+  return a || 1n;
+}
+function rationalFromBigInt(numerator, denominator) {
+  if (denominator === 0n) throw new RangeError("Denominator cannot be zero.");
+  if (denominator < 0n) { numerator = -numerator; denominator = -denominator; }
+  const divisor = gcdBigInt(numerator, denominator);
+  numerator /= divisor; denominator /= divisor;
+  const safe = BigInt(Number.MAX_SAFE_INTEGER);
+  if (numerator > safe || numerator < -safe || denominator > safe)
+    throw new RangeError("Reduced rational exceeds the safe integer range.");
+  return Object.freeze({ numerator: Number(numerator), denominator: Number(denominator) });
+}
+function asBigInt(value, label) {
+  integer(value, label);
+  return BigInt(value);
 }
 export function createRational(numerator, denominator = 1) {
-  integer(numerator, "Numerator"); integer(denominator, "Denominator");
-  if (denominator === 0) throw new RangeError("Denominator cannot be zero.");
-  const sign = denominator < 0 ? -1 : 1;
-  const divisor = gcd(numerator, denominator);
-  return Object.freeze({ numerator: numerator / divisor * sign, denominator: Math.abs(denominator) / divisor });
+  return rationalFromBigInt(asBigInt(numerator, "Numerator"), asBigInt(denominator, "Denominator"));
 }
 export function addRational(a, b) {
-  return createRational(integer(a.numerator, "Numerator") * integer(b.denominator, "Denominator") +
-    integer(b.numerator, "Numerator") * integer(a.denominator, "Denominator"),
-    a.denominator * b.denominator);
+  const an = asBigInt(a.numerator, "Numerator"), ad = asBigInt(a.denominator, "Denominator");
+  const bn = asBigInt(b.numerator, "Numerator"), bd = asBigInt(b.denominator, "Denominator");
+  return rationalFromBigInt(an * bd + bn * ad, ad * bd);
 }
 export function subtractRational(a, b) {
   return addRational(a, createRational(-b.numerator, b.denominator));
 }
 export function multiplyRational(a, b) {
-  return createRational(a.numerator * b.numerator, a.denominator * b.denominator);
+  return rationalFromBigInt(asBigInt(a.numerator, "Numerator") * asBigInt(b.numerator, "Numerator"),
+    asBigInt(a.denominator, "Denominator") * asBigInt(b.denominator, "Denominator"));
 }
 export function divideRational(a, b) {
-  if (b.numerator === 0) throw new RangeError("Cannot divide by zero.");
-  return createRational(a.numerator * b.denominator, a.denominator * b.numerator);
+  const bn = asBigInt(b.numerator, "Numerator");
+  if (bn === 0n) throw new RangeError("Cannot divide by zero.");
+  return rationalFromBigInt(asBigInt(a.numerator, "Numerator") * asBigInt(b.denominator, "Denominator"),
+    asBigInt(a.denominator, "Denominator") * bn);
 }
 export function compareRational(a, b) {
-  const delta = a.numerator * b.denominator - b.numerator * a.denominator;
-  return Math.sign(delta);
+  const left = asBigInt(a.numerator, "Numerator") * asBigInt(b.denominator, "Denominator");
+  const right = asBigInt(b.numerator, "Numerator") * asBigInt(a.denominator, "Denominator");
+  return left < right ? -1 : left > right ? 1 : 0;
 }
-export function rationalToNumber(value) { return value.numerator / value.denominator; }
+export function rationalToNumber(value) {
+  return integer(value.numerator, "Numerator") / integer(value.denominator, "Denominator");
+}
 export function createFrameRate(numerator, denominator = 1) {
   const rate = createRational(numerator, denominator);
   if (rate.numerator <= 0) throw new RangeError("Frame rate must be positive.");
   return rate;
 }
 export function frameToTime(frame, frameRate) {
-  integer(frame, "Frame index");
-  if (frame < 0) throw new RangeError("Frame index cannot be negative.");
-  return createRational(frame * frameRate.denominator, frameRate.numerator);
+  const frameValue = asBigInt(frame, "Frame index");
+  if (frameValue < 0n) throw new RangeError("Frame index cannot be negative.");
+  return rationalFromBigInt(frameValue * asBigInt(frameRate.denominator, "Frame-rate denominator"),
+    asBigInt(frameRate.numerator, "Frame-rate numerator"));
 }
 export function timeToFrame(time, frameRate, { rounding = "nearest" } = {}) {
   if (!["nearest", "floor", "ceil"].includes(rounding)) throw new TypeError("Unsupported frame rounding mode.");
-  const value = time.numerator * frameRate.numerator / (time.denominator * frameRate.denominator);
-  const frame = rounding === "floor" ? Math.floor(value) : rounding === "ceil" ? Math.ceil(value) : Math.round(value);
-  if (!Number.isSafeInteger(frame)) throw new RangeError("Frame conversion exceeds safe integer range.");
-  return frame;
+  const numerator = asBigInt(time.numerator, "Time numerator") * asBigInt(frameRate.numerator, "Frame-rate numerator");
+  const denominator = asBigInt(time.denominator, "Time denominator") * asBigInt(frameRate.denominator, "Frame-rate denominator");
+  if (denominator <= 0n) throw new RangeError("Time and frame-rate denominators must be positive.");
+  let floor = numerator / denominator;
+  const remainder = numerator % denominator;
+  if (remainder < 0n) floor -= 1n;
+  const positiveRemainder = numerator - floor * denominator;
+  let frame = floor;
+  if (rounding === "ceil" && positiveRemainder > 0n) frame += 1n;
+  if (rounding === "nearest" && positiveRemainder * 2n >= denominator) frame += 1n;
+  const safe = BigInt(Number.MAX_SAFE_INTEGER);
+  if (frame > safe || frame < -safe) throw new RangeError("Frame conversion exceeds safe integer range.");
+  return Number(frame);
 }
 export function formatRationalTime(value, precision = 6) {
   if (!Number.isInteger(precision) || precision < 0 || precision > 12) throw new RangeError("Precision must be between 0 and 12.");
