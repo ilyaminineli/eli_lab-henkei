@@ -348,8 +348,8 @@ export function renderTestHubTextFrame(ctx, dimensions, options = {}) {
     }
   } else if (layoutId === "lower") {
     ctx.fillStyle = "#05070688"; ctx.fillRect(0, y - H * 0.19, W, H * 0.38);
-    ctx.fillStyle = signalInk; ctx.fillRect(W * 0.09, y - H * 0.19, Math.max(2, W * 0.0015), H * 0.38);
-    ctx.fillStyle = signalInk + "88"; ctx.fillRect(W * 0.09, y + H * 0.19, W * 0.82, Math.max(1, H * 0.001));
+    ctx.fillStyle = signalInk; ctx.fillRect(W * 0.09, y - H * 0.19, 3, H * 0.38);
+    ctx.fillStyle = signalInk + "88"; ctx.fillRect(W * 0.09, y + H * 0.19, W * 0.82, 2);
   }
   const kickerPhase = clamp((sec - 0.02) / 0.75);
   const secondaryPhase = clamp((sec - 0.55) / 0.9);
