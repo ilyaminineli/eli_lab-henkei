@@ -2,7 +2,7 @@ import { createSvgNode as defaultCreateSvgNode } from "./create-svg-node.js";
 import { renderTestHubLogoFrame } from "../../render/composition/test-hub-logo-frame.js";
 import { renderTestHubTitleFrame } from "../../render/composition/test-hub-title-frame.js";
 import { renderTestHubTextFrame } from "../../render/composition/test-hub-text-frame.js";
-import { createTestHubLogoPaths } from "../../render/sources/test-hub/logo-path-data.js";
+import { createTestHubLogoPaths, TEST_HUB_LOGO_VIEWBOX } from "../../render/sources/test-hub/logo-path-data.js";
 
 const RENDERERS = Object.freeze({
   logo: ["test-hub-logo-frame", 1],
@@ -39,6 +39,24 @@ export function createTestHubCompositionRenderer({
 
   const frameCache = new Map();
   let logoPaths = null;
+  let logoArtwork = null;
+  function builtInLogoArtwork() {
+    if (logoArtwork) return logoArtwork;
+    logoPaths ??= createTestHubLogoPaths(createPath);
+    const canvas = createCanvas();
+    if (!canvas || typeof canvas.getContext !== "function") throw new TypeError("Logo artwork canvas is unavailable");
+    canvas.width = Math.ceil(TEST_HUB_LOGO_VIEWBOX.width);
+    canvas.height = Math.ceil(TEST_HUB_LOGO_VIEWBOX.height);
+    const context = canvas.getContext("2d");
+    if (!context) throw new TypeError("Logo artwork canvas must provide a 2D context");
+    context.save();
+    context.scale(canvas.width / TEST_HUB_LOGO_VIEWBOX.width, canvas.height / TEST_HUB_LOGO_VIEWBOX.height);
+    context.fillStyle = "#edf1eb";
+    logoPaths.forEach((path) => context.fill(path));
+    context.restore();
+    logoArtwork = canvas;
+    return logoArtwork;
+  }
   const render = {
     logo: renderers.logo ?? renderTestHubLogoFrame,
     title: renderers.title ?? renderTestHubTitleFrame,
@@ -81,10 +99,13 @@ export function createTestHubCompositionRenderer({
     const parameters = layer.parameters ?? {};
     const resources = resolveResources(layer, assets, renderOptions) ?? {};
     const artworkAssetId = parameters.artworkAssetId ?? null;
-    const artwork = layer.compositionType === "title" && artworkAssetId
+    const resolvedArtwork = layer.compositionType === "title" && artworkAssetId
       ? resolveArtwork(artworkAssetId, assets, layer, renderOptions)
       : null;
-    if (artwork && typeof artwork.then === "function") {
+    const artwork = layer.compositionType === "title"
+      ? (resolvedArtwork ?? builtInLogoArtwork())
+      : null;
+    if (resolvedArtwork && typeof resolvedArtwork.then === "function") {
       throw new TypeError("resolveArtwork must return an already-decoded CanvasImageSource synchronously");
     }
     const cacheKey = JSON.stringify([
