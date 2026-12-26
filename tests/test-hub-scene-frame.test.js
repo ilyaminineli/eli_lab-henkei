@@ -123,3 +123,15 @@ test("source emulsion texture is generated deterministically through an injected
   assert.throws(() => createTestHubGrainTexture(), /canvas factory/);
   assert.throws(() => createTestHubGrainTexture(makeCanvas, -1), /unsigned 32-bit/);
 });
+
+test("registered semantic palettes resolve into the scene-frame color roles", () => {
+  const { ctx, commands } = recordingContext();
+  renderTestHubSceneFrame(ctx, testHubScenePresets[0], { width: 800, height: 450 }, {
+    palette: "nonbinary",
+  });
+  assert.ok(commands.some((command) => command[0] === "set" && command[1] === "strokeStyle" && command[2] === "#FCF43455"));
+  assert.ok(commands.some((command) => command[0] === "addColorStop" && command[2] === "#09080D"));
+  assert.throws(() => renderTestHubSceneFrame(ctx, testHubScenePresets[0], { width: 800, height: 450 }, {
+    palette: "missing-palette",
+  }), /Unknown Test Hub palette/);
+});
