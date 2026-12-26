@@ -77,7 +77,6 @@ export function renderCompositionControls(container, layer) {
     field(container, "SUBTITLE", "parameters.subtitleText", p.subtitleText ?? "", { type: "textarea" });
     field(container, "YEAR", "parameters.yearText", p.yearText ?? "", {});
     field(container, "DATE / YYYY-MM-DD", "parameters.dateIso", p.dateIso ?? "", {});
-    field(container, "ARTWORK ASSET ID", "parameters.artworkAssetId", p.artworkAssetId ?? "", {});
     field(container, "TRANSPARENT BACKGROUND", "parameters.transparentBackground", p.transparentBackground ?? true, { type: "checkbox" });
     return;
   }
