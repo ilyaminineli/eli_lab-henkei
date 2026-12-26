@@ -29,7 +29,8 @@
 - All 36 scene identities, kinds, original group assignments and accent/ground colors are represented in js/scene/scenes/test-hub-scene-presets.js.
 - The five source groups are preserved: 5 speech plates, 3 places, 10 personal environments, 8 atmospheric intercuts and 10 art/insert/pass-by plates.
 - The seven semantic palettes are ported to js/material/palettes/test-hub-palettes.js with their original role names and values.
-- The workspace is a source-library browser only at this stage. It does not claim the HENKEI-native renderer or native scene insertion is complete.
+- The SCENES workspace inserts native `scene-plate` layers into the shared project. The existing SCENE SVG renderer displays a cached PNG frame produced by the deterministic Canvas renderer; instances retain independent IDs and shared transform/selection behaviour.
+- Frame evaluation receives an explicit project frame and FPS (currently frame 0 until the MOTION playhead exists). Scene-specific palette/loop/seed controls and preview/export parity remain incomplete.
 
 ## Port sequence
 
@@ -86,7 +87,7 @@
 
 ## Source extraction note — 2026-12-26
 
-The live Test Hub scene script contains 36 scene descriptor objects. Its status label currently displays `SCENE 01 / 26`, which is stale and must not be treated as the authoritative scene count. The descriptor array is the source of truth; the port must preserve all 36 identities and inspect every drawing branch, not only the descriptor metadata. The HENKEI 36-entry registry remains metadata/palette only until the native renderer and insertion adapter are implemented.
+The live Test Hub scene script contains 36 scene descriptor objects. Its status label currently displays `SCENE 01 / 26`, which is stale and must not be treated as the authoritative scene count. The descriptor array is the source of truth; the port must preserve all 36 identities and inspect every drawing branch, not only the descriptor metadata. The HENKEI 36-entry registry is now connected to the native renderer and SCENES insertion flow; see the H1.2 adapter/insertion checkpoint below for current integration status.
 
 The original renderer is embedded in `eli_lab-test-hub/index.html` rather than maintained as a separate JS source file. Extract it from that script into pure modules; do not copy the entire page or its DOM-bound studio controller.
 
@@ -123,4 +124,16 @@ For the full multi-chat execution protocol and next exact tasks, see [CONTINUATI
 - Added round-trip, legacy-project compatibility, invalid-field and factory tests. CI run after the final test correction passed 59/59 tests and syntax checking: [run #252](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51875602286).
 - No preview adapter or SCENES insertion has been added yet; this checkpoint is model/persistence only. Multiple instances are independent because the factory returns a fresh layer and the existing `addLayer` clones it.
 
-**Next:** connect the scene-plate layer to the existing SVG scene preview through a Canvas-to-SVG-image adapter with explicit frame time, then add insertion from the existing SCENES library. Do not add a second project/session state or a separate canvas editor.
+**State at this checkpoint:** the scene-plate model was persisted but not yet rendered or inserted. The following H1.2 integration checkpoint records those next steps as completed.
+
+
+## H1.2 Canvas preview and SCENES insertion — 2026-12-26
+
+- Added `js/scene/render/create-test-hub-scene-plate-renderer.js`, a browser-bound adapter that invokes the deterministic `renderTestHubSceneFrame` with an explicit frame, per-layer timebase, loop duration, resolved palette and seeded grain texture.
+- The adapter converts the Canvas frame to a PNG data URL and returns an SVG `g/image` node, so scene plates remain in the existing `renderScene` / `renderLayer` stack and use the existing transform and selection path. Canvas creation remains injected from `start-application.js`.
+- Added bounded in-memory caches for seeded grain tiles and identical rendered frames. The caches are runtime-only and are not serialized into ELIHK.
+- Wired the existing SCENES selector to insert through `createScenePlateLayer`, `addLayer` and the current project session. Newly inserted instances are automatically selected; multiple insertions receive independent IDs and layer data.
+- Added tests for SVG adaptation, explicit timebase evaluation, duration bounds, cache reuse, palette overrides, shared renderer dispatch and independent insertion. GitHub Actions run [#265](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51926804423) passed 67/67 unit tests and the JavaScript syntax check.
+- No browser/manual visual QA was run. The preview currently evaluates `timeline.currentFrame` when present and otherwise frame 0; the MOTION playhead/playback model does not exist yet. No preview/export pixel parity is claimed.
+
+**Next:** add scene-plate-specific editing controls for `paletteId`, `paletteOverrides`, `parameters.loopSeconds` and `grainSeed` in the existing layer inspector, with validation and ELIHK round-trip coverage. Keep the controls attached to the selected native layer; do not create private SCENES state or a separate editor.

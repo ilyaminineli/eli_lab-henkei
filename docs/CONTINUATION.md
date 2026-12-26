@@ -37,12 +37,12 @@ The exact current state must be re-read from `main`; this list is a navigation a
 
 - H0 shared foundation exists: project model, ELIHK, scene graph, assets, transforms, snapping, workspace shell.
 - Six workspaces exist: SCENE, SCENES, MOTION, MATERIAL, EDIT, OUTPUT.
-- SCENES has a metadata/palette registry for the 36 original Test Hub scene identities. This is not the original renderer.
+- SCENES retains the 36-entry metadata/palette registry and now inserts native scene-plate layers into the shared project. The SVG preview uses the Canvas-backed Test Hub renderer adapter.
 - Seven Test Hub semantic palettes are represented.
 - Composition presets are sized from the active document at insertion using shared dimension parameters. This is an initial scaling pass, not yet intelligent layout adaptation for every aspect ratio.
 - A visible frame-range readout was added to the SCENE workspace. It reports document start/end/total frames/FPS; editable in/out points and playhead remain future work.
 - Alignment controls live in Properties; rotation snapping is configurable and Alt bypasses snapping.
-- Test Hub's 36 original scene architectures and full text-free frame composition are extracted into `js/scene/render/test-hub-scene-architecture.js` and `js/scene/render/test-hub-scene-frame.js`. A versioned `scene-plate` layer factory and ELIHK v1 validation/round-trip contract now exist. The remaining integration is Canvas-backed SVG preview, SCENES insertion and preview/export frame parity.
+- Test Hub's 36 original scene architectures and full text-free frame composition are extracted into `js/scene/render/test-hub-scene-architecture.js` and `js/scene/render/test-hub-scene-frame.js`. A versioned `scene-plate` layer factory, ELIHK v1 validation/round-trip, Canvas-backed SVG image adapter and SCENES insertion flow now exist. The preview accepts an explicit project frame (currently defaulting to frame 0); scene-specific parameter controls, live playback and preview/export parity remain open.
 - Subtitle styling, title animation, character rigs, procedural generators, multitrack edit and final video export are not complete merely because their source repos are registered.
 
 ## Active execution order
@@ -66,7 +66,8 @@ Work in small, integrated milestones. Each item must be implemented and verified
 - Support arbitrary document dimensions/aspect ratios. Recompose scene geometry using explicit layout rules; avoid blind non-uniform stretching.
 - Add a native `scene-plate` layer/source type to the shared scene graph and ELIHK serialization.
 - Store source scene ID, renderer version, parameters, palette overrides, seed, duration/timebase and transform. Multiple instances must be independent.
-- Add SCENES insertion, selection, parameter editing and multiple-instance support.
+- [x] Add SCENES insertion, selection and independent multi-instance transform support.
+- [ ] Add scene-plate-specific palette, loop-duration and grain-seed parameter editing.
 - Add deterministic frame snapshots/tests at 16:9, 4:3, 1:1 and 9:16.
 - Confirm save/load round-trip and preview/export pixel equivalence for the same frame.
 
@@ -212,4 +213,15 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Files changed: `js/scene/model/create-layer.js`; `js/scene/model/create-scene-plate-layer.js`; `js/core/project/validate-project.js`; `tests/scene-plate-project.test.js`.
 - Tests/build/browser checks and results: GitHub Actions run [#252](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51875602286) passed 59/59 tests and JavaScript syntax checks. The first test runs exposed two test expectation issues (default duration must follow overridden loop seconds; extension field assertion must target the cloned layer in the project). Both were corrected before the passing run. Legacy ELIHK v1 projects without scene plates remain valid. No browser test was run.
 - Known limitations or blockers: scene plates are now model data only. `renderLayer` still does not rasterize scene plates into the SVG workspace; the SCENES library remains a selector/preview-only panel and does not insert layers. No preview/export parity is claimed.
-- Next exact task: add a Canvas-backed SVG `image` adapter for `scene-plate` in the existing `js/scene/render/render-layer.js` path. It must call `renderTestHubSceneFrame` with an explicit frame/time and the layer's palette, loop, and grain-seed fields; use the existing SVG scene composition and transforms; keep the canvas factory at the browser boundary; and add focused tests around the adapter with injected canvas/SVG dependencies. Then wire the existing `bindTestHubSceneLibrary` into the current project session so its selected scene can be inserted through `createScenePlateLayer` and `addLayer`. Do not create another editor, project state or canvas workspace.
+- State at the end of this checkpoint: the Canvas-backed SVG adapter and SCENES insertion were still pending; those tasks are completed in the next handoff entry.
+
+
+## Session handoff — 2026-12-26 (H1.2 Canvas adapter and native insertion)
+
+- Starting `main` SHA: `1c7d2eb25f3a4fd5040a8fe916d6625f06bad708`
+- Implementation commit SHA: `7d3d318605c1308273bf92db0c23171df07334fb`
+- Milestone / atomic task: H1.2 — connect the native scene-plate model to the existing SVG preview and insert from SCENES through the shared project session.
+- Files changed: `js/scene/render/create-test-hub-scene-plate-renderer.js`; `js/scene/render/render-layer.js`; `js/scene/render/render-scene.js`; `js/scene/ui/render-scene-workspace.js`; `js/scene/ui/bind-scene-workspace.js`; `js/scene/ui/bind-test-hub-scene-library.js`; `js/scene/ui/handle-add-scene-plate.js`; `js/app/start-application.js`; `index.html`; `tests/test-hub-scene-plate-renderer.test.js`; `tests/scene-plate-insertion.test.js`.
+- Tests/build/browser checks and results: GitHub Actions run [#265](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51926804423) passed `npm test` 67/67 and `find js tests -name '*.js' -print0 | xargs -0 -n1 node --check`. Tests cover layer-to-SVG adaptation, explicit frame/timebase, start/duration boundaries, palette merging, grain/frame cache reuse, native render dispatch and independent multi-instance insertion. No browser/manual visual QA was run.
+- Known limitations or blockers: the preview reads `timeline.currentFrame` when available and defaults to frame 0 because the MOTION playhead/playback model is not implemented. Per-plate palette, loop and grain-seed controls are not yet exposed in the inspector. No preview/export pixel parity is claimed. The source Test Hub repository has no root `LICENSE` file.
+- Next exact task: extend `js/scene/ui/render-layer-inspector.js` and `js/scene/ui/bind-scene-workspace.js` with validated controls for a selected scene plate's `paletteId`, `paletteOverrides`, `parameters.loopSeconds` and `grainSeed`. Persist changes through the existing project session and cover save/load plus independent-instance behavior; do not add private SCENES state.

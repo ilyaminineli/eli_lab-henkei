@@ -18,7 +18,7 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 - Rotation snapping is configurable in PROPERTIES (off, 5°, 15°, 30°, 45° or 90°); Alt temporarily bypasses it.
 - Object insertion is consolidated into one type-grouped selector instead of separate shape buttons.
 - Dark and light themes use semantic token sets and a persisted application preference.
-- SCENES is a dedicated workspace containing all 36 Test Hub scene identities, original five groups, kind IDs and palette metadata. The renderer and native scene-layer insertion are not yet ported.
+- SCENES is a dedicated workspace containing all 36 Test Hub scene identities, original five groups, kind IDs and palette metadata. Selecting a preset inserts a native, ELIHK-persistent scene-plate layer into the active project; the existing SVG canvas previews its deterministic Canvas render, and normal layer selection/transforms apply. Live playback, scene-specific parameter controls and preview/export parity remain open.
 - MOTION, MATERIAL, EDIT and OUTPUT have visible draft layouts; unfinished engine controls are intentionally inert.
 
 ## Still open
