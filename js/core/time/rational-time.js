@@ -43,12 +43,15 @@ export function divideRational(a, b) {
     asBigInt(a.denominator, "Denominator") * bn);
 }
 export function compareRational(a, b) {
-  const left = asBigInt(a.numerator, "Numerator") * asBigInt(b.denominator, "Denominator");
-  const right = asBigInt(b.numerator, "Numerator") * asBigInt(a.denominator, "Denominator");
+  const leftValue = createRational(a.numerator, a.denominator);
+  const rightValue = createRational(b.numerator, b.denominator);
+  const left = asBigInt(leftValue.numerator, "Numerator") * asBigInt(rightValue.denominator, "Denominator");
+  const right = asBigInt(rightValue.numerator, "Numerator") * asBigInt(leftValue.denominator, "Denominator");
   return left < right ? -1 : left > right ? 1 : 0;
 }
 export function rationalToNumber(value) {
-  return integer(value.numerator, "Numerator") / integer(value.denominator, "Denominator");
+  const normalized = createRational(value.numerator, value.denominator);
+  return normalized.numerator / normalized.denominator;
 }
 export function createFrameRate(numerator, denominator = 1) {
   const rate = createRational(numerator, denominator);
