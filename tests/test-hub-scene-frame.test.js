@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { testHubScenePresets } from "../js/scene/scenes/test-hub-scene-presets.js";
-import { renderTestHubSceneFrame } from "../js/scene/render/test-hub-scene-frame.js";
+import { createTestHubGrainTexture, renderTestHubSceneFrame } from "../js/scene/render/test-hub-scene-frame.js";
 
 function recordingContext() {
   const commands = [];
@@ -92,4 +92,31 @@ test("invalid dimensions, timing, descriptors and transitions are rejected", () 
   assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 1, height: 1 }, { timeSeconds: NaN }), /finite/);
   assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 1, height: 1 }, { loopSeconds: 0 }), /positive/);
   assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 1, height: 1 }, { transition: { progress: 0.5 } }), /previous frame/);
+});
+
+test("source emulsion texture is generated deterministically through an injected canvas factory", () => {
+  const makeCanvas = () => {
+    let stored;
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext() {
+        return {
+          createImageData(width, height) {
+            return { width, height, data: new Uint8ClampedArray(width * height * 4) };
+          },
+          putImageData(imageData, x, y) { stored = { imageData, x, y }; },
+        };
+      },
+      get stored() { return stored; },
+    };
+    return canvas;
+  };
+  const first = createTestHubGrainTexture(makeCanvas);
+  const second = createTestHubGrainTexture(makeCanvas);
+  assert.equal(first.width, 320);
+  assert.equal(first.height, 180);
+  assert.deepEqual(first.stored, second.stored);
+  assert.equal(first.stored.imageData.data[3], 255);
+  assert.throws(() => createTestHubGrainTexture(), /canvas factory/);
 });
