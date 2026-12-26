@@ -1,17 +1,18 @@
 # HENKEI — Foundation Status
 
-This document records the current working baseline, not a claim that the foundation milestone is closed.
+This document records the usable H0 baseline. Remaining foundation hardening is tracked as maintenance and does not block parallel H1–H5 development.
 
 ## Implemented
 
 - Native .elihk export and import. The file is inspectable UTF-8 JSON with format identity ELIHK and format version 1, following the versioned JSON approach used by .elimv.
 - Legacy .json project import remains available.
-- Document aspect presets and custom dimensions update project settings and scene coordinate spaces without scaling existing placed objects.
+- Document aspect presets and custom dimensions update project settings and scene coordinate spaces without scaling existing placed objects. Composition presets adapt to the active document width/height and proportionally scale numeric composition parameters when inserted.
 - Assets are stored separately from placements. Raster and SVG imports create asset records; placements reference those records.
 - Imported visual assets are available from the scene insertion dropdown alongside vector presets and reusable objects.
 - SVG import removes active elements, event handlers and external references before embedding.
 - Placed image/vector/primitive objects share position, dimensions and rotation fields.
 - Canvas dragging uses document coordinates and snaps to canvas and peer-object bounds/centers, with live smart alignment guides.
+- The canvas now draws an explicit document boundary, corner marks and a 5% safe-area guide, independent of the surrounding editor viewport.
 - Selection exposes eight resize handles and a rotation handle with live preview; Shift locks aspect ratio during corner resizing.
 - Frame alignment presets live in PROPERTIES and position the selected object at left, horizontal center, right, top, vertical center, bottom or full center.
 - Rotation snapping is configurable in PROPERTIES (off, 5°, 15°, 30°, 45° or 90°); Alt temporarily bypasses it.
