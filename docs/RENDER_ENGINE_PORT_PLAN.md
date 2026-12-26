@@ -107,13 +107,14 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [ ] Extend effect execution to additional source/backends as those renderer integrations are ported in RF3.
 - [ ] Verify preview and export evaluate identical effect parameters at the same project frame.
 
-### RF3 — Composition and motion capabilities
+### RF3 — Composition and motion capabilities (complete)
 - [x] Port Titles composition recipes, five presets, seven semantic palettes and SVG/title motion behaviours as data-driven modules.
 - [x] Port the ten-mode Logo motion renderer and retain its editable SVG source assets.
-- [ ] Integrate the Logo renderer as a native project layer with editable mode, palette, speed and power parameters.
-- [ ] Port Texts track/layout/reveal composition independently from scene backgrounds.
-- [ ] Keep title/text data, typography, layout, palette and motion as separate editable concerns.
-- [ ] Use MV Titler—not Kanji Animator—for Japanese line breaking, ruby/furigana and vertical typography implementation.
+- [x] Port Texts with three independent tracks, five layouts, five semantic ink palettes and six reveal behaviours.
+- [x] Integrate Logo, Titles and Texts through one versioned native `composition` layer contract, ELIHK v1 validation/round-trip and per-type SCENE inspectors.
+- [x] Route composition layers through the canonical `renderLayer` → `renderProjectFrame` path and share the Canvas-to-SVG adapter with OUTPUT.
+- [x] Keep authored content, typography, layout, palette, motion, timing and effect descriptors separate from runtime Canvas/Path2D/decoded-image resources.
+- [x] Keep the Japanese typography boundary on MV Titler (not Kanji Animator); Texts exposes an injectable line-layout adapter, while full kinsoku/ruby/vertical typography remains MV Titler's responsibility.
 
 ### RF4 — Countdown and render delivery
 - [ ] Port countdown display presets and deterministic sequence semantics.
@@ -290,3 +291,17 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - Limitations: no browser visual QA; renderer is a reusable composition module and is not yet a native project layer or editable workspace surface.
 
 **RF3.4 next:** introduce one versioned native composition-layer contract for Logo, Titles and Texts, then route all three through the existing `renderLayer` → `renderProjectFrame` path. Persist only serializable content/configuration/assets/effect descriptors; keep Canvas surfaces, Path2D objects, decoded artwork and renderer registries outside ELIHK. Add per-type inspectors and round-trip/preview tests without creating a parallel project model.
+
+
+## RF3.4 completion — 2026-12-26 (Native composition integration)
+
+- Added the versioned native `composition` layer factory and ELIHK validation. Logo, Title and Text layers carry `compositionVersion`, `sourceLibrary`, `compositionType`, `rendererId`/`rendererVersion`, JSON-compatible `parameters`, serializable `effects`, `durationFrames` and explicit `timebase` alongside common transform fields.
+- ELIHK v1 round-trip tests cover independent track copy, presets, renderer identity, effects, timing and forward-compatible fields. Canvas contexts, Path2D, CanvasPattern, decoded artwork and renderer registries remain runtime-only.
+- Added a Canvas-to-SVG composition adapter. It dispatches all three frame renderers, creates the built-in Logo artwork for Title compositions from retained source path data, accepts an injectable decoded-artwork/resource resolver, caches deterministic frame images and emits SVG image layers.
+- Added SCENE object-library insertion and per-type inspectors. Parameter edits update the canonical project session; Text tracks expose content, font family/weight, tracking, line spacing, opacity and reveal. Logo and Title expose their motion/preset/palette/copy settings.
+- Routed the same composition and scene-plate render adapters into SCENE preview and OUTPUT SVG still export. No second renderer or project-state copy was introduced.
+- Added tests for native model validation, ELIHK round-trip, insertion, nested inspector edits, Canvas adapter dispatch/cache/timebase, SCENE frame rendering and OUTPUT rendering.
+- HENKEI [CI #450](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51941857824) passed **140/140 tests** and all JavaScript syntax checks.
+- Limitations: no browser visual QA. Composition output in SVG is rasterized PNG imagery; PNG sequence and video/audio delivery remain open. Imported external artwork decoding is an injectable runtime resolver, not yet an asynchronous UI asset workflow. MATERIAL effect editing remains scene-plate-only. Japanese full kinsoku/ruby/vertical layout remains MV Titler's scope.
+
+**RF4 next:** port Countdown display presets and deterministic sequence semantics. Keep target timestamp/timezone configuration separate from deterministic frame timeline, use the shared effect registry and frame context, and route still output through the existing OUTPUT adapter. Do not port the source live clock, DOM, RAF, recorder or WebM controller.
