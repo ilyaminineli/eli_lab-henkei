@@ -201,7 +201,7 @@ function fitFont(ctx, text, start, maxWidth) {
   return size;
 }
 
-function drawAnalog(ctx, W, H, remaining, total, preset, palette, targetEpochMs, timeZone, countdownElapsedSeconds, timeSeconds) {
+function drawAnalog(ctx, W, H, remaining, total, preset, palette, targetEpochMs, timeZone, countdownElapsedSeconds) {
   const cx = W * 0.5;
   const cy = H * (preset.layout === "jihanki" ? 0.52 : 0.485);
   const radius = Math.min(H * (preset.layout === "jihanki" ? 0.17 : 0.205), W * 0.22);
@@ -552,7 +552,7 @@ export function renderTestHubCountdownFrame(ctx, dimensions, options = {}) {
     labelText(ctx, W, H, title, H * 0.22, palette, "center", Math.max(13, H * 0.02));
   }
   if (preset.display === "analog") {
-    drawAnalog(ctx, W, H, remaining, countdownSeconds, preset, palette, targetEpochMs, timeZone, sequence.countdownElapsedSeconds, timeSeconds);
+    drawAnalog(ctx, W, H, remaining, countdownSeconds, preset, palette, targetEpochMs, timeZone, sequence.countdownElapsedSeconds);
     const clockEpoch = targetEpochMs - countdownSeconds * 1000 + Math.min(sequence.countdownElapsedSeconds, countdownSeconds) * 1000;
     const clockDateLine = preset.layout === "jihanki" && showTarget
       ? formatTestHubCountdownTarget(clockEpoch, timeZone)
