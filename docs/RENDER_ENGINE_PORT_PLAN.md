@@ -277,4 +277,16 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - HENKEI [CI #368](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51939317414) passed **117/117 tests** and JavaScript syntax checks.
 - Scope: this is a reusable renderer module, not yet a native HENKEI project layer, timeline object or UI editor. Native composition-layer integration remains part of RF3.
 
-**RF3.3 next:** port the Test Hub Texts renderer: multi-track typography, five layouts, line wrapping/tracking, reveal behaviours, per-track ink treatments and deterministic frame timing. Keep text content, track geometry, typography, palette, reveal and effects as separate data. Preserve Japanese content without imposing an English-only wrapping assumption; coordinate Japanese line-break/ruby requirements with MV Titler.
+## RF3.3 completion — 2026-12-26 (Texts renderer)
+
+- Added `js/render/composition/test-hub-text-frame.js`, a deterministic Canvas 2D renderer with explicit dimensions, time/duration, three authored tracks (kicker, primary, secondary), five layouts, palette, backdrop, alignment, position, scale, frame and grain inputs.
+- Added immutable layout and palette data in `js/render/presets/test-hub-text-layouts.js` and `js/render/palettes/test-hub-text-palettes.js`. Preserved the five source layouts (`center`, `terminal`, `caption`, `lower`, `archive`) and five source inks (`paper`, `signal`, `oxide`, `amber`, `mono`).
+- Ported six primary-track reveals: registration echo, raster wipe, type-on, mechanical wipe, slide and fade. Track content, font family/weight, tracking, line spacing, opacity and color can be overridden independently.
+- Ported the source ground/grid/register treatment, layout-specific framing, three-track hierarchy, gate movement and deterministic analogue finish. Scene background is an injected decoded CanvasImageSource; optional film pattern and shared staged effects remain runtime resources.
+- Added a conservative whitespace/CJK fallback line wrapper and an injectable `wrapText` adapter. This preserves authored Japanese strings and explicit paragraphs but is not a full Japanese typesetting engine; MV Titler remains responsible for complete kinsoku, ruby/furigana and vertical typography.
+- Retained source provenance in `assets/sources/test-hub/texts/README.md`. No DOM, live clock, RAF, scene-picker mirror, localStorage, MediaRecorder or WebM orchestration was ported.
+- Tests cover all five layouts × six reveals × four ratios (120 deterministic combinations), independent track typography, Japanese unspaced wrapping, MV Titler adapter injection, scene background injection, effect stages and invalid inputs.
+- HENKEI [CI #378](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51939943338) passed **127/127 tests** and JavaScript syntax checks.
+- Limitations: no browser visual QA; renderer is a reusable composition module and is not yet a native project layer or editable workspace surface.
+
+**RF3.4 next:** introduce one versioned native composition-layer contract for Logo, Titles and Texts, then route all three through the existing `renderLayer` → `renderProjectFrame` path. Persist only serializable content/configuration/assets/effect descriptors; keep Canvas surfaces, Path2D objects, decoded artwork and renderer registries outside ELIHK. Add per-type inspectors and round-trip/preview tests without creating a parallel project model.
