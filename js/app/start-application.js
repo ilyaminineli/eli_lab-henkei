@@ -90,6 +90,8 @@ export function startApplication() {
     setProject: session.commitProject,
   });
   const exportSvgFrame = createSvgFrameExporter({
+    renderScenePlate: scenePlateRenderer,
+    renderComposition: compositionRenderer,
     createSvg: () =>
       document.createElementNS("http://www.w3.org/2000/svg", "svg"),
     serializeSvg: (svg) => new XMLSerializer().serializeToString(svg),
