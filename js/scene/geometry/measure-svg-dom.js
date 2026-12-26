@@ -1,9 +1,21 @@
-const NON_VISUAL = new Set(["defs", "clipPath", "mask", "pattern", "marker", "linearGradient", "radialGradient", "filter", "symbol", "metadata", "title", "desc", "style", "script"]);
+function hasExternalCssUrl(value) {
+  const urls = String(value).matchAll(/url\\(\\s*(?:(["'])(.*?)\\1|([^)]*?))\\s*\\)/gi);
+  for (const match of urls) {
+    const target = String(match[2] ?? match[3] ?? "").trim();
+    if (!target.startsWith("#")) return true;
+  }
+  return false;
+}
 
-function sanitizeMeasurementClone(root) {
+export function sanitizeSvgMeasurementClone(root) {
   const removed = [];
-  for (const element of root.querySelectorAll("script, foreignObject, animate, animateMotion, animateTransform, set")) {
-    removed.push(element.localName);
+  // Stylesheets are discarded rather than evaluated in the live document.
+  // Their removal is reported so the caller never mistakes the result for
+  // complete painted bounds when CSS affected visibility or geometry.
+  for (const element of root.querySelectorAll(
+    "script, foreignObject, animate, animateMotion, animateTransform, set, style, link",
+  )) {
+    removed.push(element.localName === "style" ? "stylesheet" : element.localName);
     element.remove();
   }
   for (const element of [root, ...root.querySelectorAll("*")]) {
@@ -13,11 +25,17 @@ function sanitizeMeasurementClone(root) {
       if (name.startsWith("on")) {
         element.removeAttribute(attribute.name);
         removed.push("event-handler");
-      } else if ((name === "href" || name.endsWith(":href")) &&
-        value && !value.startsWith("#") && !value.toLowerCase().startsWith("data:image/")) {
-        element.removeAttribute(attribute.name);
-        removed.push("external-reference");
-      } else if ((name === "style" && value.toLowerCase().includes("url(") && !value.toLowerCase().includes("url(#") && !value.toLowerCase().includes("url(\"#"))) {
+      } else if ((name === "href" || name.endsWith(":href")) && value) {
+        const safeFragment = value.startsWith("#");
+        const safeRasterData = /^data:image\\/(?:png|jpeg|gif|webp|avif);/i.test(value);
+        if (!safeFragment && !safeRasterData) {
+          element.removeAttribute(attribute.name);
+          removed.push("external-reference");
+        }
+      } else if (hasExternalCssUrl(value)) {
+        // This covers presentation attributes (fill, filter, clip-path, ...)
+        // as well as style attributes, including mixed local/external url()
+        // values where retaining the attribute would still fetch a resource.
         element.removeAttribute(attribute.name);
         removed.push("external-style-resource");
       }
@@ -58,7 +76,7 @@ export function measureSvgDom(source, { documentRef = globalThis.document } = {}
     pointerEvents: "none",
   });
   const svg = documentRef.importNode(sourceRoot, true);
-  const removedFeatures = sanitizeMeasurementClone(svg);
+  const removedFeatures = sanitizeSvgMeasurementClone(svg);
   host.appendChild(svg);
   documentRef.body.appendChild(host);
   try {
