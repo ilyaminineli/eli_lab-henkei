@@ -197,3 +197,16 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - “Open original” is a shared capability for preset-backed source objects, not a special scene-plate button. Test Hub scenes, compositions and vector presets must expose editable source definitions from Properties.
 - Linked source edits propagate to all instances; per-instance overrides and transforms remain local. The source definition and links must be persistent ELIHK project data, not global-registry mutation or flattened media.
 - Next task: generalize the current scene-only smart-object model to vector presets and compositions while preserving existing scene-source behaviour and legacy project compatibility.
+
+
+## H1 progress — shared editable preset originals (2026-12-26)
+
+- [x] Preserve the existing Test Hub scene-plate source editor and its linked-instance overrides.
+- [x] Add persistent source records for registered vector presets and object presets. Source records retain the complete editable preset definition: defaults, parameter schema, palette and vector element templates.
+- [x] Link new vector preset placements to their project source record; migrate older unlinked vector instances without losing custom parameters, palette, fill or element differences.
+- [x] Resolve every linked vector instance from its source at render time. Instance changes remain local overrides; original-source changes propagate to every linked instance.
+- [x] Expose OPEN ORIGINAL / BACK TO INSTANCE for vector presets, including source name, parameters, palette and editable source-element JSON.
+- [x] Validate source identity, source definition, renderer version and instance references; test ELIHK persistence and legacy migration.
+- HENKEI CI [#740](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51964237225) passed **219/219 Node tests**, syntax checks and the Chromium object-library browser smoke test.
+- [ ] Extend the same editable-source workflow to native Test Hub composition presets. Composition transforms, timeline placement and per-instance overrides must remain separate from editable source defaults.
+- [ ] Keep “Open original” consistent across scene-source presets, vector/object presets and native compositions. Do not flatten source definitions into media or use a mutable global registry as project state.
