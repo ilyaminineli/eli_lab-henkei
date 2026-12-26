@@ -15,13 +15,18 @@ export function renderLayerInspector(
   const resolved = layer.type === "vector"
     ? resolveVectorPresetSmartObject(project, layer)?.layer ?? layer
     : layer;
-  query("#layer-name").value = layer.name;
+  const sourceEditing = Boolean(layer.smartObjectId && layer.smartObjectId === editingSmartObjectId);
+  const nameInput = query("#layer-name");
+  nameInput.value = layer.name;
+  nameInput.disabled = sourceEditing;
   for (const key of ["x", "y", "width", "height", "rotation"]) {
     const input = query("#layer-" + key);
     input.value = resolved[key];
-    input.disabled = layer.type === "text" && key === "height";
+    input.disabled = sourceEditing || (layer.type === "text" && key === "height");
   }
-  query("#layer-fill").value = resolved.fill ?? "#d9ddd2";
+  const fillInput = query("#layer-fill");
+  fillInput.value = resolved.fill ?? "#d9ddd2";
+  fillInput.disabled = sourceEditing;
   if (layer.type === "scene-plate") {
     renderScenePlateControls(query("#preset-parameters"), layer, {
       project, editingSmartObjectId, instanceCount, onSmartObjectAction,
