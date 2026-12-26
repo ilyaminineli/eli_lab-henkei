@@ -1,0 +1,380 @@
+import { createRenderEffectDescriptor } from "../create-render-effect-descriptor.js";
+import { createRenderEffectRegistry } from "../create-render-effect-registry.js";
+
+const dustPoints = Object.freeze(
+  Array.from({ length: 34 }, (_, index) => Object.freeze({
+    x: ((index * 97) % 997) / 997,
+    y: ((index * 193) % 991) / 991,
+    cycles: 1 + (index % 3),
+    phase: index * 1.71,
+    size: 1 + (index % 3),
+  })),
+);
+
+function addStops(gradient, stops) {
+  for (const [offset, color] of stops) gradient.addColorStop(offset, color);
+}
+
+function drawLine(ctx, points, color, width = 2) {
+  ctx.beginPath();
+  ctx.moveTo(points[0][0], points[0][1]);
+  for (let index = 1; index < points.length; index++) {
+    ctx.lineTo(points[index][0], points[index][1]);
+  }
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.stroke();
+}
+
+function drawCircle(ctx, x, y, radius, fill, stroke, width = 2) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  if (stroke) {
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = width;
+    ctx.stroke();
+  }
+}
+
+function frameMetrics(context, effectType) {
+  const { width, height, phase, progress } = context;
+  if (
+    !Number.isFinite(width) || width <= 0 ||
+    !Number.isFinite(height) || height <= 0 ||
+    !Number.isFinite(phase) ||
+    !Number.isFinite(progress) || progress < 0 || progress > 1
+  ) {
+    throw new TypeError(effectType + " requires explicit dimensions, phase and loop progress");
+  }
+  return { width, height, phase, progress };
+}
+
+function parametersWithDefaults(parameters, defaults, validate) {
+  const unknown = Object.keys(parameters).filter((key) => !(key in defaults));
+  if (unknown.length) {
+    throw new TypeError("Unsupported effect parameter: " + unknown.join(", "));
+  }
+  const merged = { ...defaults, ...parameters };
+  validate(merged);
+  return merged;
+}
+
+function finiteRange(parameters, key, minimum, maximum) {
+  const value = parameters[key];
+  if (!Number.isFinite(value) || value < minimum || value > maximum) {
+    throw new RangeError(key + " must be between " + minimum + " and " + maximum);
+  }
+}
+
+function validateHexColor(value, key) {
+  if (typeof value !== "string" || !/^#[0-9a-f]{6}$/i.test(value)) {
+    throw new TypeError(key + " must be a six-digit hexadecimal color");
+  }
+}
+
+function validateOpacityHex(value, key) {
+  if (typeof value !== "string" || !/^[0-9a-f]{2}$/i.test(value)) {
+    throw new TypeError(key + " must be a two-digit hexadecimal alpha");
+  }
+}
+
+function renderDustAndScratches({ surface: ctx, context, parameters }) {
+  const { width: W, height: H, phase: t, progress } =
+    frameMetrics(context, "dust-scratches");
+  ctx.save();
+  ctx.globalCompositeOperation = "screen";
+  dustPoints.slice(0, parameters.dustCount).forEach((point) => {
+    const x = (point.x * W + progress * point.cycles * W) % W;
+    const y = (point.y * H + Math.sin(t * 2 + point.phase) * 28) % H;
+    ctx.globalAlpha =
+      parameters.dustBaseOpacity +
+      parameters.dustOpacityRange * (0.5 + 0.5 * Math.sin(t * 3 + point.phase));
+    drawCircle(ctx, x, y, point.size, null, context.palette.accent, 1);
+  });
+  ctx.globalAlpha = parameters.scratchOpacity;
+  const scratchX = W * (0.18 + 0.02 * Math.sin(t));
+  drawLine(
+    ctx,
+    [
+      [scratchX, H * 0.08],
+      [scratchX + W * 0.01, H * 0.32],
+    ],
+    parameters.scratchColor,
+    1,
+  );
+  ctx.restore();
+}
+
+function renderLightLeak({ surface: ctx, context, parameters }) {
+  const { width: W, height: H, phase: t } = frameMetrics(context, "light-leak");
+  const leakX = (0.5 + 0.5 * Math.sin(t)) * 0.85 - 0.18;
+  const leak = ctx.createLinearGradient(
+    W * leakX,
+    0,
+    W * (leakX + parameters.widthRatio),
+    H * parameters.verticalReach,
+  );
+  addStops(leak, [
+    [0, parameters.color + "00"],
+    [0.5, parameters.color + parameters.opacityHex],
+    [1, parameters.color + "00"],
+  ]);
+  ctx.fillStyle = leak;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function renderFilmGrain({ surface: ctx, context, parameters, resources }) {
+  const { width: W, height: H, phase: t } = frameMetrics(context, "film-grain");
+  const grainTexture = resources.grainTexture ?? null;
+  if (!grainTexture) return;
+  ctx.globalAlpha =
+    parameters.baseOpacity +
+    parameters.opacityAmplitude * Math.sin(t * parameters.phaseMultiplier);
+  ctx.globalCompositeOperation = parameters.blendMode;
+  ctx.drawImage(grainTexture, 0, 0, W, H);
+  ctx.globalCompositeOperation = "source-over";
+}
+
+function renderPaperVeil({ surface: ctx, context, parameters }) {
+  const { width: W, height: H } = frameMetrics(context, "paper-veil");
+  ctx.globalAlpha = parameters.opacity;
+  for (let y = 0; y < H; y += parameters.spacing) {
+    ctx.fillRect(0, y, W, parameters.lineHeight);
+    ctx.fillStyle = parameters.color;
+  }
+  ctx.globalAlpha = 1;
+}
+
+function renderVignette({ surface: ctx, context, parameters }) {
+  const { width: W, height: H } = frameMetrics(context, "vignette");
+  const vignette = ctx.createRadialGradient(
+    W * parameters.centerX,
+    H * parameters.innerCenterY,
+    H * parameters.innerRadiusRatio,
+    W * parameters.centerX,
+    H * parameters.outerCenterY,
+    H * parameters.outerRadiusRatio,
+  );
+  addStops(vignette, [
+    [0, "#00000000"],
+    [1, parameters.edgeColor],
+  ]);
+  ctx.fillStyle = vignette;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function renderFrameEdge({ surface: ctx, context, parameters }) {
+  const { width: W, height: H } = frameMetrics(context, "frame-edge");
+  ctx.strokeStyle = context.palette.accent + parameters.accentOpacityHex;
+  ctx.lineWidth = parameters.lineWidth;
+  ctx.strokeRect(
+    parameters.insetX,
+    parameters.insetY,
+    W - parameters.insetX * 2,
+    H - parameters.insetY * 2,
+  );
+}
+
+export function createTestHubAnalogueEffectRegistry() {
+  return createRenderEffectRegistry([
+    {
+      type: "dust-scratches",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            dustCount: 34,
+            dustBaseOpacity: 0.1,
+            dustOpacityRange: 0.13,
+            scratchOpacity: 0.12,
+            scratchColor: "#e6dcc0",
+          },
+          (value) => {
+            if (!Number.isInteger(value.dustCount) || value.dustCount < 0 || value.dustCount > 34) {
+              throw new RangeError("dustCount must be an integer from 0 to 34");
+            }
+            finiteRange(value, "dustBaseOpacity", 0, 1);
+            finiteRange(value, "dustOpacityRange", 0, 1);
+            finiteRange(value, "scratchOpacity", 0, 1);
+            validateHexColor(value.scratchColor, "scratchColor");
+          },
+        );
+      },
+      render: renderDustAndScratches,
+    },
+    {
+      type: "light-leak",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            color: "#d7b27a",
+            opacityHex: "0b",
+            widthRatio: 0.22,
+            verticalReach: 0.8,
+          },
+          (value) => {
+            validateHexColor(value.color, "color");
+            validateOpacityHex(value.opacityHex, "opacityHex");
+            finiteRange(value, "widthRatio", 0.001, 1);
+            finiteRange(value, "verticalReach", 0.001, 2);
+          },
+        );
+      },
+      render: renderLightLeak,
+    },
+    {
+      type: "film-grain",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            baseOpacity: 0.075,
+            opacityAmplitude: 0.025,
+            phaseMultiplier: 3,
+            blendMode: "soft-light",
+          },
+          (value) => {
+            finiteRange(value, "baseOpacity", 0, 1);
+            finiteRange(value, "opacityAmplitude", 0, 1);
+            if (!Number.isFinite(value.phaseMultiplier)) {
+              throw new TypeError("phaseMultiplier must be finite");
+            }
+            if (!["soft-light", "overlay", "multiply", "screen"].includes(value.blendMode)) {
+              throw new RangeError("Unsupported film-grain blendMode");
+            }
+          },
+        );
+      },
+      render: renderFilmGrain,
+    },
+    {
+      type: "paper-veil",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          { opacity: 0.035, color: "#e7dfcf", spacing: 6, lineHeight: 1 },
+          (value) => {
+            finiteRange(value, "opacity", 0, 1);
+            validateHexColor(value.color, "color");
+            if (!Number.isFinite(value.spacing) || value.spacing <= 0) {
+              throw new RangeError("spacing must be positive and finite");
+            }
+            if (!Number.isFinite(value.lineHeight) || value.lineHeight <= 0) {
+              throw new RangeError("lineHeight must be positive and finite");
+            }
+          },
+        );
+      },
+      render: renderPaperVeil,
+    },
+    {
+      type: "vignette",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            centerX: 0.5,
+            innerCenterY: 0.48,
+            outerCenterY: 0.5,
+            innerRadiusRatio: 0.2,
+            outerRadiusRatio: 0.78,
+            edgeColor: "#030403b8",
+          },
+          (value) => {
+            for (const key of ["centerX", "innerCenterY", "outerCenterY"]) {
+              finiteRange(value, key, 0, 1);
+            }
+            finiteRange(value, "innerRadiusRatio", 0, 2);
+            finiteRange(value, "outerRadiusRatio", 0, 2);
+            if (value.outerRadiusRatio < value.innerRadiusRatio) {
+              throw new RangeError("outerRadiusRatio must be at least innerRadiusRatio");
+            }
+            if (typeof value.edgeColor !== "string" || !/^#[0-9a-f]{8}$/i.test(value.edgeColor)) {
+              throw new TypeError("edgeColor must be an eight-digit hexadecimal color");
+            }
+          },
+        );
+      },
+      render: renderVignette,
+    },
+    {
+      type: "frame-edge",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            insetX: 54,
+            insetY: 48,
+            lineWidth: 2,
+            accentOpacityHex: "55",
+          },
+          (value) => {
+            finiteRange(value, "insetX", 0, 10000);
+            finiteRange(value, "insetY", 0, 10000);
+            finiteRange(value, "lineWidth", 0.1, 100);
+            validateOpacityHex(value.accentOpacityHex, "accentOpacityHex");
+          },
+        );
+      },
+      render: renderFrameEdge,
+    },
+  ]);
+}
+
+export function createTestHubSceneFinishEffectStack() {
+  return Object.freeze([
+    createRenderEffectDescriptor({
+      id: "test-hub-dust-scratches",
+      type: "dust-scratches",
+      stage: "finish",
+      order: 10,
+    }),
+    createRenderEffectDescriptor({
+      id: "test-hub-light-leak",
+      type: "light-leak",
+      stage: "finish",
+      order: 20,
+    }),
+    createRenderEffectDescriptor({
+      id: "test-hub-film-grain",
+      type: "film-grain",
+      stage: "finish",
+      order: 30,
+    }),
+    createRenderEffectDescriptor({
+      id: "test-hub-paper-veil",
+      type: "paper-veil",
+      stage: "finish",
+      order: 40,
+    }),
+    createRenderEffectDescriptor({
+      id: "test-hub-vignette",
+      type: "vignette",
+      stage: "finish",
+      order: 50,
+    }),
+    createRenderEffectDescriptor({
+      id: "test-hub-frame-edge",
+      type: "frame-edge",
+      stage: "finish",
+      order: 60,
+    }),
+  ]);
+}
