@@ -25,7 +25,7 @@ export function bindSceneWorkspace({getProject,setProject}){
  const render=()=>{const project=getProject();renderSceneWorkspace({project,svg,list,empty,inspector,selectedLayerId,onSelect:selectLayer});renderAssetOptions(query("#scene-preset"),project.assets);query("#delete-layer").disabled=!selectedLayerId;renderTransformControls(svg,layerFor(project,selectedLayerId));};
  const selectLayer=id=>{selectedLayerId=id;render()};
  const point=event=>{const p=svg.createSVGPoint();p.x=event.clientX;p.y=event.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())};
- const preview=(base,layer)=>{const scene=sceneFor(base);const nextScene=updateLayer(scene,layer.id,layer);const project=updateActiveScene(base,nextScene);renderSceneWorkspace({project,svg,list,empty,inspector,selectedLayerId,onSelect:selectLayer});renderTransformControls(svg,layer)};
+ const preview=(base,layer,guides=[])=>{const scene=sceneFor(base);const nextScene=updateLayer(scene,layer.id,layer);const project=updateActiveScene(base,nextScene);renderSceneWorkspace({project,svg,list,empty,inspector,selectedLayerId,onSelect:selectLayer});renderTransformControls(svg,layer,guides)};
  const commit=(base,layer)=>{setProject(updateActiveScene(base,updateLayer(sceneFor(base),layer.id,layer)));render()};
  for(const type of ["rect","ellipse","text"])query("#add-"+type).addEventListener("click",()=>{handleAddLayer({type,project:getProject(),setProject,onSelect:selectLayer});render()});
  query("#add-preset").addEventListener("click",()=>{const presetId=query("#scene-preset").value;if(!presetId)return;const project=getProject();if(presetId.startsWith("asset:"))handleAddAsset({assetId:presetId.slice(6),project,setProject,onSelect:selectLayer});else handleAddPreset({presetId,project,setProject,onSelect:selectLayer});render()});
@@ -53,11 +53,11 @@ export function bindSceneWorkspace({getProject,setProject}){
   const current=point(event),delta={x:current.x-gesture.start.x,y:current.y-gesture.start.y};
   if(Math.hypot(delta.x,delta.y)<0.35)return;
   const scene=sceneFor(gesture.project),matrix=svg.getScreenCTM(),screenScale=Math.max(0.0001,Math.hypot(matrix.a,matrix.b));
-  let layer;
-  if(gesture.kind==="move")layer=dragLayer(gesture.origin,delta,{layers:scene.layers,documentWidth:scene.width,documentHeight:scene.height,threshold:8/screenScale}).transform;
+  let layer,guides=[];
+  if(gesture.kind==="move"){const snapped=dragLayer(gesture.origin,delta,{layers:scene.layers,documentWidth:scene.width,documentHeight:scene.height,threshold:8/screenScale});layer=snapped.transform;guides=snapped.guides;}
   else if(gesture.kind==="resize")layer=resizeLayer(gesture.origin,gesture.handle,delta,{minimum:1,aspectLock:event.shiftKey});
   else layer=rotateLayer(gesture.origin,gesture.start,current);
-  gesture.moved=true;preview(gesture.project,layer);
+  gesture.moved=true;preview(gesture.project,layer,guides);
  });
  const endGesture=event=>{
   if(!gesture)return;
