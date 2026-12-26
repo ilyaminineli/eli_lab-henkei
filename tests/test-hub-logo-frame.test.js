@@ -84,3 +84,16 @@ test("logo renderer rejects invalid mode, palette, dimensions and timing", () =>
   assert.throws(() => renderTestHubLogoFrame(ctx, paths, { width: 1920, height: 1080 }, { palette: "unknown" }), /palette/);
   assert.throws(() => renderTestHubLogoFrame(ctx, paths, { width: 1920, height: 1080 }, { timeSeconds: -1 }), /timeSeconds/);
 });
+
+test("logo renderer accepts an explicit loop duration and transparent composition background", () => {
+  const { ctx, commands } = recordingContext();
+  const result = renderTestHubLogoFrame(ctx, paths, { width: 1920, height: 1080 }, {
+    timeSeconds: 9, durationSeconds: 12, transparentBackground: true,
+  });
+  assert.equal(result.phase, 9);
+  assert.equal(result.durationSeconds, 12);
+  assert.ok(!commands.some((command) => command[0] === "createRadialGradient"));
+  assert.throws(() => renderTestHubLogoFrame(ctx, paths, { width: 1920, height: 1080 }, {
+    durationSeconds: 0,
+  }), /durationSeconds/);
+});
