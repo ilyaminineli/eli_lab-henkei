@@ -69,7 +69,7 @@ export function createCompositionLayer(compositionType, {
   if (compositionType === "countdown" && parameters.sceneTemplateId) {
     const template = TEST_HUB_COUNTDOWN_SCENE_TEMPLATES[parameters.sceneTemplateId];
     if (!template) throw new RangeError("Unknown Test Hub countdown scene template: " + parameters.sceneTemplateId);
-    Object.assign(mergedParameters, template.parameters, { sceneTemplateId: parameters.sceneTemplateId });
+    Object.assign(mergedParameters, template.parameters, parameters, { sceneTemplateId: parameters.sceneTemplateId });
   } else if (compositionType === "countdown" && parameters.presetId) {
     mergedParameters.sceneTemplateId = "custom";
     const preset = TEST_HUB_COUNTDOWN_PRESETS[parameters.presetId];
