@@ -109,7 +109,8 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 
 ### RF3 — Composition and motion capabilities
 - [ ] Port Titles composition recipes and motion behaviours as data-driven presets.
-- [ ] Port Logo motion studies while retaining editable SVG source assets.
+- [x] Port the ten-mode Logo motion renderer and retain its editable SVG source assets.
+- [ ] Integrate the Logo renderer as a native project layer with editable mode, palette, speed and power parameters.
 - [ ] Port Texts track/layout/reveal composition independently from scene backgrounds.
 - [ ] Keep title/text data, typography, layout, palette and motion as separate editable concerns.
 - [ ] Use MV Titler—not Kanji Animator—for Japanese line breaking, ruby/furigana and vertical typography implementation.
@@ -246,3 +247,16 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - Title film-gate perforations, calibration marks and typography-specific composition remain with their owning renderers; they are not generic effects.
 
 **RF2 complete. RF3.1 next:** port the Test Hub Titles, Logo and Texts composition renderers as native HENKEI rendering capabilities. Reuse the deterministic frame context, effect registry and editable project descriptors; exclude DOM forms, RAF/live-clock controllers, recorder/encoder orchestration and app-local storage. Keep Japanese typography semantics and MV Titler interoperability explicit.
+
+
+## RF3.1 completion — 2026-12-26 (Logo renderer foundation)
+
+- Retained the original Test Hub logo SVG and all six component SVGs under `assets/sources/test-hub/logo/`, with provenance recorded in the asset README.
+- Added source-derived path data and an injectable `Path2D` factory in `js/render/sources/test-hub/logo-path-data.js`.
+- Ported all ten motion modes — lock, trace, phase, drift, orbit, comet, raster, fragment, cascade and identity — into deterministic `renderTestHubLogoFrame()`.
+- Ported the three source palettes and original composition/transport drawing. Time, dimensions, mode, palette, speed and power are explicit inputs; there is no RAF, wall-clock read or DOM state.
+- The logo renderer accepts the shared analogue effect registry and stage pipeline.
+- Added deterministic tests across all ten modes and four aspect ratios. HENKEI [CI #357](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51938785768) passed unit tests and JavaScript syntax checks.
+- The renderer is currently a reusable composition module; native project-layer dispatch and editing controls are still outstanding.
+
+**RF3.2 next:** port the Test Hub Titles composition renderer and its five title presets as a deterministic Canvas 2D renderer. Keep title copy, Reiwa date formatting, SVG source asset, typography/layout, palette, title motion and SVG motion independently editable. Use HENKEI's asset registry for source SVGs; do not bring over the source UI's custom-file controllers or recording code.
