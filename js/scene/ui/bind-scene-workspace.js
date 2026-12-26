@@ -25,6 +25,7 @@ import { updateLayer } from "../model/update-layer.js";
 import { getActiveScene } from "./get-active-scene.js";
 import { updateActiveScene } from "./update-active-scene.js";
 import { renderTransformControls } from "./render-transform-controls.js";
+import { applyMaterialCatalogItem } from "../../material/catalog/apply-material-catalog-item.js";
 export function bindSceneWorkspace({
   getProject,
   setProject,
@@ -100,10 +101,30 @@ export function bindSceneWorkspace({
   query("#asset-browser-search").addEventListener("input", (event) => {
     filterAssetOptions(query("#scene-preset"), event.target.value);
   });
-  query("#add-preset").addEventListener("click", () => {
-    const presetId = query("#scene-preset").value;
+  const objectSelect = query("#scene-preset");
+  const addButton = query("#add-preset");
+  objectSelect.addEventListener("change", () => {
+    addButton.textContent = objectSelect.value.startsWith("material:") ? "APPLY" : "ADD";
+  });
+  addButton.addEventListener("click", () => {
+    const presetId = objectSelect.value;
     if (!presetId) return;
     const project = getProject();
+    if (presetId.startsWith("material:")) {
+      try {
+        const [, kind, id] = presetId.split(":");
+        applyMaterialCatalogItem({
+          project,
+          layerId: selectedLayerId,
+          item: { kind, id },
+          setProject,
+        });
+        render();
+      } catch (error) {
+        alert(error.message);
+      }
+      return;
+    }
     if (presetId.startsWith("composition:"))
       handleAddCompositionLayer({
         compositionType: presetId.slice("composition:".length),

@@ -46,7 +46,7 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - [ ] Unified searchable object/asset browser (presets, guides, vectors, images, materials and generated objects).
   - [x] Search-filter the existing object selector across basic shapes, object presets, frames, guides, compositions and imported image/vector assets.
   - [x] Add all 36 Test Hub scene plates to the same selector and insert them as native scene-plate layers using active document dimensions/timebase.
-  - [ ] Add material/palette/effect catalog entries and apply actions; replace the select-only surface with a richer categorized browser.
+  - [x] Add searchable material palette/effect catalog entries and compatibility-aware apply actions to the existing browser. The selector remains a compact categorized surface; a richer visual browser is a later refinement.
 - [x] Dedicated SCENES workspace with the complete 36-entry Test Hub scene preset registry and original five groups.
 - [x] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
   - [x] Extract all 36 original scene-kind geometry branches and drawing primitives into a DOM-free module with explicit dimensions/time inputs.
@@ -114,3 +114,11 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 - [ ] Keep typography, layout, palette, animation and timing independently editable. Test Hub remains the visual/rendering reference; MV Titler is the typography and Japanese text reference.
 
 > **Roadmap reconciliation (2026-12-26):** H2's Test Hub title/logo/countdown port and H3's Test Hub analogue transport are complete. H1's 36 scene renderer insertion work is implemented; canonical preview/export parity and the full aspect-ratio recipe audit remain open. H5 now has persistent profile metadata, but executable PNG/WebM/audio delivery and subtitle profiles remain open. This roadmap currently defines H1–H5 only; no H6 milestone is present in this file.
+
+
+## H1 progress — material catalog actions (2026-12-26)
+
+- Extended the existing searchable SCENE object selector with the registered Test Hub palette catalog and all thirteen renderer-backed analogue effects.
+- Material catalog entries are actions, not placed assets: palette selection updates the selected scene plate's `paletteId`; effect selection enables its existing persisted descriptor. The action rejects non-scene-plate selections and unknown IDs rather than silently mutating incompatible layers.
+- All changes go through the active project scene and existing validation/update boundaries. No second asset collection, project store or renderer was introduced.
+- The compact select remains in place; replacing it with a richer visual browser is deferred until the catalog and action semantics are exercised in the integrated UI.

@@ -452,3 +452,15 @@ Never write “continue with the rest” as the only next step. Name the next co
 - The current surface is intentionally a search-filtered select, not yet the final rich categorized browser. Material palettes/effects and apply actions are not included yet.
 - HENKEI [CI #540](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51945885173) passed **164/164 tests** and JavaScript syntax checks.
 - Next exact task: continue H1 browser integration by adding material/palette/effect catalog entries with compatibility-aware apply actions, then decide whether the select should be replaced by a richer categorized panel. Keep the canonical `project.assets` collection as the only imported-asset state.
+
+
+## Session handoff — 2026-12-26 (H1 — searchable material catalog actions)
+
+- Starting `main` SHA: `4e9e31a2a7b36e49089cece0299606cb43ce0e43`
+- Ending `main` SHA: pending final documentation commit (implementation commit recorded below).
+- Milestone / atomic task: H1 — extend the existing searchable SCENE object browser with palette/effect catalog entries and compatibility-aware apply actions.
+- Files changed: `js/scene/ui/render-asset-options.js`, `js/scene/ui/bind-scene-workspace.js`, new `js/material/catalog/apply-material-catalog-item.js`, new `tests/material-catalog.test.js`, `docs/ROADMAP.md`, and this handoff.
+- Implementation: palette actions set the selected scene plate's registered `paletteId`; effect actions enable the matching persisted descriptor, adding a registered default descriptor only if absent. Non-scene-plate selections and unknown catalog IDs are rejected. All mutations use the existing active-scene/project-session path.
+- Tests/build/browser checks: pending CI run for the implementation commit; no browser visual QA was run.
+- Known limitations: the browser remains a categorized native select, not a rich visual grid. Catalog entries currently apply only to Test Hub scene-plate layers because those are the only layers with a compatible persisted palette/effect contract. No imported asset state or parallel browser model was added.
+- Next exact task: inspect H1's browser usage and design the richer categorized browser as a replacement for `#scene-preset` only after confirming the compact catalog actions in a browser; preserve keyboard search, existing preset insertion, imported asset references and shared project state.

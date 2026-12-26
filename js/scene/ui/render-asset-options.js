@@ -1,4 +1,8 @@
 import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
+import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
+import { createTestHubAnalogueEffectRegistry } from "../../render/effects/canvas2d/test-hub-analogue-effects.js";
+
+const effectRegistry = createTestHubAnalogueEffectRegistry();
 
 export function renderAssetOptions(select, assets) {
   let sceneGroup = select.querySelector("[data-scene-plate-options]");
@@ -32,6 +36,36 @@ export function renderAssetOptions(select, assets) {
     group.append(option);
   }
   group.hidden = group.children.length === 0;
+
+  let paletteGroup = select.querySelector("[data-material-palette-options]");
+  if (!paletteGroup) {
+    paletteGroup = document.createElement("optgroup");
+    paletteGroup.label = "MATERIAL / PALETTES";
+    paletteGroup.dataset.materialPaletteOptions = "true";
+    select.append(paletteGroup);
+  }
+  paletteGroup.replaceChildren();
+  for (const id of Object.keys(testHubPalettes)) {
+    const option = document.createElement("option");
+    option.value = "material:palette:" + id;
+    option.textContent = id.replaceAll("-", " ").toUpperCase();
+    paletteGroup.append(option);
+  }
+
+  let effectGroup = select.querySelector("[data-material-effect-options]");
+  if (!effectGroup) {
+    effectGroup = document.createElement("optgroup");
+    effectGroup.label = "MATERIAL / EFFECTS";
+    effectGroup.dataset.materialEffectOptions = "true";
+    select.append(effectGroup);
+  }
+  effectGroup.replaceChildren();
+  for (const type of effectRegistry.list()) {
+    const option = document.createElement("option");
+    option.value = "material:effect:" + type;
+    option.textContent = type.replaceAll("-", " ").toUpperCase();
+    effectGroup.append(option);
+  }
 }
 
 export function filterAssetOptions(select, searchText = "") {
