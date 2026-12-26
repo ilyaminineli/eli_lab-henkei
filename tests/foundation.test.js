@@ -8,6 +8,7 @@ import {createAsset} from "../js/core/assets/create-asset.js";
 import {addAsset} from "../js/core/assets/add-asset.js";
 import {createImageLayer} from "../js/scene/model/create-image-layer.js";
 import {snapTransform} from "../js/scene/transform/snap-transform.js";
+import {dragLayer} from "../js/scene/transform/drag-layer.js";
 import {applyTransform} from "../js/scene/transform/apply-transform.js";
 const project=()=>({schemaVersion:1,id:"p1",name:"Test",createdAt:"2026-01-01T00:00:00.000Z",updatedAt:"2026-01-01T00:00:00.000Z",settings:{width:1920,height:1080,fps:30},assets:[],scenes:[{id:"s1",width:1920,height:1080,layers:[]}],timeline:{durationFrames:300,tracks:[]},extensions:{}});
 test("aspect changes update document and scene dimensions without scaling placed objects",()=>{
@@ -32,4 +33,10 @@ test("snapping aligns bounds and centers to other objects and document guides",(
 test("transform validation accepts rotation and rejects invalid dimensions",()=>{
  assert.equal(applyTransform({x:0,y:0,width:10,height:10},{rotation:45}).rotation,45);
  assert.throws(()=>applyTransform({},{width:0}),/positive/i);assert.throws(()=>applyTransform({},{x:Infinity}),/finite/i);
+});
+test("drag transforms snap against peer objects while excluding the dragged object",()=>{
+ const moving={id:"moving",x:10,y:10,width:40,height:40};
+ const result=dragLayer(moving,{x:45,y:0},{layers:[moving,{id:"peer",x:100,y:10,width:40,height:40}],threshold:8,documentWidth:500,documentHeight:300});
+ assert.equal(result.transform.x,60);
+ assert.ok(result.guides.some(guide=>guide.axis==="x"));
 });
