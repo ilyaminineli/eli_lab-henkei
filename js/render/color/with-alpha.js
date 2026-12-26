@@ -70,6 +70,14 @@ function parseColor(value) {
 export function withAlpha(color, alphaHex) {
   if (!/^[\da-f]{2}$/i.test(String(alphaHex))) throw new TypeError("Alpha must be a two-digit hexadecimal value.");
   const factor = Number.parseInt(alphaHex, 16) / 255;
+  const raw = String(color ?? "").trim();
+  const simpleHex = raw.match(/^#([\\da-f]{3}|[\\da-f]{6})$/i);
+  if (simpleHex) {
+    const rgb = simpleHex[1].length === 3
+      ? [...simpleHex[1]].map((part) => part + part).join("")
+      : simpleHex[1];
+    return "#" + rgb + String(alphaHex).toLowerCase();
+  }
   const parsed = parseColor(color);
   if (!parsed) return "color-mix(in srgb, " + String(color).trim() + " " + (factor * 100) + "%, transparent)";
   const alpha = Math.round(Math.max(0, Math.min(1, parsed.alpha * factor)) * 100000) / 100000;
