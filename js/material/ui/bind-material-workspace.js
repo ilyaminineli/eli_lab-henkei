@@ -1,6 +1,6 @@
 import { query } from "../../shared/dom/query.js";
 import { createTestHubAnalogueEffectRegistry } from "../../render/effects/canvas2d/test-hub-analogue-effects.js";
-import { updateScenePlateEffect } from "./update-scene-plate-effect.js";
+import { updateScenePlateEffect } from "../effects/update-scene-plate-effect.js";
 import { getActiveScene } from "../../scene/ui/get-active-scene.js";
 import { updateLayer } from "../../scene/model/update-layer.js";
 import { updateActiveScene } from "../../scene/ui/update-active-scene.js";
