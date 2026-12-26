@@ -18,6 +18,22 @@ This document records the visual direction extracted from the composition refere
 - Grain, scanlines, halation, flicker, photocopy wear and signal disturbance belong to explicit, independently adjustable material/effect passes.
 - Do not make gradients or shader effects the default visual language.
 
+## Reference library interpretation
+
+The current object-sheet references are the source material for the first HENKEI object families:
+
+- Frames: clipped, rounded, double-line, torn-paper, perforated, film-gate and folder-like containers.
+- Marks: crop corners, crosshairs, target rings, calibration scales, ticks and registration crosses.
+- Geometry: modular grids, golden-ratio divisions, radial systems, perspective grids and concentric fields.
+- Editorial elements: labels, tabs, speech balloons, index plates, dividers and multi-panel layouts.
+- Materials: paper stock, distressed edges, halftone, photocopy noise, scratches and signal traces.
+
+Keep these as separate semantic families. A guide is not a visible frame; a paper object is not a grain filter; an editorial panel is not a canvas workspace. The asset's intended role determines its layer type and controls.
+
+## Test Hub reference
+
+`eli_lab-test-hub` is an important visual and rendering reference, not only a source of testing utilities. Preserve its independent creative studios, clean text-free scene plates, deterministic frame evaluation, analogue film transport and shared preview/export rendering. HENKEI should absorb the rendering contract and visual behavior rather than transplant the whole site or its interface.
+
 ## System behavior
 
 - Presets must expose meaningful geometry and palette parameters instead of flattening into opaque images.
