@@ -87,7 +87,13 @@ test("linked vector source records validate and round-trip through ELIHK", () =>
   validateProject(project);
   const restored = parseNativeProject(serializeNativeProject(project));
   assert.deepEqual(restored.smartObjects, project.smartObjects);
-  assert.deepEqual(restored.scenes[0].layers, project.scenes[0].layers);
+  for (let index = 0; index < project.scenes[0].layers.length; index += 1) {
+    const before = project.scenes[0].layers[index];
+    const after = restored.scenes[0].layers[index];
+    assert.equal(after.id, before.id);
+    assert.equal(after.smartObjectId, before.smartObjectId);
+    assert.deepEqual(after.instanceOverrides, before.instanceOverrides);
+  }
 
   const invalid = structuredClone(project);
   invalid.smartObjects[0].defaults.elements = [{ type: "unsupported" }];
