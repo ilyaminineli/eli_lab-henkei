@@ -43,5 +43,5 @@ The source Countdown scene has a 600-second countdown and five-second zero hold.
 - RF2: 13 registered effects and staged execution.
 - RF3: Logo, Titles and Texts native composition renderers/layers.
 - RF4: Countdown native composition renderer and persistent output profiles.
-- HENKEI [CI #514](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51944661965) passed **161/161 tests** and JavaScript syntax checks before the latest source-scene-template addition. Re-run CI on the current head before treating this matrix as final verification.
+- HENKEI [CI #528](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51945227963) passed **163/163 tests** and all JavaScript syntax checks, including the source-scene-template and renderer-purity regressions.
 - Browser visual QA is still outstanding.
