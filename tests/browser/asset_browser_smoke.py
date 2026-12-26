@@ -108,7 +108,7 @@ def main() -> None:
             )
             assert entries.count() >= 1
             assert winter_entry.count() == 1
-            assert winter_entry.inner_text() == "WINTER ARCHIVE"
+            assert winter_entry.inner_text() == "WINTER ARCHIVE / OPENING"
             winter_entry.focus()
             page.keyboard.press("Enter")
             assert page.evaluate(
