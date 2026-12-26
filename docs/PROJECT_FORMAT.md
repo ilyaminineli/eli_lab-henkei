@@ -33,3 +33,10 @@ Logo, Title and Text Insert compositions use one versioned native layer type rat
 `parameters` contain authored copy, track typography, layout, palette, motion and other JSON-compatible settings. They are independent per layer and survive ELIHK v1 serialization. Canvas surfaces, Path2D objects, CanvasPattern instances, decoded artwork, DOM nodes and runtime renderer registries are never serialized. The native composition adapter resolves those runtime resources at the render boundary and emits the same SVG image-layer representation for SCENE preview and OUTPUT still export.
 
 The composition effect array uses the same serializable descriptor contract as scene-plate effects. Renderer functions and decoded resources remain runtime-only.
+
+
+## Output profiles
+
+Projects may contain an `outputProfiles` array. Each profile is versioned and stores a named output target: format (`svg-still`, `png-sequence` or `webm-video`), dimensions, color space, FPS, a half-open frame range (`startFrame`, `endFrameExclusive`), exact derived `frameCount` and `durationSeconds), alpha/audio flags and encoder metadata (id/version/status, container, MIME type, codecs and bitrates).
+
+`frameCount` is always the difference between the exclusive frame range bounds; `durationSeconds` is `frameCount / fps`. Validation rejects inconsistent values and ranges outside the project timeline. SVG still metadata is marked available; PNG sequence and WebM encoder metadata are marked planned. These planned profiles are persistent specifications only—their exporters are not implemented. The current SVG still button continues to use project settings and the frame input; profile overrides are not yet applied to it.
