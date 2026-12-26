@@ -585,3 +585,14 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Base reconciliation retains the production transform-bounds resolver and existing render-core `withAlpha` utility; it does not introduce a duplicate alpha helper or replace current renderer code wholesale.
 - The provider-based geometry contract remains opt-in until reconciled with the production bounds resolver. This is an explicit integration follow-up, not a claim that all object families now share one unified measurement authority.
 - Pre-reconciliation branch CI: [#51963160067](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51963160067) passed 229/229 Node tests, syntax checks and Chromium browser smoke.
+
+
+## Mainline foundation integration — 2026-12-26
+
+- PR [#1](https://github.com/ilyaminineli/eli_lab-henkei/pull/1), `Integrate foundation diagnostics and inspector restoration`, was merged into `main`.
+- Merge commit: `8237fc81e338a64f7ba8f03517fbff026a676fe2`. The source branch `future/foundation-readiness` was deleted after merge; no separate working branch remains.
+- Post-merge GitHub Actions [#51967606655](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51967606655) passed on that exact commit: **273/273 Node tests**, all JavaScript syntax checks and the Chromium asset-browser smoke test.
+- The browser smoke verifies the Test Hub scene-plate OPEN ORIGINAL / BACK TO INSTANCE path, including restoration of instance controls and absence of browser console errors. It does not yet exercise vector-preset or composition source editors in the browser.
+- Merged capabilities: read-only project/asset/media/readiness diagnostics; raster/SVG/vector/preset/renderer/typography geometry measurement providers; media-family registry; rational-time, coordinate-space, generic effect-stack, renderer-registry and cancellable job-runner contracts; Smart Object Inspector lifecycle restoration; Test Hub Texts CSS-alpha correction.
+- Adoption boundary: provider-based geometry is not the production selection/snapping/resize resolver. `js/scene/transform/resolve-layer-bounds.js` remains authoritative. The generic registries and diagnostics are not connected to project-open UI, repair flows, production timeline or renderer dispatch.
+- Next exact task: unify the provider geometry result contract with the production transform resolver without creating a second authority; then add browser-level OPEN ORIGINAL / BACK TO INSTANCE coverage for vector presets and compositions.

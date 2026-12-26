@@ -235,3 +235,20 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - [x] Add regression coverage for CSS color-alpha composition in Test Hub render paths.
 
 The provider-based geometry package is an opt-in measurement layer. Reconcile it with production `js/scene/transform/resolve-layer-bounds.js` before consumer migration; do not introduce a second authoritative bounds path. Diagnostics and infrastructure remain non-persistent APIs until a specific workspace integration is approved.
+
+
+## Foundation integration review — merged to main (2026-12-26)
+
+- [x] Merge the foundation-readiness package into `main` through PR [#1](https://github.com/ilyaminineli/eli_lab-henkei/pull/1); the source branch was deleted after merge.
+- [x] Preserve the newer production transform-bounds resolver and existing `js/render/color/with-alpha.js` utility instead of replacing them with parallel implementations.
+- [x] Keep the provider geometry package, diagnostics, rational-time, coordinate-space, generic effect-stack, renderer-registry and job-runner APIs opt-in until their contracts are reconciled with existing consumers.
+- [x] Restore Smart Object Inspector instance controls after source editing, with a scoped change guard and inspector-preservation path.
+- [x] Apply the existing alpha-composition helper to the Test Hub Texts renderer and add regression coverage.
+- [x] Verify the merged `main` commit `8237fc81e338a64f7ba8f03517fbff026a676fe2`: GitHub Actions [#51967606655](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51967606655) passed **273/273 Node tests**, JavaScript syntax checks and the Chromium asset-browser smoke test.
+
+### Remaining adoption work
+
+- [ ] Reconcile `js/scene/geometry/resolve-layer-bounds.js` and its providers with the production `js/scene/transform/resolve-layer-bounds.js`; retain one authoritative transform-bounds path.
+- [ ] Add browser coverage for vector-preset and composition OPEN ORIGINAL / BACK TO INSTANCE flows. Current browser smoke covers the Test Hub scene-plate source editor; model/source tests cover vector and composition behaviour.
+- [ ] Decide whether project readiness/media diagnostics should remain callable audit APIs or gain a project-open UI. Do not imply a repair workflow exists.
+- [ ] Reconcile the generic effect-stack, renderer/media registries and rational-time helpers with existing production contracts before adopting them in render/timeline paths.

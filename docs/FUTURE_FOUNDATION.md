@@ -1,8 +1,8 @@
 # HENKEI — Future Foundation Track
 
-**Branch:** `future/foundation-readiness`  
-**Base reconciled with:** `main` at `dcca865fcbb08deeac8391fa6b6dd7d3d763f1fc` (merged as second parent; production branch remains unchanged until PR merge)  
-**Status:** integration candidate. APIs remain opt-in until their consumers are deliberately adopted.
+**Origin branch:** `future/foundation-readiness` (deleted after merge)  
+**Merged into `main`:** `8237fc81e338a64f7ba8f03517fbff026a676fe2` via PR [#1](https://github.com/ilyaminineli/eli_lab-henkei/pull/1)  
+**Status:** merged and verified. The diagnostics, measurement providers and infrastructure APIs remain opt-in until their consumers are deliberately adopted.
 
 This track packages reusable foundation APIs plus a narrowly scoped Smart Object Inspector restoration. Diagnostics, geometry providers and infrastructure remain opt-in; they do not replace the production transform-bounds resolver or silently change ELIHK persistence. The inspector restoration is an intentional targeted UI/render-order fix.
 
@@ -62,7 +62,7 @@ Node unit tests cover rotated bounds, frame/source separation, effect expansion,
 - `createRendererRegistry` discovers compatible renderers by capability predicate and priority, and can explain when a fallback is required. It does not select or replace any production renderer.
 - `createJobRunner` provides a bounded-concurrency asynchronous job queue with priority, progress, cancellation, external AbortSignal support and disposal. Tasks receive an AbortSignal and should cooperate with cancellation; a non-cooperative running task retains its concurrency slot until it settles.
 
-All of these modules are isolated contracts. No production project schema, workspace UI, timeline, rendering path or asset lifecycle has been changed.
+These media, time, coordinate, effect-stack, renderer-registry, job-runner, diagnostics and geometry-provider modules remain opt-in contracts. The production integrations in this package are limited to the targeted Smart Object Inspector lifecycle fix and the Test Hub Texts alpha correction. No ELIHK schema version or asset lifecycle was changed.
 
 ## Verification additions
 
@@ -98,7 +98,7 @@ Tests: tests/project-media-inspection.test.js covers raster alpha bounds, SVG vi
 
 ### Smart Object Inspector Restoration
 
-Completed on `future/foundation-readiness`.
+Completed and merged into `main` via PR #1.
 
 - SCENE layer list and inspector refresh before canonical frame preview, so a rendering failure cannot strand the source inspector in the UI.
 - During an inspector-field commit, the existing inspector DOM is preserved while project state, layer list and preview update. This prevents the focused input's blur lifecycle from colliding with a synchronous `replaceChildren` rerender.
@@ -107,8 +107,11 @@ Completed on `future/foundation-readiness`.
 - The production scene architecture and analogue effects already use this helper; the foundation change also applies it to the Test Hub Texts renderer, which previously concatenated alpha suffixes directly.
 - Regression coverage includes CSS color alpha composition and a full scene-frame render with a translucent RGBA accent.
 
-Verification: HENKEI CI [#718](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51962972644) passed **229/229 Node tests**, JavaScript syntax checks and the Chromium browser smoke test. The browser check verifies Back to Instance restores the instance-level color control and completes without console errors.
+Post-merge verification: HENKEI CI [#51967606655](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51967606655) passed on merge commit `8237fc81e338a64f7ba8f03517fbff026a676fe2`: **273/273 Node tests**, JavaScript syntax checks and the Chromium asset-browser smoke test. The browser smoke specifically verifies the Test Hub scene-plate source editor's Back to Instance flow and checks for browser console errors. Vector-preset and composition source-editor browser flows remain a follow-up; their model/source behaviour has unit coverage.
 
-### Integration follow-up
+### Remaining adoption goals
 
-Reconcile the provider-based geometry contract with production `js/scene/transform/resolve-layer-bounds.js` before connecting it to selection, snapping or resize handles. Avoid maintaining two competing bounds authorities. Then decide whether readiness/media diagnostics belong in project-open UI or remain callable audit APIs.
+1. **Unify geometry measurement without a second authority.** `js/scene/transform/resolve-layer-bounds.js` remains the production transform/hit-test/snapping bounds resolver. The new `js/scene/geometry/resolve-layer-bounds.js` and provider registry are measurement contracts only; they are not wired into selection, snapping or resize. Reconcile their data shapes and capabilities before migrating any consumer.
+2. **Complete browser source-editor coverage.** Extend `tests/browser/asset_browser_smoke.py` to exercise OPEN ORIGINAL / BACK TO INSTANCE for vector-preset and composition instances, including instance override preservation.
+3. **Choose a diagnostics entry point.** `inspectProject`, `inspectProjectAssets`, `inspectProjectMediaAssets` and `inspectProjectReadiness` are read-only APIs. There is no project-open readiness UI, repair flow, or persisted report yet.
+4. **Avoid parallel infrastructure contracts.** The new `scene/effects/effect-stack.js`, renderer registry, media registry and rational-time helpers remain opt-in. Before adoption, reconcile them with the existing render-effect, media, timeline and renderer paths rather than adding competing registries or state models.
