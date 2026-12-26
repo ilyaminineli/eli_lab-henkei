@@ -1,10 +1,10 @@
 import { addLayer } from "../model/add-layer.js";
-import { getPreset } from "../presets/list-presets.js";
+import { getSceneDefinition } from "../objects/get-scene-definition.js";
 import { instantiatePreset } from "../presets/instantiate-preset.js";
 import { getActiveScene } from "./get-active-scene.js";
 import { updateActiveScene } from "./update-active-scene.js";
 export function handleAddPreset({ presetId, project, setProject, onSelect }) {
-  const preset = getPreset(presetId);
+  const preset = getSceneDefinition(presetId);
   if (!preset) throw new Error("Unknown scene preset: " + presetId);
   const scene = getActiveScene(project);
   const layer = instantiatePreset(preset, {
