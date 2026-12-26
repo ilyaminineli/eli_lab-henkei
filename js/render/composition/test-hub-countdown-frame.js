@@ -38,7 +38,7 @@ function validate(ctx, dimensions, options) {
   if (!TEST_HUB_COUNTDOWN_FORMATS.includes(format)) {
     throw new RangeError("Countdown format must be auto, mmss, hhmmss or ddhhmmss");
   }
-  if (!Number.isSafeInteger(targetEpochMs) || targetEpochMs <= 0) {
+  if (!Number.isSafeInteger(targetEpochMs) || targetEpochMs <= 0 || targetEpochMs > 8640000000000000) {
     throw new RangeError("Countdown targetEpochMs must be a positive safe integer");
   }
   if (typeof timeZone !== "string" || !timeZone.trim()) {
