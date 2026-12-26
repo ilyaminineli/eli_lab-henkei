@@ -30,7 +30,7 @@ export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) 
   const profileDelete = query("#output-profile-delete");
   const profileSave = query("#output-profile-save");
   const profileNote = query("#output-profile-note");
-  const field = Object.fromEntries(PROFILE_FIELDS.map((name) => [name, query("#output-profile-" + name)]));
+  const field = Object.fromEntries(PROFILE_FIELDS.map((name) => [name, query("#output-profile-" + (name === "colorSpace" ? "color-space" : name))]));
 
   let selectedProfileId = "";
   let draftProfile = null;
