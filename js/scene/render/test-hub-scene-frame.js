@@ -10,13 +10,33 @@ import { getTestHubPalette } from "../../material/palettes/test-hub-palettes.js"
 
 const sceneKinds = new Set(testHubScenePresets.map((scene) => scene.kind));
 const snowKinds = new Set([
-  "archive", "station", "city", "tram", "mountain", "japan", "road",
-  "morning", "glasshouse", "canal", "lantern", "field", "gallery",
-  "bus", "rooftop", "winterroad", "trainwindow",
+  "archive",
+  "station",
+  "city",
+  "tram",
+  "mountain",
+  "japan",
+  "road",
+  "morning",
+  "glasshouse",
+  "canal",
+  "lantern",
+  "field",
+  "gallery",
+  "bus",
+  "rooftop",
+  "winterroad",
+  "trainwindow",
 ]);
 const fogKinds = new Set([
-  "coast", "mountain", "boiler", "harbour", "underpass", "kiln",
-  "deck", "winterroad",
+  "coast",
+  "mountain",
+  "boiler",
+  "harbour",
+  "underpass",
+  "kiln",
+  "deck",
+  "winterroad",
 ]);
 const dust = Array.from({ length: 34 }, (_, i) => ({
   x: ((i * 97) % 997) / 997,
@@ -30,7 +50,9 @@ const TAU = Math.PI * 2;
 /** Build the source's deterministic 320×180 emulsion tile using an injected canvas factory. */
 export function createTestHubGrainTexture(createCanvas, seed = 912731) {
   if (typeof createCanvas !== "function") {
-    throw new TypeError("A canvas factory is required to create the grain texture");
+    throw new TypeError(
+      "A canvas factory is required to create the grain texture",
+    );
   }
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
     throw new RangeError("Grain seed must be an unsigned 32-bit integer");
@@ -42,8 +64,11 @@ export function createTestHubGrainTexture(createCanvas, seed = 912731) {
   canvas.width = 320;
   canvas.height = 180;
   const grainContext = canvas.getContext("2d");
-  if (!grainContext || typeof grainContext.createImageData !== "function" ||
-      typeof grainContext.putImageData !== "function") {
+  if (
+    !grainContext ||
+    typeof grainContext.createImageData !== "function" ||
+    typeof grainContext.putImageData !== "function"
+  ) {
     throw new TypeError("Canvas factory must provide a Canvas 2D context");
   }
   const imageData = grainContext.createImageData(320, 180);
@@ -63,7 +88,8 @@ export function createTestHubGrainTexture(createCanvas, seed = 912731) {
 function line(ctx, points, color, width = 2) {
   ctx.beginPath();
   ctx.moveTo(points[0][0], points[0][1]);
-  for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+  for (let i = 1; i < points.length; i++)
+    ctx.lineTo(points[i][0], points[i][1]);
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.stroke();
@@ -130,7 +156,10 @@ export function renderTestHubSceneFrame(
   if (!descriptor || !sceneKinds.has(descriptor.kind)) {
     throw new RangeError("Unknown Test Hub scene kind: " + descriptor?.kind);
   }
-  if (typeof descriptor.accent !== "string" || typeof descriptor.sky !== "string") {
+  if (
+    typeof descriptor.accent !== "string" ||
+    typeof descriptor.sky !== "string"
+  ) {
     throw new TypeError("Scene descriptor must provide accent and sky colors");
   }
   const W = Number(dimensions?.width);
@@ -138,21 +167,40 @@ export function renderTestHubSceneFrame(
   if (!(Number.isFinite(W) && W > 0 && Number.isFinite(H) && H > 0)) {
     throw new RangeError("Scene dimensions must be positive finite numbers");
   }
-  if (!Number.isFinite(timeSeconds) || !Number.isFinite(loopSeconds) || loopSeconds <= 0) {
-    throw new RangeError("Scene time must be finite and loopSeconds must be positive");
+  if (
+    !Number.isFinite(timeSeconds) ||
+    !Number.isFinite(loopSeconds) ||
+    loopSeconds <= 0
+  ) {
+    throw new RangeError(
+      "Scene time must be finite and loopSeconds must be positive",
+    );
   }
   if (transition != null) {
-    if (!transition.previousFrame || !Number.isFinite(transition.progress) ||
-        transition.progress < 0 || transition.progress > 1) {
-      throw new RangeError("Transition requires a previous frame and progress from 0 to 1");
+    if (
+      !transition.previousFrame ||
+      !Number.isFinite(transition.progress) ||
+      transition.progress < 0 ||
+      transition.progress > 1
+    ) {
+      throw new RangeError(
+        "Transition requires a previous frame and progress from 0 to 1",
+      );
     }
   }
-  const paletteRoles = typeof palette === "string" ? getTestHubPalette(palette) : palette;
+  const paletteRoles =
+    typeof palette === "string" ? getTestHubPalette(palette) : palette;
   if (typeof palette === "string" && !paletteRoles) {
     throw new RangeError("Unknown Test Hub palette: " + palette);
   }
-  if (!paletteRoles || typeof paletteRoles !== "object" || Array.isArray(paletteRoles)) {
-    throw new TypeError("Palette must be a registered palette id or a role override object");
+  if (
+    !paletteRoles ||
+    typeof paletteRoles !== "object" ||
+    Array.isArray(paletteRoles)
+  ) {
+    throw new TypeError(
+      "Palette must be a registered palette id or a role override object",
+    );
   }
   const s = {
     ...descriptor,
@@ -161,7 +209,8 @@ export function renderTestHubSceneFrame(
   };
   const middle = paletteRoles.glow ?? paletteRoles.middle ?? "#171a17";
   const shade = paletteRoles.shade ?? "#090c0b";
-  const progress = ((timeSeconds % loopSeconds) + loopSeconds) % loopSeconds / loopSeconds;
+  const progress =
+    (((timeSeconds % loopSeconds) + loopSeconds) % loopSeconds) / loopSeconds;
   const t = progress * TAU;
   const gate = Math.sin(t) * 2.2;
   const breath = 0.5 + 0.5 * Math.sin(t * 2);
@@ -170,7 +219,11 @@ export function renderTestHubSceneFrame(
   ctx.translate(gate, Math.sin(t) * 1.3);
 
   const bg = ctx.createLinearGradient(0, 0, W, H);
-  addStop(bg, [[0, s.sky], [0.58, middle], [1, shade]]);
+  addStop(bg, [
+    [0, s.sky],
+    [0.58, middle],
+    [1, shade],
+  ]);
   ctx.fillStyle = bg;
   ctx.fillRect(-8, -8, W + 16, H + 16);
 
@@ -178,7 +231,11 @@ export function renderTestHubSceneFrame(
   const hx = W * (0.7 + 0.05 * Math.sin(t));
   const hy = H * (0.28 + 0.035 * Math.sin(t * 2));
   const haze = ctx.createRadialGradient(hx, hy, 5, hx, hy, H * 0.72);
-  addStop(haze, [[0, s.accent + "28"], [0.55, s.accent + "0b"], [1, "#00000000"]]);
+  addStop(haze, [
+    [0, s.accent + "28"],
+    [0.55, s.accent + "0b"],
+    [1, "#00000000"],
+  ]);
   ctx.fillStyle = haze;
   ctx.fillRect(0, 0, W, H);
 
@@ -188,14 +245,27 @@ export function renderTestHubSceneFrame(
   ctx.lineWidth = 2;
   for (let k = 0; k < 13; k++) {
     const y = H * (0.08 + k * 0.067) + Math.sin(t + k) * 3;
-    line(ctx, [[0, y], [W, y + Math.sin(t + k) * 4]], s.accent + "18", 1);
+    line(
+      ctx,
+      [
+        [0, y],
+        [W, y + Math.sin(t + k) * 4],
+      ],
+      s.accent + "18",
+      1,
+    );
   }
   ctx.globalAlpha = 1;
-  renderTestHubSceneArchitecture(ctx, s, { width: W, height: H }, {
-    timeSeconds: t,
-    progress,
-    gate: gate * 0.45,
-  });
+  renderTestHubSceneArchitecture(
+    ctx,
+    s,
+    { width: W, height: H },
+    {
+      timeSeconds: t,
+      progress,
+      gate: gate * 0.45,
+    },
+  );
 
   // Snow / airborne flecks on the source's designated environments.
   if (snowKinds.has(s.kind)) {
@@ -205,8 +275,15 @@ export function renderTestHubSceneFrame(
       const x = (i * 83.17 + progress * (1 + (i % 4)) * W) % W;
       const y = (i * 47.31 + progress * (1 + (i % 3)) * H) % H;
       ctx.globalAlpha = 0.18 + (i % 5) * 0.045;
-      circle(ctx, x + Math.sin(t * 2 + i * 1.3) * 13, y,
-        1 + (i % 3) * 0.7, null, "#e5e7df", 1);
+      circle(
+        ctx,
+        x + Math.sin(t * 2 + i * 1.3) * 13,
+        y,
+        1 + (i % 3) * 0.7,
+        null,
+        "#e5e7df",
+        1,
+      );
     }
     ctx.restore();
   }
@@ -218,7 +295,11 @@ export function renderTestHubSceneFrame(
     for (let band = 0; band < 3; band++) {
       const fy = H * (0.48 + band * 0.12) + Math.sin(t + band) * 18;
       const fog = ctx.createLinearGradient(0, fy - 70, 0, fy + 70);
-      addStop(fog, [[0, "#d8ded800"], [0.5, s.accent + "0d"], [1, "#d8ded800"]]);
+      addStop(fog, [
+        [0, "#d8ded800"],
+        [0.5, s.accent + "0d"],
+        [1, "#d8ded800"],
+      ]);
       ctx.globalAlpha = 0.55;
       rect(ctx, 0, fy - 70, W, 140, fog);
     }
@@ -235,16 +316,30 @@ export function renderTestHubSceneFrame(
     circle(ctx, x, y, p.size, null, s.accent, 1);
   });
   ctx.globalAlpha = 0.12;
-  line(ctx, [
-    [W * (0.18 + 0.02 * Math.sin(t)), H * 0.08],
-    [W * (0.19 + 0.02 * Math.sin(t)), H * 0.32],
-  ], "#e6dcc0", 1);
+  line(
+    ctx,
+    [
+      [W * (0.18 + 0.02 * Math.sin(t)), H * 0.08],
+      [W * (0.19 + 0.02 * Math.sin(t)), H * 0.32],
+    ],
+    "#e6dcc0",
+    1,
+  );
   ctx.restore();
 
   // Moving light caught between film and gate.
   const leakX = (0.5 + 0.5 * Math.sin(t)) * 0.85 - 0.18;
-  const leak = ctx.createLinearGradient(W * leakX, 0, W * (leakX + 0.22), H * 0.8);
-  addStop(leak, [[0, "#d7b27a00"], [0.5, "#d7b27a0b"], [1, "#d7b27a00"]]);
+  const leak = ctx.createLinearGradient(
+    W * leakX,
+    0,
+    W * (leakX + 0.22),
+    H * 0.8,
+  );
+  addStop(leak, [
+    [0, "#d7b27a00"],
+    [0.5, "#d7b27a0b"],
+    [1, "#d7b27a00"],
+  ]);
   ctx.fillStyle = leak;
   ctx.fillRect(0, 0, W, H);
 
@@ -261,9 +356,17 @@ export function renderTestHubSceneFrame(
 
   // Uneven vignette and fine frame edge.
   const vignette = ctx.createRadialGradient(
-    W * 0.5, H * 0.48, H * 0.2, W * 0.5, H * 0.5, H * 0.78,
+    W * 0.5,
+    H * 0.48,
+    H * 0.2,
+    W * 0.5,
+    H * 0.5,
+    H * 0.78,
   );
-  addStop(vignette, [[0, "#00000000"], [1, "#030403b8"]]);
+  addStop(vignette, [
+    [0, "#00000000"],
+    [1, "#030403b8"],
+  ]);
   ctx.fillStyle = vignette;
   ctx.fillRect(0, 0, W, H);
   ctx.strokeStyle = s.accent + "55";

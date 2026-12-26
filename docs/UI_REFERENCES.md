@@ -11,6 +11,7 @@ They are **inspiration and implementation references, not a replacement design s
 A curated UI prompt library organized into 15 categories, including authentication, pricing, feature/bento layouts, hero sections, calls to action, navigation, testimonials, footers, FAQs, dashboards, onboarding, blog/content, contact and bonus patterns.
 
 **Useful for HENKEI**
+
 - Comparing alternative page and panel compositions.
 - Studying hierarchy, spacing, grouping and visual emphasis.
 - Exploring navigation, dashboard, onboarding, empty-state, command-palette and utility patterns.
@@ -23,6 +24,7 @@ A curated UI prompt library organized into 15 categories, including authenticati
 A larger UI prompt library that presents layout examples with a Tailwind CSS implementation orientation. Its categories cover the same broad interface areas, with additional examples for application and workflow patterns.
 
 **Useful for HENKEI**
+
 - Studying concrete component structures and implementation approaches.
 - Comparing dashboard, navigation, data-table, inspector, timeline-adjacent and workflow layouts.
 - Reviewing responsive and interaction-oriented patterns such as drawers, tabs, filters, sortable lists, steppers and command palettes.
@@ -43,10 +45,10 @@ A larger UI prompt library that presents layout examples with a Tailwind CSS imp
 ## Review checklist
 
 When using a reference, ask:
+
 - What user task does this pattern improve?
 - Is its hierarchy appropriate for a creative editing environment?
 - Does it preserve context and avoid hiding frequently used controls?
 - Does it work with keyboard, pointer and narrow viewports?
 - Does it map cleanly to the shared project model and workspace contracts?
 - Does it fit HENKEI's visual language rather than making the product look like a generic SaaS dashboard?
-

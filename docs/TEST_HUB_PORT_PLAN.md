@@ -84,7 +84,6 @@
 - Preview and export produce the same frame for the same project and frame index.
 - Existing HENKEI object, asset and transform tests remain green.
 
-
 ## Source extraction note — 2026-12-26
 
 The live Test Hub scene script contains 36 scene descriptor objects. Its status label currently displays `SCENE 01 / 26`, which is stale and must not be treated as the authoritative scene count. The descriptor array is the source of truth; the port must preserve all 36 identities and inspect every drawing branch, not only the descriptor metadata. The HENKEI 36-entry registry remains metadata/palette only until the native renderer and insertion adapter are implemented.
@@ -92,7 +91,6 @@ The live Test Hub scene script contains 36 scene descriptor objects. Its status 
 The original renderer is embedded in `eli_lab-test-hub/index.html` rather than maintained as a separate JS source file. Extract it from that script into pure modules; do not copy the entire page or its DOM-bound studio controller.
 
 For the full multi-chat execution protocol and next exact tasks, see [CONTINUATION.md](CONTINUATION.md).
-
 
 ## H1.1 extraction progress — 2026-12-26
 
@@ -103,7 +101,6 @@ For the full multi-chat execution protocol and next exact tasks, see [CONTINUATI
 - Source provenance: `eli_lab-test-hub/index.html`, `drawArchitecture` (source lines around 4031–5910 on the inspected main revision). The source repository has no root `LICENSE` file; both repositories are under the same owner. Preserve this provenance and do not treat the extraction as a third-party permissive-license grant.
 
 **Still incomplete:** this is the geometry core, not the complete scene renderer or a native `scene-plate` layer. The source's background/haze, time-cycle, scene transitions, gate movement, analogue finish and palette-role composition remain to be extracted and made deterministic. Native project insertion, ELIHK persistence and preview/export parity have not been implemented.
-
 
 ## H1.1 full-frame extraction — 2026-12-26
 
@@ -116,7 +113,6 @@ For the full multi-chat execution protocol and next exact tasks, see [CONTINUATI
 - Source provenance includes `paperTexture`, dust setup, `drawArchitecture`, `draw(now)` and `selectScene` from `eli_lab-test-hub/index.html`. The previous-frame capture remains a caller responsibility by design; scene selection and scheduling are not part of the reusable renderer.
 
 **H1.1 source extraction is complete.** The renderer is not yet integrated as a native layer: H1.2 must add a versioned `scene-plate` layer/source contract to the shared project model and ELIHK validation/round-trip, then connect rendering and SCENES insertion. Do not treat the renderer module alone as an end-user scene insertion feature.
-
 
 ## H1.2 model contract checkpoint — 2026-12-26
 

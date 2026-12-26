@@ -1,25 +1,41 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { testHubScenePresets } from "../js/scene/scenes/test-hub-scene-presets.js";
-import { createTestHubGrainTexture, renderTestHubSceneFrame } from "../js/scene/render/test-hub-scene-frame.js";
+import {
+  createTestHubGrainTexture,
+  renderTestHubSceneFrame,
+} from "../js/scene/render/test-hub-scene-frame.js";
 
 function recordingContext() {
   const commands = [];
-  const gradient = { addColorStop: (...args) => commands.push(["addColorStop", ...args]) };
-  const ctx = new Proxy({}, {
-    get(target, key) {
-      if (key in target) return target[key];
-      return (...args) => {
-        commands.push([String(key), ...args]);
-        if (String(key).startsWith("create") && String(key).endsWith("Gradient")) return gradient;
-      };
+  const gradient = {
+    addColorStop: (...args) => commands.push(["addColorStop", ...args]),
+  };
+  const ctx = new Proxy(
+    {},
+    {
+      get(target, key) {
+        if (key in target) return target[key];
+        return (...args) => {
+          commands.push([String(key), ...args]);
+          if (
+            String(key).startsWith("create") &&
+            String(key).endsWith("Gradient")
+          )
+            return gradient;
+        };
+      },
+      set(target, key, value) {
+        target[key] = value;
+        commands.push([
+          "set",
+          String(key),
+          value === gradient ? "[gradient]" : value,
+        ]);
+        return true;
+      },
     },
-    set(target, key, value) {
-      target[key] = value;
-      commands.push(["set", String(key), value === gradient ? "[gradient]" : value]);
-      return true;
-    },
-  });
+  );
   return { ctx, commands };
 }
 
@@ -32,9 +48,14 @@ test("complete scene frame renders all 36 kinds at landscape, square and portrai
       { width: 1080, height: 1920 },
     ]) {
       const { ctx, commands } = recordingContext();
-      const frame = renderTestHubSceneFrame(ctx, scene, dimensions, { timeSeconds: 3.25 });
+      const frame = renderTestHubSceneFrame(ctx, scene, dimensions, {
+        timeSeconds: 3.25,
+      });
       assert.equal(frame.kind, scene.kind);
-      assert.ok(commands.length > 100, scene.kind + " should render the complete frame");
+      assert.ok(
+        commands.length > 100,
+        scene.kind + " should render the complete frame",
+      );
       assert.equal(commands[0][0], "save");
       assert.equal(commands.at(-1)[0], "restore");
     }
@@ -44,9 +65,23 @@ test("complete scene frame renders all 36 kinds at landscape, square and portrai
 test("complete frame evaluation is deterministic for identical explicit inputs", () => {
   const first = recordingContext();
   const second = recordingContext();
-  const options = { timeSeconds: 5.125, loopSeconds: 24, palette: { accent: "#aabbcc" } };
-  const a = renderTestHubSceneFrame(first.ctx, testHubScenePresets[0], { width: 1600, height: 900 }, options);
-  const b = renderTestHubSceneFrame(second.ctx, testHubScenePresets[0], { width: 1600, height: 900 }, options);
+  const options = {
+    timeSeconds: 5.125,
+    loopSeconds: 24,
+    palette: { accent: "#aabbcc" },
+  };
+  const a = renderTestHubSceneFrame(
+    first.ctx,
+    testHubScenePresets[0],
+    { width: 1600, height: 900 },
+    options,
+  );
+  const b = renderTestHubSceneFrame(
+    second.ctx,
+    testHubScenePresets[0],
+    { width: 1600, height: 900 },
+    options,
+  );
   assert.deepEqual(first.commands, second.commands);
   assert.deepEqual(a, b);
 });
@@ -55,8 +90,18 @@ test("explicit time changes temporal drawing without changing scene identity", (
   const early = recordingContext();
   const late = recordingContext();
   const scene = testHubScenePresets.find((item) => item.kind === "trainwindow");
-  const a = renderTestHubSceneFrame(early.ctx, scene, { width: 1280, height: 720 }, { timeSeconds: 1 });
-  const b = renderTestHubSceneFrame(late.ctx, scene, { width: 1280, height: 720 }, { timeSeconds: 7 });
+  const a = renderTestHubSceneFrame(
+    early.ctx,
+    scene,
+    { width: 1280, height: 720 },
+    { timeSeconds: 1 },
+  );
+  const b = renderTestHubSceneFrame(
+    late.ctx,
+    scene,
+    { width: 1280, height: 720 },
+    { timeSeconds: 7 },
+  );
   assert.equal(a.kind, b.kind);
   assert.notDeepEqual(early.commands, late.commands);
 });
@@ -64,34 +109,113 @@ test("explicit time changes temporal drawing without changing scene identity", (
 test("explicit transition overlays the previous frame with deterministic opacity", () => {
   const { ctx, commands } = recordingContext();
   const previousFrame = { marker: "previous-frame" };
-  renderTestHubSceneFrame(ctx, testHubScenePresets[0], { width: 800, height: 450 }, {
-    timeSeconds: 0,
-    transition: { previousFrame, progress: 0.25 },
-  });
-  assert.ok(commands.some((command) => command[0] === "drawImage" && command[1] === previousFrame));
-  assert.ok(commands.some((command) => command[0] === "set" && command[1] === "globalAlpha" && command[2] === 0.75));
+  renderTestHubSceneFrame(
+    ctx,
+    testHubScenePresets[0],
+    { width: 800, height: 450 },
+    {
+      timeSeconds: 0,
+      transition: { previousFrame, progress: 0.25 },
+    },
+  );
+  assert.ok(
+    commands.some(
+      (command) => command[0] === "drawImage" && command[1] === previousFrame,
+    ),
+  );
+  assert.ok(
+    commands.some(
+      (command) =>
+        command[0] === "set" &&
+        command[1] === "globalAlpha" &&
+        command[2] === 0.75,
+    ),
+  );
 });
 
 test("grain texture is optional and palette overrides are applied", () => {
   const { ctx, commands } = recordingContext();
   const grainTexture = { marker: "grain" };
-  renderTestHubSceneFrame(ctx, testHubScenePresets[0], { width: 800, height: 450 }, {
-    palette: { accent: "#123456", sky: "#654321", middle: "#abcdef", shade: "#fedcba" },
-    grainTexture,
-  });
-  assert.ok(commands.some((command) => command[0] === "drawImage" && command[1] === grainTexture));
-  assert.ok(commands.some((command) => command[0] === "set" && command[1] === "strokeStyle" && command[2] === "#12345655"));
-  assert.ok(commands.some((command) => command[0] === "addColorStop" && command[2] === "#654321"));
+  renderTestHubSceneFrame(
+    ctx,
+    testHubScenePresets[0],
+    { width: 800, height: 450 },
+    {
+      palette: {
+        accent: "#123456",
+        sky: "#654321",
+        middle: "#abcdef",
+        shade: "#fedcba",
+      },
+      grainTexture,
+    },
+  );
+  assert.ok(
+    commands.some(
+      (command) => command[0] === "drawImage" && command[1] === grainTexture,
+    ),
+  );
+  assert.ok(
+    commands.some(
+      (command) =>
+        command[0] === "set" &&
+        command[1] === "strokeStyle" &&
+        command[2] === "#12345655",
+    ),
+  );
+  assert.ok(
+    commands.some(
+      (command) => command[0] === "addColorStop" && command[2] === "#654321",
+    ),
+  );
 });
 
 test("invalid dimensions, timing, descriptors and transitions are rejected", () => {
   const { ctx } = recordingContext();
   const scene = testHubScenePresets[0];
-  assert.throws(() => renderTestHubSceneFrame(ctx, { ...scene, kind: "missing" }, { width: 1, height: 1 }), /Unknown Test Hub scene kind/);
-  assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 0, height: 1 }), /positive finite/);
-  assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 1, height: 1 }, { timeSeconds: NaN }), /finite/);
-  assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 1, height: 1 }, { loopSeconds: 0 }), /positive/);
-  assert.throws(() => renderTestHubSceneFrame(ctx, scene, { width: 1, height: 1 }, { transition: { progress: 0.5 } }), /previous frame/);
+  assert.throws(
+    () =>
+      renderTestHubSceneFrame(
+        ctx,
+        { ...scene, kind: "missing" },
+        { width: 1, height: 1 },
+      ),
+    /Unknown Test Hub scene kind/,
+  );
+  assert.throws(
+    () => renderTestHubSceneFrame(ctx, scene, { width: 0, height: 1 }),
+    /positive finite/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubSceneFrame(
+        ctx,
+        scene,
+        { width: 1, height: 1 },
+        { timeSeconds: NaN },
+      ),
+    /finite/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubSceneFrame(
+        ctx,
+        scene,
+        { width: 1, height: 1 },
+        { loopSeconds: 0 },
+      ),
+    /positive/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubSceneFrame(
+        ctx,
+        scene,
+        { width: 1, height: 1 },
+        { transition: { progress: 0.5 } },
+      ),
+    /previous frame/,
+  );
 });
 
 test("source emulsion texture is generated deterministically through an injected canvas factory", () => {
@@ -103,12 +227,20 @@ test("source emulsion texture is generated deterministically through an injected
       getContext() {
         return {
           createImageData(width, height) {
-            return { width, height, data: new Uint8ClampedArray(width * height * 4) };
+            return {
+              width,
+              height,
+              data: new Uint8ClampedArray(width * height * 4),
+            };
           },
-          putImageData(imageData, x, y) { stored = { imageData, x, y }; },
+          putImageData(imageData, x, y) {
+            stored = { imageData, x, y };
+          },
         };
       },
-      get stored() { return stored; },
+      get stored() {
+        return stored;
+      },
     };
     return canvas;
   };
@@ -118,20 +250,51 @@ test("source emulsion texture is generated deterministically through an injected
   assert.equal(first.width, 320);
   assert.equal(first.height, 180);
   assert.deepEqual(first.stored, second.stored);
-  assert.notDeepEqual(first.stored.imageData.data, alternate.stored.imageData.data);
+  assert.notDeepEqual(
+    first.stored.imageData.data,
+    alternate.stored.imageData.data,
+  );
   assert.equal(first.stored.imageData.data[3], 255);
   assert.throws(() => createTestHubGrainTexture(), /canvas factory/);
-  assert.throws(() => createTestHubGrainTexture(makeCanvas, -1), /unsigned 32-bit/);
+  assert.throws(
+    () => createTestHubGrainTexture(makeCanvas, -1),
+    /unsigned 32-bit/,
+  );
 });
 
 test("registered semantic palettes resolve into the scene-frame color roles", () => {
   const { ctx, commands } = recordingContext();
-  renderTestHubSceneFrame(ctx, testHubScenePresets[0], { width: 800, height: 450 }, {
-    palette: "nonbinary",
-  });
-  assert.ok(commands.some((command) => command[0] === "set" && command[1] === "strokeStyle" && command[2] === "#FCF43455"));
-  assert.ok(commands.some((command) => command[0] === "addColorStop" && command[2] === "#09080D"));
-  assert.throws(() => renderTestHubSceneFrame(ctx, testHubScenePresets[0], { width: 800, height: 450 }, {
-    palette: "missing-palette",
-  }), /Unknown Test Hub palette/);
+  renderTestHubSceneFrame(
+    ctx,
+    testHubScenePresets[0],
+    { width: 800, height: 450 },
+    {
+      palette: "nonbinary",
+    },
+  );
+  assert.ok(
+    commands.some(
+      (command) =>
+        command[0] === "set" &&
+        command[1] === "strokeStyle" &&
+        command[2] === "#FCF43455",
+    ),
+  );
+  assert.ok(
+    commands.some(
+      (command) => command[0] === "addColorStop" && command[2] === "#09080D",
+    ),
+  );
+  assert.throws(
+    () =>
+      renderTestHubSceneFrame(
+        ctx,
+        testHubScenePresets[0],
+        { width: 800, height: 450 },
+        {
+          palette: "missing-palette",
+        },
+      ),
+    /Unknown Test Hub palette/,
+  );
 });

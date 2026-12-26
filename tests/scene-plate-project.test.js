@@ -9,7 +9,9 @@ import { addLayer } from "../js/scene/model/add-layer.js";
 import { createScenePlateLayer } from "../js/scene/model/create-scene-plate-layer.js";
 
 function projectWithPlate(options = {}) {
-  const project = createProject({ settings: { width: 1440, height: 1080, fps: 24 } });
+  const project = createProject({
+    settings: { width: 1440, height: 1080, fps: 24 },
+  });
   const scene = createScene({ width: 1440, height: 1080 });
   const plate = createScenePlateLayer("winter-archive", {
     width: scene.width,
@@ -73,11 +75,29 @@ test("legacy projects without scene plates remain valid and unchanged", () => {
 });
 
 test("scene-plate factory rejects unknown scenes, palettes and invalid timing", () => {
-  assert.throws(() => createScenePlateLayer("missing-scene"), /Unknown Test Hub scene id/);
-  assert.throws(() => createScenePlateLayer("winter-archive", { paletteId: "missing" }), /Unknown Test Hub palette id/);
-  assert.throws(() => createScenePlateLayer("winter-archive", { grainSeed: -1 }), /unsigned 32-bit/);
-  assert.throws(() => createScenePlateLayer("winter-archive", { durationFrames: 0 }), /positive integer/);
-  assert.throws(() => createScenePlateLayer("winter-archive", { parameters: { loopSeconds: 0 } }), /loopSeconds/);
+  assert.throws(
+    () => createScenePlateLayer("missing-scene"),
+    /Unknown Test Hub scene id/,
+  );
+  assert.throws(
+    () => createScenePlateLayer("winter-archive", { paletteId: "missing" }),
+    /Unknown Test Hub palette id/,
+  );
+  assert.throws(
+    () => createScenePlateLayer("winter-archive", { grainSeed: -1 }),
+    /unsigned 32-bit/,
+  );
+  assert.throws(
+    () => createScenePlateLayer("winter-archive", { durationFrames: 0 }),
+    /positive integer/,
+  );
+  assert.throws(
+    () =>
+      createScenePlateLayer("winter-archive", {
+        parameters: { loopSeconds: 0 },
+      }),
+    /loopSeconds/,
+  );
 });
 
 test("project validation rejects malformed scene-plate contracts", () => {

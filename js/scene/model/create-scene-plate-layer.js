@@ -12,17 +12,20 @@ function positiveInteger(value, label) {
   }
 }
 
-export function createScenePlateLayer(sceneId, {
-  width = 1920,
-  height = 1080,
-  fps = 30,
-  name,
-  paletteId = null,
-  paletteOverrides = {},
-  grainSeed = 912731,
-  durationFrames,
-  parameters = {},
-} = {}) {
+export function createScenePlateLayer(
+  sceneId,
+  {
+    width = 1920,
+    height = 1080,
+    fps = 30,
+    name,
+    paletteId = null,
+    paletteOverrides = {},
+    grainSeed = 912731,
+    durationFrames,
+    parameters = {},
+  } = {},
+) {
   const preset = testHubScenePresets.find((scene) => scene.id === sceneId);
   if (!preset) throw new RangeError("Unknown Test Hub scene id: " + sceneId);
   positiveInteger(width, "Scene plate width");
@@ -32,15 +35,25 @@ export function createScenePlateLayer(sceneId, {
   }
 
   if (!Number.isInteger(grainSeed) || grainSeed < 0 || grainSeed > 0xffffffff) {
-    throw new RangeError("Scene plate grainSeed must be an unsigned 32-bit integer");
+    throw new RangeError(
+      "Scene plate grainSeed must be an unsigned 32-bit integer",
+    );
   }
   if (paletteId !== null && !Object.hasOwn(testHubPalettes, paletteId)) {
     throw new RangeError("Unknown Test Hub palette id: " + paletteId);
   }
-  if (!paletteOverrides || typeof paletteOverrides !== "object" || Array.isArray(paletteOverrides)) {
+  if (
+    !paletteOverrides ||
+    typeof paletteOverrides !== "object" ||
+    Array.isArray(paletteOverrides)
+  ) {
     throw new TypeError("Scene plate paletteOverrides must be an object");
   }
-  if (!parameters || typeof parameters !== "object" || Array.isArray(parameters)) {
+  if (
+    !parameters ||
+    typeof parameters !== "object" ||
+    Array.isArray(parameters)
+  ) {
     throw new TypeError("Scene plate parameters must be an object");
   }
   const copiedParameters = structuredClone(parameters);

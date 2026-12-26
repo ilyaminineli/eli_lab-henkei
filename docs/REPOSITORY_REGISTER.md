@@ -34,10 +34,10 @@ This is the working register of repositories and creative tools mentioned across
 
 ## External UI reference libraries
 
-| Reference | What to study | HENKEI use | Status |
-| --- | --- | --- | --- |
-| [VibeUI](https://vibeui.online/) | Categorized UI layout prompts across navigation, dashboards, onboarding, forms, content and utility patterns. | Compare composition, hierarchy, panel layouts and interaction ideas. | Reference; evaluate examples individually |
-| [VibePrompts](https://vibeprompts.dev/) | UI prompt and Tailwind-oriented component/layout examples across application workflows. | Study concrete component structures and responsive interaction patterns; reimplement natively. | Reference; evaluate examples individually |
+| Reference                               | What to study                                                                                                 | HENKEI use                                                                                     | Status                                    |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| [VibeUI](https://vibeui.online/)        | Categorized UI layout prompts across navigation, dashboards, onboarding, forms, content and utility patterns. | Compare composition, hierarchy, panel layouts and interaction ideas.                           | Reference; evaluate examples individually |
+| [VibePrompts](https://vibeprompts.dev/) | UI prompt and Tailwind-oriented component/layout examples across application workflows.                       | Study concrete component structures and responsive interaction patterns; reimplement natively. | Reference; evaluate examples individually |
 
 These are pattern libraries, not source applications to port. See [`UI_REFERENCES.md`](UI_REFERENCES.md) for adaptation rules and review criteria.
 

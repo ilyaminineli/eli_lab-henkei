@@ -5,21 +5,34 @@ import { renderTestHubSceneArchitecture } from "../js/scene/render/test-hub-scen
 
 function createRecordingContext() {
   const commands = [];
-  const gradient = { addColorStop: (...args) => commands.push(["addColorStop", ...args]) };
-  const ctx = new Proxy({}, {
-    get(target, key) {
-      if (key in target) return target[key];
-      return (...args) => {
-        commands.push([String(key), ...args]);
-        if (String(key).startsWith("create") && String(key).endsWith("Gradient")) return gradient;
-      };
+  const gradient = {
+    addColorStop: (...args) => commands.push(["addColorStop", ...args]),
+  };
+  const ctx = new Proxy(
+    {},
+    {
+      get(target, key) {
+        if (key in target) return target[key];
+        return (...args) => {
+          commands.push([String(key), ...args]);
+          if (
+            String(key).startsWith("create") &&
+            String(key).endsWith("Gradient")
+          )
+            return gradient;
+        };
+      },
+      set(target, key, value) {
+        target[key] = value;
+        commands.push([
+          "set",
+          String(key),
+          value === gradient ? "[gradient]" : value,
+        ]);
+        return true;
+      },
     },
-    set(target, key, value) {
-      target[key] = value;
-      commands.push(["set", String(key), value === gradient ? "[gradient]" : value]);
-      return true;
-    },
-  });
+  );
   return { ctx, commands };
 }
 
@@ -49,14 +62,48 @@ test("scene architecture evaluation is deterministic for identical inputs", () =
   const first = createRecordingContext();
   const second = createRecordingContext();
   const options = { timeSeconds: 3.5, progress: 0.5, gate: -0.75 };
-  renderTestHubSceneArchitecture(first.ctx, scene, { width: 1600, height: 900 }, options);
-  renderTestHubSceneArchitecture(second.ctx, scene, { width: 1600, height: 900 }, options);
+  renderTestHubSceneArchitecture(
+    first.ctx,
+    scene,
+    { width: 1600, height: 900 },
+    options,
+  );
+  renderTestHubSceneArchitecture(
+    second.ctx,
+    scene,
+    { width: 1600, height: 900 },
+    options,
+  );
   assert.deepEqual(first.commands, second.commands);
 });
 
 test("invalid scene descriptors and dimensions are rejected", () => {
   const { ctx } = createRecordingContext();
-  assert.throws(() => renderTestHubSceneArchitecture(ctx, { kind: "missing", accent: "#fff" }, { width: 1, height: 1 }), /Unknown Test Hub scene kind/);
-  assert.throws(() => renderTestHubSceneArchitecture(ctx, testHubScenePresets[0], { width: 0, height: 1 }), /positive finite/);
-  assert.throws(() => renderTestHubSceneArchitecture(ctx, testHubScenePresets[0], { width: 1, height: 1 }, { timeSeconds: NaN }), /must be finite/);
+  assert.throws(
+    () =>
+      renderTestHubSceneArchitecture(
+        ctx,
+        { kind: "missing", accent: "#fff" },
+        { width: 1, height: 1 },
+      ),
+    /Unknown Test Hub scene kind/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubSceneArchitecture(ctx, testHubScenePresets[0], {
+        width: 0,
+        height: 1,
+      }),
+    /positive finite/,
+  );
+  assert.throws(
+    () =>
+      renderTestHubSceneArchitecture(
+        ctx,
+        testHubScenePresets[0],
+        { width: 1, height: 1 },
+        { timeSeconds: NaN },
+      ),
+    /must be finite/,
+  );
 });

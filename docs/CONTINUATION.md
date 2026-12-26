@@ -52,6 +52,7 @@ Work in small, integrated milestones. Each item must be implemented and verified
 ### H1 — Native Scene Studio
 
 **H1.1 Source extraction**
+
 - Inspect `eli_lab-test-hub/index.html` and its scene-rendering script in full.
 - Extract the original 36 scene descriptors and every scene drawing branch; preserve their geometry and scene identity.
 - Extract the actual drawing helpers, palettes, temporal parameters, transitions and analogue movement. Record source line/function boundaries and dependencies.
@@ -60,6 +61,7 @@ Work in small, integrated milestones. Each item must be implemented and verified
 - Preserve the text-free scene-plate contract.
 
 **H1.2 Native renderer**
+
 - Implement a pure deterministic renderer usable by both preview and export.
 - Support arbitrary document dimensions/aspect ratios. Recompose scene geometry using explicit layout rules; avoid blind non-uniform stretching.
 - Add a native `scene-plate` layer/source type to the shared scene graph and ELIHK serialization.
@@ -69,6 +71,7 @@ Work in small, integrated milestones. Each item must be implemented and verified
 - Confirm save/load round-trip and preview/export pixel equivalence for the same frame.
 
 **H1.3 Composition adaptation**
+
 - Audit every composition preset and title recipe individually.
 - Define per-preset responsive layout strategy: anchor-based, proportional, safe-area, typographic reflow or explicit alternate composition.
 - Ensure title text remains inside safe areas and maintains hierarchy at portrait/square/landscape.
@@ -77,23 +80,27 @@ Work in small, integrated milestones. Each item must be implemented and verified
 ### H2 — Shared Motion and Typography
 
 **H2.1 Frame engine**
+
 - Implement project frame/timebase, current frame, playback range, playhead, deterministic evaluation, keyframes, interpolation and easing.
 - Keep frame range, editable in/out range and playback position as distinct concepts.
 - Make the visible frame ruler interactive only when its model and operations are implemented.
 
 **H2.2 Titles and logo motion**
+
 - Inspect `eli_lab-mv-titler` and Test Hub Titles/Logo source.
 - Port title composition recipes, text layout, SVG artwork handling, logo motion studies and reveal behaviours as native editable layers/presets.
 - Retain source SVG geometry as assets; don't flatten into bitmaps.
 - Separate content, typography, layout, palette, animation and timing parameters.
 
 **H2.3 Japanese typography**
+
 - Inspect `eli_lab-kanji-animator` and MV Titler's Japanese text/furigana implementation.
 - Port glyph/vector assets only after license review.
 - Support Japanese line breaking, ruby/furigana, glyph sequences and deterministic transparent sequence output.
 - Ensure Japanese font fallback and glyph coverage are tested; do not silently substitute incompatible fonts.
 
 **H2.4 Character and face rigs**
+
 - Inspect `eli_lab-character-design` and `eli_lab-face-rig`.
 - Port geometry contracts, modular components, facial elements, phoneme shapes and pose sequences as editable vector/rigger objects.
 - Preserve the source's geometry standards and front/side/back/reference semantics where applicable.
@@ -152,6 +159,7 @@ See `docs/REPOSITORY_REGISTER.md` for the full list. Core references:
 ## Definition of done for each atomic task
 
 A task is not complete until:
+
 - The native HENKEI workflow is connected to the existing project/session and workspace navigation.
 - Data persists correctly through ELIHK save/load.
 - No source app DOM, duplicate project state or hidden global dependency has leaked into the implementation.
@@ -176,7 +184,6 @@ At the end of every session, append a concise entry:
 
 Never write “continue with the rest” as the only next step. Name the next concrete source file/module and expected deliverable.
 
-
 ## Session handoff — 2026-12-26
 
 - Starting `main` SHA: `11fa4833cd3c2ff3a2655bace1326f06b3b46063`
@@ -187,7 +194,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Known limitations or blockers: the extracted module draws only the original scene architecture; it does not yet render the background/haze, time-cycle, transitions or analogue finish and is not wired to the project model or UI. The Test Hub source repository has no root LICENSE file.
 - Next exact task: extract the source composition loop and its background/haze, temporal transition and gate-movement logic from `eli_lab-test-hub/index.html` into a deterministic wrapper accepting explicit frame/time, dimensions, descriptor and palette inputs; add tests for fixed-time frame output before beginning native scene-plate insertion.
 
-
 ## Session handoff — 2026-12-26 (H1.1 full-frame renderer)
 
 - Starting `main` SHA: `183fdf6cf2db74d0107080e8ee5816ebb0f5d9af`
@@ -197,7 +203,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Tests/build/browser checks and results: GitHub Actions run [#248](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51875254645) passed 54/54 tests and the JavaScript syntax check. Tests cover all 36 kinds at landscape, square and portrait dimensions, deterministic inputs, explicit temporal change, transition overlay, seeded grain, shared palette integration and invalid inputs. No browser test was run.
 - Known limitations or blockers: this is a pure Canvas 2D frame renderer, not yet connected to the existing SVG scene preview, native project layer model, SCENES insertion or ELIHK round-trip. The host must supply a Canvas 2D context and may cache/inject the seeded grain tile. The source Test Hub repository has no root LICENSE file.
 - Next exact task: H1.2 / first atomic item — define a versioned `scene-plate` layer/source contract in the existing shared scene model. Inspect `create-layer.js`, `validate-project.js`, `render-layer.js`, `render-scene.js`, and the current SCENES workspace bindings. Add source scene ID, renderer version, parameter overrides, palette ID/overrides, grain seed, duration/timebase and normal transform/visibility fields; validate these fields without breaking legacy ELIHK v1 projects or unknown extensions. Add create/validate/serialize/parse round-trip tests before wiring UI insertion or claiming preview/export parity.
-
 
 ## Session handoff — 2026-12-26 (H1.2 scene-plate data contract)
 
