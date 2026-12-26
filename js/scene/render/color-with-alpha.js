@@ -142,5 +142,6 @@ export function colorWithAlpha(color, alphaHex) {
   const [red, green, blue, baseAlpha] = parsed;
   const alpha = clamp(baseAlpha * (Number.parseInt(alphaText, 16) / 255), 0, 1);
   const rounded = (number) => Math.round(number * 1000) / 1000;
-  return \`rgba(\${Math.round(red)}, \${Math.round(green)}, \${Math.round(blue)}, \${rounded(alpha)})\`;
+  return "rgba(" + Math.round(red) + ", " + Math.round(green) + ", " +
+    Math.round(blue) + ", " + rounded(alpha) + ")";
 }
