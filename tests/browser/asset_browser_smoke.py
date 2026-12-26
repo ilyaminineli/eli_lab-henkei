@@ -154,9 +154,7 @@ def main() -> None:
                 '#preset-parameters [data-smart-object-action="toggle-pass"][data-pass-id="architecture"]'
             )
             assert not dialogs, f"Unexpected browser dialog: {dialogs}"
-            assert source_pass.get_attribute("aria-pressed") == "false", (
-                f"console={console_messages}"
-            )
+            assert source_pass.get_attribute("aria-pressed") == "false"
             assert source_pass.inner_text() == "HIDDEN", (
                 f"Pass toggle did not persist: text={source_pass.inner_text()!r}, "
                 f"pressed={source_pass.get_attribute('aria-pressed')!r}"

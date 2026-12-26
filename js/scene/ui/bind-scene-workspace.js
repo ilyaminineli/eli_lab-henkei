@@ -241,8 +241,10 @@ export function bindSceneWorkspace({
         render();
       });
   }
-  query("#preset-parameters").addEventListener("click", (event) => {
-    const action = event.target.closest("[data-smart-object-action]");
+  document.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target?.closest("#preset-parameters")) return;
+    const action = target.closest("[data-smart-object-action]");
     if (!action) return;
     const actionName = action.dataset.smartObjectAction;
     if (actionName === "open") {
@@ -254,15 +256,6 @@ export function bindSceneWorkspace({
       const passId = action.dataset.passId;
       const nextVisible = action.textContent.trim().toUpperCase() === "HIDDEN";
       const currentProject = getProject();
-      console.info("[scene-pass-toggle:before]", {
-        editingSmartObjectId,
-        selectedLayerId,
-        passId,
-        currentText: action.textContent.trim(),
-        nextVisible,
-        sourceIds: (currentProject.smartObjects ?? []).map((item) => item.id),
-        sourceVisible: currentProject.smartObjects?.find((item) => item.id === editingSmartObjectId)?.defaults?.passes?.[passId]?.visible,
-      });
       try {
         if (editingSmartObjectId) {
           handleSmartObjectChange({
@@ -271,9 +264,6 @@ export function bindSceneWorkspace({
             smartObjectId: editingSmartObjectId,
             key: "passes." + passId + ".visible",
             value: nextVisible,
-          });
-          console.info("[scene-pass-toggle:after]", {
-            sourceVisible: getProject().smartObjects?.find((item) => item.id === editingSmartObjectId)?.defaults?.passes?.[passId]?.visible,
           });
         } else if (layer?.smartObjectId) {
           handleScenePlateChange({
