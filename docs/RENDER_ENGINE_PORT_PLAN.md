@@ -83,8 +83,8 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 ### RF0 — Source inventory and contracts
 - [x] Inspect Test Hub source sections and HENKEI's current scene/output renderer.
 - [ ] Create a source-to-native capability matrix with source function boundaries, inputs, dependencies, state and current HENKEI coverage.
-- [ ] Define a shared render-input contract and effect descriptor contract before moving algorithms.
-- [ ] Record source provenance and preserve original scene/preset identities.
+- [x] Define a shared render-input contract and effect descriptor contract before moving algorithms.
+- [x] Record source provenance and preserve original scene/preset identities.
 
 ### RF1 — Shared render core
 - [ ] Generalize deterministic time/loop/easing/seed helpers without adding wall-clock or scheduler dependencies.
@@ -144,3 +144,15 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - OUTPUT currently supports SVG stills only; PNG, sequences and video remain open.
 - Analogue effects are still coupled to the scene-frame renderer rather than a reusable MATERIAL/effect stack.
 - Test Hub Titles, Logo, Countdown and Texts renderers have not been ported as native editable HENKEI capabilities.
+
+
+## RF0 completion — 2026-12-26
+
+- Added `js/render/core/create-render-context.js`: immutable backend-aware context wrapping the canonical project frame, explicit dimensions/time/FPS, semantic palette roles, output scale, seed and source identity. It rejects invalid timing/dimensions and non-JSON palette values.
+- Added `js/render/effects/create-render-effect-descriptor.js`: versioned, serializable, immutable effect instances with stable instance IDs, type, enabled state, stack order, optional deterministic seed and JSON-compatible parameters.
+- Added `js/render/effects/normalize-render-effect-stack.js`: validates unique instance IDs and produces stable order while preserving authored order for equal-order effects.
+- Added `tests/render-foundation-contracts.test.js` for context validation/freezing, effect descriptor cloning/validation, duplicate detection and stable ordering.
+- GitHub Actions [#281](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51932299942) passed 83/83 tests and JavaScript syntax checks.
+- These are contracts only; no generic effect has been extracted or applied yet. Existing scene rendering is unchanged.
+
+**RF1 next:** add deterministic phase/easing/seed utilities and a renderer/effect registry/executor. Integrate the new render context into the canonical render entry point without changing existing scene-frame output.
