@@ -1,12 +1,14 @@
 const record = (value) => Boolean(value) && typeof value === "object" && !Array.isArray(value);
 function validateEffect(effect) {
   if (!record(effect) || !effect.id || !effect.type) throw new TypeError("Effect entry requires stable id and type.");
+  const opacity = Number(effect.opacity ?? 1);
+  if (!Number.isFinite(opacity)) throw new TypeError("Effect opacity must be finite.");
   return Object.freeze({
     id: String(effect.id), type: String(effect.type),
     enabled: effect.enabled !== false,
     parameters: Object.freeze({ ...(record(effect.parameters) ? effect.parameters : {}) }),
     blendMode: String(effect.blendMode ?? "normal"),
-    opacity: Math.min(1, Math.max(0, Number(effect.opacity ?? 1))),
+    opacity: Math.min(1, Math.max(0, opacity)),
   });
 }
 export function createEffectStack(entries = []) {
