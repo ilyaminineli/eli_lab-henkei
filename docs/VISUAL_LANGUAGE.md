@@ -26,7 +26,7 @@ The current object-sheet references are the source material for the first HENKEI
 - Marks: crop corners, crosshairs, target rings, calibration scales, ticks and registration crosses.
 - Geometry: modular grids, golden-ratio divisions, radial systems, perspective grids and concentric fields.
 - Editorial elements: labels, tabs, speech balloons, index plates, dividers and multi-panel layouts.
-- Materials: paper stock, distressed edges, halftone, photocopy noise, scratches and signal traces.
+- Materials: paper stock, torn edges, halftone, photocopy noise, scratches and signal traces. The initial vector library includes a clean torn-paper silhouette; grain and distressed masks remain a separate non-destructive material pass.
 
 Keep these as separate semantic families. A guide is not a visible frame; a paper object is not a grain filter; an editorial panel is not a canvas workspace. The asset's intended role determines its layer type and controls.
 
