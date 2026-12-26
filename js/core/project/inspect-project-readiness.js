@@ -150,7 +150,7 @@ export function inspectProjectReadiness(project, { maxAssetBytes } = {}) {
   };
   const totals = assetReport?.totals;
   return freezeReport({
-    valid: structuralValid && counts.errors === 0,
+    valid: schemaValid && counts.errors === 0,
     complete: schemaValid,
     summary: {
       ...counts,
