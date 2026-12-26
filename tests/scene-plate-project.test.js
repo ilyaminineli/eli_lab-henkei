@@ -41,6 +41,10 @@ test("creates a versioned scene-plate layer sized to its document", () => {
   assert.equal(plate.durationFrames, 576);
   assert.deepEqual(plate.timebase, { fps: 24, startFrame: 0 });
   assert.equal(plate.parameters.loopSeconds, 24);
+  assert.equal(plate.effects.length, 9);
+  assert.equal(plate.effects[0].type, "gate-weave");
+  assert.equal(plate.effects[0].stage, "pre-composition");
+  assert.ok(plate.effects.every((effect) => Object.isFrozen(effect)));
 });
 
 test("ELIHK v1 round-trips scene-plate source, timing, palette and extension fields", () => {
@@ -49,6 +53,10 @@ test("ELIHK v1 round-trips scene-plate source, timing, palette and extension fie
     paletteOverrides: { accent: "#abcdef", futureRole: "#123456" },
     grainSeed: 1234,
     parameters: { loopSeconds: 18, futureParameter: { enabled: true } },
+    effects: [
+      { id: "grain-custom", type: "film-grain", stage: "finish", order: 10, enabled: false, parameters: { baseOpacity: 0.2 } },
+      { id: "haze-custom", type: "optical-haze", stage: "underlay", order: 5, parameters: { radiusRatio: 0.5 } },
+    ],
   });
   project.scenes[0].layers[0].futureRendererField = { retained: true };
   project.extensions["future.scene-plate"] = { enabled: true };
@@ -62,8 +70,30 @@ test("ELIHK v1 round-trips scene-plate source, timing, palette and extension fie
   assert.deepEqual(restoredPlate.timebase, { fps: 24, startFrame: 0 });
   assert.deepEqual(restoredPlate.paletteOverrides, plate.paletteOverrides);
   assert.deepEqual(restoredPlate.parameters, plate.parameters);
+  assert.deepEqual(restoredPlate.effects, plate.effects);
+  assert.equal(restoredPlate.effects[0].type, "optical-haze");
+  assert.equal(restoredPlate.effects[1].enabled, false);
   assert.deepEqual(restoredPlate.futureRendererField, { retained: true });
   assert.deepEqual(restored.extensions, project.extensions);
+});
+
+test("scene-plate effect stacks reject duplicate IDs and non-serializable descriptors", () => {
+  assert.throws(
+    () => createScenePlateLayer("winter-archive", {
+      effects: [
+        { id: "duplicate", type: "film-grain" },
+        { id: "duplicate", type: "vignette" },
+      ],
+    }),
+    /Duplicate render effect id/,
+  );
+  const { project } = projectWithPlate();
+  const duplicate = structuredClone(project);
+  duplicate.scenes[0].layers[0].effects[1].id = duplicate.scenes[0].layers[0].effects[0].id;
+  assert.throws(() => validateProject(duplicate), /effects are invalid.*Duplicate/);
+  const badStage = structuredClone(project);
+  badStage.scenes[0].layers[0].effects[0].stage = "middle";
+  assert.throws(() => validateProject(badStage), /effects are invalid.*stage/);
 });
 
 test("legacy projects without scene plates remain valid and unchanged", () => {
