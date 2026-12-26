@@ -180,9 +180,9 @@ Never write “continue with the rest” as the only next step. Name the next co
 ## Session handoff — 2026-12-26
 
 - Starting `main` SHA: `11fa4833cd3c2ff3a2655bace1326f06b3b46063`
-- Implementation checkpoint SHA: `607d6b5cdb8bbdfe4d9abfa03627bcc44b207088` (geometry module and tests committed; documentation commits follow)
+- Implementation checkpoint SHA: `8c12c94e3f7ee89c6416d7216a131704b44bc6f3` (geometry module, injected-context fix and passing test harness)
 - Milestone / atomic task: H1.1 — extract original Test Hub scene architecture drawing branches and primitive helpers.
 - Files changed: `js/scene/render/test-hub-scene-architecture.js`; `tests/test-hub-scene-architecture.test.js`; this handoff, `docs/ROADMAP.md` and `docs/TEST_HUB_PORT_PLAN.md`.
-- Tests/build/browser checks and results: added three Node tests (36 scene kinds × three aspect ratios, deterministic repeated evaluation, invalid-input guards). Static source audit confirms 36 unique source branches and no DOM, wall-clock, animation-frame or random references in the extracted module. `npm test` could not be executed: the environment could not resolve `github.com` to obtain a local checkout. No browser test was run.
+- Tests/build/browser checks and results: GitHub Actions run [#237](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51874831378) passed: `npm test` 45/45 and JavaScript syntax check passed. Added three Node tests (36 scene kinds × three aspect ratios, deterministic repeated evaluation, invalid-input guards). Static source audit confirms 36 unique source branches and no DOM, wall-clock, animation-frame or random references in the extracted module. No browser test was run.
 - Known limitations or blockers: the extracted module draws only the original scene architecture; it does not yet render the background/haze, time-cycle, transitions or analogue finish and is not wired to the project model or UI. The Test Hub source repository has no root LICENSE file.
 - Next exact task: extract the source composition loop and its background/haze, temporal transition and gate-movement logic from `eli_lab-test-hub/index.html` into a deterministic wrapper accepting explicit frame/time, dimensions, descriptor and palette inputs; add tests for fixed-time frame output before beginning native scene-plate insertion.
