@@ -103,6 +103,13 @@ export function filterAssetBrowserItems(items, searchText = "", activeCategory =
 export function renderAssetBrowser(categoryRoot, itemRoot, select, {
   searchText = "", activeCategory = "ALL", onChoose = () => {},
 } = {}) {
+  const focusedElement = document.activeElement;
+  const focusedCategory = categoryRoot.contains(focusedElement)
+    ? focusedElement.dataset.category
+    : null;
+  const focusedItem = itemRoot.contains(focusedElement)
+    ? focusedElement.dataset.assetValue
+    : null;
   const groups = Array.from(select.querySelectorAll("optgroup"))
     .map((group) => ({
       category: group.label,
@@ -117,6 +124,7 @@ export function renderAssetBrowser(categoryRoot, itemRoot, select, {
     const button = document.createElement("button");
     button.type = "button";
     button.className = "asset-browser-category";
+    button.dataset.category = category;
     button.textContent = category;
     button.setAttribute("aria-pressed", String(category === activeCategory));
     button.addEventListener("click", () => onChoose(null, category));
@@ -140,5 +148,11 @@ export function renderAssetBrowser(categoryRoot, itemRoot, select, {
     empty.textContent = "NO MATCHING ENTRIES";
     itemRoot.append(empty);
   }
+  const focusTarget = focusedCategory
+    ? Array.from(categoryRoot.children).find((button) => button.dataset.category === focusedCategory)
+    : focusedItem
+      ? Array.from(itemRoot.children).find((button) => button.dataset.assetValue === focusedItem)
+      : null;
+  focusTarget?.focus();
   return { total: items.length, visible: visible.length };
 }
