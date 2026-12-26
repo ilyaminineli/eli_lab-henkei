@@ -8,6 +8,11 @@ function positive(value, label) {
   if (number <= 0) throw new RangeError(label + " must be positive.");
   return number;
 }
+function nonNegative(value, label) {
+  const number = finite(value, label);
+  if (number < 0) throw new RangeError(label + " cannot be negative.");
+  return number;
+}
 export function createCoordinateSpace({ id, width, height, originX = 0, originY = 0, units = "px" } = {}) {
   if (!id) throw new TypeError("Coordinate space requires a stable id.");
   const space = Object.freeze({
@@ -32,8 +37,8 @@ export function createCoordinateSpace({ id, width, height, originX = 0, originY 
       const origin = this.convertPoint({ x: rect.x, y: rect.y }, targetSpace);
       return Object.freeze({
         x: origin.x, y: origin.y,
-        width: positive(rect.width, "Rectangle width") / space.width * targetSpace.width,
-        height: positive(rect.height, "Rectangle height") / space.height * targetSpace.height,
+        width: nonNegative(rect.width, "Rectangle width") / space.width * targetSpace.width,
+        height: nonNegative(rect.height, "Rectangle height") / space.height * targetSpace.height,
       });
     },
   });
