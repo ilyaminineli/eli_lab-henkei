@@ -114,3 +114,9 @@
     grid-template-columns: minmax(0, 1fr) auto auto;
   }
 }
+
+@media (max-width: 640px) {
+  .asset-browser-search {
+    width: 100%;
+  }
+}
