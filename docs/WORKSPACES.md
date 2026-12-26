@@ -33,9 +33,13 @@ SCENE's object library creates native Test Hub Logo, Title, Text Insert and Coun
 
 OUTPUT stores named delivery profiles in the canonical project session. Profiles preserve frame range, FPS, exact frame count/duration, dimensions, color space and encoder metadata. The editor distinguishes the available SVG still serializer from planned PNG-sequence and WebM encoders. The existing SVG still button remains a direct single-frame export using project settings; it does not yet apply profile overrides.
 
-## Geometry contract (next implementation)
+## Geometry contract
 
-Every layer exposes a stable frame bound and a separately derived visual bound. Source bounds describe asset/renderer coordinates; effect bounds include paint expansion such as strokes and blur. Selection/hit testing may use visual bounds, while transforms continue to use the stable frame. Rotated handles and local-axis resize must follow the layer transform. Imported assets persist intrinsic dimensions; optional alpha trim is metadata, never destructive source cropping.
+`js/scene/transform/resolve-layer-bounds.js` is the pure, non-mutating starting point for shared geometry. It returns four distinct local concepts (`source`, `frame`, `visual`, `effect`), corresponding axis-aligned document-space bounds after layer rotation, and completeness flags. The stable transform frame remains authoritative for move/resize/rotation; content bounds must never silently replace it.
+
+The current resolver calculates primitive and common vector element geometry (rect, ellipse, circle, line, polygon and conservative text estimates), expands vector strokes and known numeric effect reach, uses intrinsic asset dimensions when supplied, and keeps full-document scene-plate/composition frames. It accepts an injected text metric provider. Unsupported vector path geometry, renderer-dependent transparent composition content and unrecognized effect reach are explicitly marked incomplete and fall back conservatively; this is not yet a complete paint-bounds engine.
+
+Next: persist decoded raster dimensions and parsed SVG width/height/viewBox in canonical asset records, fit new placements to a sensible maximum without distorting source aspect, then add exact path/SVG and renderer-provided text/composition content bounds. After geometry is integrated into controls, rotate selection handles, resize in local axes and choose a consistent frame/visual snapping policy. Optional raster alpha trim remains metadata and must never destructively crop source pixels.
 
 ## Typography integration
 
