@@ -159,3 +159,14 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - [ ] Add scene-level final post-processing above all scene layers, separate from per-layer effects.
 - [ ] Integrate MV Titler's cue/ruby/font/motion workflow as native HENKEI data and a TYPE authoring surface.
 - [ ] Add PNG still export; keep SVG SOURCE optional.
+
+
+## H1 progress — shared geometry foundation (2026-12-26)
+
+- Added `js/scene/transform/resolve-layer-bounds.js`, a pure non-mutating resolver for source, stable frame, visual and effect bounds, plus rotation-aware document-space AABBs and explicit completeness flags.
+- Added coverage for primitive vector geometry/strokes, scaled artboards, unknown/mixed vector paths, injected text metrics, imported asset intrinsic-dimension inputs, scene plates, compositions, known effect reach and invalid frames.
+- Added `js/render/color/with-alpha.js` and routed Test Hub scene architecture and analogue effect alpha application through it. This fixes functional CSS color overrides (for example rgba accents) without changing existing hex source-frame traces.
+- Fixed re-entrant SCENE inspector rendering when a focused source field is replaced; the smart-object source/instance browser smoke path now returns to instance controls.
+- HENKEI CI [#658](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51960399107) passed **194/194 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test.
+- Geometry remains a foundation, not a completed integration: selection, hit testing, snapping and resize still use existing frame paths; imported assets do not yet persist intrinsic dimensions; exact SVG path/curve, transparent composition and full effect bounds remain open.
+- Next exact task: persist decoded raster and sanitized SVG intrinsic dimensions in the canonical asset record, then use them for aspect-preserving initial placement in SCENE.
