@@ -4,7 +4,7 @@ import { findLayer } from "./find-layer.js";
 import { updateActiveScene } from "./update-active-scene.js";
 import { testHubPalettes } from "../../material/palettes/test-hub-palettes.js";
 
-export const COLOR_ROLES = new Set([
+export export const COLOR_ROLES = new Set([
   "background",
   "glow",
   "shade",
@@ -113,6 +113,25 @@ export function handleScenePlateChange({
     throw new RangeError("Unsupported scene-plate parameter: " + key);
   }
 
+  if (layer.smartObjectId) {
+    const overrides = structuredClone(layer.instanceOverrides ?? {});
+    if (key === "paletteId") {
+      if (patch.paletteId == null) delete overrides.paletteId;
+      else overrides.paletteId = patch.paletteId;
+    } else if (key === "parameters.loopSeconds") {
+      overrides.parameters = { ...(overrides.parameters ?? {}), loopSeconds: patch.parameters.loopSeconds };
+    } else if (key === "grainSeed") {
+      overrides.grainSeed = patch.grainSeed;
+    } else if (key.startsWith("paletteOverrides.")) {
+      const role = key.slice("paletteOverrides.".length);
+      const colors = { ...(overrides.paletteOverrides ?? {}) };
+      if (patch.paletteOverrides[role] == null) delete colors[role];
+      else colors[role] = patch.paletteOverrides[role];
+      if (Object.keys(colors).length) overrides.paletteOverrides = colors;
+      else delete overrides.paletteOverrides;
+    }
+    patch.instanceOverrides = overrides;
+  }
   if (layer.smartObjectId) {
     const overrides = structuredClone(layer.instanceOverrides ?? {});
     if (key === "paletteId") {
