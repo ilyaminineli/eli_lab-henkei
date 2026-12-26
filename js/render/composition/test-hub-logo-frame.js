@@ -89,39 +89,41 @@ export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
 
   ctx.save();
   applyStage("pre-composition");
-  const bg = ctx.createRadialGradient(
-    W * 0.5, H * 0.46, H * 0.04,
-    W * 0.5, H * 0.5, W * 0.72,
-  );
-  bg.addColorStop(0, "#19211b");
-  bg.addColorStop(0.7, "#0c100d");
-  bg.addColorStop(1, "#090b0a");
-  ctx.fillStyle = bg;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.save();
-  ctx.strokeStyle = "rgba(139,154,141,.035)";
-  ctx.lineWidth = 1;
-  for (let gx = 0; gx <= W; gx += 48) {
+  if (!options.transparentBackground) {
+    const bg = ctx.createRadialGradient(
+      W * 0.5, H * 0.46, H * 0.04,
+      W * 0.5, H * 0.5, W * 0.72,
+    );
+    bg.addColorStop(0, "#19211b");
+    bg.addColorStop(0.7, "#0c100d");
+    bg.addColorStop(1, "#090b0a");
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, W, H);
+  
+    ctx.save();
+    ctx.strokeStyle = "rgba(139,154,141,.035)";
+    ctx.lineWidth = 1;
+    for (let gx = 0; gx <= W; gx += 48) {
+      ctx.beginPath();
+      ctx.moveTo(gx + 0.5, 0);
+      ctx.lineTo(gx + 0.5, H);
+      ctx.stroke();
+    }
+    for (let gy = 0; gy <= H; gy += 48) {
+      ctx.beginPath();
+      ctx.moveTo(0, gy + 0.5);
+      ctx.lineTo(W, gy + 0.5);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "rgba(184,201,189,.08)";
     ctx.beginPath();
-    ctx.moveTo(gx + 0.5, 0);
-    ctx.lineTo(gx + 0.5, H);
+    ctx.moveTo(W * 0.5, 0);
+    ctx.lineTo(W * 0.5, H);
+    ctx.moveTo(0, H * 0.5);
+    ctx.lineTo(W, H * 0.5);
     ctx.stroke();
+    ctx.restore();
   }
-  for (let gy = 0; gy <= H; gy += 48) {
-    ctx.beginPath();
-    ctx.moveTo(0, gy + 0.5);
-    ctx.lineTo(W, gy + 0.5);
-    ctx.stroke();
-  }
-  ctx.strokeStyle = "rgba(184,201,189,.08)";
-  ctx.beginPath();
-  ctx.moveTo(W * 0.5, 0);
-  ctx.lineTo(W * 0.5, H);
-  ctx.moveTo(0, H * 0.5);
-  ctx.lineTo(W, H * 0.5);
-  ctx.stroke();
-  ctx.restore();
 
   applyStage("underlay");
   ctx.save();
