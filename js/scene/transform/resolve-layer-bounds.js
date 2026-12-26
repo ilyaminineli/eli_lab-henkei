@@ -67,7 +67,7 @@ function isBounds(value) {
 export function resolveLayerBounds(layer,{asset=null,measureText,getVisualBounds}={}) {
   if(!layer||!Number.isFinite(layer.x)||!Number.isFinite(layer.y)||!Number.isFinite(layer.width)||!Number.isFinite(layer.height)||layer.width<0||layer.height<0)
     throw new TypeError("Layer bounds require finite position and non-negative dimensions.");
-  const frame=rect(layer.x,layer.y,layer.width,layer.height),intrinsic=asset?.intrinsic??{},viewBox=Array.isArray(intrinsic.viewBox)?intrinsic.viewBox:null;
+  const frame=rect(layer.x,layer.y,layer.width,layer.height),intrinsic=asset?.intrinsic??{width:asset?.intrinsicWidth,height:asset?.intrinsicHeight},viewBox=Array.isArray(intrinsic.viewBox)?intrinsic.viewBox:null;
   const sourceWidth=positive(layer.sourceWidth,positive(intrinsic.width,layer.width)),sourceHeight=positive(layer.sourceHeight,positive(intrinsic.height,layer.height));
   const source=viewBox?rect(viewBox[0],viewBox[1],viewBox[2],viewBox[3]):rect(0,0,sourceWidth,sourceHeight);
   let localVisual=rect(0,0,layer.width,layer.height),sourceDisplay=rect(0,0,layer.width,layer.height),visualComplete=false;
