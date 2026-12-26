@@ -9,14 +9,13 @@ const LENGTH_TO_PX = Object.freeze({
 });
 
 function readAttribute(source, name) {
-  const escaped = name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  const match = source.match(new RegExp("(?:^|\\s)" + escaped + "\\s*=\\s*([\"'])(.*?)\\1", "i"));
+  const match = source.match(new RegExp("(?:^|\\s)" + name + "\\s*=\\s*([\\"'])(.*?)\\\\1", "i"));
   return match?.[2]?.trim() ?? null;
 }
 
 function parseLength(value) {
   if (value == null) return null;
-  const match = String(value).trim().match(/^([+]?(?:\\d+\\.?\\d*|\\.\\d+))(px|in|cm|mm|pt|pc|q)?$/i);
+  const match = String(value).trim().match(/^([+]?(?:\d+\.?\d*|\.\d+))(px|in|cm|mm|pt|pc|q)?$/i);
   if (!match) return null;
   const amount = Number(match[1]);
   const unit = (match[2] ?? "px").toLowerCase();
@@ -25,13 +24,13 @@ function parseLength(value) {
 }
 
 export function resolveSvgIntrinsicDimensions(source) {
-  const root = String(source).match(/<svg\\b([^>]*)>/i);
+  const root = String(source).match(/<svg\b([^>]*)>/i);
   if (!root) throw new Error("The sanitized SVG has no root svg element.");
   const attributes = root[1];
   const viewBoxValue = readAttribute(attributes, "viewBox");
   let viewBox = null;
   if (viewBoxValue) {
-    const values = viewBoxValue.trim().split(/[\\s,]+/).map(Number);
+    const values = viewBoxValue.trim().split(/[\s,]+/).map(Number);
     if (values.length === 4 && values.every(Number.isFinite) && values[2] > 0 && values[3] > 0)
       viewBox = values;
   }
