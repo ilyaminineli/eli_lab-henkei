@@ -40,6 +40,25 @@ export function createTestHubCompositionRenderer({
   const frameCache = new Map();
   let logoPaths = null;
   let logoArtwork = null;
+  let textNoiseTexture = null;
+  function getTextNoiseTexture() {
+    if (textNoiseTexture) return textNoiseTexture;
+    const canvas = createCanvas();
+    if (!canvas || typeof canvas.getContext !== "function") return null;
+    canvas.width = 256; canvas.height = 144;
+    const context = canvas.getContext("2d");
+    if (!context || typeof context.createImageData !== "function" || typeof context.putImageData !== "function") return null;
+    const image = context.createImageData(256, 144);
+    let seed = 173;
+    for (let i = 0; i < image.data.length; i += 4) {
+      seed = (seed * 16807) % 2147483647;
+      const value = seed % 256;
+      image.data[i] = value; image.data[i + 1] = value; image.data[i + 2] = value; image.data[i + 3] = 255;
+    }
+    context.putImageData(image, 0, 0);
+    textNoiseTexture = canvas;
+    return textNoiseTexture;
+  }
   function builtInLogoArtwork() {
     if (logoArtwork) return logoArtwork;
     logoPaths ??= createTestHubLogoPaths(createPath);
@@ -123,11 +142,15 @@ export function createTestHubCompositionRenderer({
       canvas.height = rasterHeight;
       const ctx = canvas.getContext("2d");
       if (!ctx) throw new TypeError("Composition canvas must provide a 2D context");
+      const filmPattern = resources.filmPattern ?? (typeof ctx.createPattern === "function" && (parameters.grain ?? 0.42) > 0
+        ? (() => { const texture = getTextNoiseTexture(); return texture ? ctx.createPattern(texture, "repeat") : null; })()
+        : null);
       const options = {
         ...parameters,
         timeSeconds,
         effects: layer.effects ?? [],
         resources,
+        filmPattern,
       };
       if (artwork) options.artwork = artwork;
       if (layer.compositionType === "logo") {
