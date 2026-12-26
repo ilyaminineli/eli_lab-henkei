@@ -19,6 +19,7 @@ export function migrateProject(project) {
     format: "ELIHK",
     formatVersion: 1,
     settings,
+    outputProfiles: project.outputProfiles ?? [],
     assets: (project.assets ?? []).map((asset) => ({
       ...asset,
       kind:
