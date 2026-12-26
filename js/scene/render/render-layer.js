@@ -2,6 +2,7 @@ import { createSvgNode } from "./create-svg-node.js";
 import { renderVectorLayer } from "./render-vector-layer.js";
 import { renderImageLayer } from "./render-image-layer.js";
 import { resolveVectorPresetSmartObject } from "../model/create-vector-preset-smart-object.js";
+import { resolveCompositionSmartObject } from "../model/create-composition-smart-object.js";
 export function renderLayer(layer,selected=false,assets=[],renderOptions={}) {
   if (!layer.visible) return null;
   if (layer.type === "vector") {
@@ -12,8 +13,10 @@ export function renderLayer(layer,selected=false,assets=[],renderOptions={}) {
     return renderImageLayer(layer, assets.find((asset) => asset.id === layer.assetId), selected);
   if (layer.type === "scene-plate")
     return renderOptions.renderScenePlate?.(layer, selected, renderOptions) ?? null;
-  if (layer.type === "composition")
-    return renderOptions.renderComposition?.(layer, selected, renderOptions, assets) ?? null;
+  if (layer.type === "composition") {
+    const linked = resolveCompositionSmartObject(renderOptions.project, layer);
+    return renderOptions.renderComposition?.(linked?.layer ?? layer, selected, renderOptions, assets) ?? null;
+  }
   let node;
   if (layer.type === "rect") node=createSvgNode("rect",{x:layer.x,y:layer.y,width:layer.width,height:layer.height,fill:layer.fill,opacity:layer.opacity});
   else if (layer.type === "ellipse") node=createSvgNode("ellipse",{cx:layer.x+layer.width/2,cy:layer.y+layer.height/2,rx:layer.width/2,ry:layer.height/2,fill:layer.fill,opacity:layer.opacity});
