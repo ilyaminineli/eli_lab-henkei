@@ -9,3 +9,11 @@ export const TEST_HUB_LOGO_PATH_DATA = Object.freeze([
   "M281.73,611.77l-86.49,86.46c35.17,22.68,73-11.73,82.89-45.49,9,8,17,17,25.72,25.25,2.12,2,2.55,3.85,1.64,6.72-17.61,58-94.38,80.71-140.7,41.66-98-69.61-8.49-219.35,88.35-143.49C262.55,592.22,271.79,601.72,281.73,611.77ZM168.64,670.25,225.86,613C187.76,582.88,146,632.66,168.64,670.25Z",
   "M300.63,359.2c-1.18,32.9-51.11,31.33-50.89-1C252.34,322.89,300.9,326.66,300.63,359.2Z"
 ]);
+
+
+export function createTestHubLogoPaths(createPath) {
+  if (typeof createPath !== "function") {
+    throw new TypeError("A Path2D factory is required");
+  }
+  return Object.freeze(TEST_HUB_LOGO_PATH_DATA.map((data) => createPath(data)));
+}
