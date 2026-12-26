@@ -30,8 +30,7 @@ export function createScenePlateLayer(sceneId, {
   if (!Number.isFinite(fps) || fps <= 0) {
     throw new RangeError("Scene plate FPS must be positive and finite");
   }
-  const frames = durationFrames ?? Math.round(24 * fps);
-  positiveInteger(frames, "Scene plate durationFrames");
+
   if (!Number.isInteger(grainSeed) || grainSeed < 0 || grainSeed > 0xffffffff) {
     throw new RangeError("Scene plate grainSeed must be an unsigned 32-bit integer");
   }
@@ -49,6 +48,8 @@ export function createScenePlateLayer(sceneId, {
   if (!Number.isFinite(loopSeconds) || loopSeconds <= 0) {
     throw new RangeError("Scene plate loopSeconds must be positive and finite");
   }
+  const frames = durationFrames ?? Math.round(loopSeconds * fps);
+  positiveInteger(frames, "Scene plate durationFrames");
   return {
     ...createLayer("scene-plate", {
       name: name ?? preset.label,
