@@ -9,6 +9,13 @@ export const workspaceRegistry = createRegistry("workspace");
     status: "available",
   },
   {
+    id: "scenes",
+    label: "SCENES",
+    description: "Test Hub scene plate library",
+    icon: "▤",
+    status: "available",
+  },
+  {
     id: "motion",
     label: "MOTION",
     description: "Keyframes and procedural movement",
