@@ -14,6 +14,7 @@
       type="image/svg+xml"
       href="./assets/brand/henkei-mark-mono.svg"
     />
+    <link rel="stylesheet" href="./css/theme.css" />
     <link rel="stylesheet" href="./css/tokens.css" />
     <link rel="stylesheet" href="./css/layout.css" />
     <link rel="stylesheet" href="./css/controls.css" />
@@ -56,7 +57,7 @@
           ><input
             id="project-file"
             type="file"
-            accept=".json,.henkei.json,application/json"
+            accept=".elihk,.json,application/json"
             hidden
           />
         </div>
@@ -86,7 +87,7 @@
             <div class="scene-actions">
               <button id="add-rect" class="quiet-button">RECTANGLE</button
               ><button id="add-ellipse" class="quiet-button">ELLIPSE</button
-              ><button id="add-text" class="quiet-button">TEXT</button>
+              ><button id="add-text" class="quiet-button">TEXT</button><button id="import-image" class="quiet-button">IMPORT</button><input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
               <label class="visually-hidden" for="scene-preset">OBJECT</label>
               <select
                 id="scene-preset"
@@ -156,7 +157,7 @@
                 class="text-field"
                 type="text"
                 maxlength="120"
-                value="Untitled Eikyotan"
+                value="Untitled HENKEI"
               />
               <div id="layer-inspector" class="property-fields" hidden>
                 <label class="field-label" for="layer-name">NAME</label
@@ -203,8 +204,12 @@
           </div>
         </section>
         <section id="reserved-workspace" class="reserved-workspace" hidden>
-          <h1 id="reserved-heading"></h1>
-        </section>
+<h1 id="reserved-heading"></h1>
+<div class="draft-workspace" data-workspace-panel="motion" hidden><div class="draft-toolbar"><button class="quiet-button" disabled>PLAY</button><button class="quiet-button" disabled>KEYFRAME</button><span>00:00:00:00</span></div><div class="draft-preview">SCENE PREVIEW</div><div class="draft-tracks"><div>OBJECT</div><div>POSITION</div><div>ROTATION</div><div>OPACITY</div></div></div>
+<div class="draft-workspace" data-workspace-panel="material" hidden><div class="draft-columns"><section><h2>ASSETS</h2><p>Imported source files appear here.</p></section><section><h2>PREVIEW</h2><p>Select a source to inspect it.</p></section><section><h2>PROCESSING</h2><p>Material and effect controls.</p></section></div></div>
+<div class="draft-workspace" data-workspace-panel="edit" hidden><div class="draft-preview">PROGRAM MONITOR</div><div class="draft-tracks"><div>VIDEO 01</div><div>VIDEO 02</div><div>AUDIO 01</div><div>AUDIO 02</div></div></div>
+<div class="draft-workspace" data-workspace-panel="output" hidden><div class="draft-columns"><section><h2>RENDER</h2><p>Composition export settings.</p></section><section><h2>FORMAT</h2><p>Still image · image sequence · video</p></section><section><h2>QUEUE</h2><p>No render jobs.</p></section></div></div>
+</section>
       </main>
     </div>
     <script type="module" src="./js/app.js"></script>
