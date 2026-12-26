@@ -12,6 +12,7 @@ function fakeDocument() {
         tag,
         attributes: {},
         children: [],
+        dataset: {},
         setAttribute(key, value) {
           this.attributes[key] = String(value);
         },
