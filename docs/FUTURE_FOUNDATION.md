@@ -1,7 +1,7 @@
 # HENKEI — Future Foundation Track
 
 **Branch:** `future/foundation-readiness`  
-**Synced with:** `main` at `7a0c88744dba4a9638fad477099cf0c286484d8d` (merged as second parent; production branch remains untouched by this track)  
+**Base reconciled with:** `main` at `dcca865fcbb08deeac8391fa6b6dd7d3d763f1fc` (merged as second parent; production branch remains unchanged until PR merge)  
 **Status:** integration candidate. APIs remain opt-in until their consumers are deliberately adopted.
 
 This track packages reusable foundation APIs plus a narrowly scoped Smart Object Inspector restoration. Diagnostics, geometry providers and infrastructure remain opt-in; they do not replace the production transform-bounds resolver or silently change ELIHK persistence. The inspector restoration is an intentional targeted UI/render-order fix.
@@ -103,8 +103,8 @@ Completed on `future/foundation-readiness`.
 - SCENE layer list and inspector refresh before canonical frame preview, so a rendering failure cannot strand the source inspector in the UI.
 - During an inspector-field commit, the existing inspector DOM is preserved while project state, layer list and preview update. This prevents the focused input's blur lifecycle from colliding with a synchronous `replaceChildren` rerender.
 - A scoped change-handler guard prevents nested inspector commits. Explicit source-editor actions still trigger a full inspector render, including Back to Instance.
-- Added a shared render-core `colorWithAlpha` utility. It composes an additional hex opacity byte with CSS hex, RGB(A), HSL(A) and accepted named colors. For the existing Test Hub hex palette path it preserves the original 8-digit hex representation and letter casing, maintaining source-frame parity.
-- Applied the helper consistently to scene architecture, scene analogue effects and the Test Hub Texts renderer; the latter two had independent hex-only accent concatenations.
+- Reused the existing render-core `withAlpha` utility at `js/render/color/with-alpha.js` to compose an additional hex opacity multiplier with CSS hex, RGB(A), HSL(A) and accepted named colors. The foundation branch's duplicate helper was removed during base reconciliation.
+- The production scene architecture and analogue effects already use this helper; the foundation change also applies it to the Test Hub Texts renderer, which previously concatenated alpha suffixes directly.
 - Regression coverage includes CSS color alpha composition and a full scene-frame render with a translucent RGBA accent.
 
 Verification: HENKEI CI [#718](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51962972644) passed **229/229 Node tests**, JavaScript syntax checks and the Chromium browser smoke test. The browser check verifies Back to Instance restores the instance-level color control and completes without console errors.
