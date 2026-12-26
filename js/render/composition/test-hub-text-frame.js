@@ -8,7 +8,7 @@ export const TEST_HUB_TEXT_REVEALS = Object.freeze([
   "register", "raster", "type", "mechanical", "slide", "fade",
 ]);
 export const TEST_HUB_TEXT_BACKDROPS = Object.freeze([
-  "signal", "paper", "oxide", "scene",
+  "signal", "paper", "oxide", "scene", "transparent",
 ]);
 export const TEST_HUB_TEXT_ALIGNMENTS = Object.freeze(["left", "center", "right"]);
 
@@ -160,6 +160,7 @@ function drawTracked(ctx, text, x, y, tracking, alignMode) {
 }
 
 function drawGround(ctx, W, H, backdrop, palette, backgroundCanvas) {
+  if (backdrop === "transparent") return;
   if (backdrop === "scene" && backgroundCanvas) {
     ctx.drawImage(backgroundCanvas, 0, 0, W, H);
     return;
