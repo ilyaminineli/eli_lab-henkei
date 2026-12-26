@@ -25,7 +25,11 @@ The resolver returns transformed visual/effect axis-aligned bounds and rotated c
 - `measurePresetBounds` evaluates an existing native vector preset before measuring its elements.
 - `measureRendererContentBounds` validates content/effect bounds returned by a renderer adapter, without changing any production renderer.
 
-Raster alpha-trim analysis and full arbitrary-SVG path traversal remain future adapters.
+Raster alpha bounds are now available when a decoder supplies RGBA pixels. A browser adapter uses `createImageBitmap` and canvas pixel reads; alpha scanning is a separate pure function and supports a configurable threshold. SVG assets can use browser DOM measurement of the complete root geometry, including transformed descendants, while clip paths, masks, filters, foreign objects and uncertain stroke extents are explicitly surfaced as unsupported/approximate conditions. In non-browser runtimes SVG measurement returns viewport-only metadata rather than pretending the viewport is the painted content.
+
+Typography measurement now supports multiline text, line spacing, text anchors, dominant-baseline offsets, and grapheme counting (including Japanese) with per-line injected font metrics. Fallback metrics remain explicitly approximate.
+
+A provider registry now resolves raster, SVG, native vector-element, native preset and renderer-content families by priority. Providers are additive and can be registered or removed without changing the project schema or editor runtime.
 
 ### Asset integrity diagnostics
 
@@ -47,4 +51,4 @@ The report is diagnostic groundwork, not an import-size gate or repair workflow.
 
 ## Verification
 
-Node unit tests cover rotated bounds, frame/source separation, effect expansion, malformed geometry, raster decoding adapters, SVG data URLs/viewBoxes/units, primitive and Bézier path geometry, exact versus approximate text metrics, preset geometry, renderer bounds, asset size estimates, reference accounting, missing references, duplicate identities and project immutability.
+Node unit tests cover rotated bounds, frame/source separation, effect expansion, malformed geometry, raster decoding and alpha bounds, SVG data URLs/viewBoxes/units and browser measurement adapters, primitive and Bézier path geometry, multiline Japanese typography, exact versus approximate text metrics, provider registration and priority, preset geometry, renderer bounds, asset size estimates, reference accounting, missing references, duplicate identities and project immutability.
