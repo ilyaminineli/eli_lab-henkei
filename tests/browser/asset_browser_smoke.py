@@ -174,9 +174,13 @@ def main() -> None:
                 f"Pass toggle did not persist: text={source_pass.inner_text()!r}, "
                 f"pressed={source_pass.get_attribute('aria-pressed')!r}"
             )
-            page.locator(
+            back_button = page.locator(
                 '#preset-parameters [data-smart-object-action="back"]'
-            ).click()
+            )
+            assert back_button.count() == 1
+            assert back_button.get_attribute("data-action-handler") == "handleSmartObjectAction"
+            back_button.evaluate("node => node.click()")
+            assert page.locator("html").get_attribute("data-last-smart-object-action") == "back"
             instance_color = page.locator(
                 '#preset-parameters input[data-scene-plate-key="paletteOverrides.accent"].scene-color-text'
             )
