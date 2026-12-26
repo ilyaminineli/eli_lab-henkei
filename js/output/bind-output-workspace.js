@@ -1,13 +1,95 @@
 import { query } from "../shared/dom/query.js";
+import {
+  createOutputProfile,
+  updateOutputProfile,
+  deleteOutputProfile,
+} from "./model/output-profile.js";
 
-export function bindOutputWorkspace({ getProject, exportSvgFrame }) {
-  if (typeof getProject !== "function" || typeof exportSvgFrame !== "function") {
-    throw new TypeError("Output workspace requires project and SVG export functions");
+const PROFILE_FIELDS = Object.freeze([
+  "name", "format", "fps", "width", "height", "colorSpace",
+  "start", "end", "alpha", "audio", "container", "mime",
+  "video-codec", "audio-codec", "video-bitrate", "audio-bitrate",
+]);
+
+function readNullableNumber(input) {
+  if (input.value.trim() === "") return null;
+  const value = Number(input.value);
+  return Number.isFinite(value) ? value : Number.NaN;
+}
+
+export function bindOutputWorkspace({ getProject, setProject, exportSvgFrame }) {
+  if (typeof getProject !== "function" || typeof setProject !== "function" || typeof exportSvgFrame !== "function") {
+    throw new TypeError("Output workspace requires project read/write and SVG export functions");
   }
   const sceneSelect = query("#output-scene");
   const frameInput = query("#output-frame");
   const exportButton = query("#output-export-svg");
   const status = query("#output-status");
+  const profileSelect = query("#output-profile-select");
+  const profileNew = query("#output-profile-new");
+  const profileDelete = query("#output-profile-delete");
+  const profileSave = query("#output-profile-save");
+  const profileNote = query("#output-profile-note");
+  const field = Object.fromEntries(PROFILE_FIELDS.map((name) => [name, query("#output-profile-" + name)]));
+
+  let selectedProfileId = "";
+  let draftProfile = null;
+
+  function selectedProfile(project = getProject()) {
+    return (project.outputProfiles ?? []).find((profile) => profile.id === selectedProfileId) ?? null;
+  }
+
+  function renderProfileFields(profile) {
+    draftProfile = profile ? structuredClone(profile) : null;
+    const disabled = !profile;
+    for (const name of PROFILE_FIELDS) field[name].disabled = disabled;
+    profileSave.disabled = disabled;
+    profileDelete.disabled = disabled;
+    if (!profile) {
+      profileNote.textContent = "Create a profile to preserve exact frame range, FPS, duration and encoder metadata.";
+      return;
+    }
+    field.name.value = profile.name;
+    field.format.value = profile.format;
+    field.fps.value = String(profile.fps);
+    field.width.value = String(profile.width);
+    field.height.value = String(profile.height);
+    field.colorSpace.value = profile.colorSpace;
+    field.start.value = String(profile.frameRange.startFrame);
+    field.end.value = String(profile.frameRange.endFrameExclusive);
+    field.alpha.checked = profile.alpha;
+    field.audio.checked = profile.audio;
+    field.container.value = profile.encoder.container;
+    field.mime.value = profile.encoder.mimeType;
+    field["video-codec"].value = profile.encoder.videoCodec ?? "";
+    field["audio-codec"].value = profile.encoder.audioCodec ?? "";
+    field["video-bitrate"].value = profile.encoder.videoBitrateBps == null ? "" : String(profile.encoder.videoBitrateBps);
+    field["audio-bitrate"].value = profile.encoder.audioBitrateBps == null ? "" : String(profile.encoder.audioBitrateBps);
+    field["frame-count"].textContent = String(profile.frameCount);
+    field.duration.textContent = profile.durationSeconds.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+    profileNote.textContent = profile.encoder.status === "available"
+      ? "SVG still serialization is available. PNG sequence and WebM encoders are profile metadata only and are not executable yet."
+      : "PLANNED ENCODER — this profile preserves delivery metadata; its exporter is not implemented yet.";
+    query("#output-profile-encoder-status").textContent = profile.encoder.status.toUpperCase();
+  }
+
+  function renderProfiles(project = getProject()) {
+    const profiles = project.outputProfiles ?? [];
+    const previous = selectedProfileId || profileSelect.value;
+    profileSelect.replaceChildren();
+    for (const profile of profiles) {
+      const option = document.createElement("option");
+      option.value = profile.id;
+      option.textContent = profile.name + " / " + profile.format.toUpperCase();
+      profileSelect.append(option);
+    }
+    const current = profiles.find((profile) => profile.id === previous) ?? profiles[0] ?? null;
+    selectedProfileId = current?.id ?? "";
+    profileSelect.value = selectedProfileId;
+    profileSelect.disabled = profiles.length === 0;
+    profileNew.disabled = false;
+    renderProfileFields(current);
+  }
 
   function render() {
     const project = getProject();
@@ -34,6 +116,133 @@ export function bindOutputWorkspace({ getProject, exportSvgFrame }) {
     frameInput.disabled = scenes.length === 0;
     exportButton.disabled = scenes.length === 0;
     if (scenes.length === 0) status.textContent = "Add a scene before exporting.";
+    renderProfiles(project);
+  }
+
+  function readPatch() {
+    const videoBitrateBps = readNullableNumber(field["video-bitrate"]);
+    const audioBitrateBps = readNullableNumber(field["audio-bitrate"]);
+    return {
+      name: field.name.value.trim(),
+      format: field.format.value,
+      fps: Number(field.fps.value),
+      width: Number(field.width.value),
+      height: Number(field.height.value),
+      colorSpace: field.colorSpace.value.trim(),
+      frameRange: {
+        startFrame: Number(field.start.value),
+        endFrameExclusive: Number(field.end.value),
+      },
+      alpha: field.alpha.checked,
+      audio: field.audio.checked,
+      encoder: {
+        container: field.container.value,
+        mimeType: field.mime.value,
+        videoCodec: field["video-codec"].value.trim() || null,
+        audioCodec: field["audio-codec"].value.trim() || null,
+        videoBitrateBps,
+        audioBitrateBps,
+      },
+    };
+  }
+
+  function previewDraft() {
+    if (!draftProfile) return;
+    try {
+      const updated = updateOutputProfile(draftProfile, readPatch(), getProject());
+      draftProfile = updated;
+      field["frame-count"].textContent = String(updated.frameCount);
+      field.duration.textContent = updated.durationSeconds.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+      query("#output-profile-encoder-status").textContent = updated.encoder.status.toUpperCase();
+      profileNote.textContent = updated.encoder.status === "available"
+        ? "SVG still serialization is available."
+        : "PLANNED ENCODER — profile metadata only; exporter not implemented.";
+      status.dataset.state = "idle";
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent = error.message;
+    }
+  }
+
+  function commitProfile(profile) {
+    const project = structuredClone(getProject());
+    const profiles = [...(project.outputProfiles ?? [])];
+    const index = profiles.findIndex((item) => item.id === profile.id);
+    if (index < 0) profiles.push(profile);
+    else profiles[index] = profile;
+    project.outputProfiles = profiles;
+    setProject(project);
+    selectedProfileId = profile.id;
+    render();
+  }
+
+  profileSelect.addEventListener("change", () => {
+    selectedProfileId = profileSelect.value;
+    renderProfileFields(selectedProfile());
+  });
+
+  profileNew.addEventListener("click", () => {
+    try {
+      const project = getProject();
+      const frame = Math.max(0, Math.min(project.timeline.durationFrames - 1, Number(frameInput.value) || 0));
+      const profile = createOutputProfile(project, {
+        format: "svg-still",
+        frameRange: { startFrame: frame, endFrameExclusive: frame + 1 },
+      });
+      commitProfile(profile);
+      status.dataset.state = "success";
+      status.textContent = "Created output profile: " + profile.name;
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent = error.message;
+    }
+  });
+
+  profileDelete.addEventListener("click", () => {
+    const project = structuredClone(getProject());
+    project.outputProfiles = deleteOutputProfile(project.outputProfiles ?? [], selectedProfileId);
+    setProject(project);
+    selectedProfileId = project.outputProfiles[0]?.id ?? "";
+    render();
+  });
+
+  profileSave.addEventListener("click", () => {
+    if (!draftProfile) return;
+    try {
+      const updated = updateOutputProfile(draftProfile, readPatch(), getProject());
+      commitProfile(updated);
+      status.dataset.state = "success";
+      status.textContent = "Saved output profile: " + updated.name;
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent = error.message;
+    }
+  });
+
+  field.format.addEventListener("change", () => {
+    if (!draftProfile) return;
+    try {
+      draftProfile = updateOutputProfile(draftProfile, { format: field.format.value }, getProject());
+      renderProfileFields(draftProfile);
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent = error.message;
+    }
+  });
+  field.audio.addEventListener("change", () => {
+    if (!draftProfile) return;
+    try {
+      draftProfile = updateOutputProfile(draftProfile, { audio: field.audio.checked }, getProject());
+      renderProfileFields(draftProfile);
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent = error.message;
+    }
+  });
+
+  for (const name of ["fps", "width", "height", "colorSpace", "start", "end", "alpha", "video-codec", "audio-codec", "video-bitrate", "audio-bitrate", "name"]) {
+    field[name].addEventListener("input", previewDraft);
+    field[name].addEventListener("change", previewDraft);
   }
 
   exportButton.addEventListener("click", () => {
