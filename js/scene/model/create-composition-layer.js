@@ -2,6 +2,7 @@ import { createLayer } from "./create-layer.js";
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
 import { TEST_HUB_COUNTDOWN_DEFAULTS, TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
 import { TEST_HUB_TITLE_SCENES } from "../../render/presets/test-hub-title-scenes.js";
+import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
 
 export const TEST_HUB_COMPOSITION_TYPES = Object.freeze({
   logo: Object.freeze({ rendererId: "test-hub-logo-frame", rendererVersion: 1, label: "Test Hub Logo" }),
@@ -65,7 +66,12 @@ export function createCompositionLayer(compositionType, {
     ...DEFAULT_PARAMETERS[compositionType],
     ...parameters,
   };
-  if (compositionType === "countdown" && parameters.presetId) {
+  if (compositionType === "countdown" && parameters.sceneTemplateId) {
+    const template = TEST_HUB_COUNTDOWN_SCENE_TEMPLATES[parameters.sceneTemplateId];
+    if (!template) throw new RangeError("Unknown Test Hub countdown scene template: " + parameters.sceneTemplateId);
+    Object.assign(mergedParameters, template.parameters, { sceneTemplateId: parameters.sceneTemplateId });
+  } else if (compositionType === "countdown" && parameters.presetId) {
+    mergedParameters.sceneTemplateId = "custom";
     const preset = TEST_HUB_COUNTDOWN_PRESETS[parameters.presetId];
     if (!preset) throw new RangeError("Unknown Test Hub countdown preset: " + parameters.presetId);
     mergedParameters.paletteId = parameters.paletteId ?? preset.palette;
