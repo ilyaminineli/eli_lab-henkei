@@ -49,8 +49,8 @@ const copy = {
 test("Text layouts, semantic ink palettes and six reveal behaviours are immutable source data", () => {
   assert.deepEqual(Object.keys(TEST_HUB_TEXT_LAYOUTS), ["center", "terminal", "caption", "lower", "archive"]);
   assert.deepEqual(Object.keys(TEST_HUB_TEXT_PALETTES), ["paper", "signal", "oxide", "amber", "mono"]);
-  assert.deepEqual(TEST_HUB_TEXT_REVEALS, ["register", "raster", "type", "mechanical", "slide", "fade"]);
-  assert.deepEqual(TEST_HUB_TEXT_BACKDROPS, ["signal", "paper", "oxide", "scene"]);
+  assert.deepEqual(TEST_HUB_TEXT_REVEALS, ["register", "raster", "type", "mechanical", "slide", "dissolve"]);
+  assert.deepEqual(TEST_HUB_TEXT_BACKDROPS, ["archive", "paper", "oxide", "scene", "transparent"]);
   assert.equal(TEST_HUB_TEXT_DURATION_SECONDS, 8);
   assert.ok(Object.isFrozen(TEST_HUB_TEXT_LAYOUTS.archive));
   assert.ok(Object.isFrozen(TEST_HUB_TEXT_PALETTES.signal));
@@ -89,7 +89,7 @@ test("tracks retain independent typography, opacity, tracking and reveal setting
   const result = renderTestHubTextFrame(ctx, { width: 1920, height: 1080 }, {
     layoutId: "archive",
     paletteId: "oxide",
-    reveal: "fade",
+    reveal: "dissolve",
     tracks: {
       kicker: { text: "ARCHIVE / 001", fontFamily: "monospace", weight: "600", tracking: 3, opacity: 0.7 },
       primary: { text: "記録された言葉", fontFamily: '"Noto Sans JP",sans-serif', weight: "700", reveal: "type", tracking: 1.5, lineGap: 1.4 },
