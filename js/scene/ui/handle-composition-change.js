@@ -28,7 +28,8 @@ export function handleCompositionChange({ project, setProject, layerId, key, val
   const patch = { parameters };
   if (key === "parameters.durationSeconds") {
     const seconds = Number(value);
-    if (!Number.isFinite(seconds) || seconds < 2 || seconds > 3600) {
+    const maximumDuration = layer.compositionType === "text" ? 120 : 3600;
+    if (!Number.isFinite(seconds) || seconds < 2 || seconds > maximumDuration) {
       throw new RangeError("Composition duration must be between 2 and 3600 seconds.");
     }
     patch.durationFrames = Math.max(1, Math.round(seconds * Number(layer.timebase?.fps ?? project.settings.fps)));
