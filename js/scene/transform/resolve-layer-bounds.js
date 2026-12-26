@@ -1,8 +1,12 @@
 const finite = (value, fallback = 0) =>
   Number.isFinite(Number(value)) ? Number(value) : fallback;
 
+function clean(value) {
+  const rounded = Math.round(value);
+  return Math.abs(value - rounded) < 1e-9 ? rounded : value;
+}
 function rect(x, y, width, height) {
-  return { x, y, width: Math.max(0, width), height: Math.max(0, height) };
+  return { x: clean(x), y: clean(y), width: clean(Math.max(0, width)), height: clean(Math.max(0, height)) };
 }
 function union(a, b) {
   if (!a) return b;
