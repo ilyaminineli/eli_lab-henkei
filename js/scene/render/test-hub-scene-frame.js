@@ -6,6 +6,7 @@
 // cached grain texture; preview and export can call the same function.
 import { renderTestHubSceneArchitecture } from "./test-hub-scene-architecture.js";
 import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
+import { withAlpha } from "../../render/color/with-alpha.js";
 import { getTestHubPalette } from "../../material/palettes/test-hub-palettes.js";
 import { renderEffectStack } from "../../render/effects/render-effect-stack.js";
 import { createTestHubAnalogueEffectRegistry } from "../../render/effects/canvas2d/test-hub-analogue-effects.js";
@@ -320,7 +321,7 @@ export function renderTestHubSceneFrame(
         const fog = ctx.createLinearGradient(0, fy - 70, 0, fy + 70);
         addStop(fog, [
           [0, "#d8ded800"],
-          [0.5, secondary ?? s.accent + "0d"],
+          [0.5, secondary ?? withAlpha(s.accent, "0d")],
           [1, "#d8ded800"],
         ]);
         // The source descriptor's color already carries its original alpha;

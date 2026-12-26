@@ -4,6 +4,7 @@
 // The caller owns the canvas/context, background, frame clock and effects.
 // No DOM, wall-clock, export or application state is accessed here.
 import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
+import { withAlpha } from "../../render/color/with-alpha.js";
 
 const sceneKinds = new Set(testHubScenePresets.map((scene) => scene.kind));
 const TAU = Math.PI * 2;
