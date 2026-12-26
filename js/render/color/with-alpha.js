@@ -71,7 +71,7 @@ export function withAlpha(color, alphaHex) {
   if (!/^[0-9a-f]{2}$/i.test(String(alphaHex))) throw new TypeError("Alpha must be a two-digit hexadecimal value.");
   const factor = Number.parseInt(alphaHex, 16) / 255;
   const raw = String(color ?? "").trim();
-  const simpleHex = raw.match(/^#([\\da-f]{3}|[\\da-f]{6})$/i);
+  const simpleHex = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
   if (simpleHex) {
     const rgb = simpleHex[1].length === 3
       ? [...simpleHex[1]].map((part) => part + part).join("")
