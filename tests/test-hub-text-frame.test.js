@@ -64,7 +64,7 @@ test("all layouts, reveals and four document ratios render deterministic three-t
         const second = recordingContext();
         const options = {
           ...Object.fromEntries(Object.entries(copy).map(([key, value]) => [key + "Text", value])),
-          layoutId, reveal, paletteId: "nonbinary" in TEST_HUB_TEXT_PALETTES ? "signal" : "signal",
+          layoutId, reveal, paletteId: "signal",
           timeSeconds: 2.375, durationSeconds: 8, position: 54, scale: 1,
         };
         const a = renderTestHubTextFrame(first.ctx, size, options);
@@ -103,7 +103,7 @@ test("tracks retain independent typography, opacity, tracking and reveal setting
 
 test("Japanese text wrapping handles unspaced text and preserves explicit paragraphs", () => {
   const { ctx } = recordingContext();
-  const lines = wrapTestHubText(ctx, "あけましておめでとうございます\n神様、既読まだ？", 75, "400 20px sans-serif");
+  const lines = wrapTestHubText(ctx, "あけましておめでとうございます\n\n神様、既読まだ？", 75, "400 20px sans-serif");
   assert.ok(lines.length > 2);
   assert.ok(lines.includes(""));
   assert.ok(lines.every((line) => typeof line === "string"));
