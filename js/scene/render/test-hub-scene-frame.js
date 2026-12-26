@@ -7,6 +7,11 @@
 import { renderTestHubSceneArchitecture } from "./test-hub-scene-architecture.js";
 import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
 import { getTestHubPalette } from "../../material/palettes/test-hub-palettes.js";
+import { renderEffectStack } from "../../render/effects/render-effect-stack.js";
+import {
+  createTestHubAnalogueEffectRegistry,
+  createTestHubSceneFinishEffectStack,
+} from "../../render/effects/canvas2d/test-hub-analogue-effects.js";
 
 const sceneKinds = new Set(testHubScenePresets.map((scene) => scene.kind));
 const snowKinds = new Set([
@@ -38,14 +43,9 @@ const fogKinds = new Set([
   "deck",
   "winterroad",
 ]);
-const dust = Array.from({ length: 34 }, (_, i) => ({
-  x: ((i * 97) % 997) / 997,
-  y: ((i * 193) % 991) / 991,
-  cycles: 1 + (i % 3),
-  phase: i * 1.71,
-  size: 1 + (i % 3),
-}));
 const TAU = Math.PI * 2;
+const sceneAnalogueEffectRegistry = createTestHubAnalogueEffectRegistry();
+const sceneFinishEffects = createTestHubSceneFinishEffectStack();
 
 /** Build the source's deterministic 320×180 emulsion tile using an injected canvas factory. */
 export function createTestHubGrainTexture(createCanvas, seed = 912731) {
@@ -306,72 +306,23 @@ export function renderTestHubSceneFrame(
     ctx.restore();
   }
 
-  // Drifting dust and fine vertical scratches.
-  ctx.save();
-  ctx.globalCompositeOperation = "screen";
-  dust.forEach((p) => {
-    const x = (p.x * W + progress * p.cycles * W) % W;
-    const y = (p.y * H + Math.sin(t * 2 + p.phase) * 28) % H;
-    ctx.globalAlpha = 0.1 + 0.13 * (0.5 + 0.5 * Math.sin(t * 3 + p.phase));
-    circle(ctx, x, y, p.size, null, s.accent, 1);
+  // Reusable analogue finish effects retain the source's original draw order.
+  renderEffectStack({
+    surface: ctx,
+    effects: sceneFinishEffects,
+    context: {
+      backend: "canvas2d",
+      width: W,
+      height: H,
+      phase: t,
+      progress,
+      palette: { accent: s.accent },
+      sceneKind: s.kind,
+    },
+    registry: sceneAnalogueEffectRegistry,
+    stage: "finish",
+    resources: { grainTexture },
   });
-  ctx.globalAlpha = 0.12;
-  line(
-    ctx,
-    [
-      [W * (0.18 + 0.02 * Math.sin(t)), H * 0.08],
-      [W * (0.19 + 0.02 * Math.sin(t)), H * 0.32],
-    ],
-    "#e6dcc0",
-    1,
-  );
-  ctx.restore();
-
-  // Moving light caught between film and gate.
-  const leakX = (0.5 + 0.5 * Math.sin(t)) * 0.85 - 0.18;
-  const leak = ctx.createLinearGradient(
-    W * leakX,
-    0,
-    W * (leakX + 0.22),
-    H * 0.8,
-  );
-  addStop(leak, [
-    [0, "#d7b27a00"],
-    [0.5, "#d7b27a0b"],
-    [1, "#d7b27a00"],
-  ]);
-  ctx.fillStyle = leak;
-  ctx.fillRect(0, 0, W, H);
-
-  // Cached grain is injected by the host so this renderer remains DOM-free.
-  if (grainTexture) {
-    ctx.globalAlpha = 0.075 + 0.025 * Math.sin(t * 3);
-    ctx.globalCompositeOperation = "soft-light";
-    ctx.drawImage(grainTexture, 0, 0, W, H);
-    ctx.globalCompositeOperation = "source-over";
-  }
-  ctx.globalAlpha = 0.035;
-  for (let y = 0; y < H; y += 6) rect(ctx, 0, y, W, 1, "#e7dfcf");
-  ctx.globalAlpha = 1;
-
-  // Uneven vignette and fine frame edge.
-  const vignette = ctx.createRadialGradient(
-    W * 0.5,
-    H * 0.48,
-    H * 0.2,
-    W * 0.5,
-    H * 0.5,
-    H * 0.78,
-  );
-  addStop(vignette, [
-    [0, "#00000000"],
-    [1, "#030403b8"],
-  ]);
-  ctx.fillStyle = vignette;
-  ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = s.accent + "55";
-  ctx.lineWidth = 2;
-  ctx.strokeRect(54, 48, W - 108, H - 96);
 
   // Explicit optical dissolve; the caller owns previous-frame capture and timing.
   if (transition && transition.progress < 1) {
