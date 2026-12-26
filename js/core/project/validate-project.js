@@ -1,6 +1,7 @@
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
 import { TEST_HUB_COUNTDOWN_FORMATS, TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
 import { TEST_HUB_COUNTDOWN_PALETTES } from "../../render/palettes/test-hub-countdown-palettes.js";
+import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
 import { validateOutputProfile } from "../../output/model/output-profile.js";
 
 function isRecord(value) {
@@ -75,6 +76,7 @@ function validateCompositionLayer(layer) {
   if (layer.compositionType === "countdown") {
     const p = layer.parameters;
     if (!Object.hasOwn(TEST_HUB_COUNTDOWN_PRESETS, p.presetId)) throw new Error("Countdown presetId is unsupported.");
+    if (!Object.hasOwn(TEST_HUB_COUNTDOWN_SCENE_TEMPLATES, p.sceneTemplateId)) throw new Error("Countdown sceneTemplateId is unsupported.");
     if (!Object.hasOwn(TEST_HUB_COUNTDOWN_PALETTES, p.paletteId)) throw new Error("Countdown paletteId is unsupported.");
     if (!TEST_HUB_COUNTDOWN_FORMATS.includes(p.format)) throw new Error("Countdown format is unsupported.");
     if (!Number.isSafeInteger(p.targetEpochMs) || p.targetEpochMs <= 0 || p.targetEpochMs > 8640000000000000) {
