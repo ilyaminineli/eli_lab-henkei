@@ -189,3 +189,6 @@
   opacity: 0.55;
   cursor: wait;
 }
+
+.alignment-controls{display:flex;gap:2px;align-items:center;border-left:1px solid var(--line);padding-left:5px}.alignment-controls .quiet-button{min-width:25px;padding:0 5px}.alignment-controls [data-align-frame="center"]{padding:0 8px}
+.transform-handle{cursor:crosshair}.transform-handle[data-transform-handle="rotate"]{cursor:grab}
