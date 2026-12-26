@@ -1,4 +1,7 @@
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
+import { TEST_HUB_COUNTDOWN_FORMATS } from "../../render/composition/test-hub-countdown-frame.js";
+import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
+import { TEST_HUB_COUNTDOWN_PALETTES } from "../../render/palettes/test-hub-countdown-palettes.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -21,6 +24,7 @@ const COMPOSITION_RENDERERS = Object.freeze({
   logo: ["test-hub-logo-frame", 1],
   title: ["test-hub-title-frame", 1],
   text: ["test-hub-text-frame", 1],
+  countdown: ["test-hub-countdown-frame", 1],
 });
 
 function validateCompositionLayer(layer) {
@@ -67,6 +71,34 @@ function validateCompositionLayer(layer) {
   if (layer.parameters.artworkAssetId != null &&
       (typeof layer.parameters.artworkAssetId !== "string" || !layer.parameters.artworkAssetId.trim())) {
     throw new Error("Composition artworkAssetId must be a non-empty string when provided.");
+  }
+  if (layer.compositionType === "countdown") {
+    const p = layer.parameters;
+    if (!Object.hasOwn(TEST_HUB_COUNTDOWN_PRESETS, p.presetId)) throw new Error("Countdown presetId is unsupported.");
+    if (!Object.hasOwn(TEST_HUB_COUNTDOWN_PALETTES, p.paletteId)) throw new Error("Countdown paletteId is unsupported.");
+    if (!TEST_HUB_COUNTDOWN_FORMATS.includes(p.format)) throw new Error("Countdown format is unsupported.");
+    if (!Number.isSafeInteger(p.targetEpochMs) || p.targetEpochMs <= 0 || p.targetEpochMs > 8640000000000000) {
+      throw new Error("Countdown targetEpochMs must be a valid positive timestamp.");
+    }
+    if (typeof p.timeZone !== "string" || !p.timeZone.trim()) throw new Error("Countdown timeZone is required.");
+    try {
+      new Intl.DateTimeFormat("en-US", { timeZone: p.timeZone }).format(new Date(p.targetEpochMs));
+    } catch {
+      throw new Error("Countdown timeZone must be a supported IANA timezone.");
+    }
+    if (!Number.isInteger(p.countdownSeconds) || p.countdownSeconds < 1 || p.countdownSeconds > 86400) {
+      throw new Error("Countdown countdownSeconds must be from 1 to 86400.");
+    }
+    if (!Number.isInteger(p.holdSeconds) || p.holdSeconds < 1 || p.holdSeconds > 120) {
+      throw new Error("Countdown holdSeconds must be from 1 to 120.");
+    }
+    for (const key of ["introSeconds", "outroSeconds"]) {
+      if (!Number.isInteger(p[key]) || p[key] < 0 || p[key] > 60) {
+        throw new Error("Countdown " + key + " must be from 0 to 60.");
+      }
+    }
+    if (typeof p.label !== "string" || p.label.length > 48) throw new Error("Countdown label must be at most 48 characters.");
+    if (typeof p.showTarget !== "boolean") throw new Error("Countdown showTarget must be boolean.");
   }
 }
 
