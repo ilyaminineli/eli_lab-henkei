@@ -17,7 +17,10 @@ export function createRendererRegistry() {
     },
     resolve(request) {
       const ranked = [...renderers.values()]
-        .filter((renderer) => renderer.canRender(request))
+        .filter((renderer) => {
+          try { return Boolean(renderer.canRender(request)); }
+          catch { return false; }
+        })
         .sort((a, b) => b.priority - a.priority || a.id.localeCompare(b.id));
       return ranked[0] ?? null;
     },
