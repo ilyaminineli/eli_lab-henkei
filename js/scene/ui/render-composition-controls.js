@@ -1,0 +1,106 @@
+const LOGO_MODES = ["lock", "trace", "phase", "drift", "orbit", "comet", "raster", "fragment", "cascade", "identity"];
+const LOGO_PALETTES = ["paper", "signal", "oxide"];
+const TITLE_PRESETS = ["broadcast-slate", "jihanki-terminal", "archive-plate", "identity-signal", "new-year-jihanki"];
+const TITLE_MOTIONS = ["signal", "raster", "trace", "orbit"];
+const SVG_MOTIONS = ["lock", "trace", "phase", "drift", "orbit", "comet", "raster", "fragment", "cascade"];
+const TEXT_LAYOUTS = ["center", "terminal", "caption", "lower", "archive"];
+const TEXT_PALETTES = ["paper", "signal", "oxide", "amber", "mono"];
+const TEXT_REVEALS = ["register", "raster", "type", "mechanical", "slide", "fade"];
+
+function label(text) {
+  const node = document.createElement("label");
+  node.className = "field-label";
+  node.textContent = text;
+  return node;
+}
+function field(container, title, key, value, options = {}) {
+  container.append(label(title));
+  let node;
+  if (options.type === "textarea") {
+    node = document.createElement("textarea");
+    node.rows = options.rows ?? 3;
+  } else if (options.options) {
+    node = document.createElement("select");
+    for (const valueOption of options.options) {
+      const option = document.createElement("option");
+      option.value = valueOption;
+      option.textContent = valueOption.toUpperCase();
+      node.append(option);
+    }
+  } else {
+    node = document.createElement("input");
+    node.type = options.type ?? "text";
+    if (options.min != null) node.min = options.min;
+    if (options.max != null) node.max = options.max;
+    if (options.step != null) node.step = options.step;
+  }
+  node.className = "text-field";
+  node.dataset.compositionKey = key;
+  if (options.type === "checkbox") node.checked = Boolean(value);
+  else node.value = value ?? "";
+  container.append(node);
+  return node;
+}
+function section(container, title) {
+  const heading = document.createElement("p");
+  heading.className = "field-label";
+  heading.textContent = title;
+  container.append(heading);
+}
+
+export function renderCompositionControls(container, layer) {
+  container.replaceChildren();
+  if (layer?.type !== "composition") {
+    container.hidden = true;
+    return;
+  }
+  container.hidden = false;
+  const p = layer.parameters ?? {};
+  section(container, "TEST HUB / " + layer.compositionType.toUpperCase() + " COMPOSITION");
+  field(container, "DURATION / SECONDS", "parameters.durationSeconds", p.durationSeconds ?? 8, {
+    type: "number", min: 2, max: 3600, step: 0.1,
+  });
+  if (layer.compositionType === "logo") {
+    field(container, "MOTION MODE", "parameters.mode", p.mode ?? "lock", { options: LOGO_MODES });
+    field(container, "PALETTE", "parameters.palette", p.palette ?? "paper", { options: LOGO_PALETTES });
+    field(container, "SPEED", "parameters.speed", p.speed ?? 1, { type: "number", min: 0.1, max: 4, step: 0.05 });
+    field(container, "POWER", "parameters.power", p.power ?? 1, { type: "number", min: 0, max: 4, step: 0.05 });
+    field(container, "TRANSPARENT BACKGROUND", "parameters.transparentBackground", p.transparentBackground ?? true, { type: "checkbox" });
+    return;
+  }
+  if (layer.compositionType === "title") {
+    field(container, "TITLE PRESET", "parameters.presetId", p.presetId ?? "broadcast-slate", { options: TITLE_PRESETS });
+    field(container, "PALETTE", "parameters.paletteId", p.paletteId ?? "signal", { options: ["signal", "paper", "oxide", "mono", "cobalt", "amber", "nonbinary"] });
+    field(container, "TITLE MOTION", "parameters.titleMotion", p.titleMotion ?? "signal", { options: TITLE_MOTIONS });
+    field(container, "LOGO MOTION", "parameters.svgMotion", p.svgMotion ?? "lock", { options: SVG_MOTIONS });
+    field(container, "TITLE", "parameters.titleText", p.titleText ?? "", { type: "textarea" });
+    field(container, "SUBTITLE", "parameters.subtitleText", p.subtitleText ?? "", { type: "textarea" });
+    field(container, "YEAR", "parameters.yearText", p.yearText ?? "", {});
+    field(container, "DATE / YYYY-MM-DD", "parameters.dateIso", p.dateIso ?? "", {});
+    field(container, "ARTWORK ASSET ID", "parameters.artworkAssetId", p.artworkAssetId ?? "", {});
+    field(container, "TRANSPARENT BACKGROUND", "parameters.transparentBackground", p.transparentBackground ?? true, { type: "checkbox" });
+    return;
+  }
+  field(container, "LAYOUT", "parameters.layoutId", p.layoutId ?? "archive", { options: TEXT_LAYOUTS });
+  field(container, "PALETTE", "parameters.paletteId", p.paletteId ?? "signal", { options: TEXT_PALETTES });
+  field(container, "REVEAL", "parameters.reveal", p.reveal ?? "fade", { options: TEXT_REVEALS });
+  field(container, "BACKDROP", "parameters.backdrop", p.backdrop ?? "transparent", { options: ["transparent", "signal", "paper", "oxide"] });
+  field(container, "ALIGNMENT", "parameters.alignment", p.alignment ?? "left", { options: ["left", "center", "right"] });
+  field(container, "VERTICAL POSITION / %", "parameters.position", p.position ?? 50, { type: "number", min: 0, max: 100, step: 1 });
+  field(container, "PRIMARY SCALE", "parameters.scale", p.scale ?? 1, { type: "number", min: 0.25, max: 2.5, step: 0.05 });
+  field(container, "GRAIN", "parameters.grain", p.grain ?? 0, { type: "number", min: 0, max: 1, step: 0.01 });
+  field(container, "FRAME", "parameters.frame", p.frame ?? "corners", { options: ["none", "corners", "full"] });
+  for (const trackId of ["kicker", "primary", "secondary"]) {
+    const track = p.tracks?.[trackId] ?? {};
+    section(container, trackId.toUpperCase() + " TRACK");
+    field(container, "CONTENT", "parameters.tracks." + trackId + ".text", track.text ?? "", { type: "textarea", rows: trackId === "primary" ? 4 : 2 });
+    field(container, "FONT FAMILY", "parameters.tracks." + trackId + ".fontFamily", track.fontFamily ?? "", {});
+    field(container, "WEIGHT", "parameters.tracks." + trackId + ".weight", track.weight ?? (trackId === "primary" ? "500" : "400"), { options: ["300", "400", "500", "600", "700"] });
+    field(container, "TRACKING", "parameters.tracks." + trackId + ".tracking", track.tracking ?? 0, { type: "number", min: -5, max: 30, step: 0.1 });
+    field(container, "OPACITY", "parameters.tracks." + trackId + ".opacity", track.opacity ?? 1, { type: "number", min: 0, max: 1, step: 0.05 });
+    if (trackId === "primary") {
+      field(container, "LINE SPACING", "parameters.tracks.primary.lineGap", track.lineGap ?? 1.18, { type: "number", min: 0.8, max: 2.5, step: 0.05 });
+      field(container, "TRACK REVEAL", "parameters.tracks.primary.reveal", track.reveal ?? p.reveal ?? "fade", { options: TEXT_REVEALS });
+    }
+  }
+}
