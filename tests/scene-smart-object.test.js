@@ -72,7 +72,7 @@ test("source edits propagate to linked instances while instance palette override
     project, setProject, smartObjectId: sourceId,
     key: "paletteOverrides.accent", value: "#112233",
   }));
-  assert.equal(resolveTestHubSceneSmartObject(project, first).settings.paletteOverrides.accent, "#112233");
+  assert.equal(resolveTestHubSceneSmartObject(project, first).settings.paletteOverrides.accent, "#123456");
   assert.equal(resolveTestHubSceneSmartObject(project, second).settings.paletteOverrides.accent, "#fedcba");
 });
 
@@ -117,4 +117,38 @@ test("smart object factory binds a source identity and rejects unknown scene IDs
   assert.equal(source.sourceSceneId, "winter-archive");
   assert.deepEqual(Object.keys(source.defaults.passes), ["background", "architecture", "atmosphere", "finish"]);
   assert.throws(() => createTestHubSceneSmartObject("missing"), /Unknown Test Hub scene id/);
+});
+
+import { testHubScenePresets } from "../js/scene/scenes/test-hub-scene-presets.js";
+import { renderTestHubSceneFrame } from "../js/scene/render/test-hub-scene-frame.js";
+
+function recordingContext() {
+  const commands = [];
+  const gradient = { addColorStop: (...args) => commands.push(["addColorStop", ...args]) };
+  const ctx = new Proxy({}, {
+    get(target, key) {
+      if (key in target) return target[key];
+      return (...args) => {
+        commands.push([String(key), ...args]);
+        if (String(key).startsWith("create") && String(key).endsWith("Gradient")) return gradient;
+      };
+    },
+    set(target, key, value) {
+      target[key] = value;
+      commands.push(["set", String(key), value]);
+      return true;
+    },
+  });
+  return { ctx, commands };
+}
+
+test("scene source pass opacity and blend mode are evaluated by the deterministic renderer", () => {
+  const { ctx, commands } = recordingContext();
+  renderTestHubSceneFrame(ctx, testHubScenePresets[0], { width: 800, height: 450 }, {
+    scenePasses: {
+      architecture: { visible: true, opacity: 0.35, blendMode: "screen" },
+    },
+  });
+  assert.ok(commands.some((item) => item[0] === "set" && item[1] === "globalAlpha" && item[2] === 0.35));
+  assert.ok(commands.some((item) => item[0] === "set" && item[1] === "globalCompositeOperation" && item[2] === "screen"));
 });

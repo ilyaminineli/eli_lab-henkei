@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import { createScenePlateLayer } from "../js/scene/model/create-scene-plate-layer.js";
 import { createTestHubScenePlateRenderer } from "../js/scene/render/create-test-hub-scene-plate-renderer.js";
 import { renderLayer } from "../js/scene/render/render-layer.js";
+import { createProject } from "../js/core/project/create-project.js";
+import { createTestHubSceneSmartObject } from "../js/scene/model/create-test-hub-smart-object.js";
 
 function createNode(tag, attributes = {}) {
   return {
@@ -195,9 +197,6 @@ test("scene-plate frame cache identity includes effect stack state", () => {
 
 
 test("linked smart object settings drive the scene plate renderer and keep project-local overrides", () => {
-  const { createProject } = await import("../js/core/project/create-project.js");
-  const { createScene } = await import("../js/scene/model/create-scene.js");
-  const { createTestHubSceneSmartObject } = await import("../js/scene/model/create-test-hub-smart-object.js");
   const project = createProject();
   const source = createTestHubSceneSmartObject("winter-archive");
   source.defaults.parameters.loopSeconds = 18;
