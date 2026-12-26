@@ -65,7 +65,8 @@ test("source edits propagate to linked instances while instance palette override
     project, setProject, layerId: second.id,
     key: "paletteOverrides.accent", value: "#fedcba",
   }));
-  assert.equal(resolveTestHubSceneSmartObject(project, first).settings.paletteOverrides.accent, "#abcdef");
+  // The first instance keeps its pre-link legacy color as an explicit override.
+  assert.equal(resolveTestHubSceneSmartObject(project, first).settings.paletteOverrides.accent, "#123456");
   assert.equal(resolveTestHubSceneSmartObject(project, second).settings.paletteOverrides.accent, "#fedcba");
 
   project = apply(project, (setProject) => handleSmartObjectChange({
