@@ -1,10 +1,19 @@
-function hasExternalCssUrl(value) {
-  const urls = String(value).matchAll(/url\(\s*(?:(["'])(.*?)\1|([^)]*?))\s*\)/gi);
-  for (const match of urls) {
-    const target = String(match[2] ?? match[3] ?? "").trim();
-    if (!target.startsWith("#")) return true;
-  }
-  return false;
+const URL_REFERENCE_ATTRIBUTES = new Set([
+  "fill", "stroke", "filter", "clip-path", "mask",
+  "marker-start", "marker-mid", "marker-end", "cursor", "color-profile",
+  "shape-inside", "shape-subtract",
+]);
+
+function isLocalFragmentUrl(value) {
+  return /^url\(\s*(["']?)#[^\s)"']+\1\s*\)$/i.test(value);
+}
+
+function hasUnsafeUrlToken(attributeName, value) {
+  if (!URL_REFERENCE_ATTRIBUTES.has(attributeName)) return false;
+  // CSS escapes can spell "url" without containing that literal token. Any
+  // backslash in a URL-capable presentation attribute is therefore rejected
+  // unless the whole value is the simple local-fragment form below.
+  return /url|\\/i.test(value) && !isLocalFragmentUrl(value);
 }
 
 export function sanitizeSvgMeasurementClone(root) {
@@ -25,17 +34,22 @@ export function sanitizeSvgMeasurementClone(root) {
       if (name.startsWith("on")) {
         element.removeAttribute(attribute.name);
         removed.push("event-handler");
+      } else if (name === "style") {
+        // Inline CSS is discarded so escaped url() tokens and mixed local /
+        // external references cannot trigger a fetch during measurement.
+        element.removeAttribute(attribute.name);
+        removed.push("inline-style");
+      } else if (name === "xml:base") {
+        element.removeAttribute(attribute.name);
+        removed.push("external-base-uri");
       } else if ((name === "href" || name.endsWith(":href")) && value) {
         const safeFragment = value.startsWith("#");
-        const safeRasterData = /^data:image\/(?:png|jpeg|gif|webp|avif);/i.test(value);
+        const safeRasterData = /^data:image\\/(?:png|jpeg|gif|webp|avif);/i.test(value);
         if (!safeFragment && !safeRasterData) {
           element.removeAttribute(attribute.name);
           removed.push("external-reference");
         }
-      } else if (hasExternalCssUrl(value)) {
-        // This covers presentation attributes (fill, filter, clip-path, ...)
-        // as well as style attributes, including mixed local/external url()
-        // values where retaining the attribute would still fetch a resource.
+      } else if (hasUnsafeUrlToken(name, value)) {
         element.removeAttribute(attribute.name);
         removed.push("external-style-resource");
       }

