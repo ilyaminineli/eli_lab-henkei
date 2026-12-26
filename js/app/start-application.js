@@ -106,6 +106,7 @@ export function startApplication() {
   });
   outputWorkspace = bindOutputWorkspace({
     getProject: session.getProject,
+    setProject: session.commitProject,
     exportSvgFrame,
   });
   bindTheme();
