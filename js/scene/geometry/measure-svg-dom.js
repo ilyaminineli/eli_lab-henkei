@@ -1,5 +1,5 @@
 function hasExternalCssUrl(value) {
-  const urls = String(value).matchAll(/url\\(\\s*(?:(["'])(.*?)\\1|([^)]*?))\\s*\\)/gi);
+  const urls = String(value).matchAll(/url\(\s*(?:(["'])(.*?)\1|([^)]*?))\s*\)/gi);
   for (const match of urls) {
     const target = String(match[2] ?? match[3] ?? "").trim();
     if (!target.startsWith("#")) return true;
@@ -27,7 +27,7 @@ export function sanitizeSvgMeasurementClone(root) {
         removed.push("event-handler");
       } else if ((name === "href" || name.endsWith(":href")) && value) {
         const safeFragment = value.startsWith("#");
-        const safeRasterData = /^data:image\\/(?:png|jpeg|gif|webp|avif);/i.test(value);
+        const safeRasterData = /^data:image\/(?:png|jpeg|gif|webp|avif);/i.test(value);
         if (!safeFragment && !safeRasterData) {
           element.removeAttribute(attribute.name);
           removed.push("external-reference");
