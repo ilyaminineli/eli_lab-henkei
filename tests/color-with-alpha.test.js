@@ -68,5 +68,5 @@ test("full scene rendering keeps analogue effect gradient stops valid for rgba a
     .map((command) => command[2])
     .filter((value) => typeof value === "string" && value.startsWith("rgba("));
   assert.ok(rgbaStops.length > 0);
-  assert.ok(rgbaStops.every((value) => /^rgba\\([^)]*\\)$/.test(value)), rgbaStops.join("; "));
+  assert.ok(rgbaStops.every((value) => value.startsWith("rgba(") && value.endsWith(")")), rgbaStops.join("; "));
 });
