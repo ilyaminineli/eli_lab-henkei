@@ -28,7 +28,7 @@
 }
 .text-button {
   border: 0;
-  color: #c1c8bc;
+  color: var(--muted);
   padding: 0 4px;
 }
 .top-actions #save-status {
@@ -45,7 +45,7 @@
   height: 30px;
   margin: 0 11px;
   border: 1px solid var(--line);
-  background: #0b0d0b;
+  background: var(--field);
   color: var(--text);
   padding: 0 8px;
   outline: none;
@@ -101,16 +101,16 @@
   cursor: pointer;
 }
 .layer-row:hover {
-  background: #171b17;
+  background: var(--panel-raised);
 }
 .layer-row.is-selected {
   border-color: #3a5140;
-  background: #18221a;
-  color: #dff0e0;
+  background: var(--panel-raised);
+  color: var(--text);
 }
 .empty-state {
   margin: 10px 11px;
-  color: #6d7569;
+  color: var(--muted);
   font-size: 9px;
   letter-spacing: 0.1em;
 }
