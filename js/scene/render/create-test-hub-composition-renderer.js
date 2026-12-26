@@ -32,7 +32,6 @@ export function createTestHubCompositionRenderer({
 } = {}) {
   if (typeof createCanvas !== "function") throw new TypeError("A canvas factory is required for composition preview");
   if (typeof createSvgNode !== "function") throw new TypeError("An SVG node factory is required");
-  if (typeof createPath !== "function") throw new TypeError("A Path2D factory is required for Test Hub logo compositions");
   if (typeof resolveArtwork !== "function" || typeof resolveResources !== "function") {
     throw new TypeError("Composition resource resolvers must be functions");
   }
@@ -61,6 +60,7 @@ export function createTestHubCompositionRenderer({
   }
   function builtInLogoArtwork() {
     if (logoArtwork) return logoArtwork;
+    if (typeof createPath !== "function") return null;
     logoPaths ??= createTestHubLogoPaths(createPath);
     const canvas = createCanvas();
     if (!canvas || typeof canvas.getContext !== "function") throw new TypeError("Logo artwork canvas is unavailable");
@@ -154,6 +154,7 @@ export function createTestHubCompositionRenderer({
       };
       if (artwork) options.artwork = artwork;
       if (layer.compositionType === "logo") {
+        if (typeof createPath !== "function") throw new TypeError("Path2D is required to render Test Hub logo compositions");
         logoPaths ??= createTestHubLogoPaths(createPath);
         render.logo(ctx, logoPaths, { width: rasterWidth, height: rasterHeight }, options);
       } else if (layer.compositionType === "title") {
