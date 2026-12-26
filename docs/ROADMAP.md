@@ -179,3 +179,4 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - Canonical assets optionally persist `intrinsic: { width, height, viewBox? }`; project validation checks positive finite dimensions and valid viewBox data. Existing assets without metadata remain compatible.
 - New imported or re-added instances preserve source aspect ratio, fit within 80% of the active document, avoid upscaling and start centered. Explicit placement overrides remain supported.
 - Added tests for SVG metadata parsing, raster decoder fallback, landscape/portrait/square placement, explicit transforms and ELIHK native round-trip compatibility.
+- CI [#661](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51961425844) passed **206/206 Node tests**, syntax checks and the Chromium browser smoke test.
