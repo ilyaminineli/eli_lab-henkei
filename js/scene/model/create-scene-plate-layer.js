@@ -55,6 +55,8 @@ export function createScenePlateLayer(sceneId, {
     }),
     x: 0,
     y: 0,
+    rotation: 0,
+    assetId: null,
     width,
     height,
     scenePlateVersion: 1,
