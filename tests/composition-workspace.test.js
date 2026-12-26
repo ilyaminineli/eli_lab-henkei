@@ -117,3 +117,29 @@ test("Countdown target input rejects local timestamps without an explicit UTC of
   }), /explicit Z or UTC offset/);
   assert.equal(current, before);
 });
+
+test("Countdown inspector loads the retained source scene template and marks subsequent edits custom", () => {
+  const project = emptyProject();
+  let current = project;
+  const layer = handleAddCompositionLayer({
+    compositionType: "countdown", project,
+    setProject: (next) => { current = next; }, onSelect: () => {},
+  });
+  handleCompositionChange({
+    project: current, setProject: (next) => { current = next; },
+    layerId: layer.id, key: "parameters.sceneTemplateId", value: "new-year-2027",
+  });
+  let updated = current.scenes[0].layers[0];
+  assert.equal(updated.parameters.countdownSeconds, 600);
+  assert.equal(updated.parameters.presetId, "signal-digital");
+  assert.equal(updated.parameters.paletteId, "signal");
+  assert.equal(updated.durationFrames, 18150);
+  handleCompositionChange({
+    project: current, setProject: (next) => { current = next; },
+    layerId: layer.id, key: "parameters.countdownSeconds", value: 300,
+  });
+  updated = current.scenes[0].layers[0];
+  assert.equal(updated.parameters.sceneTemplateId, "custom");
+  assert.equal(updated.parameters.countdownSeconds, 300);
+  assert.equal(updated.durationFrames, 9150);
+});
