@@ -24,10 +24,10 @@ test("uses viewBox dimensions when SVG width and height are omitted", () => {
 });
 
 test("derives a missing SVG dimension from viewBox aspect ratio", () => {
-  assert.deepEqual(
-    resolveSvgIntrinsicDimensions('<svg width="10cm" viewBox="0 0 4 2"></svg>'),
-    { width: 10 * 96 / 2.54, height: 5 * 96 / 2.54, viewBox: [0, 0, 4, 2] },
-  );
+  const dimensions = resolveSvgIntrinsicDimensions('<svg width="10cm" viewBox="0 0 4 2"></svg>');
+  assert.ok(Math.abs(dimensions.width - 10 * 96 / 2.54) < 1e-9);
+  assert.ok(Math.abs(dimensions.height - 5 * 96 / 2.54) < 1e-9);
+  assert.deepEqual(dimensions.viewBox, [0, 0, 4, 2]);
 });
 
 test("uses SVG default replaced-element dimensions when no sizing metadata exists", () => {
@@ -70,7 +70,7 @@ test("creates image layers at source aspect ratio and centers them within the do
   const layer = createImageLayer(asset, { documentWidth: 1920, documentHeight: 1080 });
   assert.deepEqual(
     { x: layer.x, y: layer.y, width: layer.width, height: layer.height },
-    { x: 192, y: 324, width: 1536, height: 384 },
+    { x: 192, y: 348, width: 1536, height: 384 },
   );
   assert.equal(layer.width / layer.height, 4);
 });
