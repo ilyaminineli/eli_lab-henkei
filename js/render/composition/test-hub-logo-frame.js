@@ -47,19 +47,21 @@ function validateInput(ctx, paths, dimensions, options) {
   const speed = options.speed ?? 1;
   const power = options.power ?? 1;
   const timeSeconds = options.timeSeconds ?? 0;
+  const durationSeconds = options.durationSeconds ?? TEST_HUB_LOGO_DURATION_SECONDS;
   if (!TEST_HUB_LOGO_MODES.includes(mode)) throw new RangeError("Unknown Test Hub logo mode: " + mode);
   if (!Object.hasOwn(TEST_HUB_LOGO_PALETTES, palette)) throw new RangeError("Unknown Test Hub logo palette: " + palette);
   if (!Number.isFinite(speed) || speed <= 0) throw new RangeError("Logo speed must be positive and finite");
   if (!Number.isFinite(power) || power < 0) throw new RangeError("Logo power must be non-negative and finite");
   if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new RangeError("Logo timeSeconds must be non-negative and finite");
-  return { width, height, mode, palette, speed, power, timeSeconds };
+  if (!Number.isFinite(durationSeconds) || durationSeconds <= 0 || durationSeconds > 3600) throw new RangeError("Logo durationSeconds must be positive and no greater than 3600");
+  return { width, height, mode, palette, speed, power, timeSeconds, durationSeconds };
 }
 
 export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
   const input = validateInput(ctx, paths, dimensions, options);
-  const { width: W, height: H, mode, palette, speed, power, timeSeconds } = input;
+  const { width: W, height: H, mode, palette, speed, power, timeSeconds, durationSeconds } = input;
   const p = TEST_HUB_LOGO_PALETTES[palette];
-  const phase = ((timeSeconds * speed) % TEST_HUB_LOGO_DURATION_SECONDS);
+  const phase = ((timeSeconds * speed) % durationSeconds);
   const progress = phase / TEST_HUB_LOGO_DURATION_SECONDS;
   const scale = (W * 0.71) / TEST_HUB_LOGO_VIEWBOX.width;
   const x0 = (W - TEST_HUB_LOGO_VIEWBOX.width * scale) / 2;
@@ -314,6 +316,6 @@ export function renderTestHubLogoFrame(ctx, paths, dimensions, options = {}) {
     progress,
     width: W,
     height: H,
-    durationSeconds: TEST_HUB_LOGO_DURATION_SECONDS,
+    durationSeconds,
   });
 }
