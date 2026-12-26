@@ -1,4 +1,20 @@
+import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
+
 export function renderAssetOptions(select, assets) {
+  let sceneGroup = select.querySelector("[data-scene-plate-options]");
+  if (!sceneGroup) {
+    sceneGroup = document.createElement("optgroup");
+    sceneGroup.label = "SCENE PLATES";
+    sceneGroup.dataset.scenePlateOptions = "true";
+    select.append(sceneGroup);
+  }
+  sceneGroup.replaceChildren();
+  for (const preset of testHubScenePresets) {
+    const option = document.createElement("option");
+    option.value = "scene:" + preset.id;
+    option.textContent = preset.label.toUpperCase();
+    sceneGroup.append(option);
+  }
   let group = select.querySelector("[data-asset-options]");
   if (!group) {
     group = document.createElement("optgroup");
