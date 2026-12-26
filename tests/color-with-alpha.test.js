@@ -26,8 +26,8 @@ function recordingContext() {
 
 test("composes an additional alpha multiplier without discarding authored CSS alpha", () => {
   assert.equal(colorWithAlpha("rgba(20, 180, 140, 0.4)", "28"), "rgba(20, 180, 140, 0.063)");
-  assert.equal(colorWithAlpha("#14b48c", "28"), "rgba(20, 180, 140, 0.157)");
-  assert.equal(colorWithAlpha("#14b48c80", "80"), "rgba(20, 180, 140, 0.252)");
+  assert.equal(colorWithAlpha("#14b48c", "28"), "#14b48c28");
+  assert.equal(colorWithAlpha("#14b48c80", "80"), "#14b48c40");
   assert.equal(colorWithAlpha("hsla(160, 80%, 40%, 0.5)", "80"), "rgba(20, 184, 129, 0.251)");
 });
 
