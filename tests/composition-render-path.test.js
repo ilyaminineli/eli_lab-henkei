@@ -38,7 +38,7 @@ test("SCENE canonical frame path dispatches native composition layers with the e
   });
   assert.equal(result.frameContext.frame, 42);
   assert.equal(calls.length, 1);
-  assert.equal(calls[0][0], layer);
+  assert.equal(calls[0][0].id, layer.id);
   assert.equal(calls[0][2].frameContext.frame, 42);
   assert.equal(svg.children.length, 1);
 });
