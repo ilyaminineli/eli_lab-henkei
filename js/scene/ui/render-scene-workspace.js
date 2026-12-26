@@ -2,6 +2,7 @@ import { renderProjectFrame } from "../render/render-project-frame.js";
 import { findLayer } from "./find-layer.js";
 import { renderLayerList } from "./render-layer-list.js";
 import { renderLayerInspector } from "./render-layer-inspector.js";
+
 export function renderSceneWorkspace({
   project,
   svg,
@@ -16,7 +17,33 @@ export function renderSceneWorkspace({
   onSmartObjectAction = () => {},
 }) {
   document.documentElement.dataset.sceneWorkspaceSourceId = editingSmartObjectId ?? "none";
-  const { scene, frameContext } = renderProjectFrame({
+
+  // Inspector state is independent from frame rasterization. Update the
+  // selected layer controls first so a renderer failure cannot leave the
+  // source editor's controls mounted after the user returns to the instance.
+  const scene = project.scenes?.[0] ?? null;
+  const selectedLayer = findLayer(scene, selectedLayerId);
+  renderLayerList({ list, empty, scene, selectedLayerId, onSelect });
+
+  const instanceCount = (project.scenes ?? []).reduce(
+    (count, item) => count + (item.layers ?? []).filter(
+      (layer) => layer.smartObjectId === editingSmartObjectId ||
+        layer.smartObjectId === selectedLayer?.smartObjectId,
+    ).length,
+    0,
+  );
+  renderLayerInspector(
+    inspector,
+    selectedLayer,
+    project,
+    editingSmartObjectId,
+    instanceCount,
+    onSmartObjectAction,
+  );
+
+  // The preview uses the same canonical project frame path as OUTPUT. Its
+  // lifecycle is deliberately downstream from inspector updates.
+  const { frameContext } = renderProjectFrame({
     svg,
     project,
     selectedLayerId,
@@ -37,20 +64,4 @@ export function renderSceneWorkspace({
   if (rangeStart) rangeStart.textContent = `START ${pad(1)}`;
   if (rangeEnd) rangeEnd.textContent = `END ${pad(frameCount)}`;
   if (rangeFps) rangeFps.textContent = `${fps} FPS`;
-  renderLayerList({ list, empty, scene, selectedLayerId, onSelect });
-  const instanceCount = (project.scenes ?? []).reduce(
-    (count, item) => count + (item.layers ?? []).filter(
-      (layer) => layer.smartObjectId === editingSmartObjectId ||
-        layer.smartObjectId === findLayer(scene, selectedLayerId)?.smartObjectId,
-    ).length,
-    0,
-  );
-  renderLayerInspector(
-    inspector,
-    findLayer(scene, selectedLayerId),
-    project,
-    editingSmartObjectId,
-    instanceCount,
-    onSmartObjectAction,
-  );
 }
