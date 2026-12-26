@@ -4,6 +4,71 @@ function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+function isJsonCompatible(value, seen = new Set()) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (typeof value !== "object" || seen.has(value)) return false;
+  if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return false;
+  seen.add(value);
+  const valid = Array.isArray(value)
+    ? value.every((item) => isJsonCompatible(item, seen))
+    : Object.values(value).every((item) => isJsonCompatible(item, seen));
+  seen.delete(value);
+  return valid;
+}
+
+const COMPOSITION_RENDERERS = Object.freeze({
+  logo: ["test-hub-logo-frame", 1],
+  title: ["test-hub-title-frame", 1],
+  text: ["test-hub-text-frame", 1],
+});
+
+function validateCompositionLayer(layer) {
+  if (layer.compositionVersion !== 1) throw new Error("Composition requires compositionVersion 1.");
+  if (layer.sourceLibrary !== "test-hub") throw new Error("Composition sourceLibrary must be test-hub.");
+  const expected = COMPOSITION_RENDERERS[layer.compositionType];
+  if (!expected) throw new Error("Composition compositionType is unsupported.");
+  if (layer.rendererId !== expected[0] || layer.rendererVersion !== expected[1]) {
+    throw new Error("Composition renderer identity or version is unsupported.");
+  }
+  if (!isRecord(layer.parameters) || !isJsonCompatible(layer.parameters)) {
+    throw new Error("Composition parameters must be JSON-compatible data.");
+  }
+  if (layer.effects != null) {
+    try {
+      normalizeRenderEffectStack(layer.effects);
+    } catch (error) {
+      throw new Error("Composition effects are invalid: " + error.message);
+    }
+  }
+  if (!Number.isInteger(layer.durationFrames) || layer.durationFrames < 1) {
+    throw new Error("Composition durationFrames must be a positive integer.");
+  }
+  if (!isRecord(layer.timebase) || !Number.isFinite(layer.timebase.fps) ||
+      layer.timebase.fps <= 0 || !Number.isInteger(layer.timebase.startFrame) ||
+      layer.timebase.startFrame < 0) {
+    throw new Error("Composition timebase requires positive FPS and a non-negative startFrame.");
+  }
+  for (const key of ["x", "y", "width", "height"]) {
+    if (!Number.isFinite(layer[key])) throw new Error("Composition " + key + " must be finite.");
+  }
+  if (layer.width <= 0 || layer.height <= 0) throw new Error("Composition dimensions must be positive.");
+  if (!Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1) {
+    throw new Error("Composition opacity must be between 0 and 1.");
+  }
+  if (layer.rotation != null && !Number.isFinite(layer.rotation)) {
+    throw new Error("Composition rotation must be finite.");
+  }
+  if (layer.parameters.durationSeconds != null &&
+      (!Number.isFinite(layer.parameters.durationSeconds) || layer.parameters.durationSeconds <= 0)) {
+    throw new Error("Composition durationSeconds must be positive and finite.");
+  }
+  if (layer.parameters.artworkAssetId != null &&
+      (typeof layer.parameters.artworkAssetId !== "string" || !layer.parameters.artworkAssetId.trim())) {
+    throw new Error("Composition artworkAssetId must be a non-empty string when provided.");
+  }
+}
+
 function validateScenePlateLayer(layer) {
   if (layer.scenePlateVersion !== 1) {
     throw new Error("Scene plate requires scenePlateVersion 1.");
@@ -109,6 +174,7 @@ export function validateProject(project) {
     if (!Array.isArray(scene?.layers)) continue;
     for (const layer of scene.layers) {
       if (layer?.type === "scene-plate") validateScenePlateLayer(layer);
+      if (layer?.type === "composition") validateCompositionLayer(layer);
     }
   }
   const s = project.settings;
