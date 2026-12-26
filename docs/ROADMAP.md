@@ -154,3 +154,17 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - [ ] Add scene-level final post-processing above all scene layers, separate from per-layer effects.
 - [ ] Integrate MV Titler's cue/ruby/font/motion workflow as native HENKEI data and a TYPE authoring surface.
 - [ ] Add PNG still export; keep SVG SOURCE optional.
+
+
+## Future foundation — deterministic readiness diagnostics (2026-12-26)
+
+- [x] Add `inspectProjectReadiness(project, options)` as a read-only composition of ELIHK schema validation, project identity checks and asset integrity diagnostics.
+- [x] Normalize combined diagnostics to stable issue codes, explicit scope and severity; include total scenes/layers/assets, referenced/unused assets and embedded-byte estimates.
+- [x] Ensure identical project snapshots produce identical reports; omit wall-clock timestamps and browser/runtime handles.
+- [x] Preserve useful asset diagnostics when schema-valid projects contain duplicate/missing structural identities.
+- [x] Keep invalid-schema handling structured and skip unsafe asset inspection.
+- [x] Add tests for deterministic report equality, immutability, structural duplicates, unresolved references, byte limits and invalid schema.
+
+This remains an isolated foundation capability. It does not change the production workspace, render path, ELIHK schema or asset lifecycle.
+
+**Next:** add a read-only asset inspection facade composing the media-kind and geometry-provider registries for each project asset; report source/visual bounds and confidence explicitly, without persisting measurement output or changing imported placement.
