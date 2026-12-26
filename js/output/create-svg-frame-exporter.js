@@ -18,6 +18,8 @@ export function createSvgFrameExporter({
   createSvg,
   serializeSvg,
   download,
+  renderScenePlate,
+  renderComposition,
 } = {}) {
   if (
     typeof createSvg !== "function" ||
@@ -44,6 +46,8 @@ export function createSvgFrameExporter({
       renderOptions: {
         includeEditorGuides: false,
         includeEmptyScenePlaceholder: false,
+        renderScenePlate,
+        renderComposition,
       },
     });
     svg.setAttribute("xmlns", SVG_NAMESPACE);
