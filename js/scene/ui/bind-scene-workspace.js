@@ -1,6 +1,7 @@
 import { query } from "../../shared/dom/query.js";
 import { renderSceneWorkspace } from "./render-scene-workspace.js";
 import { handleAddLayer } from "./handle-add-layer.js";
+import { handleAddCompositionLayer } from "./handle-add-composition-layer.js";
 import { handleAddPreset } from "./handle-add-preset.js";
 import { handleImportImage } from "./handle-import-image.js";
 import { renderAssetOptions } from "./render-asset-options.js";
@@ -92,7 +93,7 @@ export function bindSceneWorkspace({
     const presetId = query("#scene-preset").value;
     if (!presetId) return;
     const project = getProject();
-    if (presetId.startsWith("shape:"))
+    if (presetId.startsWith("composition:"))\n      handleAddCompositionLayer({\n        compositionType: presetId.slice("composition:".length),\n        project,\n        setProject,\n        onSelect: selectLayer,\n      });\n    else if (presetId.startsWith("shape:"))
       handleAddLayer({
         type: presetId.slice(6),
         project,
