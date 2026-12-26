@@ -34,6 +34,15 @@ test("creates versioned native Logo, Title and Text composition layers", () => {
     assert.equal(layer.durationFrames, 192);
     assert.deepEqual(layer.timebase, { fps: 24, startFrame: 0 });
     assert.ok(Array.isArray(layer.effects));
+    if (type === "text") {
+      assert.equal(layer.parameters.paletteId, "paper");
+      assert.equal(layer.parameters.reveal, "register");
+      assert.equal(layer.parameters.position, 61);
+      assert.equal(layer.parameters.grain, 0.42);
+      assert.equal(layer.parameters.frame, "full");
+      assert.equal(layer.parameters.tracks.primary.text, "Happy New Year, my friends.");
+      assert.equal(layer.parameters.tracks.secondary.text, "あけましておめでとうございます");
+    }
     assert.doesNotThrow(() => validateProject(projectWithComposition(type).project));
   }
 });
