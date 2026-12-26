@@ -89,6 +89,10 @@ export function createTestHubGrainTexture(createCanvas, seed = 912731) {
   return canvas;
 }
 
+function addStop(gradient, stops) {
+  for (const [offset, color] of stops) gradient.addColorStop(offset, color);
+}
+
 function circle(ctx, x, y, radius, fill, stroke, width = 2) {
   ctx.beginPath();
   ctx.arc(x, y, radius, 0, TAU);
