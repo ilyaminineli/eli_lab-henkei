@@ -107,7 +107,7 @@ function parseFunctionalColor(value) {
 function parseCssColor(value) {
   const color = String(value ?? "").trim().toLowerCase();
   if (Object.hasOwn(NAMED_COLORS, color)) return NAMED_COLORS[color];
-  const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.exec(color);
+  const hex = /^#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})$/i.exec(original);
   if (hex) {
     let digits = hex[1];
     if (digits.length <= 4) digits = [...digits].map((part) => part + part).join("");
