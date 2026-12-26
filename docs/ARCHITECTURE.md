@@ -52,6 +52,11 @@ Theme tokens are application presentation settings, not project settings. The pr
 
 ## Native composition rendering
 
-Test Hub Logo, Titles and Text Insert are native `composition` layers with one versioned project contract and per-type serializable parameters. Their Canvas renderers remain pure frame functions; a browser-bound adapter supplies Canvas/Path2D and decoded source resources, then places the raster result in the existing SVG scene graph. `renderLayer` dispatches the adapter through `renderProjectFrame`. SCENE preview and OUTPUT inject the same adapters, so they share frame evaluation and renderer behavior. No separate project state or Test Hub UI shell is introduced.
+Test Hub Logo, Titles, Text Insert and Countdown are native `composition` layers with one versioned project contract and per-type serializable parameters. Their Canvas renderers remain pure frame functions; a browser-bound adapter supplies Canvas/Path2D and decoded source resources, then places the raster result in the existing SVG scene graph. `renderLayer` dispatches the adapter through `renderProjectFrame`. SCENE preview and OUTPUT inject the same adapters, so they share frame evaluation and renderer behavior. No separate project state or Test Hub UI shell is introduced.
 
 Composition parameters and effect descriptors are persistent; Canvas contexts, Path2D, CanvasPattern, decoded images and renderer registries are runtime resources. Text Insert's fallback line wrapper is intentionally not the Japanese typesetting system: MV Titler owns full kinsoku, ruby/furigana and vertical layout.
+
+
+## Output profiles and delivery
+
+The project root stores versioned output profiles separately from render-time state. Each profile records a half-open frame range, FPS, derived frame count/duration, dimensions/color space and explicit container/MIME/codec/bitrate metadata. Profiles are validated and serialized with the project. The SVG still serializer is available; PNG sequence and WebM profiles are currently planned metadata only, not executable exporters. Renderers remain independent of encoder orchestration.
