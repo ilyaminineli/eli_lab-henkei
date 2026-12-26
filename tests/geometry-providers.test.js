@@ -3,7 +3,8 @@ import assert from "node:assert/strict";
 import {
   decodeSvgDataUrl, parseSvgViewport, measureSvgAsset, measureRasterAsset,
   parseSvgPathBounds, measureVectorElements, measurePresetBounds,
-  measureRendererContentBounds,
+  measureRendererContentBounds, measureRasterAlphaBounds, measureTypography,
+  createGeometryProviderRegistry, createDefaultGeometryProviderRegistry,
 } from "../js/scene/geometry/index.js";
 import { registrationFrame } from "../js/scene/presets/definitions/registration-frame.js";
 import { titlePlate } from "../js/scene/presets/definitions/title-plate.js";
@@ -32,13 +33,24 @@ test("decodes SVG data URLs and measures SVG asset viewport without DOM dependen
   const measured = measureSvgAsset({ kind: "vector", mimeType: "image/svg+xml", data: encoded });
   assert.deepEqual(measured.sourceBounds, { x: 10, y: 20, width: 640, height: 360 });
   assert.equal(measured.visualBounds, null);
-  assert.equal(measured.complete, true);
+  assert.equal(measured.complete, false);
+  const contentMeasured = measureSvgAsset(
+    { kind: "vector", mimeType: "image/svg+xml", data: encoded },
+    { measureDocument: () => ({ visualBounds: { x: 20, y: 30, width: 200, height: 100 }, complete: true, source: "test-svg-adapter" }) },
+  );
+  assert.deepEqual(contentMeasured.visualBounds, { x: 20, y: 30, width: 200, height: 100 });
+  assert.equal(contentMeasured.complete, true);
   assert.throws(() => measureSvgAsset({ kind: "image", mimeType: "image/png", data: encoded }), /SVG asset/i);
 });
 
 test("measures raster dimensions through an injected decoder adapter", async () => {
   const asset = { kind: "image", mimeType: "image/png", data: "data:image/png;base64,AA==" };
-  const measured = await measureRasterAsset(asset, { decodeImage: async () => ({ naturalWidth: 2048, naturalHeight: 1024 }) });
+  const pixels = new Uint8ClampedArray(4 * 3 * 4);
+  pixels[(1 * 4 + 1) * 4 + 3] = 255;
+  pixels[(2 * 4 + 2) * 4 + 3] = 128;
+  const measured = await measureRasterAsset(asset, { decodeImage: async () => ({ width: 4, height: 3, data: pixels }) });
+  assert.deepEqual(measured.alphaBounds, { x: 1, y: 1, width: 2, height: 2 });
+  assert.equal(measured.visualComplete, true);
   assert.deepEqual(measured.sourceBounds, { x: 0, y: 0, width: 2048, height: 1024 });
   assert.equal(measured.aspectRatio, 2);
   await assert.rejects(() => measureRasterAsset(asset), /decode adapter/i);
@@ -102,4 +114,58 @@ test("normalizes renderer-supplied visual and effect bounds as an explicit adapt
   assert.deepEqual(result.effectBounds, { x: 90, y: 190, width: 520, height: 220 });
   assert.throws(() => measureRendererContentBounds(() => ({ visualBounds: { x: -1, y: 0, width: 10, height: 10 } }), { width: 100, height: 100 }), /fit inside/i);
   assert.equal(measureRendererContentBounds(null, { width: 100, height: 100 }).available, false);
+});
+
+test("scans alpha bounds with thresholds and handles fully transparent images", () => {
+  const data = new Uint8ClampedArray(5 * 4 * 4);
+  data[(1 * 5 + 1) * 4 + 3] = 8;
+  data[(2 * 5 + 3) * 4 + 3] = 255;
+  assert.deepEqual(measureRasterAlphaBounds({ width: 5, height: 4, data }, { alphaThreshold: 10 }).bounds,
+    { x: 3, y: 2, width: 1, height: 1 });
+  assert.equal(measureRasterAlphaBounds({ width: 5, height: 4, data }, { alphaThreshold: 255 }).empty, true);
+  assert.throws(() => measureRasterAlphaBounds({ width: 5, height: 4, data: new Uint8Array(2) }), /length/i);
+});
+
+test("measures multiline Japanese typography by grapheme with exact per-line metrics", () => {
+  const calls = [];
+  const result = measureTypography({
+    type: "text", x: 10, y: 30, text: "変形の
+実験室", fontSize: 20, lineHeight: 28,
+    textAnchor: "middle",
+  }, {
+    locale: "ja",
+    textMetrics: ({ text }) => {
+      calls.push(text);
+      return { width: 60, actualBoundingBoxAscent: 16, actualBoundingBoxDescent: 4 };
+    },
+  });
+  assert.deepEqual(calls, ["変形の", "実験室"]);
+  assert.equal(result.lineCount, 2);
+  assert.equal(result.graphemeCount, 6);
+  assert.equal(result.approximate, false);
+  assert.deepEqual(result.bounds, { x: -20, y: 14, width: 60, height: 48 });
+});
+
+test("geometry provider registry resolves by priority and supports removal", async () => {
+  const registry = createGeometryProviderRegistry();
+  registry.register({ id: "fallback", match: () => true, measure: () => "fallback" });
+  registry.register({ id: "specific", priority: 10, match: (target) => target.kind === "image", measure: () => "specific" });
+  assert.equal(registry.resolve({ kind: "image" }).providerId, "specific");
+  assert.equal(await registry.resolve({ kind: "image" }).measure(), "specific");
+  assert.deepEqual(registry.list().map((item) => item.id), ["specific", "fallback"]);
+  assert.throws(() => registry.register({ id: "specific", match: () => true, measure: () => null }), /already registered/i);
+  const remove = registry.register({ id: "temporary", match: () => false, measure: () => null });
+  remove();
+  assert.equal(registry.list().some((item) => item.id === "temporary"), false);
+});
+
+test("default registry identifies raster, SVG and native vector families", () => {
+  const registry = createDefaultGeometryProviderRegistry({
+    rasterDecoder: async () => ({ width: 2, height: 2, data: new Uint8ClampedArray(16) }),
+    svgMeasurer: () => ({ visualBounds: null, complete: false, source: "test" }),
+  });
+  assert.equal(registry.resolve({ kind: "image", mimeType: "image/png" }).providerId, "raster-image");
+  assert.equal(registry.resolve({ kind: "vector", mimeType: "image/svg+xml" }).providerId, "svg-vector");
+  assert.equal(registry.resolve({ elements: [] }).providerId, "native-vector-elements");
+  assert.equal(registry.resolve({ kind: "other" }), null);
 });
