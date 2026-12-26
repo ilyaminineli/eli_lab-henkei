@@ -1,7 +1,6 @@
 import { createLayer } from "./create-layer.js";
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
-import { TEST_HUB_COUNTDOWN_DEFAULTS } from "../../render/composition/test-hub-countdown-frame.js";
-import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
+import { TEST_HUB_COUNTDOWN_DEFAULTS, TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
 
 export const TEST_HUB_COMPOSITION_TYPES = Object.freeze({
   logo: Object.freeze({ rendererId: "test-hub-logo-frame", rendererVersion: 1, label: "Test Hub Logo" }),
