@@ -252,23 +252,27 @@ export function bindSceneWorkspace({
     } else if (actionName === "toggle-pass") {
       const layer = getSelectedLayer();
       const passId = action.dataset.passId;
+      const nextVisible = action.getAttribute("aria-pressed") !== "true";
+      const currentProject = getProject();
       try {
         if (editingSmartObjectId) {
-          const source = getProject().smartObjects.find(
-            (item) => item.id === editingSmartObjectId,
-          );
-          const visible = source?.defaults?.passes?.[passId]?.visible;
           handleSmartObjectChange({
-            project: getProject(), setProject, smartObjectId: editingSmartObjectId,
-            key: "passes." + passId + ".visible", value: !visible,
+            project: currentProject,
+            setProject,
+            smartObjectId: editingSmartObjectId,
+            key: "passes." + passId + ".visible",
+            value: nextVisible,
           });
         } else if (layer?.smartObjectId) {
-          const linked = resolveTestHubSceneSmartObject(getProject(), layer);
-          const visible = linked?.settings?.passes?.[passId]?.visible;
           handleScenePlateChange({
-            project: getProject(), setProject, layerId: layer.id,
-            key: "passes." + passId + ".visible", value: !visible,
+            project: currentProject,
+            setProject,
+            layerId: layer.id,
+            key: "passes." + passId + ".visible",
+            value: nextVisible,
           });
+        } else {
+          throw new Error("Select a linked scene instance before editing a render pass.");
         }
       } catch (error) {
         alert(error.message);

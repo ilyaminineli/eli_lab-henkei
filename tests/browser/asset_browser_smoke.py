@@ -39,6 +39,8 @@ def main() -> None:
             browser = playwright.chromium.launch()
             page = browser.new_page(viewport={"width": 1365, "height": 900})
             errors: list[str] = []
+            dialogs: list[str] = []
+            page.on("dialog", lambda dialog: (dialogs.append(dialog.message), dialog.dismiss()))
             console_messages: list[str] = []
             failed_requests: list[str] = []
             page.on("pageerror", lambda error: errors.append(str(error)))
@@ -150,7 +152,12 @@ def main() -> None:
             source_pass = page.locator(
                 '#preset-parameters [data-smart-object-action="toggle-pass"][data-pass-id="architecture"]'
             )
-            assert source_pass.inner_text() == "HIDDEN"
+            assert not dialogs, f"Unexpected browser dialog: {dialogs}"
+            assert source_pass.get_attribute("aria-pressed") == "false"
+            assert source_pass.inner_text() == "HIDDEN", (
+                f"Pass toggle did not persist: text={source_pass.inner_text()!r}, "
+                f"pressed={source_pass.get_attribute('aria-pressed')!r}"
+            )
             page.locator(
                 '#preset-parameters [data-smart-object-action="back"]'
             ).click()
