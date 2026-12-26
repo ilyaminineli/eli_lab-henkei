@@ -1,3 +1,5 @@
+import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
+
 const LOGO_MODES = ["lock", "trace", "phase", "drift", "orbit", "comet", "raster", "fragment", "cascade", "identity"];
 const LOGO_PALETTES = ["paper", "signal", "oxide"];
 const TITLE_PRESETS = ["broadcast-slate", "jihanki-terminal", "archive-plate", "identity-signal", "new-year-jihanki"];
@@ -33,6 +35,7 @@ function field(container, title, key, value, options = {}) {
     if (options.min != null) node.min = options.min;
     if (options.max != null) node.max = options.max;
     if (options.step != null) node.step = options.step;
+    if (options.maxLength != null) node.maxLength = options.maxLength;
   }
   node.className = "text-field";
   node.dataset.compositionKey = key;
@@ -57,6 +60,35 @@ export function renderCompositionControls(container, layer) {
   container.hidden = false;
   const p = layer.parameters ?? {};
   section(container, "TEST HUB / " + layer.compositionType.toUpperCase() + " COMPOSITION");
+  if (layer.compositionType === "countdown") {
+    field(container, "PRESET", "parameters.presetId", p.presetId ?? "new-year-jihanki-clock", {
+      options: Object.keys(TEST_HUB_COUNTDOWN_PRESETS),
+    });
+    field(container, "EVENT LABEL", "parameters.label", p.label ?? "NEW YEAR 2027", { maxLength: 48 });
+    field(container, "TARGET / ISO-8601 UTC", "parameters.targetUtc",
+      new Date(p.targetEpochMs ?? Date.UTC(2027, 0, 1)).toISOString().replace(".000Z", "Z"), {});
+    field(container, "DISPLAY TIMEZONE / IANA", "parameters.timeZone", p.timeZone ?? "UTC", {});
+    field(container, "COUNTDOWN RANGE / SECONDS", "parameters.countdownSeconds", p.countdownSeconds ?? 30, {
+      type: "number", min: 1, max: 86400, step: 1,
+    });
+    field(container, "ZERO HOLD / SECONDS", "parameters.holdSeconds", p.holdSeconds ?? 5, {
+      type: "number", min: 1, max: 120, step: 1,
+    });
+    field(container, "INTRO / SECONDS", "parameters.introSeconds", p.introSeconds ?? 6, {
+      type: "number", min: 0, max: 60, step: 1,
+    });
+    field(container, "OUTRO / SECONDS", "parameters.outroSeconds", p.outroSeconds ?? 25, {
+      type: "number", min: 0, max: 60, step: 1,
+    });
+    field(container, "TIME DISPLAY", "parameters.format", p.format ?? "mmss", {
+      options: ["auto", "mmss", "hhmmss", "ddhhmmss"],
+    });
+    field(container, "PALETTE", "parameters.paletteId", p.paletteId ?? "amber", {
+      options: ["signal", "paper", "oxide", "mono", "cobalt", "amber", "nonbinary"],
+    });
+    field(container, "SHOW TARGET DATE", "parameters.showTarget", p.showTarget ?? true, { type: "checkbox" });
+    return;
+  }
   field(container, "DURATION / SECONDS", "parameters.durationSeconds", p.durationSeconds ?? 8, {
     type: "number", min: 2, max: layer.compositionType === "text" ? 120 : 3600, step: 0.1,
   });
