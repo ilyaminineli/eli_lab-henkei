@@ -8,6 +8,8 @@ import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countd
 import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
 import { normalizeRenderEffectStack } from "../../render/effects/normalize-render-effect-stack.js";
 import { validateProject } from "../../core/project/validate-project.js";
+import { resolveVectorPresetSmartObject } from "../model/create-vector-preset-smart-object.js";
+import { resolveCompositionSmartObject } from "../model/create-composition-smart-object.js";
 
 const PASS_IDS = new Set(TEST_HUB_SCENE_PASSES.map((pass) => pass.id));
 
@@ -198,7 +200,28 @@ export function handleSmartObjectChange({ project, setProject, smartObjectId, ke
   }
 
   const smartObjects = objects.map((item, itemIndex) => itemIndex === index ? nextSource : item);
-  const nextProject = { ...project, smartObjects };
+  const sourceProject = { ...project, smartObjects };
+  const scenes = sourceProject.scenes.map((scene) => ({
+    ...scene,
+    layers: scene.layers.map((layer) => {
+      if (layer.smartObjectId !== smartObjectId) return layer;
+      if (layer.type === "vector") {
+        const resolved = resolveVectorPresetSmartObject(sourceProject, layer);
+        return resolved ? { ...layer, ...resolved.layer } : layer;
+      }
+      if (layer.type === "composition") {
+        const resolved = resolveCompositionSmartObject(sourceProject, layer);
+        return resolved ? {
+          ...layer,
+          parameters: resolved.layer.parameters,
+          effects: resolved.layer.effects,
+          durationFrames: resolved.layer.durationFrames,
+        } : layer;
+      }
+      return layer;
+    }),
+  }));
+  const nextProject = { ...sourceProject, scenes };
   validateProject(nextProject);
   setProject(nextProject);
   return nextSource;
