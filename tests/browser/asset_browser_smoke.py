@@ -52,6 +52,19 @@ def main() -> None:
             assert details.evaluate("(node) => node.open")
 
             categories = page.locator("#asset-browser-categories button")
+            try:
+                page.wait_for_function(
+                    "() => document.querySelector('#asset-browser-categories')?.children.length > 0",
+                    timeout=10000,
+                )
+            except Exception:
+                print("Browser initialization errors:", errors)
+                print(
+                    "Category container:",
+                    page.locator("#asset-browser-categories").inner_html(),
+                )
+                print("Save status:", page.locator("#save-status").inner_text())
+                raise
             assert categories.count() > 0
             for category_name in (
                 "BASIC OBJECTS",
