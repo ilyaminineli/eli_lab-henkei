@@ -7,6 +7,7 @@ import { createCompositionLayer } from "../js/scene/model/create-composition-lay
 import { TEST_HUB_TITLE_SCENES } from "../js/render/presets/test-hub-title-scenes.js";
 import { TEST_HUB_COUNTDOWN_SCENES } from "../js/render/presets/test-hub-countdown-scenes.js";
 import { validateProject } from "../js/core/project/validate-project.js";
+import { migrateProject } from "../js/core/project/migrate-project.js";
 import { serializeNativeProject } from "../js/core/project/serialize-native-project.js";
 import { parseNativeProject } from "../js/core/project/parse-native-project.js";
 
@@ -127,4 +128,14 @@ test("Countdown native layer round-trips explicit target timezone and sequence p
   const invalidTarget = structuredClone(project);
   invalidTarget.scenes[0].layers[0].parameters.targetEpochMs = "not-a-timestamp";
   assert.throws(() => validateProject(invalidTarget), /targetEpochMs/);
+});
+
+test("legacy Countdown layers migrate to the custom scene template without changing timing", () => {
+  const { project } = projectWithComposition("countdown");
+  delete project.scenes[0].layers[0].parameters.sceneTemplateId;
+  const migrated = migrateProject(project);
+  const layer = migrated.scenes[0].layers[0];
+  assert.equal(layer.parameters.sceneTemplateId, "custom");
+  assert.equal(layer.durationFrames, 1584);
+  validateProject(migrated);
 });
