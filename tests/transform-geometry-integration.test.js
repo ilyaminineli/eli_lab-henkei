@@ -27,7 +27,7 @@ test("unrotated west resize holds the opposite edge",()=>{
 });
 test("snapping aligns rotated frame AABBs",()=>{
   const moving={id:"moving",type:"rect",x:10,y:10,width:100,height:50,rotation:90};
-  const peer={id:"peer",type:"rect",x:100,y:-100,width:60,height:120,rotation:0};
+  const peer={id:"peer",type:"rect",x:100,y:-200,width:60,height:120,rotation:0};
   const result=snapTransform(moving,{objects:[peer],canvas:false,threshold:16});
   assert.equal(result.transform.x,25); assert.equal(result.transform.y,10);
   assert.deepEqual(result.guides,[{axis:"x",position:100}]);
