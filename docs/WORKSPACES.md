@@ -11,3 +11,8 @@
 Every workspace now has a draft surface. Controls remain disabled where the engine is not implemented; the shell must not imply that a placeholder is operational.
 
 Persistent creative state belongs to the project. Selection, panel layout, zoom, playback transport and other transient state belong to the workspace. Workspaces never keep private copies of the project.
+
+
+## Porting policy
+
+Independent source applications become capabilities within these six workspaces, not new top-level workspaces by default. Title, subtitle and glyph tools share SCENE/MOTION/EDIT; procedural generators and film treatments share MATERIAL; source studios may contribute focused panels and presets. A new workspace is justified only when it owns a distinct persistent domain and user workflow.
