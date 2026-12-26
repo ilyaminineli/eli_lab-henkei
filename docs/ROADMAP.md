@@ -10,13 +10,12 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 
 - [x] RF0 — Source inventory and shared render/effect contracts.
 - [x] RF1 — Shared deterministic render core.
-- [ ] RF2 — Reusable non-destructive analogue effect pipeline.
+- [x] RF2 — Reusable non-destructive analogue effect pipeline.
   - [x] Define render-effect stages and stable stage-local ordering.
-  - [x] Extract six reusable Test Hub scene-finish effects without changing the 144 frame traces.
-  - [x] Extract gate weave, optical haze and registration drift into staged effects.
+  - [x] Extract the reusable Test Hub finish, underlay and gate-weave treatments.
+  - [x] Add CRT scanlines, screen reflection, exposure line and halation.
   - [x] Persist versioned effect stacks on scene-plate layers with ELIHK validation and cache identity.
-  - [x] Add MATERIAL effect-stack editing for all nine registered analogue effects.
-  - [ ] Audit and extract remaining exposure-line / CRT treatments.
+  - [x] Add MATERIAL effect-stack editing for all thirteen registered analogue effects.
 - [ ] RF3 — Titles, Logo and Texts composition/motion capabilities.
 - [ ] RF4 — Countdown and shared render delivery.
 - [ ] RF5 — Coverage audit, regression verification and return to H1–H6.
