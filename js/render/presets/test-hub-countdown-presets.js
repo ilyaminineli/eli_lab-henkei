@@ -8,3 +8,19 @@ export const TEST_HUB_COUNTDOWN_PRESETS = Object.freeze({
   "analog-classic": Object.freeze({ label: "Analog / Classic Dial", layout: "center", display: "analog", screen_profile: "clean", palette: "mono", display_format: "mmss" }),
   "new-year-jihanki-clock": Object.freeze({ label: "New Year / JIHANKI Clock", layout: "jihanki", display: "analog", screen_profile: "crt", palette: "amber", display_format: "mmss", intro_seconds: 6, outro_seconds: 25 }),
 });
+
+export const TEST_HUB_COUNTDOWN_FORMATS = Object.freeze(["auto", "mmss", "hhmmss", "ddhhmmss"]);
+export const TEST_HUB_COUNTDOWN_RATIOS = Object.freeze(["16:9", "4:3", "9:16"]);
+export const TEST_HUB_COUNTDOWN_DEFAULTS = Object.freeze({
+  presetId: "new-year-jihanki-clock",
+  paletteId: "amber",
+  format: "mmss",
+  countdownSeconds: 30,
+  holdSeconds: 5,
+  introSeconds: 6,
+  outroSeconds: 25,
+  label: "NEW YEAR 2027",
+  targetEpochMs: Date.UTC(2027, 0, 1, 0, 0, 0),
+  timeZone: "UTC",
+  showTarget: true,
+});
