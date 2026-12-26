@@ -107,6 +107,7 @@ test("effect descriptors are versioned, JSON-compatible, cloned and immutable", 
     enabled: true,
     order: 20,
     seed: 123,
+    stage: "finish",
     parameters,
   });
   assert.notEqual(effect.parameters, parameters);
