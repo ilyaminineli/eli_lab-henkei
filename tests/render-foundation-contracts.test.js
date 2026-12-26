@@ -58,6 +58,10 @@ test("render context rejects invalid timebase, dimensions, backend and seed", ()
     /dimensions/,
   );
   assert.throws(
+    () => createRenderContext({ ...frame, timeSeconds: -0.1 }),
+    /non-negative/,
+  );
+  assert.throws(
     () => createRenderContext({ ...frame, aspectRatio: 1 }),
     /aspect ratio/,
   );

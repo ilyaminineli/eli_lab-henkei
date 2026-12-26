@@ -58,7 +58,9 @@ export function createRenderContext(
   }
   positiveFinite(frameContext.fps, "Render context FPS");
   positiveFinite(frameContext.durationSeconds, "Render context duration");
-  positiveFinite(frameContext.timeSeconds + 1, "Render context time");
+  if (!Number.isFinite(frameContext.timeSeconds) || frameContext.timeSeconds < 0) {
+    throw new RangeError("Render context time must be non-negative and finite");
+  }
   if (
     !Number.isInteger(frameContext.width) ||
     frameContext.width < 1 ||
