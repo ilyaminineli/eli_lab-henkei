@@ -129,8 +129,7 @@ test("scans alpha bounds with thresholds and handles fully transparent images", 
 test("measures multiline Japanese typography by grapheme with exact per-line metrics", () => {
   const calls = [];
   const result = measureTypography({
-    type: "text", x: 10, y: 30, text: "変形の
-実験室", fontSize: 20, lineHeight: 28,
+    type: "text", x: 10, y: 30, text: "変形の\n実験室", fontSize: 20, lineHeight: 28,
     textAnchor: "middle",
   }, {
     locale: "ja",
