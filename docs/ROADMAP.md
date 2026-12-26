@@ -148,7 +148,12 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
 
 See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md). This source-verified audit supersedes the previous immediate next step of canvas zoom/pan.
 
-- [ ] Define source, frame, visual and effect bounds for every layer family; include imported raster/SVG intrinsic dimensions and rotated geometry.
+- [ ] Complete the source/frame/visual/effect bounds contract for every layer family.
+  - [x] Add a pure shared resolver for source, stable frame, vector primitive visual, stroke and known effect bounds, plus rotated document-space AABBs.
+  - [x] Cover primitive, text-metric-provider, vector artboard fallback, raster/SVG asset source dimensions, scene-plate and composition frame contracts with unit tests.
+  - [x] Persist decoded raster dimensions and parsed SVG width/height/viewBox in canonical asset records; use them for aspect-preserving initial placement.
+  - [ ] Add exact path/curve and browser-measured SVG/text bounds; expose renderer-provided visible-content bounds for transparent compositions.
+  - [ ] Derive every registered effect's actual reach and account for clipping/masks; unknown effect bounds must remain explicitly incomplete.
 - [ ] Replace the in-flow object library with a non-modal overlay and canvas/OS drag-and-drop.
 - [ ] Decompose Test Hub scene passes/components into editable per-instance data.
 - [ ] Add scene-level final post-processing above all scene layers, separate from per-layer effects.
@@ -156,46 +161,77 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - [ ] Add PNG still export; keep SVG SOURCE optional.
 
 
-## Future foundation — deterministic readiness diagnostics (2026-12-26)
+## H1 progress — shared geometry foundation (2026-12-26)
 
-- [x] Add `inspectProjectReadiness(project, options)` as a read-only composition of ELIHK schema validation, project identity checks and asset integrity diagnostics.
-- [x] Normalize combined diagnostics to stable issue codes, explicit scope and severity; include total scenes/layers/assets, referenced/unused assets and embedded-byte estimates.
-- [x] Ensure identical project snapshots produce identical reports; omit wall-clock timestamps and browser/runtime handles.
-- [x] Preserve useful asset diagnostics when schema-valid projects contain duplicate/missing structural identities.
-- [x] Keep invalid-schema handling structured and skip unsafe asset inspection.
-- [x] Add tests for deterministic report equality, immutability, structural duplicates, unresolved references, byte limits and invalid schema.
-
-This remains an isolated foundation capability. It does not change the production workspace, render path, ELIHK schema or asset lifecycle.
-
-**Next:** add a read-only asset inspection facade composing the media-kind and geometry-provider registries for each project asset; report source/visual bounds and confidence explicitly, without persisting measurement output or changing imported placement.
+- Added `js/scene/transform/resolve-layer-bounds.js`, a pure non-mutating resolver for source, stable frame, visual and effect bounds, plus rotation-aware document-space AABBs and explicit completeness flags.
+- Added coverage for primitive vector geometry/strokes, scaled artboards, unknown/mixed vector paths, injected text metrics, imported asset intrinsic-dimension inputs, scene plates, compositions, known effect reach and invalid frames.
+- Added `js/render/color/with-alpha.js` and routed Test Hub scene architecture and analogue effect alpha application through it. This fixes functional CSS color overrides (for example rgba accents) without changing existing hex source-frame traces.
+- Fixed re-entrant SCENE inspector rendering when a focused source field is replaced; the smart-object source/instance browser smoke path now returns to instance controls.
+- HENKEI CI [#658](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51960399107) passed **194/194 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test.
+- Geometry remains a foundation, not a completed integration: selection, hit testing, snapping and resize still use existing frame paths; imported assets do not yet persist intrinsic dimensions; exact SVG path/curve, transparent composition and full effect bounds remain open.
+- Next exact task: persist decoded raster and sanitized SVG intrinsic dimensions in the canonical asset record, then use them for aspect-preserving initial placement in SCENE.
 
 
-## Future foundation — asset inspection facade (2026-12-26)
+## H1 progress — intrinsic asset geometry (2026-12-26)
 
-- [x] Add inspectProjectMediaAssets(project, options) as an asynchronous, read-only facade over the existing media and geometry registries.
-- [x] Identify each asset by MIME type and filename extension, retaining unknown and mismatch states rather than silently guessing.
-- [x] Report provider identity, source bounds, visible-content bounds, effect bounds, viewport and aspect ratio where available.
-- [x] Separate source-bound confidence from visible-bound confidence and preserve partial, approximate, incomplete, failed and not-applicable outcomes.
-- [x] Isolate decoder/measurement failures per asset so one malformed asset does not stop the project scan.
-- [x] Add injected raster/SVG adapter, non-geometric media, mismatch and immutability coverage.
+- Raster imports now decode PNG/JPEG/WebP intrinsic dimensions using `createImageBitmap`, with an `HTMLImageElement` fallback; bitmap resources are closed immediately.
+- SVG imports sanitize first, then extract width/height and viewBox. Absolute SVG units are converted to CSS px; missing dimensions derive from viewBox aspect ratio, with SVG's 300×150 default when no sizing metadata exists.
+- Canonical assets optionally persist `intrinsic: { width, height, viewBox? }`; project validation checks positive finite dimensions and valid viewBox data. Existing assets without metadata remain compatible.
+- New imported or re-added instances preserve source aspect ratio, fit within 80% of the active document, avoid upscaling and start centered. Explicit placement overrides remain supported.
+- Added tests for SVG metadata parsing, raster decoder fallback, landscape/portrait/square placement, explicit transforms and ELIHK native round-trip compatibility.
+- CI [#688](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51961425844) passed **206/206 Node tests**, syntax checks and the Chromium browser smoke test.
 
-Verification: HENKEI CI #675 passed 225/225 Node tests and JavaScript syntax checks. Its Chromium smoke test failed at the existing smart-object source editor return-to-instance assertion (tests/browser/asset_browser_smoke.py:189); no UI/browser code was changed by this facade task.
 
-This remains an isolated foundation capability. It does not change the production workspace, render path, ELIHK schema or asset lifecycle.
+## H1 progress — integrated rotated geometry (2026-12-26)
 
-**Next:** fix the smart-object source editor Back to Instance restoration so the existing browser smoke assertion sees the instance-level inspector controls again.
+- Connected the shared bounds resolver to hit-testing, transform controls, resize and snapping rather than leaving it as an isolated utility.
+- Selection outlines and resize/rotation handles now rotate with the object. Pointer deltas are inverse-rotated into object-local axes; the opposite edge/corner remains anchored in document space, including aspect-locked resizing.
+- Smart alignment uses each visible object's rotated document-space frame AABB. It snaps the stable transform frame, not uncertain paint/effect bounds.
+- Resolver asset lookup now matches canonical `asset.intrinsic` data. It computes an aspect-fit image viewport but leaves raster alpha/content bounds explicitly incomplete.
+- Added an optional renderer-provided visual-bounds hook for compositions. Unknown path/text/effect bounds continue to use conservative fallbacks.
+- Added regression tests for local-axis resize, fixed anchors, rotated snapping, inverse-rotation hit testing and canonical intrinsic asset metadata.
+- HENKEI CI [#722](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51963050083) passed **214/214 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test.
 
-## Future foundation — Smart Object Inspector Restoration (2026-12-26)
+## Source editing contract clarification (2026-12-26)
 
-- [x] Refresh SCENE layer list and selected-layer inspector before project-frame preview rendering so a preview failure cannot leave source-edit controls mounted.
-- [x] Preserve the focused inspector DOM during synchronous field commits while still updating shared project state, layer list and preview.
-- [x] Add a scoped reentrancy guard for inspector change events; explicit Smart Object actions perform a full inspector refresh.
-- [x] Verify Back to Instance restores the selected instance's color/parameter controls.
-- [x] Normalize alpha composition for editable CSS colors across Test Hub scene architecture, analogue effects and Texts rendering.
-- [x] Preserve captured Test Hub source-frame hashes for legacy hex palettes.
+- “Open original” is a shared capability for preset-backed source objects, not a special scene-plate button. Test Hub scenes, compositions and vector presets must expose editable source definitions from Properties.
+- Linked source edits propagate to all instances; per-instance overrides and transforms remain local. The source definition and links must be persistent ELIHK project data, not global-registry mutation or flattened media.
+- Next task: generalize the current scene-only smart-object model to vector presets and compositions while preserving existing scene-source behaviour and legacy project compatibility.
 
-Verification: HENKEI CI [#718](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51962972644) passed **229/229 Node tests**, JavaScript syntax checks and the Chromium smoke test, including source-edit/Back-to-Instance interaction and browser console checks.
 
-This is committed only on `future/foundation-readiness`; production `main` remains untouched.
+## H1 progress — shared editable preset originals (2026-12-26)
 
-**Next:** integrate the existing pure geometry contract into SCENE selection, snapping and resize-handle calculations, beginning with primitive and vector-preset objects while preserving the persisted frame-bounds contract.
+- [x] Preserve the existing Test Hub scene-plate source editor and its linked-instance overrides.
+- [x] Add persistent source records for registered vector presets and object presets. Source records retain the complete editable preset definition: defaults, parameter schema, palette and vector element templates.
+- [x] Link new vector preset placements to their project source record; migrate older unlinked vector instances without losing custom parameters, palette, fill or element differences.
+- [x] Resolve every linked vector instance from its source at render time. Instance changes remain local overrides; original-source changes propagate to every linked instance.
+- [x] Expose OPEN ORIGINAL / BACK TO INSTANCE for vector presets, including source name, parameters, palette and editable source-element JSON.
+- [x] Validate source identity, source definition, renderer version and instance references; test ELIHK persistence and legacy migration.
+- HENKEI CI [#740](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51964237225) passed **219/219 Node tests**, syntax checks and the Chromium object-library browser smoke test.
+- [ ] Extend the same editable-source workflow to native Test Hub composition presets. Composition transforms, timeline placement and per-instance overrides must remain separate from editable source defaults.
+- [ ] Keep “Open original” consistent across scene-source presets, vector/object presets and native compositions. Do not flatten source definitions into media or use a mutable global registry as project state.
+
+
+## H1 progress — editable native composition originals (2026-12-26)
+
+- [x] Add project-persistent source records for native Test Hub Logo, Title, Text and Countdown compositions, identified by composition type and renderer version.
+- [x] Link newly inserted composition layers to the shared source and migrate older unlinked layers without losing their current values.
+- [x] Expose OPEN ORIGINAL / BACK TO INSTANCE for compositions. The original exposes editable parameter defaults and source effect-stack JSON.
+- [x] Keep each instance's transform, start frame, FPS/timebase, custom parameters and explicit duration override independent.
+- [x] Resolve composition source + instance overrides before rendering. Update effective layer snapshots for existing timeline/render readers after source or instance edits.
+- [x] Validate source identity, renderer identity/version, source defaults/effects and effective linked instances; preserve ELIHK round-trip.
+- [x] Add regression tests for migration, propagation, local override isolation, source-effect editing and duration derivation across per-instance FPS.
+- HENKEI CI [#757](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51965205816) passed **224/224 Node tests**, syntax checks and the Chromium object-library browser smoke test.
+- Follow-up: add browser smoke coverage for OPEN ORIGINAL / BACK TO INSTANCE on vector and composition instances, then revisit nested scene source editing and source-schema migration/versioning.
+
+
+## Foundation readiness — diagnostics and infrastructure (2026-12-26)
+
+- [x] Add read-only project structure, asset-integrity and combined readiness reports with deterministic issue codes and severity scopes.
+- [x] Add media-family identification and project-wide media/geometry inspection with explicit confidence, unsupported and per-asset failure states.
+- [x] Add provider-based geometry measurement for raster alpha, SVG DOM/viewBox, vector elements, presets, renderer content and typography.
+- [x] Add reusable rational-time, coordinate-space, effect-stack, renderer-registry and cancellable job-runner contracts.
+- [x] Restore the Smart Object Inspector's instance controls after original-source editing; preserve the focused inspector subtree during field commits.
+- [x] Add regression coverage for CSS color-alpha composition in Test Hub render paths.
+
+The provider-based geometry package is an opt-in measurement layer. Reconcile it with production `js/scene/transform/resolve-layer-bounds.js` before consumer migration; do not introduce a second authoritative bounds path. Diagnostics and infrastructure remain non-persistent APIs until a specific workspace integration is approved.

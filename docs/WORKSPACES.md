@@ -33,10 +33,23 @@ SCENE's object library creates native Test Hub Logo, Title, Text Insert and Coun
 
 OUTPUT stores named delivery profiles in the canonical project session. Profiles preserve frame range, FPS, exact frame count/duration, dimensions, color space and encoder metadata. The editor distinguishes the available SVG still serializer from planned PNG-sequence and WebM encoders. The existing SVG still button remains a direct single-frame export using project settings; it does not yet apply profile overrides.
 
-## Geometry contract (next implementation)
+## Geometry contract
 
-Every layer exposes a stable frame bound and a separately derived visual bound. Source bounds describe asset/renderer coordinates; effect bounds include paint expansion such as strokes and blur. Selection/hit testing may use visual bounds, while transforms continue to use the stable frame. Rotated handles and local-axis resize must follow the layer transform. Imported assets persist intrinsic dimensions; optional alpha trim is metadata, never destructive source cropping.
+`js/scene/transform/resolve-layer-bounds.js` is the shared, non-mutating geometry contract. It separates source bounds, stable transform frame, visual bounds and effect bounds, and exposes document-space AABBs after rotation. The stable frame remains authoritative for move/resize/rotation; content bounds never silently replace the authored transform frame.
+
+The resolver reads canonical `asset.intrinsic` width/height/viewBox data, calculates aspect-fit image viewport bounds, handles primitive and supported vector geometry/strokes, accepts injected text metrics and renderer-provided composition content bounds, and keeps incomplete raster-alpha, path/curve, text and unknown-effect bounds explicitly marked. Image viewport bounds are not mislabeled as opaque-pixel bounds.
+
+Selection outlines and all transform handles rotate with the layer. Resize deltas are inverse-rotated into local axes and preserve the opposite anchor in document space; snapping compares rotated document-space frame AABBs. SVG-native pointer targeting remains the fine shape test, with the shared resolver as a conservative content-bounds gate. Exact SVG path/curve bounds, browser-measured text, raster alpha bounds, clipping/masks and complete effect reach remain open.
 
 ## Typography integration
 
 MV Titler's subtitle cues, generated ruby, font references and motion settings become shared project data. TYPE is a candidate authoring view; EDIT remains the canonical multitrack timeline. Original cue text must remain separate from generated ruby/furigana and rendered glyph output.
+
+
+## Editable source and preset instances
+
+“Open original” is a shared source-editing capability, not a scene-only button. Test Hub scene plates, registered vector/object presets and native Test Hub Logo/Title/Text/Countdown compositions now use project-persistent source records with linked instances. Vector source definitions retain parameter schemas/defaults, palette and element templates; composition source definitions retain renderer identity/version, parameter defaults and effect stacks. The Properties inspector exposes OPEN ORIGINAL / BACK TO INSTANCE and disables placement controls while the original is active.
+
+Instance transforms and placement remain local. Vector parameter/palette/fill/element overrides stay on their vector instances. Composition parameters/effects and explicit duration overrides stay on each composition instance; effective duration is derived against that instance's own timebase. Source edits propagate to instances that inherit the edited defaults. Legacy unlinked vector presets and compositions are migrated while preserving existing appearance. Effective layer snapshots are refreshed for existing render/timeline readers, but the project source plus overrides remains the authority.
+
+Source definitions must remain editable serializable project data. Do not flatten a preset into SVG/PNG or mutate a global registry as a replacement for project persistence. Keep ELIHK round-trip and legacy compatibility mandatory. Remaining work: browser-level coverage for source editors, nested scene-source editing, and renderer/source schema migration/versioning.

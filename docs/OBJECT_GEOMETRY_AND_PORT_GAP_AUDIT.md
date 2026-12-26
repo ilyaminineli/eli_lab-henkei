@@ -132,3 +132,10 @@ OUTPUT currently has an SVG still exporter and profile metadata for SVG still, P
 6. Resume canvas zoom/pan/fit after geometry and drop-coordinate conversion share the same transform model.
 
 This audit changes documentation only; implementation begins with the geometry resolver.
+
+
+## Implementation update — integrated geometry and source-editing scope
+
+The shared geometry contract has moved beyond its foundation stage: the resolver is now connected to transform controls, local-axis resize, pointer hit-testing and rotated-frame snapping. Intrinsic raster/SVG metadata is read from the canonical asset record and image aspect-fit viewports are calculated without claiming alpha-tight content bounds. The outstanding limits remain: exact path/curve geometry, measured text, alpha trim, clipping/masks and full effect reach.
+
+The “Open original” requirement is now defined across preset-backed source types. Test Hub scenes, native compositions and vector presets must share one editable-source model with linked instances and per-instance overrides. The current scene-only smart-object implementation is the first source adapter, not the final architecture.

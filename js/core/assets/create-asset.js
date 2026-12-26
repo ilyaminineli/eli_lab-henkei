@@ -5,6 +5,7 @@ export function createAsset({
   data,
   size = 0,
   sourceName = name,
+  intrinsic,
 }) {
   if (typeof name !== "string" || !name.trim())
     throw new TypeError("Asset name is required.");
@@ -22,7 +23,7 @@ export function createAsset({
           : mimeType.startsWith("video/")
             ? "video"
             : "binary";
-  return {
+  const asset = {
     id: createId("asset"),
     name: name.trim(),
     sourceName,
@@ -32,4 +33,6 @@ export function createAsset({
     data,
     createdAt: new Date().toISOString(),
   };
+  if (intrinsic != null) asset.intrinsic = { ...intrinsic };
+  return asset;
 }

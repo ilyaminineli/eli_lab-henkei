@@ -1,4 +1,4 @@
-import { colorWithAlpha } from "../core/color-with-alpha.js";
+import { withAlpha } from "../color/with-alpha.js";
 import { renderEffectStack } from "../effects/render-effect-stack.js";
 import { createTestHubAnalogueEffectRegistry } from "../effects/canvas2d/test-hub-analogue-effects.js";
 import { TEST_HUB_TEXT_PALETTES } from "../palettes/test-hub-text-palettes.js";
@@ -269,7 +269,7 @@ function drawGround(ctx, W, H, backdrop, palette, backgroundCanvas) {
     ctx.lineTo(W, y);
     ctx.stroke();
   }
-  ctx.strokeStyle = colorWithAlpha(palette.accent, "44");
+  ctx.strokeStyle = withAlpha(palette.accent, "44");
   ctx.strokeRect(W * 0.055, H * 0.06, W * 0.89, H * 0.88);
   for (const [x, y, sx, sy] of [
     [W * 0.055, H * 0.06, 1, 1],
@@ -289,7 +289,7 @@ function drawGround(ctx, W, H, backdrop, palette, backgroundCanvas) {
 function drawFrame(ctx, W, H, frame, palette) {
   if (frame === "none") return;
   ctx.save();
-  ctx.strokeStyle = colorWithAlpha(palette.accent, "66");
+  ctx.strokeStyle = withAlpha(palette.accent, "66");
   ctx.lineWidth = 2;
   const x = W * 0.055,
     y = H * 0.06,
@@ -571,7 +571,7 @@ export function renderTestHubTextFrame(ctx, dimensions, options = {}) {
   drawGround(ctx, W, H, backdrop, palette, backgroundCanvas);
   applyStage("underlay");
   if (layoutId === "terminal" || layoutId === "caption") {
-    ctx.strokeStyle = colorWithAlpha(palette.accent, "88");
+    ctx.strokeStyle = withAlpha(palette.accent, "88");
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(W * 0.09, y - H * 0.17);

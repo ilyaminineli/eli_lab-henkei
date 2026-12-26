@@ -5,6 +5,7 @@ import { updateActiveScene } from "./update-active-scene.js";
 import { validateProject } from "../../core/project/validate-project.js";
 import { TEST_HUB_COUNTDOWN_PRESETS } from "../../render/presets/test-hub-countdown-presets.js";
 import { TEST_HUB_COUNTDOWN_SCENE_TEMPLATES } from "../../render/presets/test-hub-countdown-scenes.js";
+import { resolveCompositionSmartObject } from "../model/create-composition-smart-object.js";
 
 function setPath(target, path, value) {
   const parts = path.split(".");
@@ -84,6 +85,22 @@ function parseExplicitIsoTimestamp(value) {
   return epoch;
 }
 
+function difference(value, base) {
+  if (value && base && typeof value === "object" && typeof base === "object" &&
+      !Array.isArray(value) && !Array.isArray(base)) {
+    const result = {};
+    for (const [key, item] of Object.entries(value)) {
+      if (!Object.hasOwn(base, key)) result[key] = structuredClone(item);
+      else {
+        const nested = difference(item, base[key]);
+        if (nested !== undefined) result[key] = nested;
+      }
+    }
+    return Object.keys(result).length ? result : undefined;
+  }
+  return JSON.stringify(value) === JSON.stringify(base) ? undefined : structuredClone(value);
+}
+
 export function handleCompositionChange({
   project,
   setProject,
@@ -92,7 +109,9 @@ export function handleCompositionChange({
   value,
 }) {
   const scene = getActiveScene(project);
-  const layer = findLayer(scene, layerId);
+  const originalLayer = findLayer(scene, layerId);
+  const linked = resolveCompositionSmartObject(project, originalLayer);
+  const layer = linked?.layer ?? originalLayer;
   if (!layer || layer.type !== "composition") {
     throw new Error(
       "Select a Test Hub composition layer before editing its parameters.",
@@ -166,7 +185,25 @@ export function handleCompositionChange({
       Math.round(seconds * Number(layer.timebase?.fps ?? project.settings.fps)),
     );
   }
-  const nextScene = updateLayer(scene, layerId, patch);
+  let layerPatch = patch;
+  if (linked) {
+    const instanceOverrides = structuredClone(originalLayer.instanceOverrides ?? {});
+    const parameterOverrides = difference(parameters, linked.smartObject.defaults.parameters);
+    if (parameterOverrides === undefined) delete instanceOverrides.parameters;
+    else instanceOverrides.parameters = parameterOverrides;
+    // A duration override remains independent until the user edits a parameter
+    // that controls derived duration; then follow the new effective parameters.
+    if (patch.durationFrames != null) delete instanceOverrides.durationFrames;
+    layerPatch = {
+      ...patch,
+      instanceOverrides,
+      // Keep the canonical linked settings cached on the layer for existing
+      // timeline and inspector readers; the source plus overrides remain the
+      // authority when resolving this instance.
+      parameters,
+    };
+  }
+  const nextScene = updateLayer(scene, layerId, layerPatch);
   const nextProject = updateActiveScene(project, nextScene);
   validateProject(nextProject);
   setProject(nextProject);

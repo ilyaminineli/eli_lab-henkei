@@ -1,5 +1,5 @@
-import { colorWithAlpha } from "../../core/color-with-alpha.js";
 import { createRenderEffectRegistry } from "../create-render-effect-registry.js";
+import { withAlpha } from "../../color/with-alpha.js";
 
 const dustPoints = Object.freeze(
   Array.from({ length: 34 }, (_, index) =>
@@ -132,9 +132,9 @@ function renderLightLeak({ surface: ctx, context, parameters }) {
     H * parameters.verticalReach,
   );
   addStops(leak, [
-    [0, colorWithAlpha(parameters.color, "00")],
-    [0.5, colorWithAlpha(parameters.color, parameters.opacityHex)],
-    [1, colorWithAlpha(parameters.color, "00")],
+    [0, parameters.color + "00"],
+    [0.5, parameters.color + parameters.opacityHex],
+    [1, parameters.color + "00"],
   ]);
   ctx.fillStyle = leak;
   ctx.fillRect(0, 0, W, H);
@@ -182,7 +182,7 @@ function renderVignette({ surface: ctx, context, parameters }) {
 
 function renderFrameEdge({ surface: ctx, context, parameters }) {
   const { width: W, height: H } = frameMetrics(context, "frame-edge");
-  ctx.strokeStyle = colorWithAlpha(context.palette.accent, parameters.accentOpacityHex);
+  ctx.strokeStyle = withAlpha(context.palette.accent, parameters.accentOpacityHex);
   ctx.lineWidth = parameters.lineWidth;
   ctx.strokeRect(
     parameters.insetX,
@@ -220,8 +220,8 @@ function renderOpticalHaze({ surface: ctx, context, parameters }) {
     H * parameters.radiusRatio,
   );
   addStops(haze, [
-    [0, colorWithAlpha(accent, parameters.coreOpacityHex)],
-    [parameters.midpoint, colorWithAlpha(accent, parameters.midOpacityHex)],
+    [0, withAlpha(accent, parameters.coreOpacityHex)],
+    [parameters.midpoint, withAlpha(accent, parameters.midOpacityHex)],
     [1, "#00000000"],
   ]);
   ctx.fillStyle = haze;
@@ -248,7 +248,7 @@ function renderRegistrationDrift({ surface: ctx, context, parameters }) {
         [0, y],
         [W, y + Math.sin(t + index) * parameters.horizontalDrift],
       ],
-      colorWithAlpha(accent, parameters.lineOpacityHex),
+      withAlpha(accent, parameters.lineOpacityHex),
       parameters.lineWidth,
     );
   }
@@ -274,9 +274,9 @@ function renderScreenReflection({ surface: ctx, context, parameters }) {
     H * parameters.verticalReach,
   );
   addStops(reflection, [
-    [0, colorWithAlpha(parameters.color, parameters.startOpacityHex)],
-    [parameters.midpoint, colorWithAlpha(parameters.color, parameters.midOpacityHex)],
-    [1, colorWithAlpha(parameters.color, "00")],
+    [0, parameters.color + parameters.startOpacityHex],
+    [parameters.midpoint, parameters.color + parameters.midOpacityHex],
+    [1, parameters.color + "00"],
   ]);
   ctx.fillStyle = reflection;
   ctx.fillRect(0, 0, W, H);
@@ -316,7 +316,7 @@ function renderHalation({ surface: ctx, context, parameters }) {
   );
   addStops(halo, [
     [0, "#00000000"],
-    [parameters.midpoint, colorWithAlpha(parameters.color, parameters.opacityHex)],
+    [parameters.midpoint, parameters.color + parameters.opacityHex],
     [1, "#00000000"],
   ]);
   ctx.fillStyle = halo;

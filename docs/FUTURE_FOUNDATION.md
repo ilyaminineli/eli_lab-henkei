@@ -2,9 +2,9 @@
 
 **Branch:** `future/foundation-readiness`  
 **Synced with:** `main` at `7a0c88744dba4a9638fad477099cf0c286484d8d` (merged as second parent; production branch remains untouched by this track)  
-**Status:** isolated foundation work; not merged into production.
+**Status:** integration candidate. APIs remain opt-in until their consumers are deliberately adopted.
 
-This track contains additive modules and contracts that can be reviewed independently while the active HENKEI roadmap proceeds on `main`. It must not modify the live workspace shell, production render path, project schema, or active H1/RF tasks without a separate integration decision.
+This track packages reusable foundation APIs plus a narrowly scoped Smart Object Inspector restoration. Diagnostics, geometry providers and infrastructure remain opt-in; they do not replace the production transform-bounds resolver or silently change ELIHK persistence. The inspector restoration is an intentional targeted UI/render-order fix.
 
 ## Implemented groundwork
 
@@ -17,7 +17,7 @@ This track contains additive modules and contracts that can be reviewed independ
 - **Visual bounds** — visible painted region expressed in frame-local coordinates.
 - **Effect bounds** — painted region plus optional non-destructive expansion.
 
-The resolver returns transformed visual/effect axis-aligned bounds and rotated corner coordinates while leaving the persisted frame rectangle unchanged. It is not yet connected to selection, snapping, resize handles or renderers. The first provider set now lives beside the core resolver:
+The resolver returns transformed visual/effect axis-aligned bounds and rotated corner coordinates while leaving the persisted frame rectangle unchanged. It is not yet the production selection/snapping resolver; `js/scene/transform/resolve-layer-bounds.js` remains authoritative until an explicit provider integration replaces or extends it. The first provider set now lives beside the core resolver:
 
 - `measureRasterAsset` reads intrinsic pixel dimensions through an injected asynchronous browser decoder; it never creates or stores browser handles itself.
 - `measureSvgAsset` extracts the SVG `viewBox` source coordinate space and resolves common physical CSS units to CSS pixels. In browsers, `measureSvgDom` measures the root SVG geometry including transformed descendants on a sanitized temporary clone; unsupported paint effects are reported rather than silently treated as exact.
@@ -43,9 +43,9 @@ The report is diagnostic groundwork, not an import-size gate or repair workflow.
 
 ## Integration boundaries
 
-- No production UI is added.
+- No new product workspace or project-open UI is added; Smart Object Inspector restoration is the one targeted UI integration.
 - No project fields or ELIHK version change.
-- No existing renderer/transform behavior is altered.
+- Inspector/render ordering is changed only to preserve the source-editor return path; shared color-alpha handling is normalized.
 - No asset is deleted, resized or rewritten.
 - Future adoption must provide source-family measurement adapters, visual browser acceptance and migration/backward-compatibility tests.
 
@@ -109,6 +109,6 @@ Completed on `future/foundation-readiness`.
 
 Verification: HENKEI CI [#718](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51962972644) passed **229/229 Node tests**, JavaScript syntax checks and the Chromium browser smoke test. The browser check verifies Back to Instance restores the instance-level color control and completes without console errors.
 
-### Next atomic task
+### Integration follow-up
 
-Geometry integration — use `resolveLayerBounds` in the actual SCENE selection, snapping and resize-handle paths. Begin with primitive and vector-preset layers; then integrate raster/SVG, scene-plate and composition measurements. Preserve the distinction between persisted frame bounds and measured visual/effect bounds, and keep transient measurement output out of ELIHK.
+Reconcile the provider-based geometry contract with production `js/scene/transform/resolve-layer-bounds.js` before connecting it to selection, snapping or resize handles. Avoid maintaining two competing bounds authorities. Then decide whether readiness/media diagnostics belong in project-open UI or remain callable audit APIs.

@@ -1,7 +1,7 @@
 # HENKEI — Cross-Chat Continuation Protocol
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
-**Working branch:** `future/foundation-readiness` for isolated foundation tasks; `main` remains production and is read-only unless explicitly requested  
+**Working branch:** `main` only  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -9,11 +9,11 @@
 Before changing code, an assistant continuing this project must:
 
 1. Read this file, `docs/ROADMAP.md`, `docs/REPOSITORY_REGISTER.md`, `docs/WORKSPACES.md`, `docs/FOUNDATION_STATUS.md`, and the relevant port plan.
-2. Inspect both current `main` and `future/foundation-readiness` HEADs, compare them, and treat the selected working branch as authoritative for edits. `main` is production reference only for this track.
+2. Inspect the current `main` HEAD and working tree state. Never assume the SHA in an old chat is current.
 3. Inspect the actual source repository files for the milestone being worked on. Do not reconstruct source functionality from summaries or names.
 4. Check existing implementations and tests before adding modules. Extend HENKEI's shared project model; do not create a second app or private state model.
 5. Continue the first incomplete acceptance item in the current milestone. Do not jump ahead because another source repository looks interesting.
-6. For this foundation track, work only on `future/foundation-readiness`; never write to `main`, merge, rewrite history, force-push, or create another branch.
+6. Work on `main`; do not create branches, rewrite history, force-push, or replace the architecture.
 7. After implementation, run the available tests and syntax/build checks. Inspect the diff and relevant runtime flows. Never claim browser verification unless a browser test was actually run.
 8. Update this file and the relevant roadmap/port plan with completed items, exact commit SHA, test results, and the next atomic task.
 
@@ -503,49 +503,85 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Next exact task: H1 geometry contract — add a pure layer-bounds resolver and tests for primitive, text, vector-preset, raster/SVG asset, scene-plate and composition families. Then persist intrinsic media dimensions and correct initial placement. Only after this should the object library become a floating drag/drop overlay. Canvas zoom/pan remains deferred until geometry and drop coordinates share the same transform model.
 
 
-## Session handoff — 2026-12-26 (future foundation readiness report)
+## Session handoff — 2026-12-26 (H1 — shared layer-bounds resolver)
 
-- Production comparison: `main` HEAD `09621f252503c81688681cd4c0d9f221ae570e37`; working branch started at `df4ebac0b726b95d0a36c99a767309e8c93575d6`. The branches were diverged (75 commits ahead, 9 behind at inspection). The mainline H1 intrinsic-dimension insertion task was still listed as incomplete; this isolated branch had advanced to a more general provider-based geometry contract. No mainline files were changed.
-- Working branch commits during this task: `f097235c03aa5101feb07a18f1534e51ea3bb4a7` (readiness report), `92439a30674bbc317be6e554263882f553eafbe5` (tests), and `614eb2f72b32549d32a6ab1849517ebefc9738ff` (structural-validity/asset-diagnostic correction).
-- Milestone: deterministic, unified, read-only project readiness diagnostics over the existing ELIHK model.
-- Files changed: `js/core/project/inspect-project-readiness.js`; `tests/project-readiness.test.js`; `docs/FUTURE_FOUNDATION.md`; `docs/CONTINUATION.md`.
-- Verification: first CI run [#657](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51959867761) exposed a stale variable name in the final validity expression (214 existing tests passed; the five new readiness tests failed on that reference). Fixed in `dd5662b217935acace9e45f27ccd69c1215c4c8f`. A new push-triggered run has not yet appeared in the Actions API at handoff; verification is therefore pending.
-- Browser checks: none; no UI or application runtime was changed.
-- Known limitations: readiness diagnostics are not connected to project-open UI or a repair workflow; they are intentionally isolated. Asset inspection remains gated on schema validity, not on structural identity cleanliness.
-- Next exact task: implement the non-mutating asset inspection facade joining `createMediaRegistry` and `createDefaultGeometryProviderRegistry`, producing per-asset family and bounds/measurement-confidence results with explicit handling for unsupported/approximate providers. Keep it isolated from import placement and ELIHK persistence.
+- Starting inspected `main` SHA: `e22ce36e05f53fdd3a6acabe66cf157cd27d4636`.
+- Ending verified implementation SHA: `3c9c7b5feb5bf3b648289c7431fe0a9c17877cb4` (documentation commits may advance `main`).
+- Implementation commits: `2a56c76b97b628199ed263cd3ffaea604f82edd2` (resolver + tests), `afa67655e5a79bb3f5c76e512d8e4e1a643533b3` (vector fixture correction), `864ea975f920e35e849c8ebb808f7e3a6f71dc8f` (rotated AABB precision normalization), `5799154d6e4f4ed36d394170faaab1b5be3207e7` (scaled vector fixture correction), `09621f252503c81688681cd4c0d9f221ae570e37` (text baseline alignment), `6f60a25f330255bb8c2834eb32def2408df3f447` / `7cea5078312568d19d04a3f2ef91d772981b0ecf` / `867dd20db1618483192f9524f88183a3772f93ee` / `455f88d2cec05f8ae56f3db9e649ddcc9e1b341d` / `b767708e1d0f908f7803535d78f497bba2af15e4` (CSS color alpha compatibility and scene-render regression fixes), `6cbfa9fc8e0dd2b2d04cde6eeb3a6f05ff5235c7` (mixed unsupported vector fallback), `4edb3769f5bfe1cb83865c558e546c6db615f9c3` (functional CSS color support in scene finish effects), and `3c9c7b5feb5bf3b648289c7431fe0a9c17877cb4` (coalesced re-entrant inspector renders).
+- Milestone / atomic task: H1 geometry contract — establish a pure shared source/frame/visual/effect bounds resolver before changing manipulation controls or asset placement.
+- Files added: `js/scene/transform/resolve-layer-bounds.js`; `tests/layer-bounds.test.js`; `js/render/color/with-alpha.js`; `tests/color-alpha.test.js`.
+- Files updated: `js/scene/render/test-hub-scene-architecture.js`, `js/scene/render/test-hub-scene-frame.js`, `js/render/effects/canvas2d/test-hub-analogue-effects.js`, `tests/test-hub-scene-frame.test.js`, and `js/scene/ui/bind-scene-workspace.js`.
+- Implementation: returns local source, stable frame, visual and effect bounds plus document-space AABBs after rotation; handles rect/ellipse/circle/line/polygon and conservative SVG text estimates; accounts for vector stroke width, known numeric effect reach and injected text metrics; reads intrinsic asset dimensions when available; preserves full-document scene-plate/composition frames. Incomplete mixed vector geometry falls back to the full artboard instead of under-reporting content. Completeness flags identify unsupported path geometry, renderer-dependent composition bounds and unknown effect reach. No project schema or persisted fields changed.
+- Related regression repair: alpha application now supports hex, RGB(A), HSL(A) and named colors. Test Hub architecture, optical haze, registration drift and frame-edge effects no longer concatenate hex alpha suffixes onto rgba overrides. Existing authored hex casing/alpha strings retain the original scene trace. SCENE rendering now coalesces re-entrant renders triggered when replacing a focused inspector field.
+- Verification: HENKEI CI [#658](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51960399107) passed **194/194 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test. The browser smoke test also verifies rgba source color editing, render pass toggling, return from original-source editing to instance controls and imported-asset placement. Early CI attempts exposed incorrect geometry fixtures, a color-alpha concatenation bug, and re-entrant inspector rendering; all were corrected before the passing run. Local tests could not be run because the environment cannot resolve github.com.
+- Known limitations: the resolver is not yet wired into selection controls, snapping or resize; imported assets do not yet persist intrinsic dimensions; SVG path/curve geometry and exact text/composition content bounds are incomplete; effect reach is only inferred for recognized numeric parameter keys. The latest pre-existing `main` CI run also failed before this work; inspect its logs before attributing unrelated failures to this change.
+- Next exact task: H1 geometry — extend `js/core/assets/create-asset.js` and `js/scene/ui/handle-import-image.js` to decode and persist intrinsic raster dimensions and parse sanitized SVG width/height/viewBox into canonical asset metadata; update `js/scene/model/create-image-layer.js` and `js/scene/ui/handle-add-asset.js` to fit source aspect within the active document without mutating source data. Add PNG/JPEG/WebP and SVG import fixtures plus ELIHK round-trip validation before wiring the bounds resolver into rotated selection controls.
 
 
-## Session handoff — 2026-12-26 (future foundation — project asset inspection facade)
+## Session handoff — 2026-12-26 (H1 — intrinsic asset geometry)
 
-- Working branch: future/foundation-readiness.
-- Starting branch SHA: cdb98dd27ece1633eecf2cfc1ebe48c17760d31a.
-- Production reference at inspection: main SHA 77c269476cd2719a450fe79e9a61f455eb82b5bd. No files were written to main; the branch remains isolated.
-- Implementation checkpoint SHA: 7f0b7fcef6b18fbb0ee45f475dc888d39f8e7cbf (documentation commits follow).
-- Milestone: add a read-only, project-wide media and geometry inspection facade over the existing registries.
-- Files changed: js/core/assets/inspect-project-media-assets.js; tests/project-media-inspection.test.js; tests/project-readiness.test.js (corrected the expected count of two unused-asset info findings); docs/FUTURE_FOUNDATION.md; docs/ROADMAP.md; this handoff.
-- Implementation: inspectProjectMediaAssets(project, options) reports media-family identity, filename/MIME conflicts, provider selection, source/visual/effect bounds, viewport/aspect ratio, independent source/visual confidence, and per-asset warnings. Geometry status distinguishes measured, partial, approximate, incomplete, failed and not-applicable. Raster/SVG adapters are injected; failures are isolated per asset. The report contains no embedded bytes, timestamps or runtime handles and never mutates the project.
-- Verification: GitHub Actions #675 passed 225/225 Node tests and the JavaScript syntax check. The Chromium smoke test failed at tests/browser/asset_browser_smoke.py:189: after smart-object source-edit Back to Instance, the expected instance colour control was not restored. This task changed no UI/source-editor files; treat that failure as a separate existing branch blocker.
-- Known limitations: the facade is intentionally not integrated into project-open UI, import, placement or ELIHK persistence. Browser smoke coverage for asset inspection itself does not exist because the facade is a pure async diagnostics API.
-- Next exact task: inspect the smart-object source editor's Back to Instance transition and restore the instance-level inspector controls while preserving the browser assertion. Candidate starting points: the smart-object source-editor bind/render modules, the source-edit action handler, and the project/selected-layer inspector rebinding path.
+- Starting inspected `main` SHA: `77c269476cd2719a450fe79e9a61f455eb82b5bd`.
+- Ending verified implementation SHA: `261b51323eb460289c127e8b674ef9cdbdac74cc` (the documentation update advances `main`).
+- Milestone: persist intrinsic dimensions for imported raster and SVG assets; use those dimensions for correct initial placement and retain them in ELIHK v1.
+- Added `js/core/assets/resolve-svg-intrinsic-dimensions.js` and `js/scene/ui/decode-raster-dimensions.js`. Raster decoding uses `createImageBitmap` with a DOM image fallback; SVG dimensions are extracted only after sanitization.
+- Canonical asset metadata is optional `intrinsic: { width, height, viewBox? }`. Legacy records remain valid. Project validation checks the metadata shape; native serialization already retains it without a format-version bump.
+- `createImageLayer` now fits assets inside 80% of the active document, preserves source aspect ratio, does not upscale, centers by default and respects explicit geometry overrides. Both file import and asset-library insertion pass active document dimensions.
+- Added `tests/asset-intrinsic-geometry.test.js` for SVG unit/viewBox parsing, raster decode and fallback, landscape/portrait/square placement, explicit overrides and ELIHK round-trip.
+- Verification: GitHub Actions [#688](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51961425844) passed **206/206 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test. The run was green on implementation commit `261b51323eb460289c127e8b674ef9cdbdac74cc`.
+- Next: integrate `resolve-layer-bounds.js` into selection/hit-testing/snapping/resize; keep unsupported geometry explicitly incomplete. Do not start the floating object-library overlay until manipulation uses the shared geometry contract.
 
-## Session handoff — 2026-12-26 (Smart Object Inspector Restoration)
 
-- Working branch: `future/foundation-readiness`.
-- Starting branch SHA: `646b800786e1b3865e0264e563df409838e04691`.
-- Production `main` was inspected as a read-only reference. No writes, merges or cherry-picks were made to `main`.
-- Implementation checkpoint SHA: `6d09d19ee41064754f1dbbe2cd5c796f786a94cd` (documentation commits follow).
-- Milestone: restore instance-level SCENE inspector controls after Smart Object original-source editing and remove the synchronous inspector rerender/focus race.
-- Files changed:
-  - `js/scene/ui/render-scene-workspace.js`
-  - `js/scene/ui/bind-scene-workspace.js`
-  - `js/render/core/color-with-alpha.js` and compatibility re-export `js/scene/render/color-with-alpha.js`
-  - `js/scene/render/test-hub-scene-architecture.js`
-  - `js/scene/render/test-hub-scene-frame.js`
-  - `js/render/effects/canvas2d/test-hub-analogue-effects.js`
-  - `js/render/composition/test-hub-text-frame.js`
-  - `tests/color-with-alpha.test.js`
-- Inspector fix: the layer list and inspector now refresh before canonical project-frame preview rendering, so a preview exception cannot leave source-edit controls mounted. Inspector field commits pass `preserveInspector` while the focused field is being committed; the layer list and preview still refresh, but the active inspector subtree is not replaced during blur. The change handler has a scoped reentrancy guard. Explicit Smart Object actions (including Back to Instance) perform the ordinary full inspector refresh.
-- Renderer fix exposed by the browser flow: original scene/effect renderers appended hex alpha bytes directly to editable accent colors. Added a shared render-core helper that multiplies alpha for CSS `rgb()/rgba()/hsl()/hsla()` colors while preserving exact 8-digit hex output and authored hex casing for existing Test Hub source parity. Applied it to scene architecture, scene effects and Texts frame accents.
-- Verification: HENKEI CI [#718](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51962972644) passed **229/229 Node tests**, all JavaScript syntax checks, and the Chromium asset-browser/Smart Object smoke test. The browser test now verifies the instance color control returns after Back to Instance and the browser console has no invalid CanvasGradient color errors.
-- Known limitations: the inspector behavior is browser-verified through the repository's Chromium smoke path; no Firefox/Safari run was performed. The new alpha helper deliberately handles the CSS color forms accepted by the existing scene color inspector and keeps unsupported future syntaxes on the legacy fallback path.
-- Next exact task: geometry integration — consume `resolveLayerBounds` for actual SCENE selection, snapping and resize-handle geometry. Start with primitive and vector-preset layers, then add imported raster/SVG, scene-plate and composition providers. Keep the persisted frame rectangle separate from measured visual/effect bounds; do not serialize runtime measurement output into ELIHK.
+## Session handoff — 2026-12-26 (rotated geometry integration)
+
+- Starting verified `main` SHA: `a1d2b03eeea8fea6217c58fb679cfd63d8154f81`.
+- Milestone / atomic task: H1 geometry — integrate the shared source/frame/visual/effect bounds resolver into pointer hit-testing, rotated selection controls, local-axis resize and smart snapping.
+- Implementation: selection outline, all eight resize handles and rotation handle now share the layer's rotation; resize deltas are converted into layer-local axes and the opposite anchor is held fixed in document space. Snapping compares rotated document-space frame AABBs and uses canonical asset intrinsic metadata. A shared hit-test gate inverse-rotates the pointer and uses complete visual bounds where known, with stable-frame fallback for incomplete paths, text, transparent media and compositions.
+- Asset bounds: the resolver reads `asset.intrinsic.width/height/viewBox` (the persisted ELIHK structure), computes aspect-fit image viewport bounds, and does not claim viewport geometry is exact non-transparent pixel geometry. Optional renderer-provided composition content bounds are supported by the resolver contract.
+- Tests added for rotated edge/corner resize, anchor preservation, aspect locking, rotated snapping, inverse-rotation hit testing, vector fallback, canonical asset metadata and renderer-provided composition content bounds.
+- Verification: HENKEI CI [#722](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51963050083) passed **214/214 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test. The run was green on `main` commit `7dfac06a6f2f816303b71781de3a52c3dc354ffa`. Local tests were not separately run in this environment.
+- Known limitations: exact SVG path/curve bounds, raster alpha bounds, browser-measured text, clipping/mask intersections and complete effect reach remain open. SVG-native pointer targeting remains the precise hit test for rendered paths and glyphs.
+- Product clarification recorded: “Open original” must be generalized to all editable preset-backed source types, including Test Hub scenes, native compositions and vector presets. Current scene smart objects are specialized; vector preset/composition source linking and shared source editing are the next implementation milestone. Source edits must propagate to linked instances, preserve per-instance overrides and round-trip through ELIHK.
+- Next exact task: generalize the source-object contract from the scene-only `test-hub-scene` kind to preset-backed vector layers and compositions. Add source record migration, source edit context and instance override resolution without changing existing Test Hub scene behaviour; then expose OPEN ORIGINAL from their Properties controls.
+
+
+## Session handoff — 2026-12-26 (shared editable preset sources)
+
+- Starting source-edit milestone from verified geometry state; all work remained directly on `main`.
+- Existing Test Hub scene plates already use project-persistent `smartObjects` with an OPEN ORIGINAL / BACK TO INSTANCE flow, shared source defaults and local instance overrides. This remains intact.
+- Added `js/scene/model/create-vector-preset-smart-object.js`: registered vector presets/objects now have project-persistent source records containing their editable definition (parameter defaults/schema, palette and element templates), renderer identity and stable source ID.
+- New preset placements link to a reusable source. Existing unlinked vector layers are migrated by `ensureProjectScene`; pre-existing parameter, palette, fill and custom-element differences become per-instance overrides so migration preserves each layer's authored appearance.
+- The renderer resolves linked vector instances from the project source on every render. Instance parameter/palette/fill edits are stored in `instanceOverrides`; OPEN ORIGINAL exposes source name, parameter defaults, palette and JSON-editable source elements. Source edits update all linked instances while local overrides remain local.
+- Smart-object validation accepts the new `vector-preset` source kind, validates definition/schema/renderer identity and checks all vector instance references. Scene-source validation and editing behaviour remain unchanged.
+- Source mode disables the selected instance's name, transform and fill controls; source edits are performed through the original-source inspector instead of changing the selected placement.
+- Added `tests/vector-preset-smart-object.test.js`: legacy migration, multiple instances sharing a source, source propagation, local override isolation, element-definition editing, palette isolation, validation and ELIHK round-trip.
+- HENKEI CI [#740](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51964237225) passed **219/219 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test. It ran on `17273d46a5f041b194a3c39fa41b5d23c0659ccd`; a subsequent inspector-control lock change is included in the current `main` head and will be covered by the next CI run.
+- Not implemented yet: native Test Hub composition layers do not yet expose a shared editable original; their parameters remain per-layer. Extend the same source contract to composition presets next, with a source schema per renderer type and per-instance parameter/effect overrides. Preserve renderer IDs/versions and keep composition transforms/time placement per instance.
+- Remaining geometry work is unchanged: exact SVG path/curve bounds, raster alpha bounds, browser-measured text, clipping/mask intersections and complete effect reach.
+- Do not confuse a scene/preset source with a flattened image. Source definitions must remain editable, serializable project data; instances are references plus local overrides.
+
+
+## Session handoff — 2026-12-26 (native composition preset sources)
+
+- Continued on `main`; no side branch or disconnected implementation was created.
+- Added `js/scene/model/create-composition-smart-object.js` to give native Test Hub Logo, Title, Text and Countdown composition types project-persistent editable source records.
+- New composition insertion now reuses the source for its composition type and links each composition layer through `smartObjectId`. Legacy unlinked compositions are migrated by `ensureProjectScene`; differing parameters, effect stacks and explicit duration values are captured as instance overrides.
+- Source records retain renderer identity/version, parameter defaults and the editable effect stack. OPEN ORIGINAL exposes the source name, the renderer's parameter controls and source-effects JSON. Source edits propagate to inheriting instances.
+- Composition-specific instance state remains independent: transform, position, timebase FPS/start frame and local parameter/effect/duration overrides stay with each placed layer. Effective duration frames are derived from each instance's effective parameters and its own timebase.
+- Instance edits continue to update the layer's effective parameter/duration snapshot for existing render/timeline readers while preserving the canonical source + override representation. Editing a source refreshes linked instances' effective snapshots without removing local overrides.
+- `render-layer.js` resolves composition sources before invoking the existing injected renderer; no renderer implementation or workspace model was replaced.
+- Project validation now checks composition source kind/renderer/defaults, source definitions, linked instance references and resolved effective parameters. Source records and overrides are persisted in ELIHK.
+- Added `tests/composition-smart-object.test.js` for legacy migration, source propagation, local overrides, effects editing, ELIHK round-trip, invalid definitions and per-instance FPS/duration behaviour.
+- HENKEI CI [#757](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51965205816) passed **224/224 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test. The run was green on implementation commit `5ba452edd598ebe17043ab276af4c566733681b3`.
+- Shared “Open original” coverage now includes Test Hub scene plates, registered vector/object presets and native Test Hub compositions. Each family keeps its source definition in project data and each placed object remains an instance with independent placement/overrides.
+- Remaining source-system work: consider scene-level source editing beyond scene-plate presets, version/migrate source definitions if renderer schemas evolve, and add source-edit browser coverage for the vector/composition inspectors.
+- Remaining geometry work: exact SVG path/curve bounds, raster alpha bounds, browser-measured text, clipping/mask intersections and complete effect reach.
+- Next H1 work should return to geometry/interaction completeness: add source-aware transform bounds for nested composition content, exact vector paths and renderer effect reach. Keep the floating object-library overlay deferred until this shared bounds model covers every object family.
+
+
+## Foundation integration handoff — 2026-12-26
+
+- Reviewed `future/foundation-readiness` at `18aaa8ed62435b8fbd78ef5791226ddd14fe83ae` against production `main` at `dcca865fcbb08deeac8391fa6b6dd7d3d763f1fc`.
+- The package adds read-only readiness/media diagnostics, geometry measurement providers, rational time, coordinate-space, effect-stack, renderer-registry and job-runner contracts, plus the verified Smart Object Inspector return-to-instance fix.
+- Base reconciliation retains the production transform-bounds resolver and existing render-core `withAlpha` utility; it does not introduce a duplicate alpha helper or replace current renderer code wholesale.
+- The provider-based geometry contract remains opt-in until reconciled with the production bounds resolver. This is an explicit integration follow-up, not a claim that all object families now share one unified measurement authority.
+- Pre-reconciliation branch CI: [#51963160067](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51963160067) passed 229/229 Node tests, syntax checks and Chromium browser smoke.

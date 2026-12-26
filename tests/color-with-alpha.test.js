@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { colorWithAlpha } from "../js/render/core/color-with-alpha.js";
+import { withAlpha } from "../js/render/color/with-alpha.js";
 import { testHubScenePresets } from "../js/scene/scenes/test-hub-scene-presets.js";
 import { renderTestHubSceneArchitecture } from "../js/scene/render/test-hub-scene-architecture.js";
 import { renderTestHubSceneFrame } from "../js/scene/render/test-hub-scene-frame.js";
@@ -26,15 +26,15 @@ function recordingContext() {
 }
 
 test("composes an additional alpha multiplier without discarding authored CSS alpha", () => {
-  assert.equal(colorWithAlpha("rgba(20, 180, 140, 0.4)", "28"), "rgba(20, 180, 140, 0.063)");
-  assert.equal(colorWithAlpha("#14b48c", "28"), "#14b48c28");
-  assert.equal(colorWithAlpha("#14b48c80", "80"), "#14b48c40");
-  assert.equal(colorWithAlpha("hsla(160, 80%, 40%, 0.5)", "80"), "rgba(20, 184, 129, 0.251)");
+  assert.equal(withAlpha("rgba(20, 180, 140, 0.4)", "28"), "rgba(20, 180, 140, 0.06275)");
+  assert.equal(withAlpha("#14b48c", "28"), "#14b48c28");
+  assert.equal(withAlpha("#14b48c80", "80"), "rgba(20, 180, 140, 0.25196)");
+  assert.equal(withAlpha("hsla(160, 80%, 40%, 0.5)", "80"), "rgba(20, 184, 129, 0.25098)");
 });
 
 test("supports modern slash-alpha CSS color notation and named colors", () => {
-  assert.equal(colorWithAlpha("rgb(20 180 140 / 40%)", "ff"), "rgba(20, 180, 140, 0.4)");
-  assert.equal(colorWithAlpha("red", "80"), "rgba(255, 0, 0, 0.502)");
+  assert.equal(withAlpha("rgb(20 180 140 / 40%)", "ff"), "rgba(20, 180, 140, 0.4)");
+  assert.equal(withAlpha("red", "80"), "rgba(255, 0, 0, 0.50196)");
 });
 
 test("Test Hub scene architecture renders with translucent CSS accent colors", () => {
