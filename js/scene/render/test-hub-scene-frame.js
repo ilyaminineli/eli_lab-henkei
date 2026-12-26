@@ -27,9 +27,12 @@ const dust = Array.from({ length: 34 }, (_, i) => ({
 const TAU = Math.PI * 2;
 
 /** Build the source's deterministic 320×180 emulsion tile using an injected canvas factory. */
-export function createTestHubGrainTexture(createCanvas) {
+export function createTestHubGrainTexture(createCanvas, seed = 912731) {
   if (typeof createCanvas !== "function") {
     throw new TypeError("A canvas factory is required to create the grain texture");
+  }
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) {
+    throw new RangeError("Grain seed must be an unsigned 32-bit integer");
   }
   const canvas = createCanvas();
   if (!canvas || typeof canvas.getContext !== "function") {
@@ -43,10 +46,10 @@ export function createTestHubGrainTexture(createCanvas) {
     throw new TypeError("Canvas factory must provide a Canvas 2D context");
   }
   const imageData = grainContext.createImageData(320, 180);
-  let seed = 912731;
+  let state = seed >>> 0;
   for (let i = 0; i < imageData.data.length; i += 4) {
-    seed = (seed * 1664525 + 1013904223) >>> 0;
-    const value = 105 + ((seed >>> 24) % 120);
+    state = (state * 1664525 + 1013904223) >>> 0;
+    const value = 105 + ((state >>> 24) % 120);
     imageData.data[i] = value;
     imageData.data[i + 1] = value;
     imageData.data[i + 2] = value;
