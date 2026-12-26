@@ -1,4 +1,4 @@
-import { getPreset } from "../presets/list-presets.js";
+import { getSceneDefinition } from "../objects/get-scene-definition.js";
 import { updatePresetLayer } from "../presets/update-preset-layer.js";
 import { updateLayer } from "../model/update-layer.js";
 import { getActiveScene } from "./get-active-scene.js";
@@ -8,7 +8,7 @@ export function handlePresetChange({ project, setProject, layerId, key, value })
   const scene = getActiveScene(project);
   const layer = findLayer(scene, layerId);
   if (!layer || layer.type !== "vector") return;
-  const preset = getPreset(layer.presetId);
+  const preset = getSceneDefinition(layer.presetId);
   if (!preset) return;
   const [kind, property] = key.split(":");
   const changes = kind === "palette"
