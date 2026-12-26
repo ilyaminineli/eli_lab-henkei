@@ -1,4 +1,4 @@
-import { getPreset } from "../presets/list-presets.js";
+import { getSceneDefinition } from "../objects/get-scene-definition.js";
 function createFieldLabel(text) {
   const label = document.createElement("label");
   label.className = "field-label";
@@ -18,7 +18,7 @@ export function renderPresetControls(container, layer) {
   container.replaceChildren();
   container.hidden = layer?.type !== "vector";
   if (!layer || layer.type !== "vector") return;
-  const preset = getPreset(layer.presetId);
+  const preset = getSceneDefinition(layer.presetId);
   if (!preset) return;
   for (const [key, definition] of Object.entries(preset.parameters ?? {})) {
     container.append(createFieldLabel(key));
