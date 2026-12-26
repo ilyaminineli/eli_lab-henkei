@@ -190,6 +190,7 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - Resolver asset lookup now matches canonical `asset.intrinsic` data. It computes an aspect-fit image viewport but leaves raster alpha/content bounds explicitly incomplete.
 - Added an optional renderer-provided visual-bounds hook for compositions. Unknown path/text/effect bounds continue to use conservative fallbacks.
 - Added regression tests for local-axis resize, fixed anchors, rotated snapping, inverse-rotation hit testing and canonical intrinsic asset metadata.
+- HENKEI CI [#722](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51963050083) passed **214/214 Node tests**, JavaScript syntax checks and the Chromium object-library browser smoke test.
 
 ## Source editing contract clarification (2026-12-26)
 
