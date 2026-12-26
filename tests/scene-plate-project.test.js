@@ -41,7 +41,7 @@ test("creates a versioned scene-plate layer sized to its document", () => {
   assert.equal(plate.durationFrames, 576);
   assert.deepEqual(plate.timebase, { fps: 24, startFrame: 0 });
   assert.equal(plate.parameters.loopSeconds, 24);
-  assert.equal(plate.effects.length, 9);
+  assert.equal(plate.effects.length, 13);
   assert.equal(plate.effects[0].type, "gate-weave");
   assert.equal(plate.effects[0].stage, "pre-composition");
   assert.ok(plate.effects.every((effect) => Object.isFrozen(effect)));
