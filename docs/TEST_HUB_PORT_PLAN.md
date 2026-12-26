@@ -1,0 +1,79 @@
+# HENKEI — Test Hub Integration Plan
+
+**Source:** ilyaminineli/eli_lab-test-hub / main
+**Target:** HENKEI shared project, scene graph and workspace architecture
+**Rule:** port creative systems and rendering modules, not a second standalone application.
+
+## Source audit
+
+| Test Hub desk | Existing capability | HENKEI destination |
+|---|---|---|
+| Titles | Five composition recipes, palettes, title reveal, optional SVG artwork, aspect ratio and deterministic render | SCENE composition presets + MOTION title animation + OUTPUT render profile |
+| Logo | Ten motion studies over six preserved SVG source components | MOTION vector animation presets; source SVG remains an asset |
+| Countdown | Eight display presets, analog clocks, timezone-aware target, deterministic lead-in/zero/hold/outro | MOTION time-driven scene object + OUTPUT timing/export controls |
+| Scenes | 36 text-free animated background plates in five semantic groups | Dedicated SCENES workspace and reusable native scene-plate presets |
+| Texts | Three typographic tracks, five layouts, six reveal behaviours, material/ground and scene-plate synchronization | SCENE text objects + MOTION reveal behaviours + MATERIAL type treatments |
+
+## Shared systems worth porting
+
+1. **Scene plate library** — 36 original plates, their 5 groupings, source kind identifiers, accent/ground palettes and original geometric scene construction.
+2. **Analogue transport** — deterministic grain, dust, scratches, gate weave, registration drift, exposure line and light leak. Make this a reusable non-destructive material/effect stack, not a baked overlay.
+3. **Palette registry** — shared semantic palette roles (ground, glow, shade, accent, paper, secondary, grid, registration, orbit). Keep palette identity separate from individual overrides.
+4. **Composition recipes** — layout, display treatment, palette, title motion and SVG defaults remain independent parameters. A preset is a recipe, not a flattened render.
+5. **Deterministic renderer** — preview and export must evaluate the same project state at explicit frame/time values. Do not port Test Hub's independent canvas/export state as a second project model.
+6. **SVG security boundary** — retain the source sanitization rules for scripts, active content, event handlers and external references, and share the sanitization contract with asset import.
+
+## Scene library baseline now in HENKEI
+
+- Dedicated SCENES workspace registered in workspace navigation.
+- All 36 scene identities, kinds, original group assignments and accent/ground colors are represented in js/scene/scenes/test-hub-scene-presets.js.
+- The five source groups are preserved: 5 speech plates, 3 places, 10 personal environments, 8 atmospheric intercuts and 10 art/insert/pass-by plates.
+- The workspace is a source-library browser only at this stage. It does not claim the HENKEI-native renderer or native scene insertion is complete.
+
+## Port sequence
+
+### S1 — Scene plate renderer
+- Extract Test Hub's scene drawing primitives and 36 scene-kind implementations into a pure, deterministic renderer module.
+- Replace DOM-bound state with an explicit scene descriptor, dimensions, frame/time and palette inputs.
+- Preserve text-free backgrounds; no names, captions or greetings become part of a scene plate.
+- Add a HENKEI scene-plate layer type with native ELIHK serialization and shared transform/visibility/opacity semantics.
+- Insert plates from SCENES into the active document and support multiple instances.
+
+### S2 — Shared visual foundation
+- Move palettes into a versioned HENKEI registry.
+- Move analogue transport into reusable material effects with per-effect parameters and deterministic seeds.
+- Ensure the preview renderer and export renderer use the same effect evaluation.
+
+### S3 — Titles and Logo
+- Convert the five title composition recipes and ten logo motion studies into data-driven presets.
+- Keep SVG artwork as normal project assets and preserve original source geometry.
+- Make title layout, screen treatment, palette, reveal and SVG motion independently overrideable.
+
+### S4 — Text Studio
+- Port kicker / primary / secondary tracks and five text compositions.
+- Port six reveal behaviours as MOTION behaviours.
+- Synchronize text backgrounds with SCENES through a shared scene-plate reference, not copied pixels.
+
+### S5 — Countdown and output
+- Port analog/digital countdown display presets and timezone-aware target semantics.
+- Keep timeline timing and deterministic frame rendering in the project model.
+- Integrate WebM/MP4 delivery into OUTPUT; audio muxing belongs to the shared export pipeline.
+
+## Architecture boundaries
+
+- SCENES owns scene-plate discovery, preview, insertion and scene-specific parameters.
+- SCENE owns composition of all objects and layers in the active document.
+- MATERIAL owns palette bindings, analogue transport and non-destructive effects.
+- MOTION owns time-dependent transforms, title/logo reveals and countdown behaviour.
+- EDIT owns multi-scene sequencing, clips and audio/video synchronization.
+- OUTPUT owns deterministic rendering and delivery.
+- The project and ELIHK remain the single source of truth. Workspace selection, zoom, playback and panel state remain transient.
+
+## Acceptance gates
+
+- Every original scene kind renders deterministically at 16:9, 4:3 and 9:16.
+- Scene plates contain no text overlays and preserve original geometry.
+- A scene plate can be inserted more than once and transformed without mutating its preset definition.
+- Native save/load preserves scene source identity, parameters and asset dependencies.
+- Preview and export produce the same frame for the same project and frame index.
+- Existing HENKEI object, asset and transform tests remain green.
