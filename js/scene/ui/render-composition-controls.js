@@ -5,7 +5,7 @@ const TITLE_MOTIONS = ["signal", "raster", "trace", "orbit"];
 const SVG_MOTIONS = ["lock", "trace", "phase", "drift", "orbit", "comet", "raster", "fragment", "cascade"];
 const TEXT_LAYOUTS = ["center", "terminal", "caption", "lower", "archive"];
 const TEXT_PALETTES = ["paper", "signal", "oxide", "amber", "mono"];
-const TEXT_REVEALS = ["register", "raster", "type", "mechanical", "slide", "fade"];
+const TEXT_REVEALS = ["register", "raster", "type", "mechanical", "slide", "dissolve"];
 
 function label(text) {
   const node = document.createElement("label");
@@ -70,7 +70,7 @@ export function renderCompositionControls(container, layer) {
   }
   if (layer.compositionType === "title") {
     field(container, "TITLE PRESET", "parameters.presetId", p.presetId ?? "broadcast-slate", { options: TITLE_PRESETS });
-    field(container, "PALETTE", "parameters.paletteId", p.paletteId ?? "signal", { options: ["signal", "paper", "oxide", "mono", "cobalt", "amber", "nonbinary"] });
+    field(container, "PALETTE", "parameters.paletteId", p.paletteId ?? "paper", { options: ["signal", "paper", "oxide", "mono", "cobalt", "amber", "nonbinary"] });
     field(container, "TITLE MOTION", "parameters.titleMotion", p.titleMotion ?? "signal", { options: TITLE_MOTIONS });
     field(container, "LOGO MOTION", "parameters.svgMotion", p.svgMotion ?? "lock", { options: SVG_MOTIONS });
     field(container, "TITLE", "parameters.titleText", p.titleText ?? "", { type: "textarea" });
@@ -83,13 +83,13 @@ export function renderCompositionControls(container, layer) {
   }
   field(container, "LAYOUT", "parameters.layoutId", p.layoutId ?? "archive", { options: TEXT_LAYOUTS });
   field(container, "PALETTE", "parameters.paletteId", p.paletteId ?? "signal", { options: TEXT_PALETTES });
-  field(container, "REVEAL", "parameters.reveal", p.reveal ?? "fade", { options: TEXT_REVEALS });
-  field(container, "BACKDROP", "parameters.backdrop", p.backdrop ?? "transparent", { options: ["transparent", "signal", "paper", "oxide"] });
+  field(container, "REVEAL", "parameters.reveal", p.reveal ?? "register", { options: TEXT_REVEALS });
+  field(container, "BACKDROP", "parameters.backdrop", p.backdrop ?? "transparent", { options: ["transparent", "archive", "paper", "oxide"] });
   field(container, "ALIGNMENT", "parameters.alignment", p.alignment ?? "left", { options: ["left", "center", "right"] });
-  field(container, "VERTICAL POSITION / %", "parameters.position", p.position ?? 50, { type: "number", min: 0, max: 100, step: 1 });
+  field(container, "VERTICAL POSITION / %", "parameters.position", p.position ?? 61, { type: "number", min: 0, max: 100, step: 1 });
   field(container, "PRIMARY SCALE", "parameters.scale", p.scale ?? 1, { type: "number", min: 0.25, max: 2.5, step: 0.05 });
-  field(container, "GRAIN", "parameters.grain", p.grain ?? 0, { type: "number", min: 0, max: 1, step: 0.01 });
-  field(container, "FRAME", "parameters.frame", p.frame ?? "corners", { options: ["none", "corners", "full"] });
+  field(container, "GRAIN", "parameters.grain", p.grain ?? 0.42, { type: "number", min: 0, max: 1, step: 0.01 });
+  field(container, "FRAME", "parameters.frame", p.frame ?? "full", { options: ["none", "corners", "full"] });
   for (const trackId of ["kicker", "primary", "secondary"]) {
     const track = p.tracks?.[trackId] ?? {};
     section(container, trackId.toUpperCase() + " TRACK");
