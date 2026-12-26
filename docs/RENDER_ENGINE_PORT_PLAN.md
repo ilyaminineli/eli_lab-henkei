@@ -116,12 +116,13 @@ The existing `evaluateProjectFrame()` remains the project timebase authority. Th
 - [x] Keep authored content, typography, layout, palette, motion, timing and effect descriptors separate from runtime Canvas/Path2D/decoded-image resources.
 - [x] Keep the Japanese typography boundary on MV Titler (not Kanji Animator); Texts exposes an injectable line-layout adapter, while full kinsoku/ruby/vertical typography remains MV Titler's responsibility.
 
-### RF4 — Countdown and render delivery
-- [ ] Port countdown display presets and deterministic sequence semantics.
-- [ ] Separate target timestamp/timezone configuration from deterministic render timeline.
-- [ ] Route all desk outputs through the shared project-frame renderer and OUTPUT adapters.
-- [ ] Preserve exact frame count, FPS, duration and encoder metadata in output profiles.
-- [ ] Add cross-desk deterministic regression fixtures.
+### RF4 — Countdown and render delivery (complete)
+- [x] Port eight Countdown display presets, seven palettes, digital/timecode, split-flap and analogue clock rendering, CRT finish, JIHANKI intro/fireworks/finale and three source aspect ratios.
+- [x] Store an absolute UTC target epoch and explicit IANA timezone separately from deterministic intro/countdown/zero-hold/outro frame timing; no local timezone or live clock is consulted.
+- [x] Integrate Countdown as a native `composition` layer and route it through the shared SCENE/OUTPUT composition adapter and canonical project-frame renderer.
+- [x] Add persistent output profiles with exact half-open frame ranges, FPS, derived frame count/duration, dimensions/color space and encoder/container/MIME/codec/bitrate metadata.
+- [x] Add cross-desk deterministic fixtures for all Countdown presets/ratios, Japanese era/timezone labels, sequence boundaries, native ELIHK round-trip, output profile validation and renderer dispatch.
+
 
 ### RF5 — Close port and return to HENKEI milestones
 - [ ] Complete source-to-native coverage matrix and document deliberate omissions.
@@ -305,3 +306,16 @@ Test Hub currently repeats related analogue finishing logic in several independe
 - Limitations: no browser visual QA. Composition output in SVG is rasterized PNG imagery; PNG sequence and video/audio delivery remain open. Imported external artwork decoding is an injectable runtime resolver, not yet an asynchronous UI asset workflow. MATERIAL effect editing remains scene-plate-only. Japanese full kinsoku/ruby/vertical layout remains MV Titler's scope.
 
 **RF4 next:** port Countdown display presets and deterministic sequence semantics. Keep target timestamp/timezone configuration separate from deterministic frame timeline, use the shared effect registry and frame context, and route still output through the existing OUTPUT adapter. Do not port the source live clock, DOM, RAF, recorder or WebM controller.
+
+
+## RF4 completion — 2026-12-26 (Countdown and output profile metadata)
+
+- Retained the source Countdown preset registry and palettes. Eight presets cover digital, terminal, split-flap, archive/timecode, analogue and New Year/JIHANKI variants; seven palettes include nonbinary; 16:9, 4:3 and 9:16 are regression-tested.
+- Ported the analogue clock, deterministic split-flap/digital displays, CRT treatment, gate/perforation finish, Reiwa/Japanese date labels, JIHANKI intro and fireworks/finale. The 192×108 grain tile uses source-style XorShift seeded from explicit sequence time in the Canvas adapter.
+- Native Countdown composition stores `targetEpochMs` and `timeZone` separately. The inspector accepts ISO-8601 target timestamps with explicit Z/offset and an IANA timezone. Start time is derived from target and countdown duration; sequence timing is intro + countdown + zero hold + outro. The renderer consumes only explicit `timeSeconds`, target epoch and timezone—no Date.now, machine timezone, RAF, DOM or recorder.
+- Added versioned `project.outputProfiles` with `svg-still`, `png-sequence` and `webm-video` metadata. Frame ranges are half-open; frame count and duration are derived and validated. WebM metadata retains VP9/optional Opus/bitrate targets; planned encoders are explicitly marked planned.
+- Added OUTPUT profile editor and ELIHK v1 migration/round-trip. The still export remains a direct project-settings/frame-input action; profile overrides are not yet applied to that button. PNG sequence, WebM and audio muxing remain unimplemented.
+- HENKEI [CI #501](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51944223551) passed **159/159 tests** and all JavaScript syntax checks.
+- No browser visual QA was run. No claim of rendered browser parity or executable PNG/WebM delivery is made.
+
+**RF5 next:** complete the source-to-native coverage matrix, verify all renderer families and effect portability from explicit frame inputs, document all deliberate omissions, then reconcile H1–H6 and resume the first incomplete HENKEI milestone.
