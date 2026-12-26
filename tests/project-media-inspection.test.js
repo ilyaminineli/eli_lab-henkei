@@ -115,8 +115,9 @@ test("contains decoder failures per asset and continues inspecting the project",
   const report = await inspectProjectMediaAssets(project, { geometryRegistry });
   assert.equal(report.assets[0].geometry.status, "failed");
   assert.equal(report.assets[0].geometry.note, "decoder unavailable");
-  assert.equal(report.assets[1].geometry.status, "measured");
+  assert.equal(report.assets[1].geometry.status, "partial");
   assert.equal(report.summary.geometryFailed, 1);
+  assert.equal(report.summary.geometryPartial, 1);
   assert.equal(report.complete, false);
 });
 
