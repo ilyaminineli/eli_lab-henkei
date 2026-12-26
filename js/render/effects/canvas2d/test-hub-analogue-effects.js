@@ -178,6 +178,59 @@ function renderFrameEdge({ surface: ctx, context, parameters }) {
   );
 }
 
+
+function renderGateWeave({ surface: ctx, context, parameters }) {
+  const { phase } = frameMetrics(context, "gate-weave");
+  ctx.translate(
+    Math.sin(phase) * parameters.horizontalAmplitude,
+    Math.sin(phase) * parameters.verticalAmplitude,
+  );
+}
+
+function renderOpticalHaze({ surface: ctx, context, parameters }) {
+  const { width: W, height: H, phase: t } = frameMetrics(context, "optical-haze");
+  const accent = context.palette.accent;
+  const hx = W * (parameters.centerX + parameters.horizontalDrift * Math.sin(t));
+  const hy = H * (parameters.centerY + parameters.verticalDrift * Math.sin(t * 2));
+  const haze = ctx.createRadialGradient(
+    hx,
+    hy,
+    parameters.innerRadius,
+    hx,
+    hy,
+    H * parameters.radiusRatio,
+  );
+  addStops(haze, [
+    [0, accent + parameters.coreOpacityHex],
+    [parameters.midpoint, accent + parameters.midOpacityHex],
+    [1, "#00000000"],
+  ]);
+  ctx.fillStyle = haze;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function renderRegistrationDrift({ surface: ctx, context, parameters }) {
+  const { width: W, height: H, phase: t } = frameMetrics(context, "registration-drift");
+  const accent = context.palette.accent;
+  ctx.globalAlpha = parameters.opacity;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = parameters.baseLineWidth;
+  for (let index = 0; index < parameters.lineCount; index++) {
+    const y = H * (parameters.startRatio + index * parameters.stepRatio) +
+      Math.sin(t + index) * parameters.verticalDrift;
+    drawLine(
+      ctx,
+      [
+        [0, y],
+        [W, y + Math.sin(t + index) * parameters.horizontalDrift],
+      ],
+      accent + parameters.lineOpacityHex,
+      parameters.lineWidth,
+    );
+  }
+  ctx.globalAlpha = 1;
+}
+
 export function createTestHubAnalogueEffectRegistry() {
   return createRenderEffectRegistry([
     {
@@ -334,6 +387,90 @@ export function createTestHubAnalogueEffectRegistry() {
       },
       render: renderFrameEdge,
     },
+    {
+      type: "gate-weave",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          { horizontalAmplitude: 2.2, verticalAmplitude: 1.3 },
+          (value) => {
+            finiteRange(value, "horizontalAmplitude", 0, 100);
+            finiteRange(value, "verticalAmplitude", 0, 100);
+          },
+        );
+      },
+      render: renderGateWeave,
+    },
+    {
+      type: "optical-haze",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            centerX: 0.7,
+            horizontalDrift: 0.05,
+            centerY: 0.28,
+            verticalDrift: 0.035,
+            innerRadius: 5,
+            radiusRatio: 0.72,
+            coreOpacityHex: "28",
+            midpoint: 0.55,
+            midOpacityHex: "0b",
+          },
+          (value) => {
+            finiteRange(value, "centerX", -2, 2);
+            finiteRange(value, "horizontalDrift", 0, 2);
+            finiteRange(value, "centerY", -2, 2);
+            finiteRange(value, "verticalDrift", 0, 2);
+            finiteRange(value, "innerRadius", 0, 10000);
+            finiteRange(value, "radiusRatio", 0.001, 4);
+            finiteRange(value, "midpoint", 0.001, 0.999);
+            validateOpacityHex(value.coreOpacityHex, "coreOpacityHex");
+            validateOpacityHex(value.midOpacityHex, "midOpacityHex");
+          },
+        );
+      },
+      render: renderOpticalHaze,
+    },
+    {
+      type: "registration-drift",
+      version: 1,
+      backends: ["canvas2d"],
+      validateParameters(parameters) {
+        return parametersWithDefaults(
+          parameters,
+          {
+            opacity: 0.18,
+            baseLineWidth: 2,
+            lineCount: 13,
+            startRatio: 0.08,
+            stepRatio: 0.067,
+            verticalDrift: 3,
+            horizontalDrift: 4,
+            lineOpacityHex: "18",
+            lineWidth: 1,
+          },
+          (value) => {
+            finiteRange(value, "opacity", 0, 1);
+            finiteRange(value, "baseLineWidth", 0.1, 100);
+            if (!Number.isInteger(value.lineCount) || value.lineCount < 0 || value.lineCount > 200) {
+              throw new RangeError("lineCount must be an integer from 0 to 200");
+            }
+            finiteRange(value, "startRatio", -2, 2);
+            finiteRange(value, "stepRatio", 0, 2);
+            finiteRange(value, "verticalDrift", 0, 10000);
+            finiteRange(value, "horizontalDrift", 0, 10000);
+            validateOpacityHex(value.lineOpacityHex, "lineOpacityHex");
+            finiteRange(value, "lineWidth", 0.1, 100);
+          },
+        );
+      },
+      render: renderRegistrationDrift,
+    },
   ]);
 }
 
@@ -374,6 +511,35 @@ export function createTestHubSceneFinishEffectStack() {
       type: "frame-edge",
       stage: "finish",
       order: 60,
+    }),
+  ]);
+}
+
+
+export function createTestHubScenePreCompositionEffectStack() {
+  return Object.freeze([
+    createRenderEffectDescriptor({
+      id: "test-hub-gate-weave",
+      type: "gate-weave",
+      stage: "pre-composition",
+      order: 10,
+    }),
+  ]);
+}
+
+export function createTestHubSceneUnderlayEffectStack() {
+  return Object.freeze([
+    createRenderEffectDescriptor({
+      id: "test-hub-optical-haze",
+      type: "optical-haze",
+      stage: "underlay",
+      order: 10,
+    }),
+    createRenderEffectDescriptor({
+      id: "test-hub-registration-drift",
+      type: "registration-drift",
+      stage: "underlay",
+      order: 20,
     }),
   ]);
 }
