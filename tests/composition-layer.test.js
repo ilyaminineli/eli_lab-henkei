@@ -96,3 +96,19 @@ test("composition factory and project validator reject unsupported or non-serial
   invalidTimebase.scenes[0].layers[0].timebase.startFrame = -1;
   assert.throws(() => validateProject(invalidTimebase), /timebase/);
 });
+
+test("Countdown native layer round-trips explicit target timezone and sequence parameters", () => {
+  const { project } = projectWithComposition("countdown");
+  const restored = parseNativeProject(serializeNativeProject(project));
+  const layer = restored.scenes[0].layers[0];
+  assert.equal(layer.compositionType, "countdown");
+  assert.equal(layer.parameters.targetEpochMs, Date.UTC(2027, 0, 1));
+  assert.equal(layer.parameters.timeZone, "UTC");
+  assert.equal(layer.durationFrames, 1980);
+  const invalid = structuredClone(project);
+  invalid.scenes[0].layers[0].parameters.timeZone = "Mars/Olympus";
+  assert.throws(() => validateProject(invalid), /IANA timezone/);
+  const invalidTarget = structuredClone(project);
+  invalidTarget.scenes[0].layers[0].parameters.targetEpochMs = Number.NaN;
+  assert.throws(() => validateProject(invalidTarget), /targetEpochMs/);
+});
