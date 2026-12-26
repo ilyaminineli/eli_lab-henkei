@@ -80,6 +80,7 @@ export function bindSceneWorkspace({
       compositionRenderer,
       editingSmartObjectId,
       onSmartObjectAction: handleSmartObjectAction,
+      preserveInspector: handlingInspectorChange,
     });
     renderAssetOptions(objectSelect, project.assets);
     filterAssetOptions(objectSelect, query("#asset-browser-search").value);
