@@ -45,7 +45,13 @@
             disabled
           >
             ↷</button
-          ><button id="theme-toggle" class="quiet-button" aria-label="Switch theme">LIGHT</button><button id="new-project" class="quiet-button">NEW</button
+          ><button
+            id="theme-toggle"
+            class="quiet-button"
+            aria-label="Switch theme"
+          >
+            LIGHT</button
+          ><button id="new-project" class="quiet-button">NEW</button
           ><button
             id="save-project"
             class="primary-button"
@@ -70,7 +76,8 @@
             aria-current="page"
           >
             SCENE</button
-          ><button data-workspace="scenes" class="workspace-button">SCENES</button
+          ><button data-workspace="scenes" class="workspace-button">
+            SCENES</button
           ><button data-workspace="motion" class="workspace-button">
             MOTION</button
           ><button data-workspace="material" class="workspace-button">
@@ -86,7 +93,13 @@
           <header class="workspace-heading">
             <h1 id="workspace-heading">SCENE</h1>
             <div class="scene-actions">
-              <button id="import-image" class="quiet-button">IMPORT</button><input id="image-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+              <button id="import-image" class="quiet-button">IMPORT</button
+              ><input
+                id="image-file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                hidden
+              />
               <label class="visually-hidden" for="scene-preset">OBJECT</label>
               <select
                 id="scene-preset"
@@ -140,10 +153,26 @@
                   aria-label="Scene canvas"
                 ></svg>
               </div>
-              <div id="frame-range" class="frame-range" aria-label="Document frame range">
-                <div class="frame-range-heading"><span>DOCUMENT FRAME RANGE</span><strong id="frame-range-count">0001—0300 / 300 FRAMES</strong></div>
-                <div class="frame-range-ruler" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
-                <div class="frame-range-ends"><span id="frame-range-start">START 0001</span><span id="frame-range-fps">30 FPS</span><span id="frame-range-end">END 0300</span></div>
+              <div
+                id="frame-range"
+                class="frame-range"
+                aria-label="Document frame range"
+              >
+                <div class="frame-range-heading">
+                  <span>DOCUMENT FRAME RANGE</span
+                  ><strong id="frame-range-count"
+                    >0001—0300 / 300 FRAMES</strong
+                  >
+                </div>
+                <div class="frame-range-ruler" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span
+                  ><span></span>
+                </div>
+                <div class="frame-range-ends">
+                  <span id="frame-range-start">START 0001</span
+                  ><span id="frame-range-fps">30 FPS</span
+                  ><span id="frame-range-end">END 0300</span>
+                </div>
               </div>
             </section>
             <aside class="inspector">
@@ -168,7 +197,35 @@
                 maxlength="120"
                 value="Untitled HENKEI"
               />
-              <div id="document-settings" class="document-settings"><label class="field-label" for="document-ratio">DOCUMENT</label><select id="document-ratio" class="text-field"><option value="16:9">16:9</option><option value="4:3">4:3</option><option value="1:1">1:1</option><option value="3:4">3:4</option><option value="9:16">9:16</option><option value="21:9">21:9</option><option value="custom">CUSTOM</option></select><div class="property-grid"><label>W<input id="document-width" class="text-field" type="number" min="1" value="1920" /></label><label>H<input id="document-height" class="text-field" type="number" min="1" value="1080" /></label></div></div>
+              <div id="document-settings" class="document-settings">
+                <label class="field-label" for="document-ratio">DOCUMENT</label
+                ><select id="document-ratio" class="text-field">
+                  <option value="16:9">16:9</option>
+                  <option value="4:3">4:3</option>
+                  <option value="1:1">1:1</option>
+                  <option value="3:4">3:4</option>
+                  <option value="9:16">9:16</option>
+                  <option value="21:9">21:9</option>
+                  <option value="custom">CUSTOM</option>
+                </select>
+                <div class="property-grid">
+                  <label
+                    >W<input
+                      id="document-width"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      value="1920" /></label
+                  ><label
+                    >H<input
+                      id="document-height"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      value="1080"
+                  /></label>
+                </div>
+              </div>
               <div id="layer-inspector" class="property-fields" hidden>
                 <label class="field-label" for="layer-name">NAME</label
                 ><input id="layer-name" class="text-field" type="text" />
@@ -196,7 +253,14 @@
                       type="number"
                       min="1"
                   /></label>
-                <label>R<input id="layer-rotation" class="text-field" type="number" step="0.1" value="0" /></label>
+                  <label
+                    >R<input
+                      id="layer-rotation"
+                      class="text-field"
+                      type="number"
+                      step="0.1"
+                      value="0"
+                  /></label>
                 </div>
                 <label class="field-label" for="layer-fill">FILL</label
                 ><input
@@ -207,20 +271,74 @@
                 />
                 <div class="property-section">
                   <div class="property-section-title">ALIGN TO FRAME</div>
-                  <div id="frame-alignment" class="alignment-controls" role="group" aria-label="Align selected object to frame">
-                    <button class="quiet-button" data-align-frame="left" title="Align left">LEFT</button>
-                    <button class="quiet-button" data-align-frame="center-x" title="Center horizontally">CENTER X</button>
-                    <button class="quiet-button" data-align-frame="right" title="Align right">RIGHT</button>
-                    <button class="quiet-button" data-align-frame="top" title="Align top">TOP</button>
-                    <button class="quiet-button" data-align-frame="center-y" title="Center vertically">CENTER Y</button>
-                    <button class="quiet-button" data-align-frame="bottom" title="Align bottom">BOTTOM</button>
-                    <button class="quiet-button" data-align-frame="center" title="Center to frame">CENTER</button>
+                  <div
+                    id="frame-alignment"
+                    class="alignment-controls"
+                    role="group"
+                    aria-label="Align selected object to frame"
+                  >
+                    <button
+                      class="quiet-button"
+                      data-align-frame="left"
+                      title="Align left"
+                    >
+                      LEFT
+                    </button>
+                    <button
+                      class="quiet-button"
+                      data-align-frame="center-x"
+                      title="Center horizontally"
+                    >
+                      CENTER X
+                    </button>
+                    <button
+                      class="quiet-button"
+                      data-align-frame="right"
+                      title="Align right"
+                    >
+                      RIGHT
+                    </button>
+                    <button
+                      class="quiet-button"
+                      data-align-frame="top"
+                      title="Align top"
+                    >
+                      TOP
+                    </button>
+                    <button
+                      class="quiet-button"
+                      data-align-frame="center-y"
+                      title="Center vertically"
+                    >
+                      CENTER Y
+                    </button>
+                    <button
+                      class="quiet-button"
+                      data-align-frame="bottom"
+                      title="Align bottom"
+                    >
+                      BOTTOM
+                    </button>
+                    <button
+                      class="quiet-button"
+                      data-align-frame="center"
+                      title="Center to frame"
+                    >
+                      CENTER
+                    </button>
                   </div>
                 </div>
                 <div class="property-section">
-                  <label class="field-label" for="rotation-snap">ROTATION SNAP</label>
+                  <label class="field-label" for="rotation-snap"
+                    >ROTATION SNAP</label
+                  >
                   <select id="rotation-snap" class="text-field">
-                    <option value="0">OFF</option><option value="5">5°</option><option value="15" selected>15°</option><option value="30">30°</option><option value="45">45°</option><option value="90">90°</option>
+                    <option value="0">OFF</option>
+                    <option value="5">5°</option>
+                    <option value="15" selected>15°</option>
+                    <option value="30">30°</option>
+                    <option value="45">45°</option>
+                    <option value="90">90°</option>
                   </select>
                 </div>
                 <div
@@ -233,18 +351,97 @@
           </div>
         </section>
         <section id="reserved-workspace" class="reserved-workspace" hidden>
-<h1 id="reserved-heading"></h1>
-<div class="draft-workspace scenes-library" data-workspace-panel="scenes" hidden>
-  <div class="scenes-library-intro"><p>36 text-free background plates ported from eli_lab-test-hub. Scene identity, original category, palette accents and source kinds are preserved. The HENKEI-native renderer adapter is the next integration step.</p><span>36 PRESETS / 5 GROUPS</span></div>
-  <div class="scenes-library-controls"><label for="test-hub-scene-select">SCENE PRESET</label><select id="test-hub-scene-select" class="text-field"></select></div>
-  <div class="scene-preset-detail"><div id="test-hub-scene-swatch" class="scene-preset-swatch"></div><div><h2 id="test-hub-scene-label">Winter archive / opening</h2><p id="test-hub-scene-meta">SPEECH / MAIN ADDRESS · archive</p><p class="scene-port-status">SOURCE REGISTRY PORTED · RENDERER ADAPTER PENDING</p></div></div>
-  <div class="scene-library-note">These are background plates, not text or title compositions. They will be inserted as native scene layers and remain independent of the document's title and object layers.</div>
-</div>
-<div class="draft-workspace" data-workspace-panel="motion" hidden><div class="draft-toolbar"><button class="quiet-button" disabled>PLAY</button><button class="quiet-button" disabled>KEYFRAME</button><span>00:00:00:00</span></div><div class="draft-preview">SCENE PREVIEW</div><div class="draft-tracks"><div>OBJECT</div><div>POSITION</div><div>ROTATION</div><div>OPACITY</div></div></div>
-<div class="draft-workspace" data-workspace-panel="material" hidden><div class="draft-columns"><section><h2>ASSETS</h2><p>Imported source files appear here.</p></section><section><h2>PREVIEW</h2><p>Select a source to inspect it.</p></section><section><h2>PROCESSING</h2><p>Material and effect controls.</p></section></div></div>
-<div class="draft-workspace" data-workspace-panel="edit" hidden><div class="draft-preview">PROGRAM MONITOR</div><div class="draft-tracks"><div>VIDEO 01</div><div>VIDEO 02</div><div>AUDIO 01</div><div>AUDIO 02</div></div></div>
-<div class="draft-workspace" data-workspace-panel="output" hidden><div class="draft-columns"><section><h2>RENDER</h2><p>Composition export settings.</p></section><section><h2>FORMAT</h2><p>Still image · image sequence · video</p></section><section><h2>QUEUE</h2><p>No render jobs.</p></section></div></div>
-</section>
+          <h1 id="reserved-heading"></h1>
+          <div
+            class="draft-workspace scenes-library"
+            data-workspace-panel="scenes"
+            hidden
+          >
+            <div class="scenes-library-intro">
+              <p>
+                36 text-free background plates ported from eli_lab-test-hub.
+                Scene identity, original category, palette accents and source
+                kinds are preserved. The HENKEI-native renderer adapter is the
+                next integration step.
+              </p>
+              <span>36 PRESETS / 5 GROUPS</span>
+            </div>
+            <div class="scenes-library-controls">
+              <label for="test-hub-scene-select">SCENE PRESET</label
+              ><select id="test-hub-scene-select" class="text-field"></select>
+            </div>
+            <div class="scene-preset-detail">
+              <div id="test-hub-scene-swatch" class="scene-preset-swatch"></div>
+              <div>
+                <h2 id="test-hub-scene-label">Winter archive / opening</h2>
+                <p id="test-hub-scene-meta">SPEECH / MAIN ADDRESS · archive</p>
+                <p class="scene-port-status">
+                  SOURCE REGISTRY PORTED · RENDERER ADAPTER PENDING
+                </p>
+              </div>
+            </div>
+            <div class="scene-library-note">
+              These are background plates, not text or title compositions. They
+              will be inserted as native scene layers and remain independent of
+              the document's title and object layers.
+            </div>
+          </div>
+          <div class="draft-workspace" data-workspace-panel="motion" hidden>
+            <div class="draft-toolbar">
+              <button class="quiet-button" disabled>PLAY</button
+              ><button class="quiet-button" disabled>KEYFRAME</button
+              ><span>00:00:00:00</span>
+            </div>
+            <div class="draft-preview">SCENE PREVIEW</div>
+            <div class="draft-tracks">
+              <div>OBJECT</div>
+              <div>POSITION</div>
+              <div>ROTATION</div>
+              <div>OPACITY</div>
+            </div>
+          </div>
+          <div class="draft-workspace" data-workspace-panel="material" hidden>
+            <div class="draft-columns">
+              <section>
+                <h2>ASSETS</h2>
+                <p>Imported source files appear here.</p>
+              </section>
+              <section>
+                <h2>PREVIEW</h2>
+                <p>Select a source to inspect it.</p>
+              </section>
+              <section>
+                <h2>PROCESSING</h2>
+                <p>Material and effect controls.</p>
+              </section>
+            </div>
+          </div>
+          <div class="draft-workspace" data-workspace-panel="edit" hidden>
+            <div class="draft-preview">PROGRAM MONITOR</div>
+            <div class="draft-tracks">
+              <div>VIDEO 01</div>
+              <div>VIDEO 02</div>
+              <div>AUDIO 01</div>
+              <div>AUDIO 02</div>
+            </div>
+          </div>
+          <div class="draft-workspace" data-workspace-panel="output" hidden>
+            <div class="draft-columns">
+              <section>
+                <h2>RENDER</h2>
+                <p>Composition export settings.</p>
+              </section>
+              <section>
+                <h2>FORMAT</h2>
+                <p>Still image · image sequence · video</p>
+              </section>
+              <section>
+                <h2>QUEUE</h2>
+                <p>No render jobs.</p>
+              </section>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
     <script type="module" src="./js/app.js"></script>

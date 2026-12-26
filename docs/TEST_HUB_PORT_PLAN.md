@@ -6,13 +6,13 @@
 
 ## Source audit
 
-| Test Hub desk | Existing capability | HENKEI destination |
-|---|---|---|
-| Titles | Five composition recipes, palettes, title reveal, optional SVG artwork, aspect ratio and deterministic render | SCENE composition presets + MOTION title animation + OUTPUT render profile |
-| Logo | Ten motion studies over six preserved SVG source components | MOTION vector animation presets; source SVG remains an asset |
-| Countdown | Eight display presets, analog clocks, timezone-aware target, deterministic lead-in/zero/hold/outro | MOTION time-driven scene object + OUTPUT timing/export controls |
-| Scenes | 36 text-free animated background plates in five semantic groups | Dedicated SCENES workspace and reusable native scene-plate presets |
-| Texts | Three typographic tracks, five layouts, six reveal behaviours, material/ground and scene-plate synchronization | SCENE text objects + MOTION reveal behaviours + MATERIAL type treatments |
+| Test Hub desk | Existing capability                                                                                            | HENKEI destination                                                         |
+| ------------- | -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Titles        | Five composition recipes, palettes, title reveal, optional SVG artwork, aspect ratio and deterministic render  | SCENE composition presets + MOTION title animation + OUTPUT render profile |
+| Logo          | Ten motion studies over six preserved SVG source components                                                    | MOTION vector animation presets; source SVG remains an asset               |
+| Countdown     | Eight display presets, analog clocks, timezone-aware target, deterministic lead-in/zero/hold/outro             | MOTION time-driven scene object + OUTPUT timing/export controls            |
+| Scenes        | 36 text-free animated background plates in five semantic groups                                                | Dedicated SCENES workspace and reusable native scene-plate presets         |
+| Texts         | Three typographic tracks, five layouts, six reveal behaviours, material/ground and scene-plate synchronization | SCENE text objects + MOTION reveal behaviours + MATERIAL type treatments   |
 
 ## Shared systems worth porting
 
@@ -34,6 +34,7 @@
 ## Port sequence
 
 ### S1 — Scene plate renderer
+
 - Extract Test Hub's scene drawing primitives and 36 scene-kind implementations into a pure, deterministic renderer module.
 - Replace DOM-bound state with an explicit scene descriptor, dimensions, frame/time and palette inputs.
 - Preserve text-free backgrounds; no names, captions or greetings become part of a scene plate.
@@ -41,21 +42,25 @@
 - Insert plates from SCENES into the active document and support multiple instances.
 
 ### S2 — Shared visual foundation
+
 - Move palettes into a versioned HENKEI registry.
 - Move analogue transport into reusable material effects with per-effect parameters and deterministic seeds.
 - Ensure the preview renderer and export renderer use the same effect evaluation.
 
 ### S3 — Titles and Logo
+
 - Convert the five title composition recipes and ten logo motion studies into data-driven presets.
 - Keep SVG artwork as normal project assets and preserve original source geometry.
 - Make title layout, screen treatment, palette, reveal and SVG motion independently overrideable.
 
 ### S4 — Text Studio
+
 - Port kicker / primary / secondary tracks and five text compositions.
 - Port six reveal behaviours as MOTION behaviours.
 - Synchronize text backgrounds with SCENES through a shared scene-plate reference, not copied pixels.
 
 ### S5 — Countdown and output
+
 - Port analog/digital countdown display presets and timezone-aware target semantics.
 - Keep timeline timing and deterministic frame rendering in the project model.
 - Integrate WebM/MP4 delivery into OUTPUT; audio muxing belongs to the shared export pipeline.

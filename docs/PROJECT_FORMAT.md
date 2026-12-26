@@ -2,7 +2,7 @@
 
 ## ELIHK v1
 
-The native extension is .elihk. Like ELI LAB MV TITLER's .elimv, it is a versioned UTF-8 JSON project document, not a ZIP container or opaque binary.
+The native extension is .elihk. Like eli_lab MV TITLER's .elimv, it is a versioned UTF-8 JSON project document, not a ZIP container or opaque binary.
 
 The root identifies the native format with format: "ELIHK" and formatVersion: 1. The application schema remains separately versioned through schemaVersion. This keeps the file envelope and creative project model independently evolvable.
 

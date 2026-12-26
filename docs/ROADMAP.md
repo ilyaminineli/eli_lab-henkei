@@ -21,6 +21,7 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
 - [ ] Browser integration tests for import, theme, dimensions and .elihk round-trip.
 
 ## H1 — Scene Studio
+
 - [ ] Unified searchable object/asset browser (presets, guides, vectors, images, materials and generated objects).
 - [x] Dedicated SCENES workspace with the complete 36-entry Test Hub scene preset registry and original five groups.
 - [ ] Port Test Hub's 36 scene renderers into native HENKEI scene-plate layers and insertion workflow.
@@ -37,29 +38,37 @@ H0 is treated as a usable baseline for parallel development, not a release-compl
 - [ ] PNG and SVG export through the canonical renderer.
 
 ## H2 — Motion
+
 - [ ] Frame model, keyframes, interpolation, easing, procedural transforms and deterministic playback.
 - [ ] Port MV Titler's title composition, animation, typography and Japanese ruby/furigana capabilities as native text layers and motion presets.
 - [ ] Port Kanji Animator's glyph collection, mixed Japanese glyph handling and transparent sequence workflow as editable vector/glyph assets.
 - [ ] Port Test Hub title reveal, logo motion studies and countdown timing as presets on the same frame engine.
 - [ ] Port Character Design / Face Rig as modular vector rigs, reusable components, phoneme shapes and pose sequences; retain the source's geometry and anatomy standards.
 - [ ] Introduce reusable workspace panels and tool contexts, not standalone copies of source app shells.
+
 ## H3 — Material
+
 - [ ] Video/image-sequence sources, non-destructive effect stack, masks, compositing and analogue treatments.
 - [ ] Port AVTranslator's visual generators, compositing/blend logic, modulation and audio-reactive control as independent material and performance modules.
 - [ ] Port Test Hub analogue transport (grain, dust, scratches, gate weave, registration drift, exposure line and light leak) as deterministic non-destructive effects.
 - [ ] Port Waveforming / Math Cover Generator procedural geometry, scalar fields, waveform and pattern engines as native generators with deterministic seeds.
+
 ## H4 — Edit
+
 - [ ] Multitrack timeline, clips, trim/split, transitions and synchronization.
 - [ ] Subtitle/caption track with SRT import, cue editing, speaker/style presets, per-word emphasis, karaoke timing and multilingual typography.
 - [ ] Port MV Titler subtitle parsing, Japanese ruby/furigana, line wrapping and caption preview; port Kanji Animator caption timing only where its implementation is reusable.
 - [ ] Subtitle style editor: font, weight, size, fill, outline, shadow, background, placement, margins, line spacing, reveal and per-cue overrides.
 - [ ] Preserve editable cue data separately from rendered text; export SRT/ASS/VTT and burn-in through the canonical renderer.
+
 ## H5 — Output
+
 - [ ] Deterministic render queue, frame sequences, WebCodecs video, audio muxing and recovery.
 - [ ] Import/export adapters for native source formats and presets; retain provenance and source asset references.
 - [ ] Shared output profiles for stills, transparent PNG sequences, subtitle files and video.
 
 ## Invariants
+
 - Local-first; no hosted runtime or account required.
 - Source assets remain recoverable and effects remain non-destructive.
 - Every placed object has a source/type contract and shared transform contract.

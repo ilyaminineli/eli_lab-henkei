@@ -10,7 +10,11 @@ export function handleAddPreset({ presetId, project, setProject, onSelect }) {
   const baseWidth = Number(preset.defaults.width ?? scene.width);
   const baseHeight = Number(preset.defaults.height ?? scene.height);
   const scale = Math.min(scene.width / baseWidth, scene.height / baseHeight);
-  const parameters = { ...preset.defaults, width: scene.width, height: scene.height };
+  const parameters = {
+    ...preset.defaults,
+    width: scene.width,
+    height: scene.height,
+  };
   for (const [key, value] of Object.entries(preset.defaults)) {
     if (key !== "width" && key !== "height" && typeof value === "number") {
       parameters[key] = Math.max(1, Math.round(value * scale));

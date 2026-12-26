@@ -37,11 +37,7 @@
     },
     "settings": {
       "type": "object",
-      "required": [
-        "width",
-        "height",
-        "fps"
-      ],
+      "required": ["width", "height", "fps"],
       "properties": {
         "width": {
           "type": "integer",
@@ -72,10 +68,7 @@
     },
     "timeline": {
       "type": "object",
-      "required": [
-        "durationFrames",
-        "tracks"
-      ],
+      "required": ["durationFrames", "tracks"],
       "properties": {
         "durationFrames": {
           "type": "integer",

@@ -8,19 +8,19 @@ The two themes share semantic roles and interaction states. They do not share fi
 
 ## Semantic tokens
 
-| Token | Role |
-|---|---|
-| bg | Application background |
-| panel / panel-raised / panel-floating | Workspace surfaces and overlays |
-| line / line-strong | Dividers, borders and control outlines |
-| text / muted / quiet | Primary, secondary and low-priority text |
-| accent / accent-strong | Primary selection and active controls |
-| selection | Object selection and transform outlines |
-| focus | Keyboard focus ring |
-| danger | Destructive or error state |
-| stage | Canvas surround |
-| field | Input surface |
-| rail / topbar | Persistent application chrome |
+| Token                                 | Role                                     |
+| ------------------------------------- | ---------------------------------------- |
+| bg                                    | Application background                   |
+| panel / panel-raised / panel-floating | Workspace surfaces and overlays          |
+| line / line-strong                    | Dividers, borders and control outlines   |
+| text / muted / quiet                  | Primary, secondary and low-priority text |
+| accent / accent-strong                | Primary selection and active controls    |
+| selection                             | Object selection and transform outlines  |
+| focus                                 | Keyboard focus ring                      |
+| danger                                | Destructive or error state               |
+| stage                                 | Canvas surround                          |
+| field                                 | Input surface                            |
+| rail / topbar                         | Persistent application chrome            |
 
 CSS tokens live in css/theme.css. Components consume semantic tokens; they must not depend on a specific theme's literal color values.
 

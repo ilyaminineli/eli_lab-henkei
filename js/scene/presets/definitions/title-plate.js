@@ -9,7 +9,7 @@ export const titlePlate = Object.freeze({
     height: 1080,
     title: "UNTITLED",
     subtitle: "VISUAL STUDY / 001",
-    index: "ELI LAB",
+    index: "eli_lab",
     margin: 112,
     fontSize: 104,
   },
