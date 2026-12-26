@@ -23,6 +23,7 @@ export function bindSceneWorkspace({
   getProject,
   setProject,
   scenePlateRenderer,
+  compositionRenderer,
   onSelectionChange = () => {},
 }) {
   let selectedLayerId = null,
@@ -46,6 +47,7 @@ export function bindSceneWorkspace({
       selectedLayerId,
       onSelect: selectLayer,
       scenePlateRenderer,
+      compositionRenderer,
     });
     renderAssetOptions(query("#scene-preset"), project.assets);
     query("#delete-layer").disabled = !selectedLayerId;
@@ -76,6 +78,7 @@ export function bindSceneWorkspace({
       selectedLayerId,
       onSelect: selectLayer,
       scenePlateRenderer,
+      compositionRenderer,
     });
     renderTransformControls(svg, layer, guides);
   };
