@@ -1,7 +1,7 @@
 import { renderEffectStack } from "../effects/render-effect-stack.js";
 import { createTestHubAnalogueEffectRegistry } from "../effects/canvas2d/test-hub-analogue-effects.js";
 import { TEST_HUB_TITLE_PALETTES } from "../palettes/test-hub-title-palettes.js";
-import TITLE_PRESETS from "../presets/test-hub-title-presets.json" with { type: "json" };
+import { TEST_HUB_TITLE_PRESETS } from "../presets/test-hub-title-presets.js";
 
 export const TEST_HUB_TITLE_DURATION_SECONDS = 8;
 export const TEST_HUB_TITLE_MOTIONS = Object.freeze(["signal", "raster", "trace", "orbit"]);
@@ -35,8 +35,8 @@ function validate(ctx, dimensions, options) {
   if (!Number.isFinite(durationSeconds)||durationSeconds<=0) throw new RangeError("Title durationSeconds must be positive");
   if (!Number.isFinite(timeSeconds)||timeSeconds<0) throw new RangeError("Title timeSeconds must be non-negative");
   const presetId=options.presetId??"broadcast-slate";
-  if (!Object.hasOwn(TITLE_PRESETS.presets,presetId)) throw new RangeError("Unknown title preset: "+presetId);
-  const preset=TITLE_PRESETS.presets[presetId];
+  if (!Object.hasOwn(TEST_HUB_TITLE_PRESETS,presetId)) throw new RangeError("Unknown title preset: "+presetId);
+  const preset=TEST_HUB_TITLE_PRESETS[presetId];
   const paletteId=options.paletteId??preset.palette;
   if (!Object.hasOwn(TEST_HUB_TITLE_PALETTES,paletteId)) throw new RangeError("Unknown title palette: "+paletteId);
   const titleMotion=options.titleMotion??preset.title_motion;
