@@ -373,3 +373,113 @@
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }
+
+
+.material-workspace {
+  min-height: 0;
+  overflow: hidden;
+  padding: 18px;
+  gap: 12px;
+}
+.material-workspace-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 12px;
+}
+.material-workspace-heading h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+}
+.material-workspace-heading p,
+.material-workspace-heading > span,
+.material-workspace-note {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+}
+.material-workspace-heading p {
+  margin: 7px 0 0;
+}
+.material-workspace-heading > span {
+  white-space: nowrap;
+}
+.material-workspace-note {
+  margin: 0;
+  line-height: 1.6;
+}
+.material-effect-list {
+  min-height: 0;
+  overflow: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  gap: 8px;
+  padding-right: 4px;
+}
+.material-effect {
+  min-width: 0;
+  border: 1px solid var(--line);
+  background: var(--panel-raised);
+}
+.material-effect summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px;
+  cursor: pointer;
+  color: var(--text);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  list-style-position: inside;
+}
+.material-effect-stage {
+  color: var(--muted);
+  font-size: 8px;
+}
+.material-effect-enabled {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 11px 10px;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.material-effect-enabled input {
+  accent-color: var(--accent);
+}
+.material-effect-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  padding: 0 11px 12px;
+}
+.material-effect-field {
+  min-width: 0;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+.material-effect-field > span {
+  display: block;
+  margin-bottom: 5px;
+}
+.material-effect-field .text-field {
+  width: 100%;
+  height: 28px;
+  margin: 0;
+}
+.material-empty {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.7;
+}
+#material-status[data-state="error"] {
+  color: var(--danger);
+}
