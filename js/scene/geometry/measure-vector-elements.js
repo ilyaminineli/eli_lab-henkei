@@ -90,12 +90,14 @@ export function measureVectorElements(elements, { textMetrics } = {}) {
     { x: entry.visualBounds.x, y: entry.visualBounds.y },
     { x: entry.visualBounds.x + entry.visualBounds.width, y: entry.visualBounds.y + entry.visualBounds.height },
   ]));
+  const complete = unsupported.length === 0;
   return Object.freeze({
-    visualBounds: visualBounds ? Object.freeze(visualBounds) : null,
-    effectBounds: visualBounds ? Object.freeze({ ...visualBounds }) : null,
+    visualBounds: complete && visualBounds ? Object.freeze(visualBounds) : null,
+    effectBounds: complete && visualBounds ? Object.freeze({ ...visualBounds }) : null,
+    partialBounds: visualBounds ? Object.freeze(visualBounds) : null,
     measuredElements: Object.freeze(measured.map((entry) => Object.freeze(entry))),
     unsupported: Object.freeze(unsupported.map((entry) => Object.freeze(entry))),
-    complete: unsupported.length === 0,
+    complete,
     approximate,
     source: "vector-element-geometry",
   });
