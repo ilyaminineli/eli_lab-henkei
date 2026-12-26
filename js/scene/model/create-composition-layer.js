@@ -68,8 +68,10 @@ export function createCompositionLayer(compositionType, {
   }
   const copiedParameters = structuredClone(mergedParameters);
   const effectStack = normalizeRenderEffectStack(effects);
-  const seconds = Number(copiedParameters.durationSeconds ?? 8);
-  const maximumDuration = compositionType === "text" ? 120 : 3600;
+  const seconds = compositionType === "countdown"
+    ? copiedParameters.introSeconds + copiedParameters.countdownSeconds + copiedParameters.holdSeconds + copiedParameters.outroSeconds
+    : Number(copiedParameters.durationSeconds ?? 8);
+  const maximumDuration = compositionType === "text" ? 120 : compositionType === "countdown" ? 86640 : 3600;
   if (!Number.isFinite(seconds) || seconds <= 0 || seconds > maximumDuration) {
     throw new RangeError("Composition duration exceeds the renderer limit");
   }
