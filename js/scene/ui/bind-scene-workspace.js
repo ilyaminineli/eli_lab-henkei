@@ -535,6 +535,47 @@ export function bindSceneWorkspace({
     if (handlingInspectorChange) return;
     handlingInspectorChange = true;
     try {
+      const groupInput = event.target.closest("[data-group-property]");
+      if (groupInput && selectedLayerId) {
+        const project = getProject();
+        const layer = layerFor(project, selectedLayerId);
+        if (!layer || layer.type !== "group") return;
+        const property = groupInput.dataset.groupProperty;
+        const rawValue = groupInput.type === "checkbox" ? groupInput.checked : groupInput.value;
+        let patch;
+        if (property === "blendMode" || property === "isolation") patch = { [property]: rawValue };
+        else if (property === "clipToBounds") patch = { clip: rawValue
+          ? { version: 1, shape: { type: "rect", x: 0, y: 0, width: layer.width, height: layer.height } }
+          : null };
+        else if (property === "maskShape") {
+          if (rawValue === "none") patch = { mask: null };
+          else {
+            const insetX = layer.width * 0.1, insetY = layer.height * 0.1;
+            patch = { mask: { version: 1, mode: layer.mask?.mode ?? "alpha",
+              shape: rawValue === "path"
+                ? { type: "path", d: "M " + insetX + " " + insetY + " H " +
+                    (layer.width-insetX) + " V " + (layer.height-insetY) + " H " + insetX + " Z", fill: "#ffffff" }
+                : { type: rawValue, x: insetX, y: insetY,
+                    width: layer.width-insetX*2, height: layer.height-insetY*2, fill: "#ffffff" } } };
+          }
+        } else if (property === "maskMode") {
+          if (!layer.mask) return;
+          patch = { mask: { ...layer.mask, mode: rawValue } };
+        } else if (property === "effectPreset") {
+          const effects = rawValue === "none" ? [] : rawValue === "blur"
+            ? [{ id: "group-soft-blur", type: "blur", version: 1, enabled: true,
+                order: 0, seed: null, stage: "finish", parameters: { radius: 2 } }]
+            : [{ id: "group-ink-shadow", type: "drop-shadow", version: 1, enabled: true,
+                order: 0, seed: null, stage: "finish",
+                parameters: { dx: 0, dy: 5, radius: 3, color: "#292a28", opacity: 0.3 } }];
+          patch = { effects };
+        }
+        if (patch) {
+          setProject(updateActiveScene(project, updateLayer(sceneFor(project), layer.id, patch)));
+          render();
+        }
+        return;
+      }
       const variationLock = event.target.closest("[data-master-variation-lock]");
       if (variationLock && selectedLayerId) {
         const next = setPathsCrossingStationVariationLock(
