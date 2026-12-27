@@ -42,12 +42,16 @@ test("recursively renders nested group children in parent-local coordinates", ()
     const node = renderLayer(layer);
     assert.equal(node.tag, "g");
     assert.equal(node.dataset.layerId, "group-a");
-    assert.equal(node.attributes.opacity, "0.8");
-    assert.equal(node.children.length, 2);
-    assert.equal(node.children[0].tag, "rect");
-    assert.equal(node.children[0].attributes.x, "10");
-    assert.equal(node.children[1].dataset.layerId, "group-b");
-    assert.equal(node.children[1].children[0].attributes.x, "2");
+    const compositing = node.children[0];
+    assert.equal(compositing.attributes.opacity, "0.8");
+    assert.match(compositing.attributes.style, /mix-blend-mode: normal/);
+    assert.match(compositing.attributes.style, /isolation: isolate/);
+    assert.equal(compositing.children[0].tag, "defs");
+    assert.equal(compositing.children[1].tag, "rect");
+    assert.equal(compositing.children[1].attributes.x, "10");
+    const nestedGroup = compositing.children[2];
+    assert.equal(nestedGroup.dataset.layerId, "group-b");
+    assert.equal(nestedGroup.children[0].children[1].attributes.x, "2");
   } finally {
     delete globalThis.document;
   }
@@ -63,8 +67,9 @@ test("nested selection is propagated and group selection draws its frame", () =>
       ],
     });
     const selectedChild = renderLayer(layer, false, [], { selectedLayerId: "child" });
-    assert.equal(selectedChild.children[0].attributes.stroke, "var(--selection)");
-    assert.equal(selectedChild.children[0].dataset.layerId, "child");
+    const selectedChildNode = selectedChild.children[0].children[1];
+    assert.equal(selectedChildNode.attributes.stroke, "var(--selection)");
+    assert.equal(selectedChildNode.dataset.layerId, "child");
     const selectedGroup = renderLayer(layer, true);
     assert.equal(selectedGroup.children.at(-1).tag, "rect");
     assert.equal(selectedGroup.children.at(-1).attributes.stroke, "var(--selection)");
