@@ -125,6 +125,8 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
       name: asset.name,
       mimeType: asset.mimeType,
       kind: asset.kind,
+      mediaMetadata: asset.mediaMetadata ? { ...asset.mediaMetadata } : null,
+      imageSequence: asset.source?.imageSequence ?? null,
       bytes,
       referenceCount,
       issues,

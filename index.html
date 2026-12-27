@@ -743,7 +743,11 @@
         <section class="asset-report-section" aria-labelledby="asset-report-items-title">
           <div class="asset-report-section-heading">
             <h3 id="asset-report-items-title">PROJECT SOURCES</h3>
-            <button id="asset-remove-unused" class="quiet-button" type="button">REMOVE UNUSED</button>
+            <div class="asset-report-actions">
+              <button id="asset-import-sequence" class="quiet-button" type="button">IMPORT IMAGE SEQUENCE</button>
+              <button id="asset-import-media" class="quiet-button" type="button">IMPORT MEDIA</button>
+              <button id="asset-remove-unused" class="quiet-button" type="button">REMOVE UNUSED</button>
+            </div>
           </div>
           <div id="asset-report-list" class="asset-report-list"></div>
         </section>
@@ -751,6 +755,8 @@
           EMBEDDED SOURCES TRAVEL WITH ELIHK; EXTERNAL LOCATORS REQUIRE RESOLUTION.
         </p>
         <input id="asset-recovery-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+        <input id="asset-import-file" type="file" accept="video/*,audio/*,.woff,.woff2,.ttf,.otf" hidden />
+        <input id="asset-sequence-files" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/tiff" multiple hidden />
       </div>
     </dialog>
     <dialog id="preferences-dialog" class="preferences-dialog" aria-labelledby="preferences-title">

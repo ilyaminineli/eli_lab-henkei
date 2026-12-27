@@ -44,12 +44,9 @@ function deriveGaps(frames) {
     const next = frames[i].frameNumber;
     if (next - previous > 1)
       gaps.push({
-        afterFrameNumber: previous,
-        beforeFrameNumber: next,
-        missingFrameNumbers: Array.from(
-          { length: next - previous - 1 },
-          (_, offset) => previous + offset + 1,
-        ),
+        startFrameNumber: previous + 1,
+        endFrameNumberExclusive: next,
+        count: next - previous - 1,
       });
   }
   return gaps;
@@ -123,13 +120,16 @@ export function createImageSequenceManifest({
     if (sorted[i - 1].frameNumber === sorted[i].frameNumber)
       throw new TypeError("Image sequence contains duplicate frame number " + sorted[i].frameNumber + ".");
   const normalizedRate = rational(frameRate, "Image sequence frame rate");
+  const frameCount = sorted[sorted.length - 1].frameNumber - sorted[0].frameNumber + 1;
+  if (!Number.isSafeInteger(frameCount))
+    throw new RangeError("Image sequence frame span exceeds safe integer bounds.");
   const manifest = {
     type: "image-sequence",
     version: 1,
     frameRate: normalizedRate,
     firstFrameNumber: sorted[0].frameNumber,
     lastFrameNumber: sorted[sorted.length - 1].frameNumber,
-    frameCount: sorted[sorted.length - 1].frameNumber - sorted[0].frameNumber + 1,
+    frameCount,
     presentFrameCount: sorted.length,
     missingFramePolicy,
     frames: sorted.map((frame, index) => ({ index, ...frame })),

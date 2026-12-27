@@ -6,10 +6,21 @@ import {
   restoreMissingProjectAssetSource,
 } from "../core/assets/inspect-project-assets.js";
 import { readImageAssetFile } from "../scene/ui/read-image-asset-file.js";
+import { createId } from "../shared/id/create-id.js";
+import { createAssetSource } from "../core/assets/create-asset-source.js";
+import { createImageSequenceManifestFromFiles } from "../core/assets/create-image-sequence-manifest.js";
 import {
   relinkExternalAssetSource,
   resolveExternalAssetSource,
 } from "../core/assets/resolve-external-asset-source.js";
+import {
+  activateFontAsset,
+  createExternalMediaAsset,
+  inferMediaMimeType,
+  readBrowserMediaMetadata,
+  fingerprintMediaResource,
+  inspectMediaMetadataMismatch,
+} from "../core/assets/media-importers.js";
 
 function formatBytes(value) {
   if (!Number.isFinite(value) || value < 0) return "SIZE UNKNOWN";
@@ -37,9 +48,14 @@ export function bindAssetManagement({ getProject, setProject }) {
   const status = query("#asset-management-status");
   const removeUnused = query("#asset-remove-unused");
   const recoveryFile = query("#asset-recovery-file");
+  const importMediaButton = query("#asset-import-media");
+  const importMediaFile = query("#asset-import-file");
+  const importSequenceButton = query("#asset-import-sequence");
+  const importSequenceFiles = query("#asset-sequence-files");
   let recoveryTargetId = null;
   let statusMessage = "";
   const sessionResources = new Map();
+  const sessionFontHandles = new Map();
   const sessionResolutionLabels = new Map();
 
   const setStatus = (message, isError = false) => {
@@ -49,7 +65,23 @@ export function bindAssetManagement({ getProject, setProject }) {
   };
 
   const render = () => {
-    const report = inspectProjectAssets(getProject());
+    const project = getProject();
+    const liveSourceIds = new Set((project.assets ?? []).map((asset) => asset.source?.id).filter(Boolean));
+    for (const [sourceId, handle] of sessionFontHandles) {
+      if (!liveSourceIds.has(sourceId)) {
+        handle.release();
+        sessionFontHandles.delete(sourceId);
+        sessionResources.delete(sourceId);
+        sessionResolutionLabels.delete(sourceId);
+      }
+    }
+    for (const sourceId of sessionResources.keys()) {
+      if (!liveSourceIds.has(sourceId)) {
+        sessionResources.delete(sourceId);
+        sessionResolutionLabels.delete(sourceId);
+      }
+    }
+    const report = inspectProjectAssets(project);
     const totals = report.totals;
     summary.replaceChildren();
     const counts = [
@@ -117,6 +149,31 @@ export function bindAssetManagement({ getProject, setProject }) {
         (sessionResolutionLabels.has(asset.sourceId) || asset.locator?.type === "browser-file" ? " / " : "") +
         asset.referenceCount + " PLACEMENT" +
         (asset.referenceCount === 1 ? "" : "S");
+      const metadata = asset.mediaMetadata;
+      if (asset.imageSequence) {
+        const sequence = asset.imageSequence;
+        const facts = [
+          sequence.presentFrameCount + " / " + sequence.frameCount + " FRAMES",
+          "CADENCE " + sequence.frameRate.numerator + "/" + sequence.frameRate.denominator,
+          sequence.gaps.length + " GAP(S)",
+        ];
+        const meta = document.createElement("p");
+        meta.className = "asset-report-id";
+        meta.textContent = facts.join(" / ");
+        main.append(meta);
+      }
+      if (metadata) {
+        const facts = [];
+        if (metadata.duration) facts.push("DURATION " + metadata.duration.numerator + "/" + metadata.duration.denominator + " S");
+        if (metadata.width && metadata.height) facts.push(metadata.width + "×" + metadata.height);
+        if (metadata.sampleRate) facts.push(metadata.sampleRate + " HZ");
+        if (metadata.channels) facts.push(metadata.channels + " CH");
+        if (metadata.family) facts.push("FONT " + metadata.family + " / " + metadata.style + " / " + metadata.weight);
+        const meta = document.createElement("p");
+        meta.className = "asset-report-id";
+        meta.textContent = facts.join(" / ");
+        if (facts.length) main.append(meta);
+      }
       const identity = document.createElement("p");
       identity.className = "asset-report-id";
       identity.textContent = asset.id || "NO STABLE ID";
@@ -190,13 +247,130 @@ export function bindAssetManagement({ getProject, setProject }) {
     removeUnused.disabled = totals.unusedAssets === 0;
     if (statusMessage) {
       status.textContent = statusMessage;
-      status.dataset.state = /^(RECOVERY|RESOLUTION) FAILED/.test(statusMessage) ? "error" : "normal";
+      status.dataset.state = /^(RECOVERY|RESOLUTION|MEDIA IMPORT) FAILED/.test(statusMessage) || statusMessage.includes("ACTIVATION FAILED") ? "error" : "normal";
     } else {
       status.textContent = "EMBEDDED SOURCES TRAVEL WITH ELIHK; EXTERNAL LOCATORS REQUIRE RESOLUTION.";
       status.dataset.state = "normal";
     }
     return report;
   };
+
+  importSequenceButton.addEventListener("click", () => {
+    importSequenceFiles.value = "";
+    importSequenceFiles.click();
+  });
+  importSequenceFiles.addEventListener("change", (event) => {
+    const files = Array.from(event.target.files ?? []);
+    if (!files.length) return;
+    try {
+      const rateText = prompt("Image sequence frame rate (e.g. 24 or 24000/1001)", "24");
+      if (rateText == null) return;
+      const parts = rateText.trim().split("/");
+      const frameRate = parts.length === 1
+        ? { numerator: Number(parts[0]) * 1000, denominator: 1000 }
+        : { numerator: Number(parts[0]), denominator: Number(parts[1]) };
+      const manifest = createImageSequenceManifestFromFiles(files, {
+        frameRate,
+        locatorForFile: (file) => ({
+          type: "browser-file", name: file.name, size: file.size, lastModified: file.lastModified,
+        }),
+      });
+      const firstName = manifest.frames[0].name;
+      const stem = firstName.replace(/\\d+\\.[^.]+$/, "");
+      const source = createAssetSource({
+        kind: "external",
+        availability: "unresolved",
+        locator: { type: "image-sequence", manifestVersion: 1 },
+        mimeType: "application/x-image-sequence",
+        size: files.reduce((sum, file) => sum + file.size, 0),
+        provenance: { originalName: stem, importedAt: new Date().toISOString(), importerId: "image-sequence", revision: 0 },
+        timebase: { frameRate: manifest.frameRate },
+      });
+      source.imageSequence = manifest;
+      const asset = {
+        id: createId("asset"),
+        name: stem || "Image Sequence",
+        sourceName: stem || "Image Sequence",
+        kind: "image-sequence",
+        mimeType: "application/x-image-sequence",
+        size: files.reduce((sum, file) => sum + file.size, 0),
+        source,
+      };
+      const project = getProject();
+      setProject({ ...project, assets: [...project.assets, asset] });
+      sessionResources.set(source.id, new Map(files.map((file) => [file.name, file])));
+      sessionResolutionLabels.set(source.id, "SEQUENCE FILES READY THIS SESSION");
+      setStatus("IMAGE SEQUENCE IMPORTED / " + manifest.presentFrameCount + " FRAMES / " + manifest.gaps.length + " GAP(S)");
+      render();
+    } catch (error) {
+      setStatus("SEQUENCE IMPORT FAILED / " + error.message, true);
+    } finally {
+      event.target.value = "";
+    }
+  });
+
+  importMediaButton.addEventListener("click", () => {
+    importMediaFile.value = "";
+    importMediaFile.click();
+  });
+  importMediaFile.addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      const mimeType = inferMediaMimeType(file);
+      const kind = mimeType.startsWith("video/") ? "video" :
+        mimeType.startsWith("audio/") ? "audio" :
+        mimeType.startsWith("font/") ? "font" : null;
+      if (!kind) throw new Error("Choose a supported video, audio or font file.");
+      let metadata = { size: file.size };
+      if (kind === "video" || kind === "audio") {
+        metadata = {
+          ...metadata,
+          ...await readBrowserMediaMetadata(file, {
+            createObjectURL: (value) => URL.createObjectURL(value),
+            revokeObjectURL: (url) => URL.revokeObjectURL(url),
+            createMediaElement: (tag) => document.createElement(tag),
+          }),
+        };
+      } else {
+        const family = prompt("Font family name", file.name.replace(/\\.[^.]+$/, ""));
+        if (!family?.trim()) throw new Error("Font import requires a family name.");
+        metadata.family = family.trim();
+        metadata.style = "normal";
+        metadata.weight = "400";
+      }
+      const project = getProject();
+      const asset = createExternalMediaAsset({
+        name: file.name,
+        mimeType,
+        locator: { type: "browser-file", name: file.name, size: file.size, lastModified: file.lastModified },
+        metadata,
+      });
+      setProject({ ...project, assets: [...project.assets, asset] });
+      sessionResources.set(asset.source.id, file);
+      sessionResolutionLabels.set(asset.source.id, "SESSION RESOURCE READY");
+      if (kind === "font" && typeof FontFace === "function" && document.fonts) {
+        try {
+          const handle = await activateFontAsset(asset, await file.arrayBuffer(), {
+            createFontFace: (family, bytes, descriptors) => new FontFace(family, bytes, descriptors),
+            addFontFace: (face) => document.fonts.add(face),
+            removeFontFace: (face) => document.fonts.delete(face),
+          });
+          sessionFontHandles.set(asset.source.id, handle);
+          setStatus("FONT IMPORTED AND ACTIVATED / " + file.name);
+        } catch (error) {
+          setStatus("FONT IMPORTED; ACTIVATION FAILED / " + error.message, true);
+        }
+      } else {
+        setStatus("EXTERNAL " + kind.toUpperCase() + " IMPORTED / " + file.name + " / SESSION ONLY");
+      }
+      render();
+    } catch (error) {
+      setStatus("MEDIA IMPORT FAILED / " + error.message, true);
+    } finally {
+      event.target.value = "";
+    }
+  });
 
   query("#manage-assets").addEventListener("click", () => {
     render();
@@ -251,8 +425,40 @@ export function bindAssetManagement({ getProject, setProject }) {
           throw new Error("Selected file could not be resolved: " + resolution.reason);
         sessionResources.set(updatedAsset.source.id, resolution.resource);
         sessionResolutionLabels.set(updatedAsset.source.id, "SESSION RESOURCE READY");
+        const diagnostics = [];
+        if (updatedAsset.source.checksum && globalThis.crypto?.subtle) {
+          const checksum = await fingerprintMediaResource(file, {
+            digest: (algorithm, bytes) => globalThis.crypto.subtle.digest(algorithm, bytes),
+          });
+          if (checksum !== updatedAsset.source.checksum) diagnostics.push("CHECKSUM");
+        }
+        if (["video", "audio"].includes(updatedAsset.kind)) {
+          const observed = await readBrowserMediaMetadata(file, {
+            createObjectURL: (value) => URL.createObjectURL(value),
+            revokeObjectURL: (url) => URL.revokeObjectURL(url),
+            createMediaElement: (tag) => document.createElement(tag),
+          });
+          const mismatches = inspectMediaMetadataMismatch({
+            ...updatedAsset.mediaMetadata,
+            mimeType: updatedAsset.mimeType,
+            size: updatedAsset.size,
+          }, observed);
+          diagnostics.push(...mismatches.map((item) => item.field.toUpperCase()));
+        }
+        if (updatedAsset.kind === "font" && typeof FontFace === "function" && document.fonts) {
+          const previous = sessionFontHandles.get(updatedAsset.source.id);
+          previous?.release();
+          const handle = await activateFontAsset(updatedAsset, await file.arrayBuffer(), {
+            createFontFace: (family, bytes, descriptors) => new FontFace(family, bytes, descriptors),
+            addFontFace: (face) => document.fonts.add(face),
+            removeFontFace: (face) => document.fonts.delete(face),
+          });
+          sessionFontHandles.set(updatedAsset.source.id, handle);
+        }
         setProject(nextProject);
-        setStatus("EXTERNAL SOURCE AVAILABLE THIS SESSION / " + file.name + " / RESELECT AFTER REOPEN");
+        setStatus(diagnostics.length
+          ? "EXTERNAL SOURCE RELINKED WITH METADATA MISMATCH / " + diagnostics.join(", ")
+          : "EXTERNAL SOURCE AVAILABLE THIS SESSION / " + file.name + " / RESELECT AFTER REOPEN");
       } else {
         const source = await readImageAssetFile(file);
         const nextProject = target.missing

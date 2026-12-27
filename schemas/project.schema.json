@@ -352,26 +352,22 @@
                     "items": {
                       "type": "object",
                       "required": [
-                        "afterFrameNumber",
-                        "beforeFrameNumber",
-                        "missingFrameNumbers"
+                        "startFrameNumber",
+                        "endFrameNumberExclusive",
+                        "count"
                       ],
                       "properties": {
-                        "afterFrameNumber": {
+                        "startFrameNumber": {
                           "type": "integer",
                           "minimum": 0
                         },
-                        "beforeFrameNumber": {
+                        "endFrameNumberExclusive": {
                           "type": "integer",
                           "minimum": 1
                         },
-                        "missingFrameNumbers": {
-                          "type": "array",
-                          "items": {
-                            "type": "integer",
-                            "minimum": 0
-                          },
-                          "minItems": 1
+                        "count": {
+                          "type": "integer",
+                          "minimum": 1
                         }
                       },
                       "additionalProperties": false

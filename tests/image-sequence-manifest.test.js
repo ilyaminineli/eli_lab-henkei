@@ -25,7 +25,7 @@ test("sequence manifest sorts frames, preserves numbering and indexes gaps", () 
   });
   assert.deepEqual(manifest.frames.map((item) => item.frameNumber), [1000, 1002, 1003]);
   assert.deepEqual(manifest.gaps, [{
-    afterFrameNumber: 1000, beforeFrameNumber: 1002, missingFrameNumbers: [1001],
+    startFrameNumber: 1001, endFrameNumberExclusive: 1002, count: 1,
   }]);
   assert.equal(manifest.frameCount, 4);
   assert.equal(manifest.presentFrameCount, 3);
@@ -51,7 +51,7 @@ test("filename sequence inference requires one family and delegates locator crea
     locatorForFile: (file) => ({ type: "browser-file", name: file.name, size: file.size }),
   });
   assert.deepEqual(manifest.frames.map((item) => item.frameNumber), [10, 12]);
-  assert.deepEqual(manifest.gaps[0].missingFrameNumbers, [11]);
+  assert.deepEqual(manifest.gaps[0], { startFrameNumber: 11, endFrameNumberExclusive: 12, count: 1 });
   assert.throws(() => createImageSequenceManifestFromFiles([
     files[0], { ...files[1], name: "other.0010.png" },
   ], { locatorForFile: () => ({ type: "browser-file", name: "x.png" }) }), /naming pattern/);
@@ -86,6 +86,6 @@ test("sequence resolver preserves frame order and returns partial availability w
   });
   assert.equal(result.status, "partial");
   assert.deepEqual(result.frames.map((item) => item.frameNumber), [4, 6]);
-  assert.deepEqual(result.gaps[0].missingFrameNumbers, [5]);
+  assert.deepEqual(result.gaps[0], { startFrameNumber: 5, endFrameNumberExclusive: 6, count: 1 });
   assert.equal(result.frames[1].status, "missing");
 });

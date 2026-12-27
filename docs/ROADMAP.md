@@ -68,21 +68,21 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 - [x] Support typed per-frame URI, project-relative, absolute-path and browser-file locators.
 - [x] Resolve present frames through the shared external source resolver and return ordered per-frame availability plus explicit sequence gaps.
 - [x] Validate sequence manifests as part of native project validation and describe the ELIHK v2 schema.
-- [ ] Add import UI for selecting a numbered image sequence and creating a project-relative or browser-file manifest.
+- [x] Add ASSET MANAGEMENT import UI for selecting a numbered image sequence and creating a browser-file manifest.
 - [ ] Add image sequence preview/decoding and frame-cache policy as part of the media runtime milestone.
 
 **Boundary:** M1.3 defines the source and resolution representation. It does not create timeline clips, choose a missing-frame fill policy, or implement image decoding/playback.
 
 ## M1.4 — Native Media Import Contracts
 
-**Status:** Planned implementation milestone.
+**Status:** Import contracts and ASSET MANAGEMENT import workflow implemented; codec decoding/playback remain future work.
 
-- [ ] Define shared importer descriptors and capability metadata for raster images, SVG, image sequences, video, audio and fonts.
-- [ ] Add browser-native video/audio metadata readers with duration and rational timebase extraction; keep decode/playback resources ephemeral.
-- [ ] Add font import records with family/style metadata and explicit session activation/release lifecycle.
-- [ ] Add content fingerprints and declared-vs-observed metadata diagnostics for relinked sources.
-- [ ] Extend asset management to show importer capability, source metadata and mismatch state.
-- [ ] Keep codec-specific decoding behind adapters; no custom codec stack or second asset registry.
+- [x] Define shared importer descriptors and capability metadata for raster images, SVG, image sequences, video, audio and fonts.
+- [x] Add browser-native video/audio metadata readers with rational duration and available technical metadata; keep decode/playback resources ephemeral.
+- [x] Add font import records with family/style metadata and explicit session activation/release lifecycle.
+- [x] Add adapter-driven SHA-256 fingerprints and declared-vs-observed metadata diagnostics for relinked sources.
+- [x] Extend asset management to import external media, show source metadata and surface relink mismatch state.
+- [x] Keep codec-specific decoding behind adapters; no custom codec stack or second asset registry.
 
 ## M1.5 — Clip Source-Time Mapping
 

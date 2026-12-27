@@ -13,6 +13,7 @@ import { validatePresetParameters } from "../../scene/presets/validate-preset-pa
 import { createCompositionLayer } from "../../scene/model/create-composition-layer.js";
 import { resolveCompositionSmartObject } from "../../scene/model/create-composition-smart-object.js";
 import { validateImageSequenceManifest } from "../assets/create-image-sequence-manifest.js";
+import { validateMediaMetadata } from "../assets/media-importers.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -576,6 +577,10 @@ export function validateProject(project) {
       } else if (source.locator.type === "image-sequence") {
         throw new Error("Image sequence locator requires a manifest.");
       }
+    }
+    if (asset.mediaMetadata != null) {
+      try { validateMediaMetadata(asset.mediaMetadata, asset.kind); }
+      catch (error) { throw new Error("Asset media metadata is invalid: " + asset.id + " / " + error.message); }
     }
     if (asset.intrinsic == null) continue;
     const dimensions = asset.intrinsic;
