@@ -107,3 +107,8 @@ External media remains external and recoverable. Project records store identity,
 The parallel `eli_lab-video_editor` repository is a workflow/model reference for editable realisations, shared immutable source assets, command/transaction history, typed processing graphs and multitrack authoring. Its UI, schema, local asset model and render implementation are not to be copied wholesale; HENKEI's ELIHK model and browser runtime remain canonical. Timeline authoring drafts may be ported only after the HENKEI frame/timebase and canonical composition graph are adequate.
 
 PhotoCraft is an architectural reference for engine-first pure-data documents, typed commands, transaction history, backend-neutral render planning, reference compositing and bounded caching. Do not import its Rust/egui architecture, Photoshop parity scope, proprietary assets or unnecessary pixel-painting feature surface. Adapt principles to HENKEI's HTML/CSS/JavaScript local runtime and Eikyotan vector/video/post-production scope.
+
+
+## Research and acceptance reference
+
+See [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md) for the evidence-based product definition, domain vocabulary, geometry/provider contract, media/material requirements, reference-project adaptation policy and representative production acceptance fixtures.
