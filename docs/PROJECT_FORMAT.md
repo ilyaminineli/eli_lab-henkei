@@ -25,14 +25,16 @@ ELIHK v2 introduces a native structural group layer. Its current persisted contr
 - `type: "group"`, `groupVersion: 1`, stable `id` and non-empty `name`.
 - Common frame/transform fields: `x`, `y`, `width`, `height`, `rotation`.
 - Common interaction/appearance fields: `visible`, `locked`, `opacity`.
-- Group compositing settings: `blendMode` and `isolation` (`isolated` or `pass-through`).
+- Group compositing settings: `blendMode` and `isolation` (`isolated` or `pass-through`), applied as actual SVG blend/isolation semantics.
+- Optional version-1 `clip` descriptor with a local `shape` (`rect`, `ellipse` or `path`), and optional version-1 `mask` descriptor with `mode: "alpha" | "luminance"` and the same shape contract. Shape coordinates are local to group content.
+- Optional `effects` array using versioned render-effect descriptors. The SVG group backend supports ordered `blur` and `drop-shadow`; unsupported group effect types are rejected.
 - Ordered `children: []`, whose entries may be ordinary layer records or nested groups.
 
 The nested array is the parent/child ownership model: a child belongs to exactly the group array in which it is stored. Layer IDs must be unique within a scene hierarchy, group children must be arrays, group data must be JSON-compatible, and nesting is bounded to 32 levels. Existing layer-specific fields and source links are preserved when a leaf layer is placed under a group.
 
 An optional `masterLayer` object can designate a group as a local Master Layer. Version 1 stores `version: 1`, `role: "scene-master"` and a versioned `variation` record containing a uint32 `seed` and typed slot descriptors (`id`, `generator`, `label`, `targetLayerId`, `enabled`, `locked`). The sample uses this descriptor for paper-grain and sleeper variation. It remains local group state: it is not yet a separate project-level Smart Scene definition or linked instance.
 
-**Implementation boundary:** C1.2 established persistence, migration and validation; C1.3 added recursive rendering and parent-aware geometry/manipulation; C1.4 added the recursive layer tree and structural editing operations. Nested children are selectable, movable, resizable, reorderable and reparentable while preserving document-space transforms. Full group blend/isolation, clipping, masks and effect boundaries remain C1.5.
+**Implementation boundary:** C1.2 established persistence, migration and validation; C1.3 added recursive rendering and parent-aware geometry/manipulation; C1.4 added the recursive layer tree and structural editing operations. Nested children are selectable, movable, resizable, reorderable and reparentable while preserving document-space transforms. C1.5's first integrated slice applies blend/isolation, local bounds clipping, vector alpha/luminance masks and ordered SVG blur/drop-shadow effects at the composed group boundary. Children remain editable, and selection outlines stay outside the mask/clip/effect boundary.
 
 ## v1 and legacy migration
 
