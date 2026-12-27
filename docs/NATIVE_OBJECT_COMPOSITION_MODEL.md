@@ -1,7 +1,7 @@
 # HENKEI — Native Object and Composition Model
 
 **Milestone:** C1 — Native Object & Composition Core  
-**Document status:** Living implementation contract; C1.1–C1.4 are implemented; C1.5 remains planned  
+**Document status:** Living implementation contract; C1.1–C1.4 are complete; C1.5 first integrated slice is implemented and verified; C1.5 remains active  
 **Date:** 2026-12-27  
 **Branch:** main  
 **Research basis:** [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md)
@@ -335,13 +335,13 @@ All examples must be native editable objects. A screenshot/flattened bitmap is n
 - Do not add a generic raster painting/brush subsystem.
 - Do not create an independent workspace state store.
 - Do not rename the persisted `smartObjects` field without a separate migration decision. ELIHK v2 is now implemented; do not treat persisted groups as a complete nested composition feature before C1.3/C1.4.
-- Do not call group masks, blend modes or nested composition rendering complete when only the schema exists.
+- Do not call C1.5 complete: the current implementation is a first integrated SVG slice, not the full multi-source mask, material/effect and pixel-regression contract.
 
 ---
 
 ## 11. Current milestone status
 
-**C1.1, C1.2, C1.3 and C1.4 are complete and verified.**
+**C1.1, C1.2, C1.3 and C1.4 are complete; the first C1.5 implementation slice is also verified.**
 
 - Geometry provider convergence passed GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905).
 - Vector-preset and native-composition OPEN ORIGINAL / BACK TO INSTANCE browser coverage passed GitHub Actions [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517).
@@ -349,11 +349,22 @@ All examples must be native editable objects. A screenshot/flattened bitmap is n
 - C1.2 ELIHK v2 hierarchy/migration passed full CI [#837](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032966131) on `15d3598ad7048067c66daac8adb34c3ea2b63e17`.
 - C1.3 recursive nested SVG rendering, composed parent transforms, document-space bounds, inverse hit testing, parent-local drag/resize, document-space snapping and Chromium SVG `getCTM()` parity passed full CI [#874](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52082746462) on `b52b30781e1a87e742647add58d9b85015fb2817`.
 
-**Current limitation:** nested layers can now be navigated and structurally edited in SCENE, and canvas manipulation resolves each selected child's parent transform. Group opacity follows SVG group opacity; true group blend/isolation, clipping, masks and group-level effect boundaries remain C1.5. The station sample's Master Layer is local to the project with two deterministic variation slots; reusable linked Smart Scene definitions, inherited source updates and general asset variation remain C1.6.
+**Current limitation:** C1.5 now applies real group blend/isolation, local group-bounds clipping, one vector mask shape (rect/ellipse/path, alpha or luminance) and ordered SVG blur/drop-shadow effects through the canonical `renderLayer` path. The group inspector exposes the first controls, and descriptors round-trip through ELIHK. The remaining C1.5 work is multi-shape and source-layer/image masks, richer effect/material integration and parameters/order authoring, deterministic pixel comparisons and performance/parity acceptance across representative scenes. The station sample's Master Layer remains local project state with two deterministic variation slots; reusable linked Smart Scene definitions, inherited source updates and general asset variation remain C1.6.
 
-**Next implementation task: C1.5 — group compositing and masks.** Define isolated/pass-through group compositing, blend modes, clipping/overflow, vector/alpha masks and group/object/composition effect order in one canonical render plan. Preserve preview/SVG/PNG parity and add deterministic renderer/browser fixtures. C1.6 will then evolve the local Master Layer descriptor into linked Smart Scene definitions and general parameter/variation evaluation.
+**Next implementation task: continue C1.5 — advanced masks and effect integration.** Add compound/source-layer masks, connect group effects to the shared MATERIAL/effect execution and parameter contracts, expose effect ordering and useful editable mask geometry, then add deterministic pixel fixtures that compare preview, SVG export and PNG still output. Profile filter/clip cost on nested scenes before closing the milestone. Only then move to C1.6 linked Smart Scene definitions and general parameter/variation evaluation.
 
 
+
+### C1.5 implementation checkpoint — first group compositing slice (2026-12-27)
+
+- The first C1.5 slice is implemented on `main`; C1.5 remains active, not complete.
+- `js/scene/render/render-layer.js` now builds an explicit group composition boundary on the canonical `renderProjectFrame → renderScene → renderLayer` path. Group opacity, CSS blend mode and isolated/pass-through scope apply to the composed children; selection outlines remain outside the visual clip/mask/effect boundary.
+- Groups may persist an optional version-1 local `clip` shape and version-1 vector `mask` shape. Supported geometry is rect, ellipse or path; mask interpretation is alpha or luminance. The first inspector authoring flow supplies group-bounds clipping and simple shape presets.
+- Groups may persist ordered versioned render-effect descriptors. The SVG group backend currently compiles blur and drop-shadow into ordered SVG filter primitives. Unsupported group effect types are rejected by validation rather than silently ignored.
+- The group inspector exposes blend mode, isolated/pass-through scope, bounds clipping, mask shape/mode and a first effect preset. Changes use the existing project update/history path and remain in ELIHK v2.
+- Added `tests/group-compositing.test.js`; expanded Chromium coverage to author group blend/isolation, clip the station group, mask the waiting-figure group and apply a group drop shadow, then verify emitted SVG definitions.
+- Verification: GitHub Actions [#969](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52093236341) passed Node unit tests, JavaScript syntax checks and Chromium browser smoke on `dc0b98a607aa7e98bb0c82b9b2f9067d611dab68`.
+- Remaining before C1.5 closes: source/image and compound masks, editable mask geometry, fuller effect registry/MATERIAL integration, deterministic pixel fixtures (including SVG→PNG parity), and profiling/performance checks with deeper scenes.
 
 ### C1.4 implementation checkpoint — hierarchical layer workflow and Master Layer sample (2026-12-27)
 
