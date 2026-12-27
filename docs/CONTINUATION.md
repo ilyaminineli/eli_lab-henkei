@@ -8,7 +8,7 @@
 
 Before changing code, an assistant continuing this project must:
 
-1. Read this file, `docs/ROADMAP.md`, `docs/REPOSITORY_REGISTER.md`, `docs/WORKSPACES.md`, `docs/FOUNDATION_STATUS.md`, and the relevant port plan.
+1. Read this file, `docs/ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md`, `docs/ROADMAP.md`, `docs/REPOSITORY_REGISTER.md`, `docs/WORKSPACES.md`, `docs/FOUNDATION_STATUS.md`, and the relevant port plan.
 2. Inspect the current `main` HEAD and working tree state. Never assume the SHA in an old chat is current.
 3. Inspect the actual source repository files for the milestone being worked on. Do not reconstruct source functionality from summaries or names.
 4. Check existing implementations and tests before adding modules. Extend HENKEI's shared project model; do not create a second app or private state model.
@@ -31,6 +31,17 @@ If repository access or tool execution is unavailable, provide a ready-to-apply 
 - Keep all new persistent fields schema-versioned and backward-compatible; preserve unknown extension fields.
 - Respect source licenses and bundled font/media/glyph licenses before copying assets.
 
+## Current governing scope — 2026-12-27
+
+The current system-wide compliance and ownership baseline is [ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md). It takes precedence over older unchecked milestone items and proposed next-task notes when those conflict with the latest companion-repository boundaries.
+
+- C1.1–C1.4 are complete. C1.5 has a first integrated group compositing, mask and effect-boundary slice, but remains partial; C1.6 linked Smart Scene definitions are not complete.
+- Do not continue HENKEI's physical-process/effect foundation while ELI LAB FILTERS owns that foundation. Keep FILTERS development isolated until it is coherent and validated; HENKEI integration is a final-stage adapter task.
+- Do not continue HENKEI's vector/geometry-authoring foundation while SVG Composer / VECTOR owns that workflow. HENKEI integration remains deferred to its scheduled boundary.
+- Preserve existing HENKEI implementation as an integration baseline. Do not create parallel renderers, registries, project stores, scene graphs, timelines or application shells.
+- Prioritize independent HENKEI responsibilities: media/source lifecycle, project/source time and narrative motion, typography/cues, editing/montage and output delivery. Select one exact next milestone only after inspecting current main and its tests; do not start these areas in parallel by default.
+- The older H1–H6 and C1.5 execution notes below/above remain useful historical plans and acceptance references, but their effect/geometry tasks do not override this scope correction.
+
 ## Current project state at last handoff
 
 The exact current state must be re-read from `main`; this list is a navigation aid, not authority over the repository.
@@ -45,9 +56,9 @@ The exact current state must be re-read from `main`; this list is a navigation a
 - Test Hub's 36 original scene architectures and full text-free frame composition are extracted into `js/scene/render/test-hub-scene-architecture.js` and `js/scene/render/test-hub-scene-frame.js`. A versioned `scene-plate` layer factory, ELIHK v1 validation/round-trip, Canvas-backed SVG adapter, SCENES insertion and native palette/loop/seed controls now exist. `evaluateProjectFrame` and `renderProjectFrame` provide the canonical project-frame and project-to-SVG composition contracts. SCENE preview and OUTPUT SVG still-frame export use this path. Playback, PNG/video delivery and browser QA remain open.
 - Subtitle styling, title animation, character rigs, procedural generators, multitrack edit and final video export are not complete merely because their source repos are registered.
 
-## Active execution order
+## Historical source-port execution plan (not the current priority order)
 
-Work in small, integrated milestones. Each item must be implemented and verified before moving to the next.
+The H1–H6 sequence below records the original Test Hub, material, motion and editing port plan. It is retained as source/acceptance history, not as authorization to resume every unchecked item. Follow the current governing scope above and the Architecture & Production Compliance Audit when selecting work. In particular, do not resume HENKEI effect/geometry foundation tasks assigned to FILTERS or SVG Composer.
 
 ### H1 — Native Scene Studio
 
@@ -819,3 +830,10 @@ Next exact implementation task remains: converge geometry providers behind the p
 - **Implementation scheduling correction:** do not continue expanding effect-processing or vector/geometry authoring inside HENKEI. Those areas are being developed in dedicated companion repositories. HENKEI should focus on independent systems—asset/source lifecycle, media metadata, typography/cues, motion/time, editing and output—and later integrate companion capabilities through versioned adapters. Keep the existing C1.5 partial work documented, but do not schedule further effect/geometry implementation here unless explicitly asked.
 - Suggested next HENKEI area: editable project/media organisation or the motion/time model. Avoid building another effect catalogue or vector/geometry composer in this repository.
 
+
+
+## Audit baseline recorded — 2026-12-27
+
+- Added [docs/ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md), mapping all ten Visual Language chapters to observed HENKEI modules, tests, limitations, external ownership and acceptance requirements.
+- The audit records the current repository state at HEAD `abce83ffe0593ee50ec652f9460dd70cd1e0dfed`; the audit-document commit and subsequent documentation-link commits follow that inspected implementation state.
+- The latest implementation scope correction remains binding: no further HENKEI physical-effect or vector/geometry foundation work during the FILTERS / SVG Composer foundation phase. Choose the next independent HENKEI milestone only after a fresh main-branch inspection.
