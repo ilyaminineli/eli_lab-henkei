@@ -651,6 +651,8 @@ def main() -> None:
                 assert png_file.read(8) == b"\x89PNG\r\n\x1a\n"
             assert "EXPORTED" in page.locator("#output-status").inner_text()
 
+            page.locator('[data-workspace="scene"]').click()
+
             # Verify the compact/mobile layout stays within the viewport.
             page.set_viewport_size({"width": 390, "height": 844})
             search.fill("")
