@@ -387,3 +387,19 @@ The two foundation gates preceding C1 are complete. The proposed next implementa
 The type-independent editable-definition resolver has been implemented for the three existing linked-source families and integrated into vector/composition layer rendering, Test Hub scene-plate rendering and the SCENE inspector's effective-layer read path. It reports resolved, missing, unsupported and incompatible definitions; unlinked layers remain unlinked. Unit tests cover the three families, link failure cases, immutability and ELIHK v1 round-trip. GitHub Actions [#812](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032202013) passed the full configured CI workflow on `e83cc927d1af8a4e92ab1c073f6450b9996492a5`.
 
 The implementation intentionally retains the existing `smartObjects` and `smartObjectId` persistence fields. Next is C1.2 schema/migration work as specified in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md); nested rendering is not yet implemented.
+
+
+### C1.2 implementation checkpoint — ELIHK v2 hierarchy and migration (2026-12-27)
+
+C1.2 has been implemented and verified:
+
+- New projects use `schemaVersion: 2`; native `.elihk` exports use `formatVersion: 2`.
+- ELIHK v1 files and legacy JSON projects migrate in memory to v2. Migration preserves flat root layer ordering, project/scene/layer/source IDs, transforms, asset references, `smartObjectId` links, instance overrides, legacy compatibility defaults and unknown extension data.
+- Browser-restored projects from IndexedDB pass through the same v1→v2 migration before entering the live session.
+- V2 adds a structural `group` layer with `groupVersion: 1`, stable identity/name, frame/rotation fields, visibility/lock, opacity, blend/isolation and ordered nested `children`.
+- Validation recursively checks group records, child ordering, unique IDs, source-linked leaf contracts, JSON safety and a maximum nesting depth of 32.
+- Tests cover v1 native and legacy JSON migration, v2 native format, group nested round-trip, invalid groups/duplicate IDs/cycles/depth, nested source-linked leaf validation and IndexedDB restore migration.
+
+GitHub Actions [#837](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032966131) passed the configured unit, syntax and Chromium browser smoke workflow on `15d3598ad7048067c66daac8adb34c3ea2b63e17`.
+
+**Important limit:** C1.2 is a storage and validation milestone. Recursive rendering, parent-child transforms, parent-aware selection/hit testing/snapping, hierarchical layer UI, group/ungroup operations, masks and complete group compositing are not implemented by this schema change. The next milestone is C1.3 — recursive composition rendering and parent-aware transforms — followed by C1.4 editing workflow and C1.5 masks/compositing.
