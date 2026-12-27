@@ -347,3 +347,18 @@ All examples must be native editable objects. A screenshot/flattened bitmap is n
 **Current limitation:** groups persist and validate as nested records, but SCENE rendering, transforms, hit-testing, snapping and the layer UI still use the existing flat interaction/render path. The schema does not claim working group editing or nested rendering.
 
 **Next implementation task: C1.3 — recursive rendering and parent-aware transforms.** Implement a shared recursive scene traversal, pure parent/child transform composition, and parent-aware visual/frame/effect bounds, hit-testing, resize and snapping. Preserve flat v2 root layers and ensure projects without groups render identically. Add deterministic nested-group renderer tests and browser acceptance before beginning C1.4's group/ungroup UI.
+
+
+### C1.3 implementation checkpoint — parent-aware geometry and manipulation (2026-12-27)
+
+Implemented on `main`:
+
+- Added affine helper APIs in `js/scene/transform/compose-layer-transform.js`: matrix multiplication, layer-local-to-parent transform creation, parent-to-child composition, point/vector transforms, inverse transforms, AABB transformation and `resolveLayerContext(scene, layerId)` for recovering a nested layer's ancestors and parent-to-document transform.
+- `resolveLayerBounds` accepts `parentTransform`, preserves local `frame/visual/effect` rectangles, and returns parent-composed document AABBs plus `documentTransform`.
+- `hitTestLayer` inverse maps document-space pointers through the complete layer transform before testing local visual/frame geometry.
+- `dragLayer` converts document-space pointer deltas into parent-local movement; `resizeLayer` converts pointer vectors before local-axis resizing and preserves the fixed opposite anchor; `snapTransform` compares document-space AABBs and converts corrections back into the selected layer's parent-local axes. Snapping can resolve different parent transforms for each peer through `parentTransformForLayer`.
+- Flat root-layer callers retain identity-matrix defaults. Existing root movement/resize/snap API behaviour is preserved.
+- Added `tests/nested-transform-interaction.test.js` and extended `tests/compose-layer-transform.test.js` for nested AABBs, hit-test, drag, resize, snapping, inverse transforms and ancestry resolution.
+- Extended Chromium smoke to render a two-level nested group and compare real SVG `getCTM()` output against the canonical geometry transform.
+
+**Still open in C1.3:** final Chromium acceptance for the added SVG-matrix check; integration of ancestry lookup into selection/transform gesture call sites (the current editor remains flat until C1.4); recursive group/child geometry unions beyond stable group frames; rotated parent clipping/overflow behaviour; and broader browser workflows. C1.4 still owns the hierarchical layer panel, selection/inspector navigation and group/ungroup/reparent operations. C1.5 still owns true group isolation/blend/mask/effect-order semantics.
