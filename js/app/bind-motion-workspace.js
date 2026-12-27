@@ -36,6 +36,7 @@ export function bindMotionWorkspace({
   let fps = Number(getProject().settings?.fps) || 30;
 
   const initialProject = getProject();
+  let activeProjectId = initialProject.id;
   const transport = createTimelineTransport({
     durationFrames: initialProject.timeline.durationFrames,
     workRange: initialProject.timeline.workRange,
@@ -49,6 +50,8 @@ export function bindMotionWorkspace({
     frameInput.value = String(frame);
     scrubber.max = String(snapshot.durationFrames - 1);
     scrubber.value = String(frame);
+    rangeStart.max = String(snapshot.durationFrames - 1);
+    rangeEnd.max = String(snapshot.durationFrames);
     timecodeOutput.textContent = timecode(frame, fps);
     rangeStart.value = String(snapshot.workRange.startFrame);
     rangeEnd.value = String(snapshot.workRange.endFrameExclusive);
@@ -179,12 +182,18 @@ export function bindMotionWorkspace({
   query("#motion-apply-range").addEventListener("click", applyRangeFromFields);
 
   function syncProject(project = getProject()) {
+    const changedProject = project.id !== activeProjectId;
+    activeProjectId = project.id;
     const durationFrames = Number(project.timeline?.durationFrames) || 1;
-    const snapshot = transport.reconfigure({
+    let snapshot = transport.reconfigure({
       durationFrames,
       workRange: project.timeline?.workRange,
     });
     fps = Number(project.settings?.fps) || 30;
+    if (changedProject) {
+      snapshot = transport.setFrame(snapshot.workRange.startFrame);
+      onFrameChange(snapshot.frame);
+    }
     render(snapshot);
   }
 
