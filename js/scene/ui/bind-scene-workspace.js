@@ -35,6 +35,7 @@ import {
   groupLayers,
   ungroupLayer,
   reparentLayer,
+  moveLayerRelative,
   resolveLayerNode,
 } from "../model/layer-tree.js";
 import {
@@ -116,6 +117,7 @@ export function bindSceneWorkspace({
         onSelect: selectLayer,
         onToggleGroup,
         onReparent: reparentIntoGroup,
+        onReorder: reorderRelative,
         onReparentRoot: reparentToRoot,
         scenePlateRenderer,
         compositionRenderer,
@@ -194,6 +196,21 @@ export function bindSceneWorkspace({
     applyReparent(layerId, parentId);
   };
   const reparentToRoot = (layerId) => applyReparent(layerId, null);
+  const reorderRelative = (layerId, targetId, position) => {
+    try {
+      const project = getProject();
+      const nextScene = moveLayerRelative(
+        sceneFor(project),
+        layerId,
+        targetId,
+        position,
+      );
+      setProject(updateActiveScene(project, nextScene));
+      selectLayer(layerId);
+    } catch (error) {
+      alert(error.message);
+    }
+  };
   const point = (event) => {
     const p = svg.createSVGPoint();
     p.x = event.clientX;
@@ -216,6 +233,7 @@ export function bindSceneWorkspace({
       onSelect: selectLayer,
       onToggleGroup,
       onReparent: reparentIntoGroup,
+      onReorder: reorderRelative,
       onReparentRoot: reparentToRoot,
       scenePlateRenderer,
       compositionRenderer,
