@@ -6,6 +6,10 @@ import {
   restoreMissingProjectAssetSource,
 } from "../core/assets/inspect-project-assets.js";
 import { readImageAssetFile } from "../scene/ui/read-image-asset-file.js";
+import {
+  relinkExternalAssetSource,
+  resolveExternalAssetSource,
+} from "../core/assets/resolve-external-asset-source.js";
 
 function formatBytes(value) {
   if (!Number.isFinite(value) || value < 0) return "SIZE UNKNOWN";
@@ -35,6 +39,8 @@ export function bindAssetManagement({ getProject, setProject }) {
   const recoveryFile = query("#asset-recovery-file");
   let recoveryTargetId = null;
   let statusMessage = "";
+  const sessionResources = new Map();
+  const sessionResolutionLabels = new Map();
 
   const setStatus = (message, isError = false) => {
     statusMessage = message;
@@ -106,6 +112,9 @@ export function bindAssetManagement({ getProject, setProject }) {
         formatBytes(asset.bytes) + " / " +
         (asset.sourceKind ?? "unknown").toUpperCase() + " / " +
         (asset.availability ?? "unresolved").toUpperCase() + " / " +
+        (sessionResolutionLabels.get(asset.sourceId) ??
+          (asset.locator?.type === "browser-file" ? "RELINK REQUIRED" : "")) +
+        (sessionResolutionLabels.has(asset.sourceId) || asset.locator?.type === "browser-file" ? " / " : "") +
         asset.referenceCount + " PLACEMENT" +
         (asset.referenceCount === 1 ? "" : "S");
       const identity = document.createElement("p");
@@ -124,7 +133,14 @@ export function bindAssetManagement({ getProject, setProject }) {
 
       const actions = document.createElement("div");
       actions.className = "asset-report-actions";
-      if (asset.recoverable) {
+      if (asset.sourceKind === "external") {
+        const relink = document.createElement("button");
+        relink.type = "button";
+        relink.className = "quiet-button";
+        relink.dataset.resolveExternalAssetId = asset.id;
+        relink.textContent = "RELINK EXTERNAL SOURCE";
+        actions.append(relink);
+      } else if (asset.recoverable) {
         const recover = document.createElement("button");
         recover.type = "button";
         recover.className = "quiet-button";
@@ -174,9 +190,9 @@ export function bindAssetManagement({ getProject, setProject }) {
     removeUnused.disabled = totals.unusedAssets === 0;
     if (statusMessage) {
       status.textContent = statusMessage;
-      status.dataset.state = statusMessage.startsWith("RECOVERY FAILED") ? "error" : "normal";
+      status.dataset.state = /^(RECOVERY|RESOLUTION) FAILED/.test(statusMessage) ? "error" : "normal";
     } else {
-      status.textContent = "SOURCE DATA IS EMBEDDED IN THE ELIHK PROJECT.";
+      status.textContent = "EMBEDDED SOURCES TRAVEL WITH ELIHK; EXTERNAL LOCATORS REQUIRE RESOLUTION.";
       status.dataset.state = "normal";
     }
     return report;
@@ -188,12 +204,15 @@ export function bindAssetManagement({ getProject, setProject }) {
   });
   query("#asset-management-close").addEventListener("click", () => dialog.close());
   list.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-recover-asset-id], [data-restore-missing-asset-id]");
+    const button = event.target.closest("[data-recover-asset-id], [data-restore-missing-asset-id], [data-resolve-external-asset-id]");
     if (!button) return;
+    const external = Boolean(button.dataset.resolveExternalAssetId);
     recoveryTargetId = {
-      id: button.dataset.recoverAssetId ?? button.dataset.restoreMissingAssetId,
+      id: button.dataset.recoverAssetId ?? button.dataset.restoreMissingAssetId ?? button.dataset.resolveExternalAssetId,
       missing: Boolean(button.dataset.restoreMissingAssetId),
+      external,
     };
+    recoveryFile.accept = external ? "*/*" : "image/png,image/jpeg,image/webp,image/svg+xml";
     recoveryFile.value = "";
     recoveryFile.click();
   });
@@ -203,15 +222,48 @@ export function bindAssetManagement({ getProject, setProject }) {
     const target = recoveryTargetId;
     recoveryTargetId = null;
     try {
-      const source = await readImageAssetFile(file);
-      const nextProject = target.missing
-        ? restoreMissingProjectAssetSource(getProject(), target.id, source)
-        : replaceProjectAssetSource(getProject(), target.id, source);
-      setProject(nextProject);
-      setStatus((target.missing ? "SOURCE RESTORED / " : "SOURCE RELINKED / ") + file.name);
+      if (target.external) {
+        const project = getProject();
+        const asset = project.assets.find((item) => item.id === target.id);
+        if (!asset) throw new Error("External asset no longer exists.");
+        const nextProject = {
+          ...project,
+          assets: project.assets.map((item) => item.id === target.id
+            ? relinkExternalAssetSource(item, {
+                locator: {
+                  type: "browser-file",
+                  name: file.name,
+                  size: file.size,
+                  lastModified: file.lastModified,
+                },
+                name: file.name,
+                mimeType: file.type || asset.mimeType,
+                size: file.size,
+                lastModified: file.lastModified,
+              })
+            : item),
+        };
+        const updatedAsset = nextProject.assets.find((item) => item.id === target.id);
+        const resolution = await resolveExternalAssetSource(updatedAsset, {
+          getBrowserFile: async () => file,
+        });
+        if (resolution.status !== "available")
+          throw new Error("Selected file could not be resolved: " + resolution.reason);
+        sessionResources.set(updatedAsset.source.id, resolution.resource);
+        sessionResolutionLabels.set(updatedAsset.source.id, "SESSION RESOURCE READY");
+        setProject(nextProject);
+        setStatus("EXTERNAL SOURCE AVAILABLE THIS SESSION / " + file.name + " / RESELECT AFTER REOPEN");
+      } else {
+        const source = await readImageAssetFile(file);
+        const nextProject = target.missing
+          ? restoreMissingProjectAssetSource(getProject(), target.id, source)
+          : replaceProjectAssetSource(getProject(), target.id, source);
+        setProject(nextProject);
+        setStatus((target.missing ? "SOURCE RESTORED / " : "SOURCE RELINKED / ") + file.name);
+      }
       render();
     } catch (error) {
-      setStatus("RECOVERY FAILED / " + error.message, true);
+      setStatus((target.external ? "RESOLUTION FAILED / " : "RECOVERY FAILED / ") + error.message, true);
     } finally {
       event.target.value = "";
     }
@@ -226,5 +278,10 @@ export function bindAssetManagement({ getProject, setProject }) {
     render();
   });
 
-  return { render };
+  return {
+    render,
+    getResolvedExternalSource(sourceId) {
+      return sessionResources.get(sourceId) ?? null;
+    },
+  };
 }

@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.1 — Media / Source Lifecycle (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.2 — External Source Resolution (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
@@ -22,7 +22,7 @@ See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIA
 
 ## M1.1 — Media / Source Lifecycle
 
-**Status:** First contract slice implemented and verified. Checkpoint `ec7b04f68b7ee25e00aa47472be898675849ed0d`; CI #1041 passed (364/364 unit tests, JavaScript syntax and Chromium smoke). External resolvers, importers and decoders remain open.
+**Status:** First contract slice implemented and verified. Checkpoint `ec7b04f68b7ee25e00aa47472be898675849ed0d`; CI #1041 passed (364/364 unit tests, JavaScript syntax and Chromium smoke).
 
 - [x] Define source identity separately from stable project asset identity; placements continue to reference assetId only.
 - [x] Add source kind, availability, typed locator, MIME/size metadata and provenance to new embedded assets.
@@ -32,12 +32,29 @@ See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIA
 - [x] Define rational source timebase metadata and exact project-frame to source-frame mapping.
 - [x] Validate source lifecycle records and document the ELIHK v2 contract.
 - [ ] Add browser acceptance for relinking after save/reopen and for missing external-source diagnostics.
-- [ ] Add external path/URL resolver and user-driven relink workflow without persisting runtime handles.
+- [x] Add external path/URL resolver and user-driven browser-file relink workflow without persisting runtime handles.
 - [ ] Add image-sequence manifests (ordered frames, numbering/gaps, rational cadence) as a source kind/capability.
 - [ ] Add native video/audio/font importers and decoders only after lifecycle resolution is stable.
 - [ ] Add source-time mapping to clip instances, including source in/out, playback speed and duration clamping.
 
 Boundary: this milestone establishes metadata and resolution contracts, not codecs, waveform generation, font activation or an EDIT/montage implementation.
+
+
+## M1.2 — External Source Resolution
+
+**Status:** Implementation in progress.
+
+- [x] Add a pure resolver contract for external URI, project-relative path, absolute path and browser-file locators.
+- [x] Delegate local path access to an injected host adapter; reject relative path traversal before adapter invocation.
+- [x] Distinguish missing files, permission denial, unsupported locator/scheme, unresolved resolver and read/network errors.
+- [x] Return runtime resources separately from persistent project metadata; never serialize File/Blob/Response objects.
+- [x] Add project-wide external source resolution without mutating ELIHK state.
+- [x] Add user-driven external relinking in ASSET MANAGEMENT; browser-selected files remain session-only and require reselection after reopen.
+- [ ] Add Chromium acceptance for external relink, session resource availability and reopen/relink behavior.
+- [ ] Add durable browser file-handle permission storage outside ELIHK, with explicit permission renewal and graceful unsupported-browser fallback.
+- [ ] Add content fingerprint verification and media metadata mismatch diagnostics when importer contracts are defined.
+
+**Boundary:** resolution does not imply decoding or playback. Video/audio/font importers, image-sequence manifests, waveform generation and timeline clip instances remain subsequent tasks.
 
 ## RF — Test Hub Renderer Foundation Port (temporary enabling track)
 

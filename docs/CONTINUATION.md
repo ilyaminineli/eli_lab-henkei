@@ -1,7 +1,8 @@
 # HENKEI — Cross-Chat Continuation Protocol
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
-**Working branch:** `main` only  
+**Working branch:** `main` only
+**Current M1.2 implementation:** external resolver contract and session-only browser-file relinking; read `docs/ROADMAP.md` for exact completion state and CI.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -42,7 +43,8 @@ The current system-wide compliance and ownership baseline is [ARCHITECTURE_PRODU
 - T0 — temporal transport and application Preferences — now provides frame stepping, scrubbing, pause/playback, a persisted half-open timeline.workRange and application-local settings separate from ELIHK. The playhead remains transient and canvas refreshes use the canonical frame renderer. Keyframes, source-time mapping and clip editing remain incomplete.
 - M1.1 media/source lifecycle now defines a nested assets[].source contract while preserving asset.id as the only placement reference. New embedded assets have durable source identity, kind, availability, typed locator, provenance and optional rational timebase. Legacy assets are normalized in ELIHK v1/v2 migration. In-place image relinking preserves both asset and source IDs. A pure rational project-frame/source-frame mapper exists; it does not yet create clip instances or decode media.
 - Latest M1.1 implementation checkpoint `ec7b04f68b7ee25e00aa47472be898675849ed0d` passed CI run #1041 (364/364 unit tests, JavaScript syntax, Chromium smoke).
-- Next atomic task: define the external-source resolver contract and user-driven relink flow, then add browser save/reopen acceptance. Follow with image-sequence manifests and then native video/audio/font importers. Keep project time and source time distinct. Typography/cues, editing/montage and output delivery follow as separate milestones.
+- M1.2 now defines adapter-driven resolution for `uri`, `relative-path`, `absolute-path` and `browser-file` locators. Runtime outcomes distinguish missing, permission denied, unsupported locator/scheme, unresolved resolver and read errors. Runtime resources are not persisted. ASSET MANAGEMENT supports user-driven browser-file relinking; the selected File is held only in session memory, while ELIHK stores a browser-file descriptor and requires reselection after reopen.
+- Remaining M1.2 acceptance: Chromium relink/reopen smoke, durable file-handle permission storage outside ELIHK, and content fingerprint/metadata mismatch diagnostics. Decoders and playback remain out of scope. Keep project time and source time distinct. Typography/cues, editing/montage and output delivery follow as separate milestones.
 - The older H1–H6 and C1.5 execution notes below/above remain useful historical plans and acceptance references, but their effect/geometry tasks do not override this scope correction.
 
 ## Current project state at last handoff
