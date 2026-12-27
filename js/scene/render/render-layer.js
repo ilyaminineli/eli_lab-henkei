@@ -8,7 +8,36 @@ export function renderLayer(
   assets = [],
   renderOptions = {},
 ) {
-  if (!layer.visible) return null;
+  if (!layer || layer.visible === false) return null;
+  if (layer.type === "group") {
+    const group = createSvgNode("g", {
+      transform:
+        "translate(" + Number(layer.x) + " " + Number(layer.y) + ") rotate(" +
+        Number(layer.rotation ?? 0) + " " +
+        Number(layer.width) / 2 + " " + Number(layer.height) / 2 + ")",
+      opacity: layer.opacity ?? 1,
+      "data-group-isolation": layer.isolation ?? "isolated",
+      "data-group-blend-mode": layer.blendMode ?? "source-over",
+    });
+    group.dataset.layerId = layer.id;
+    if (selected) {
+      group.append(createSvgNode("rect", {
+        x: 0, y: 0, width: layer.width, height: layer.height,
+        fill: "none", stroke: "var(--selection)", "stroke-width": 2,
+        "vector-effect": "non-scaling-stroke", "pointer-events": "none",
+      }));
+    }
+    for (const child of layer.children ?? []) {
+      const childNode = renderLayer(
+        child,
+        child.id === renderOptions.selectedLayerId,
+        assets,
+        renderOptions,
+      );
+      if (childNode) group.append(childNode);
+    }
+    return group;
+  }
   if (layer.type === "vector") {
     const linked = resolveEditableDefinition(renderOptions.project, layer);
     return renderVectorLayer(
