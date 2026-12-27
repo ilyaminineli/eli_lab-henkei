@@ -20,13 +20,6 @@ export function renderLayer(
       "data-group-blend-mode": layer.blendMode ?? "source-over",
     });
     group.dataset.layerId = layer.id;
-    if (selected) {
-      group.append(createSvgNode("rect", {
-        x: 0, y: 0, width: layer.width, height: layer.height,
-        fill: "none", stroke: "var(--selection)", "stroke-width": 2,
-        "vector-effect": "non-scaling-stroke", "pointer-events": "none",
-      }));
-    }
     for (const child of layer.children ?? []) {
       const childNode = renderLayer(
         child,
@@ -35,6 +28,13 @@ export function renderLayer(
         renderOptions,
       );
       if (childNode) group.append(childNode);
+    }
+    if (selected) {
+      group.append(createSvgNode("rect", {
+        x: 0, y: 0, width: layer.width, height: layer.height,
+        fill: "none", stroke: "var(--selection)", "stroke-width": 2,
+        "vector-effect": "non-scaling-stroke", "pointer-events": "none",
+      }));
     }
     return group;
   }
