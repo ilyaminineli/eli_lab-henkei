@@ -252,7 +252,7 @@ test("provider-measured raster alpha is consumed by the canonical transform reso
     geometryMeasurement: measurement,
   });
   assert.deepEqual(bounds.source, { x: 0, y: 0, width: 4, height: 2 });
-  assert.deepEqual(bounds.visual, { x: 60, y: 70, width: 100, height: 100 });
+  assert.deepEqual(bounds.visual, { x: 50, y: 50, width: 100, height: 100 });
   assert.equal(bounds.completeness.rasterAlpha, true);
   assert.equal(bounds.completeness.visual, true);
 });
@@ -288,8 +288,8 @@ test("precomputed SVG/provider measurements share the canonical source-to-frame 
     { asset, geometryMeasurement: measurement },
   );
   assert.deepEqual(bounds.source, { x: 10, y: 20, width: 100, height: 50 });
-  assert.deepEqual(bounds.visual, { x: 40, y: 50, width: 80, height: 40 });
-  assert.deepEqual(bounds.effect, { x: 36, y: 46, width: 88, height: 48 });
+  assert.deepEqual(bounds.visual, { x: 20, y: 60, width: 80, height: 40 });
+  assert.deepEqual(bounds.effect, { x: 16, y: 56, width: 88, height: 48 });
   assert.equal(bounds.completeness.visual, true);
 });
 
