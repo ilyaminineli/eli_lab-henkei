@@ -1,7 +1,7 @@
 # HENKEI — Native Object and Composition Model
 
 **Milestone:** C1 — Native Object & Composition Core  
-**Document status:** Living implementation contract; C1.1 and C1.2 are implemented, C1.3–C1.5 remain planned  
+**Document status:** Living implementation contract; C1.1, C1.2 and C1.3 are implemented; C1.4–C1.5 remain planned  
 **Date:** 2026-12-27  
 **Branch:** main  
 **Research basis:** [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md)
@@ -287,15 +287,18 @@ C1 is split into testable atomic slices:
 
 ### C1.3 — Nested rendering and transforms
 
-- Build shared tree traversal and composed transform helpers.
-- Render groups recursively through renderProjectFrame.
-- Make selection, hit testing, resize, snapping, and bounds parent-aware.
-- Preserve document-space appearance when grouping/ungrouping/reparenting.
+- Build shared tree traversal and composed transform helpers. **Complete:** `resolveLayerContext`, affine matrix creation/composition, inversion, point/vector transformation and AABB transformation are implemented.
+- Render groups recursively through renderProjectFrame. **Complete:** nested groups render through the canonical SVG layer renderer, preserving order, local coordinates, visibility, selection and group opacity.
+- Make hit testing, drag, resize, snapping and bounds parent-aware. **Complete:** all operations accept/derive parent-to-document transforms; bounds stay local and return document AABBs.
+- Verify browser renderer/geometry parity. **Complete:** Chromium `getCTM()` parity is covered by the browser smoke workflow.
+- Preserve existing flat-root behaviour. **Complete:** identity transform is the default for existing callers.
+
+Grouping/ungrouping/reparenting while preserving document-space appearance is moved to C1.4 because those are structural editing operations, not part of the render/transform foundation.
 
 ### C1.4 — Group/instance editing workflow
 
 - Hierarchical layer panel and group selection.
-- Group/ungroup/reparent/reorder operations.
+- Group/ungroup/reparent/reorder operations while preserving document-space appearance and child-local transforms.
 - Shared source inspector, local overrides, reset-to-source and nested OPEN ORIGINAL / BACK TO INSTANCE behaviour.
 - Chromium workflow tests for nested groups, propagation, transforms, save/reopen and undo/redo.
 
