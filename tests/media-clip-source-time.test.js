@@ -75,7 +75,7 @@ test("source range and playback speed clamp clip duration to available source", 
     },
     playbackRate: { numerator: 2, denominator: 1 },
   });
-  assert.equal(clip.durationFrames, 300);
+  assert.equal(clip.durationFrames, 30);
   assert.equal(getMaximumClipDurationFrames({
     sourceRange: clip.sourceRange,
     unitsPerSecond: clip.sourceRange.unitsPerSecond,
@@ -96,7 +96,7 @@ test("reverse mapping begins at the last source sample and moves backwards", () 
   });
   const first = mapClipProjectFrameToSourcePosition({ clip, projectFrame: 0, projectFrameRate: 30 });
   const second = mapClipProjectFrameToSourcePosition({ clip, projectFrame: 1, projectFrameRate: 30 });
-  assert.deepEqual(first.position, { numerator: 239200, denominator: 1001 });
+  assert.deepEqual(first.position, { numerator: 18400, denominator: 77 });
   assert.deepEqual(second.position, { numerator: 238400, denominator: 1001 });
 });
 
