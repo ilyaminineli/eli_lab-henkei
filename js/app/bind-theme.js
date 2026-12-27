@@ -1,21 +1,28 @@
-const KEY = "henkei-theme";
-export function bindTheme() {
+export function bindTheme({ preferences }) {
   const button = document.querySelector("#theme-toggle");
-  const stored = localStorage.getItem(KEY);
-  const initial = stored === "light" || stored === "dark" ? stored : "dark";
-  function update(theme) {
-    document.documentElement.dataset.theme = theme;
-    button.textContent = theme === "dark" ? "LIGHT" : "DARK";
+
+  function setTheme(theme) {
+    const value = theme === "light" ? "light" : "dark";
+    preferences.update({ theme: value });
+    document.documentElement.dataset.theme = value;
+    button.textContent = value === "dark" ? "LIGHT" : "DARK";
     button.setAttribute(
       "aria-label",
-      "Switch to " + (theme === "dark" ? "light" : "dark") + " theme",
+      "Switch to " + (value === "dark" ? "light" : "dark") + " theme",
     );
-    localStorage.setItem(KEY, theme);
+    const preferenceSelect = document.querySelector("#preference-theme");
+    if (preferenceSelect) preferenceSelect.value = value;
+    return value;
   }
-  update(initial);
+
+  setTheme(preferences.get().theme);
   button.addEventListener("click", () =>
-    update(
+    setTheme(
       document.documentElement.dataset.theme === "dark" ? "light" : "dark",
     ),
   );
+  return Object.freeze({
+    setTheme,
+    getTheme: () => document.documentElement.dataset.theme ?? "dark",
+  });
 }
