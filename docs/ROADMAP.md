@@ -247,6 +247,8 @@ The provider-based geometry package is an opt-in measurement layer. Reconcile it
 
 ## HENKEI product direction — Eikyotan composition and post-production
 
+Research baseline: [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md). This document is the evidence and design rationale behind the phased plan below.
+
 The governing product goal is a local-first environment for constructing and post-producing Eikyotan from editable vector/typographic structures, external moving-image and image-sequence sources, and non-destructive treatments. It is not a generic Photoshop clone or a conventional NLE clone. The central abstraction is a reusable editable definition instantiated into compositions; “Smart Object” remains a provisional label, not the schema name.
 
 ### Core domain model (architecture prerequisite)
