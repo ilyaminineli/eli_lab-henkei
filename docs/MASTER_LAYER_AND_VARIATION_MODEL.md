@@ -1,7 +1,7 @@
 # HENKEI — Master Layer, Smart Scene and Variation Model
 
-**Status:** Proposed architecture; not implemented  
-**Depends on:** C1.4 hierarchical layer workflow, C1.5 group compositing, C1.1 editable-definition resolution  
+**Status:** Partially implemented — sample Master Layer and bounded seeded variation are live; linked Smart Scene and generic variation system remain proposed  
+**Depends on:** C1.4 hierarchical layer workflow (complete), C1.5 group compositing (pending), C1.1 editable-definition resolution (complete)  
 **Research fixture:** [Paths Crossing / Station](SAMPLE_PATHS_CROSSING_STATION.md)
 
 ## 1. Product intent
@@ -184,11 +184,12 @@ Avoid the ambiguity where moving a child in the master editor unexpectedly chang
 
 ### M1 — Master Layer semantic model
 
-- Promote an existing group to Master without flattening its contents.
-- Validate the master descriptor/version.
-- Add master-specific properties panel section.
-- Preserve the current group renderer and nested object IDs.
-- Test grouping/ungrouping and conversion round-trip.
+- [x] Promote an existing group to a versioned local Master Layer descriptor without flattening its contents; demote back to an ordinary group.
+- [x] Validate the version-1 `scene-master` descriptor and typed variation slots inside ELIHK v2 group data.
+- [x] Add Master Layer PROPERTIES: seed, REROLL, per-slot locks and explanatory source/instance boundary.
+- [x] Preserve group renderer, child IDs and project history; REROLL changes only unlocked sample variation targets.
+- [x] Use Paths Crossing / Station as the initial authored Master Layer with paper-grain and railway-sleeper slots.
+- [ ] Convert the Master Layer into a reusable Smart Scene definition. Keep this in M2; the current descriptor does not yet store a separate definition tree or linked instances.
 
 ### M2 — Smart Scene source definition
 
@@ -206,10 +207,9 @@ Avoid the ambiguity where moving a child in the master editor unexpectedly chang
 
 ### M4 — Deterministic variation
 
-- Add versioned variation-rule descriptors and validation.
-- Derive per-slot seeds from stable IDs.
-- Add seed/profile/strength and per-slot lock controls.
-- Add deterministic tests for same-seed equality, changed-seed variation, stable identities, override precedence and cross-frame determinism.
+- [x] Sample-specific versioned variation slot descriptors, validation, deterministic seeded generators and per-slot locks are implemented for paper grain and railway sleepers.
+- [ ] Generalize the sample implementation into a pure variation evaluator with stable rule IDs/versions, bounded distributions, strength/profile and explicit property targets.
+- [ ] Add deterministic tests for same-seed equality, changed-seed variation, stable identities, override precedence and cross-frame determinism.
 
 ### M5 — Curated asset variation slots
 
@@ -228,7 +228,7 @@ Avoid the ambiguity where moving a child in the master editor unexpectedly chang
 
 ## 8. Paths Crossing / Station as the first Master Layer fixture
 
-The sample project already has a single top-level group called `MASTER / PATHS CROSSING — STATION`. That is an ordinary group today, deliberately without a fake master behaviour.
+The sample project has a top-level `MASTER / PATHS CROSSING — STATION` group with a version-1 `masterLayer` descriptor. It is the first local Master Layer prototype, not a reusable linked Smart Scene: it owns its native child hierarchy and sample variation settings, but has no separate source definition or placed Smart Scene instances.
 
 It provides candidate parameter/variation slots:
 
@@ -250,3 +250,10 @@ The sample currently bakes seed-based paper speckle and sleeper variation into n
 - Keep all random evaluation deterministic and serializable inputs JSON-compatible.
 - Preserve stable IDs and source provenance through conversion, variation and undo/redo.
 - Keep group compositing semantics in C1.5; a Master Layer must not invent a competing blend/mask pipeline.
+
+
+## 10. Implementation status — 2026-12-27
+
+The first Master Layer milestone is now implemented in the Paths Crossing / Station sample. `group.masterLayer` carries version 1, role `scene-master`, variation seed and two variation slot descriptors. The validator checks the descriptor and slot IDs/types. PROPERTIES exposes the seed, REROLL and slot locks; the sample generators use stable named derived seeds and only regenerate unlocked targets. The UI can promote an ordinary group to a local Master Layer descriptor and demote it back to a group.
+
+This does **not** implement M2 Smart Scene linking: there is no separate project-level scene-master definition, no placed Smart Scene instance link, no OPEN ORIGINAL / BACK TO INSTANCE for a Master Layer, no cross-instance propagation/override semantics and no general compatible asset-slot catalogue yet. M3–M6 remain planned. C1.5 compositing also remains a prerequisite before a Master Layer can claim complete group rendering semantics.
