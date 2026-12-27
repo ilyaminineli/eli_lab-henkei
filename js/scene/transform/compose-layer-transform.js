@@ -150,3 +150,44 @@ export function transformBounds(matrix, bounds) {
       : bottom - top,
   };
 }
+
+
+/**
+ * Resolve a nested scene layer and the transform of its parent coordinate
+ * space. Root layers receive the identity matrix. The returned parent matrix
+ * maps the selected layer's x/y coordinate space into document space.
+ */
+export function resolveLayerContext(scene, layerId) {
+  if (!scene || !Array.isArray(scene.layers))
+    throw new TypeError("A scene with an ordered layer array is required.");
+  if (typeof layerId !== "string" || !layerId)
+    throw new TypeError("A non-empty layer ID is required.");
+
+  const visit = (layers, parentTransform, ancestors) => {
+    for (const layer of layers) {
+      if (!layer || typeof layer !== "object") continue;
+      if (layer.id === layerId) {
+        return {
+          layer,
+          parentTransform: [...parentTransform],
+          ancestors: [...ancestors],
+        };
+      }
+      if (layer.type === "group" && Array.isArray(layer.children)) {
+        const childParentTransform = resolveLayerTransform(
+          layer,
+          parentTransform,
+        );
+        const found = visit(
+          layer.children,
+          childParentTransform,
+          [...ancestors, layer],
+        );
+        if (found) return found;
+      }
+    }
+    return null;
+  };
+
+  return visit(scene.layers, [1, 0, 0, 1, 0, 0], []);
+}
