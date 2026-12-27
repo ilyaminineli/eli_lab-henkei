@@ -14,6 +14,7 @@ import { createCompositionLayer } from "../../scene/model/create-composition-lay
 import { resolveCompositionSmartObject } from "../../scene/model/create-composition-smart-object.js";
 import { validateImageSequenceManifest } from "../assets/create-image-sequence-manifest.js";
 import { validateMediaMetadata } from "../assets/media-importers.js";
+import { validateMediaTrack } from "../media/create-media-clip.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -624,6 +625,23 @@ export function validateProject(project) {
     project.timeline.durationFrames < 1
   )
     throw new Error("Project timeline.durationFrames must be a positive safe integer.");
+  const mediaTrackIds = new Set();
+  const mediaClipIds = new Set();
+  for (const track of project.timeline.tracks) {
+    if (track?.type === "media-track") {
+      try {
+        validateMediaTrack(track, {
+          assets: project.assets,
+          timelineDurationFrames: project.timeline.durationFrames,
+          projectFrameRate: project.settings.fps,
+          trackIds: mediaTrackIds,
+          clipIds: mediaClipIds,
+        });
+      } catch (error) {
+        throw new Error("Project timeline media track is invalid: " + error.message);
+      }
+    }
+  }
   if (project.timeline.workRange != null) {
     const range = project.timeline.workRange;
     if (

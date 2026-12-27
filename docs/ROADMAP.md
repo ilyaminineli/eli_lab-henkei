@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.5 — Clip Source-Time Mapping (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.6 — Media Runtime and Decoding (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
@@ -86,14 +86,35 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.5 — Clip Source-Time Mapping
 
+**Status:** Core clip/source-time model implemented; clip authoring UI and media decoding are separate later milestones.
+
+- [x] Define a versioned clip instance model that references the existing assetId/source identity.
+- [x] Store project start/duration and rational source in/out positions independently.
+- [x] Support rational playback speed, reverse mapping policy and exact fractional source-frame positions.
+- [x] Clamp clip duration to known source duration without destroying intended source in/out metadata.
+- [x] Add deterministic mapping helpers for image sequences, video and audio using one shared source-time contract.
+- [x] Keep clip instances in the canonical timeline model; do not introduce a second editor timeline or media registry.
+
+## M1.6 — Media Runtime and Decoding
+
 **Status:** Planned implementation milestone.
 
-- [ ] Define a versioned clip instance model that references the existing assetId/source identity.
-- [ ] Store project start/duration and rational source in/out positions independently.
-- [ ] Support rational playback speed, reverse mapping policy and exact fractional source-frame positions.
-- [ ] Clamp clip duration to known source duration without destroying intended source in/out metadata.
-- [ ] Add deterministic mapping helpers for image sequences, video and audio using one shared source-time contract.
-- [ ] Keep clip instances in the canonical timeline model; do not introduce a second editor timeline or media registry.
+- [ ] Add session-owned decoded video/image-sequence frame access behind importer adapters.
+- [ ] Add audio decode and waveform/peak analysis as a separate derived cache.
+- [ ] Define deterministic cache keys, memory budgets, eviction and resource release.
+- [ ] Connect source-time mapping to runtime frame/sample retrieval without persisting decoded objects.
+- [ ] Keep the canonical project-frame renderer as the only scene/composition render entry point.
+
+## M1.7 — Durable External Source Permissions
+
+**Status:** Planned implementation milestone.
+
+- [ ] Add a browser capability adapter for persistent file/directory handles where supported.
+- [ ] Store handles and permission state outside ELIHK, keyed by stable source identity.
+- [ ] Implement permission renewal, denied/missing state transitions and explicit relink fallback.
+- [ ] Retain the browser-file picker fallback for unsupported browsers and private sessions.
+- [ ] Ensure project export remains portable and contains locators/metadata only, never live handles.
+
 
 ## RF — Test Hub Renderer Foundation Port (temporary enabling track)
 

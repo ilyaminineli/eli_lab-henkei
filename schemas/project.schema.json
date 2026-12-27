@@ -421,7 +421,207 @@
         "tracks": {
           "type": "array",
           "items": {
-            "type": "object"
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "type": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "kind": {
+                "enum": [
+                  "video",
+                  "audio"
+                ]
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "muted": {
+                "type": "boolean"
+              },
+              "hidden": {
+                "type": "boolean"
+              },
+              "clips": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "id",
+                    "type",
+                    "version",
+                    "assetId",
+                    "sourceId",
+                    "startFrame",
+                    "durationFrames",
+                    "sourceRange",
+                    "playbackRate",
+                    "reverse",
+                    "durationPolicy"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "type": {
+                      "const": "media-clip"
+                    },
+                    "version": {
+                      "const": 1
+                    },
+                    "assetId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "sourceId": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "startFrame": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "durationFrames": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "sourceRange": {
+                      "type": "object",
+                      "required": [
+                        "in",
+                        "out",
+                        "unit",
+                        "unitsPerSecond"
+                      ],
+                      "properties": {
+                        "in": {
+                          "type": "object",
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "denominator": {
+                              "type": "integer",
+                              "minimum": 1
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "out": {
+                          "type": "object",
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "integer",
+                              "minimum": 0
+                            },
+                            "denominator": {
+                              "type": "integer",
+                              "minimum": 1
+                            }
+                          },
+                          "additionalProperties": false
+                        },
+                        "unit": {
+                          "enum": [
+                            "frames",
+                            "samples",
+                            "seconds"
+                          ]
+                        },
+                        "unitsPerSecond": {
+                          "type": "object",
+                          "required": [
+                            "numerator",
+                            "denominator"
+                          ],
+                          "properties": {
+                            "numerator": {
+                              "type": "integer",
+                              "minimum": 1
+                            },
+                            "denominator": {
+                              "type": "integer",
+                              "minimum": 1
+                            }
+                          },
+                          "additionalProperties": false
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "playbackRate": {
+                      "type": "object",
+                      "required": [
+                        "numerator",
+                        "denominator"
+                      ],
+                      "properties": {
+                        "numerator": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "denominator": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      },
+                      "additionalProperties": false
+                    },
+                    "reverse": {
+                      "type": "boolean"
+                    },
+                    "durationPolicy": {
+                      "const": "clamp-to-source"
+                    }
+                  },
+                  "additionalProperties": false
+                }
+              }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "type": {
+                      "const": "media-track"
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "id",
+                    "type",
+                    "version",
+                    "kind",
+                    "name",
+                    "muted",
+                    "hidden",
+                    "clips"
+                  ]
+                }
+              }
+            ]
           }
         },
         "workRange": {

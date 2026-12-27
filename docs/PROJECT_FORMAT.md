@@ -41,6 +41,14 @@ Older v1 and v2 projects without this field remain importable; migration normali
 
 The interactive playhead and active playing/paused state are workspace/runtime state. They are not serialized as creative project state by the MOTION transport. Rendering receives an explicit integer frame through the existing canonical project-frame evaluator. Output-profile frame ranges remain separately owned by each output profile.
 
+### Media timeline tracks and clip source time
+
+ELIHK v2 timeline tracks may include version-1 `media-track` records. A media track owns ordered clip instances in `clips[]`; each version-1 `media-clip` references the existing `assetId` and matching `sourceId`. No clip embeds source bytes or creates a second asset registry.
+
+A media clip stores its project `startFrame` and `durationFrames` separately from a rational, half-open `sourceRange` (`in` inclusive, `out` exclusive). The source unit is explicit: `frames`, `samples` or `seconds`, together with a rational `unitsPerSecond`. `playbackRate` is a positive rational multiplier; `reverse` selects reverse sampling from the exclusive source out-point. The `clamp-to-source` duration policy prevents a clip from sampling beyond its declared source range.
+
+Image sequences use original numbered frame positions as source frames, including preserved gaps. Video uses rational source frames when a frame rate is known and rational seconds when it is not; audio uses samples when a sample rate is known and seconds otherwise. Project-frame mapping uses exact integer/rational arithmetic and returns no position outside the clip's half-open project interval. Runtime decoders and decoded media are not part of the persisted clip contract.
+
 ### Group container record
 
 ELIHK v2 introduces a native structural group layer. Its current persisted contract is:
