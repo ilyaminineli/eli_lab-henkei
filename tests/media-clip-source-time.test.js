@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { createProject } from "../js/core/project/create-project.js";
 import { validateProject } from "../js/core/project/validate-project.js";
+import { migrateProject } from "../js/core/project/migrate-project.js";
 import {
   createMediaClip,
   createMediaTrack,
@@ -182,4 +183,14 @@ test("clip source range cannot redefine the source cadence", () => {
       unitsPerSecond: { numerator: 30, denominator: 1 },
     },
   }), /source rate must match/);
+});
+
+test("project migration adds the default unlocked state to existing media tracks", () => {
+  const project = createProject();
+  const track = createMediaTrack();
+  delete track.locked;
+  project.timeline.tracks.push(track);
+  const migrated = migrateProject(project);
+  assert.equal(migrated.timeline.tracks[0].locked, false);
+  assert.doesNotThrow(() => validateProject(migrated));
 });

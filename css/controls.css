@@ -1536,3 +1536,135 @@
     flex: 1 1 120px;
   }
 }
+
+
+/* M1.9 — visible canonical timeline lanes and editing controls. */
+.edit-track-management {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 9px;
+}
+.edit-track-management label {
+  display: grid;
+  flex: 1 1 120px;
+  min-width: 90px;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+.edit-track-management .text-field {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.edit-track-management button {
+  min-height: 27px;
+  padding: 0 8px;
+  border: 1px solid var(--line);
+  background: var(--panel-floating);
+  color: var(--text);
+  font-size: 8px;
+  letter-spacing: 0.06em;
+}
+.edit-snap-toggle {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 6px !important;
+  min-height: 28px;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.07em;
+}
+.edit-snap-toggle input { accent-color: var(--accent); }
+.edit-timeline-ruler {
+  position: relative;
+  display: flex;
+  align-items: end;
+  height: 25px;
+  margin-top: 11px;
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+.edit-ruler-mark {
+  position: absolute;
+  bottom: 0;
+  height: 100%;
+  padding: 0 0 4px 3px;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 7px;
+  line-height: 1;
+}
+.edit-clip-list {
+  display: grid;
+  gap: 5px;
+  max-height: 270px;
+  margin-top: 0;
+  padding: 7px;
+  overflow: auto;
+}
+.edit-track-lane {
+  display: grid;
+  grid-template-columns: minmax(78px, 105px) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 42px;
+  border-bottom: 1px solid var(--line);
+}
+.edit-track-lane.is-muted { opacity: 0.55; }
+.edit-track-lane.is-hidden .edit-track-lane-canvas { opacity: 0.3; }
+.edit-track-lane-head {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: 5px 7px;
+  color: var(--muted);
+  font-size: 7px;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  overflow-wrap: anywhere;
+}
+.edit-track-lane-canvas {
+  position: relative;
+  min-width: 0;
+  min-height: 42px;
+  border-left: 1px solid var(--line);
+  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
+  background-size: 10% 100%;
+}
+.edit-clip-block {
+  position: absolute;
+  top: 6px;
+  height: 29px;
+  min-width: 2px;
+  padding: 0 5px;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--panel-raised);
+  color: var(--text);
+  font-size: 7px;
+  line-height: 27px;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.edit-clip-block.is-selected {
+  border-color: var(--accent);
+  background: var(--panel-floating);
+  outline: 1px solid var(--accent);
+}
+.edit-clip-block.is-multi-selected {
+  border-style: double;
+  border-width: 2px;
+}
+.edit-track-empty {
+  padding: 11px;
+  color: var(--muted);
+  font-size: 8px;
+  text-align: center;
+  letter-spacing: 0.08em;
+}

@@ -594,6 +594,9 @@
                   },
                   "additionalProperties": false
                 }
+              },
+              "locked": {
+                "type": "boolean"
               }
             },
             "allOf": [
@@ -617,7 +620,8 @@
                     "name",
                     "muted",
                     "hidden",
-                    "clips"
+                    "clips",
+                    "locked"
                   ]
                 }
               }

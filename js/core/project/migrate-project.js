@@ -4,14 +4,22 @@ function normalizeTimeline(timeline) {
   if (!timeline || typeof timeline !== "object" || Array.isArray(timeline))
     return timeline;
   const durationFrames = timeline.durationFrames;
-  if (
-    timeline.workRange == null &&
-    Number.isSafeInteger(durationFrames) &&
-    durationFrames > 0
-  ) {
+  const tracks = (timeline.tracks ?? []).map((track) =>
+    track?.type === "media-track" && track.locked == null
+      ? { ...track, locked: false }
+      : track,
+  );
+  const normalizedTracks = !Array.isArray(timeline.tracks) ||
+    tracks.some((track, index) => track !== timeline.tracks[index]);
+  const needsWorkRange = timeline.workRange == null &&
+    Number.isSafeInteger(durationFrames) && durationFrames > 0;
+  if (needsWorkRange || normalizedTracks) {
     return {
       ...timeline,
-      workRange: { startFrame: 0, endFrameExclusive: durationFrames },
+      tracks,
+      ...(needsWorkRange
+        ? { workRange: { startFrame: 0, endFrameExclusive: durationFrames } }
+        : {}),
     };
   }
   return timeline;

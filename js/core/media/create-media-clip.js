@@ -61,7 +61,7 @@ export function createMediaTrack({
     throw new TypeError("Media track name is required.");
   return {
     id, type: "media-track", version: 1, kind, name: name.trim(),
-    muted: false, hidden: false, clips: [],
+    muted: false, hidden: false, locked: false, clips: [],
   };
 }
 
@@ -257,7 +257,7 @@ export function validateMediaTrack(track, {
       typeof track.id !== "string" || !track.id.trim() ||
       typeof track.name !== "string" || !track.name.trim() ||
       typeof track.muted !== "boolean" || typeof track.hidden !== "boolean" ||
-      !Array.isArray(track.clips))
+      typeof track.locked !== "boolean" || !Array.isArray(track.clips))
     throw new TypeError("Media track record is invalid.");
   if (trackIds.has(track.id)) throw new TypeError("Media track IDs must be unique.");
   trackIds.add(track.id);

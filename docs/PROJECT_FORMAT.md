@@ -43,7 +43,7 @@ The interactive playhead and active playing/paused state are workspace/runtime s
 
 ### Media timeline tracks and clip source time
 
-ELIHK v2 timeline tracks may include version-1 `media-track` records. A media track owns ordered clip instances in `clips[]`; each version-1 `media-clip` references the existing `assetId` and matching `sourceId`. No clip embeds source bytes or creates a second asset registry.
+ELIHK v2 timeline tracks may include version-1 `media-track` records. A media track owns ordered clip instances in `clips[]`, with persisted `muted`, `hidden` and `locked` state; each version-1 `media-clip` references the existing `assetId` and matching `sourceId`. Older v2 media-track records without `locked` are migrated to the default unlocked state. No clip embeds source bytes or creates a second asset registry.
 
 A media clip stores its project `startFrame` and `durationFrames` separately from a rational, half-open `sourceRange` (`in` inclusive, `out` exclusive). The source unit is explicit: `frames`, `samples` or `seconds`, together with a rational `unitsPerSecond`. `playbackRate` is a positive rational multiplier; `reverse` selects reverse sampling from the exclusive source out-point. The `clamp-to-source` duration policy prevents a clip from sampling beyond its declared source range.
 

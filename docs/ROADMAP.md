@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.8 — Source Preview and Clip Authoring (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.9 — Timeline Editing Operations (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
@@ -131,15 +131,26 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.9 — Timeline Editing Operations
 
+**Status:** Canonical timeline editing operations implemented; acceptance and interaction refinement remain deferred.
+
+- [x] Add visible project-frame ruler, clip blocks and track lanes without creating a second timeline model.
+- [x] Add clip split-at-playhead, adjacent duplicate, delete and precise source/project trim operations.
+- [x] Add track reorder, mute/visibility, lock and naming controls.
+- [x] Add snapping to integer project frames and nearby clip edges.
+- [x] Add multi-selection and keyboard editing commands through the existing project history/session boundary.
+- [x] Preserve rational source mapping, clip duration clamps and source identity through every edit.
+- [x] Keep transitions/effects outside this milestone; those remain owned by FILTERS and later integration boundaries.
+
+## M1.10 — Timeline Playback and Track Evaluation
+
 **Status:** Planned implementation milestone.
 
-- [ ] Add visible project-frame ruler, clip blocks and track lanes without creating a second timeline model.
-- [ ] Add clip split-at-playhead, duplicate, delete and precise source/project trim operations.
-- [ ] Add track reorder, mute/visibility, lock and naming controls.
-- [ ] Add snapping to frame grid, clip edges and project markers.
-- [ ] Add multi-selection and keyboard editing commands through the existing project history/session boundary.
-- [ ] Preserve rational source mapping, clip duration clamps and source identity through every edit.
-- [ ] Keep transitions/effects outside this milestone; those remain owned by FILTERS and later integration boundaries.
+- [ ] Evaluate all active media tracks at a project frame using canonical clip/source mapping.
+- [ ] Mix active audio clips with track mute/visibility and clip playback-rate/reverse semantics.
+- [ ] Define deterministic overlap policy for video tracks and preview compositing.
+- [ ] Integrate transport play/pause, loop range and frame stepping with audio/video runtime.
+- [ ] Handle source gaps, permission loss and decoder stalls without blocking the scene renderer.
+- [ ] Keep media evaluation separate from FILTERS effects and scene geometry ownership.
 
 
 

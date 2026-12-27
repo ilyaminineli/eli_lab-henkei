@@ -541,7 +541,18 @@
                   <button id="edit-add-video-track" type="button">+ VIDEO</button>
                   <button id="edit-add-audio-track" type="button">+ AUDIO</button>
                   <button id="edit-add-clip" class="primary-button" type="button" disabled>ADD CLIP AT PLAYHEAD</button>
+                  <label class="edit-snap-toggle" for="edit-snap-toggle"><input id="edit-snap-toggle" type="checkbox" checked /> SNAP 3F</label>
                 </div>
+                <div id="edit-track-management" class="edit-track-management">
+                  <label for="edit-track-name">TRACK NAME<input id="edit-track-name" class="text-field" type="text" /></label>
+                  <button id="edit-track-rename" type="button">RENAME</button>
+                  <button id="edit-track-up" type="button">UP</button>
+                  <button id="edit-track-down" type="button">DOWN</button>
+                  <button id="edit-track-mute" type="button">MUTE</button>
+                  <button id="edit-track-hide" type="button">HIDE</button>
+                  <button id="edit-track-lock" type="button">LOCK</button>
+                </div>
+                <div id="edit-timeline-ruler" class="edit-timeline-ruler"></div>
                 <div id="edit-clip-list" class="edit-clip-list">
                   <p class="edit-empty">CREATE A VIDEO OR AUDIO TRACK</p>
                 </div>
@@ -560,7 +571,9 @@
                   </div>
                   <div class="edit-clip-actions">
                     <button id="edit-clip-apply" class="primary-button" type="button" disabled>APPLY CLIP CHANGES</button>
-                    <button id="edit-clip-remove" type="button" disabled>REMOVE CLIP</button>
+                    <button id="edit-clip-split" type="button" disabled>SPLIT AT PLAYHEAD</button>
+                    <button id="edit-clip-duplicate" type="button" disabled>DUPLICATE</button>
+                    <button id="edit-clip-remove" type="button" disabled>REMOVE SELECTED</button>
                   </div>
                 </div>
               </section>

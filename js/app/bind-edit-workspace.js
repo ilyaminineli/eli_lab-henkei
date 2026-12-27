@@ -4,6 +4,13 @@ import {
   createMediaClip,
   getAssetSourceTimebase,
 } from "../core/media/create-media-clip.js";
+import {
+  splitClipAtProjectFrame,
+  duplicateMediaClip,
+  snapProjectFrameToClipEdges,
+  reorderMediaTrack,
+  updateMediaTrack,
+} from "../core/media/edit-media-timeline.js";
 
 function option(label, value) {
   const item = document.createElement("option");
@@ -21,7 +28,7 @@ function parseRationalText(value, label) {
   if (parts.length === 2) {
     numerator = Number(parts[0]);
     denominator = Number(parts[1]);
-  } else if (parts.length === 1 && /^\\d+(?:\\.\\d{1,6})?$/.test(text)) {
+  } else if (parts.length === 1 && /^\d+(?:\.\d{1,6})?$/.test(text)) {
     const decimals = text.split(".")[1]?.length ?? 0;
     denominator = 10 ** decimals;
     numerator = Math.round(Number(text) * denominator);
@@ -80,6 +87,15 @@ export function bindEditWorkspace({
   const addAudioTrack = query("#edit-add-audio-track");
   const addClipButton = query("#edit-add-clip");
   const clipList = query("#edit-clip-list");
+  const timelineRuler = query("#edit-timeline-ruler");
+  const snapToggle = query("#edit-snap-toggle");
+  const trackName = query("#edit-track-name");
+  const trackRename = query("#edit-track-rename");
+  const trackUp = query("#edit-track-up");
+  const trackDown = query("#edit-track-down");
+  const trackMute = query("#edit-track-mute");
+  const trackHide = query("#edit-track-hide");
+  const trackLock = query("#edit-track-lock");
   const clipStart = query("#edit-clip-start");
   const clipDuration = query("#edit-clip-duration");
   const clipSourceIn = query("#edit-clip-source-in");
@@ -88,12 +104,15 @@ export function bindEditWorkspace({
   const clipReverse = query("#edit-clip-reverse");
   const clipUnit = query("#edit-clip-unit");
   const clipApply = query("#edit-clip-apply");
+  const clipSplit = query("#edit-clip-split");
+  const clipDuplicate = query("#edit-clip-duplicate");
   const clipRemove = query("#edit-clip-remove");
   const status = query("#edit-status");
 
   let selectedAssetId = "";
   let selectedTrackId = "";
   let selectedClipId = "";
+  const selectedClipIds = new Set();
   let previewRevision = 0;
   let activeAudioHandle = null;
   let previewObjectUrl = null;
@@ -126,10 +145,11 @@ export function bindEditWorkspace({
   function renderClipInspector() {
     const clip = selectedClip();
     const asset = clip ? findAsset(clip.assetId) : null;
-    const disabled = !clip || !asset;
-    for (const control of [clipStart, clipDuration, clipSourceIn, clipSourceOut, clipRate, clipReverse, clipApply, clipRemove])
+    const track = selectedTrack();
+    const disabled = !clip || !asset || track?.locked;
+    for (const control of [clipStart, clipDuration, clipSourceIn, clipSourceOut, clipRate, clipReverse, clipApply, clipSplit, clipDuplicate, clipRemove])
       control.disabled = disabled;
-    if (disabled) {
+    if (!clip || !asset) {
       clipUnit.textContent = "NO CLIP SELECTED";
       return;
     }
@@ -139,9 +159,88 @@ export function bindEditWorkspace({
     clipSourceOut.value = rationalText(clip.sourceRange.out);
     clipRate.value = rationalText(clip.playbackRate);
     clipReverse.checked = clip.reverse;
-    clipUnit.textContent = clip.sourceRange.unit.toUpperCase() + " / " +
+    clipUnit.textContent = (track?.locked ? "TRACK LOCKED / " : "") +
+      clip.sourceRange.unit.toUpperCase() + " / " +
       clip.sourceRange.unitsPerSecond.numerator + "/" +
       clip.sourceRange.unitsPerSecond.denominator + " UNITS PER SECOND";
+  }
+
+  function renderTrackControls() {
+    const track = selectedTrack();
+    const disabled = !track;
+    for (const control of [trackName, trackRename, trackUp, trackDown, trackMute, trackHide, trackLock])
+      control.disabled = disabled;
+    if (!track) {
+      trackName.value = "";
+      return;
+    }
+    trackName.value = track.name;
+    trackMute.textContent = track.muted ? "UNMUTE" : "MUTE";
+    trackHide.textContent = track.hidden ? "SHOW" : "HIDE";
+    trackLock.textContent = track.locked ? "UNLOCK" : "LOCK";
+  }
+
+  function renderTimeline(project, frame) {
+    const duration = project.timeline.durationFrames;
+    timelineRuler.replaceChildren();
+    for (let index = 0; index <= 10; index += 1) {
+      const mark = document.createElement("span");
+      mark.className = "edit-ruler-mark";
+      mark.style.left = (index * 10) + "%";
+      mark.textContent = String(Math.round(duration * index / 10));
+      timelineRuler.append(mark);
+    }
+    const playheadPosition = Math.max(0, Math.min(100, frame / duration * 100));
+    const rulerPlayhead = document.createElement("span");
+    rulerPlayhead.className = "edit-playhead-marker";
+    rulerPlayhead.style.left = playheadPosition + "%";
+    timelineRuler.append(rulerPlayhead);
+
+    clipList.replaceChildren();
+    const tracks = mediaTracks(project);
+    for (const track of tracks) {
+      const lane = document.createElement("section");
+      lane.className = "edit-track-lane" +
+        (track.muted ? " is-muted" : "") +
+        (track.hidden ? " is-hidden" : "");
+      lane.dataset.trackId = track.id;
+      const heading = document.createElement("div");
+      heading.className = "edit-track-lane-head";
+      heading.textContent = track.name + " / " + track.kind.toUpperCase() +
+        (track.locked ? " / LOCKED" : "");
+      lane.append(heading);
+      const canvas = document.createElement("div");
+      canvas.className = "edit-track-lane-canvas";
+      canvas.dataset.trackId = track.id;
+      for (const clip of track.clips) {
+        const asset = findAsset(clip.assetId, project);
+        const block = document.createElement("button");
+        block.type = "button";
+        block.className = "edit-clip-block" +
+          (selectedClipIds.has(clip.id) ? " is-selected" : "") +
+          (selectedClipIds.size > 1 && selectedClipIds.has(clip.id) ? " is-multi-selected" : "");
+        block.dataset.clipId = clip.id;
+        block.dataset.trackId = track.id;
+        block.style.left = (clip.startFrame / duration * 100) + "%";
+        block.style.width = Math.max(0.4, clip.durationFrames / duration * 100) + "%";
+        block.textContent = asset?.name ?? clip.assetId;
+        block.title = (asset?.name ?? clip.assetId) + " / " + clip.startFrame +
+          "–" + (clip.startFrame + clip.durationFrames) + " / " + clip.durationFrames + " FRAMES";
+        canvas.append(block);
+      }
+      const marker = document.createElement("span");
+      marker.className = "edit-playhead-marker";
+      marker.style.left = playheadPosition + "%";
+      canvas.append(marker);
+      lane.append(canvas);
+      clipList.append(lane);
+    }
+    if (!tracks.length) {
+      const empty = document.createElement("p");
+      empty.className = "edit-track-empty";
+      empty.textContent = "CREATE A VIDEO OR AUDIO TRACK";
+      clipList.append(empty);
+    }
   }
 
   function render() {
@@ -161,28 +260,19 @@ export function bindEditWorkspace({
     for (const track of tracks)
       trackSelect.append(option(track.name + " / " + track.kind.toUpperCase(), track.id));
     trackSelect.value = selectedTrackId;
-
-    clipList.replaceChildren();
-    const track = selectedTrack(project);
-    if (track) {
-      for (const clip of track.clips) {
-        const asset = findAsset(clip.assetId, project);
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "edit-clip-item" + (clip.id === selectedClipId ? " is-selected" : "");
-        button.dataset.clipId = clip.id;
-        button.textContent = (asset?.name ?? clip.assetId) +
-          " / F" + clip.startFrame + " / " + clip.durationFrames + "F" +
-          (clip.reverse ? " / REVERSE" : "");
-        clipList.append(button);
-      }
+    const activeTrack = selectedTrack(project);
+    if (activeTrack) {
+      const validIds = new Set(activeTrack.clips.map((clip) => clip.id));
+      for (const id of selectedClipIds)
+        if (!validIds.has(id)) selectedClipIds.delete(id);
+      if (!validIds.has(selectedClipId))
+        selectedClipId = selectedClipIds.values().next().value ?? "";
+    } else {
+      selectedClipIds.clear();
+      selectedClipId = "";
     }
-    if (!clipList.children.length) {
-      const empty = document.createElement("p");
-      empty.className = "edit-empty";
-      empty.textContent = track ? "NO CLIPS ON THIS TRACK" : "CREATE A VIDEO OR AUDIO TRACK";
-      clipList.append(empty);
-    }
+    renderTrackControls();
+    renderTimeline(project, getFrame());
     const asset = selectedAsset(project);
     addClipButton.disabled = !asset || !["video", "audio", "image-sequence"].includes(asset.kind);
     renderClipInspector();
@@ -208,6 +298,9 @@ export function bindEditWorkspace({
     const project = getProject();
     const clip = selectedClip(project);
     const asset = selectedAsset(project);
+    const playheadPercent = Math.max(0, Math.min(100, frame / project.timeline.durationFrames * 100));
+    for (const marker of [timelineRuler, clipList].flatMap((root) => [...root.querySelectorAll(".edit-playhead-marker")]))
+      marker.style.left = playheadPercent + "%";
     if (asset?.kind !== "audio" && activeAudioHandle) {
       mediaRuntime.stopAudioPlayback(activeAudioHandle);
       activeAudioHandle = null;
@@ -332,6 +425,7 @@ export function bindEditWorkspace({
     });
     selectedTrackId = track.id;
     selectedClipId = "";
+    selectedClipIds.clear();
     render();
   }
 
@@ -342,14 +436,17 @@ export function bindEditWorkspace({
     try {
       const kind = asset.kind === "audio" ? "audio" : "video";
       let track = selectedTrack(project);
-      if (!track || track.kind !== kind) {
+      if (!track || track.kind !== kind || track.locked) {
         track = createMediaTrack({
           kind,
           name: kind === "audio" ? "AUDIO " + (mediaTracks(project).filter((item) => item.kind === kind).length + 1)
             : "VIDEO " + (mediaTracks(project).filter((item) => item.kind === kind).length + 1),
         });
       }
-      const startFrame = getFrame();
+      const requestedStart = getFrame();
+      const startFrame = snapToggle.checked
+        ? snapProjectFrameToClipEdges({ frame: requestedStart, tracks: project.timeline.tracks, threshold: 3 })
+        : requestedStart;
       const remainingFrames = project.timeline.durationFrames - startFrame;
       if (remainingFrames < 1) throw new Error("The playhead is at the end of the project.");
       const clip = createMediaClip({
@@ -365,6 +462,8 @@ export function bindEditWorkspace({
       setProject({ ...project, timeline: { ...project.timeline, tracks } });
       selectedTrackId = track.id;
       selectedClipId = clip.id;
+      selectedClipIds.clear();
+      selectedClipIds.add(clip.id);
       setStatus("CLIP ADDED / " + asset.name + " / " + clip.durationFrames + " FRAMES");
       render();
     } catch (error) {
@@ -377,9 +476,17 @@ export function bindEditWorkspace({
     const track = selectedTrack(project);
     const clip = selectedClip(project);
     const asset = clip ? findAsset(clip.assetId, project) : null;
-    if (!track || !clip || !asset) return;
+    if (!track || !clip || !asset || track.locked) return;
     try {
-      const nextStartFrame = Number(clipStart.value);
+      const rawStartFrame = Number(clipStart.value);
+      const nextStartFrame = snapToggle.checked
+        ? snapProjectFrameToClipEdges({
+            frame: rawStartFrame,
+            tracks: project.timeline.tracks,
+            threshold: 3,
+            excludeClipId: clip.id,
+          })
+        : rawStartFrame;
       if (!Number.isSafeInteger(nextStartFrame) || nextStartFrame < 0 ||
           nextStartFrame >= project.timeline.durationFrames)
         throw new RangeError("Clip start must be inside the project duration.");
@@ -413,14 +520,126 @@ export function bindEditWorkspace({
   function removeClip() {
     const project = getProject();
     const track = selectedTrack(project);
-    if (!track || !selectedClipId) return;
+    if (!track || track.locked || !selectedClipIds.size) return;
+    const removed = new Set(selectedClipIds);
     const tracks = project.timeline.tracks.map((item) => item.id === track.id
-      ? { ...item, clips: item.clips.filter((clip) => clip.id !== selectedClipId) }
+      ? { ...item, clips: item.clips.filter((clip) => !removed.has(clip.id)) }
       : item);
+    selectedClipIds.clear();
     selectedClipId = "";
     setProject({ ...project, timeline: { ...project.timeline, tracks } });
-    setStatus("CLIP REMOVED");
+    setStatus("REMOVED " + removed.size + " CLIP(S)");
     render();
+  }
+
+  function splitSelectedClip() {
+    const project = getProject();
+    const track = selectedTrack(project);
+    if (!track || track.locked || !selectedClipIds.size) return;
+    const playhead = getFrame();
+    const splitIds = new Set();
+    const nextClips = [];
+    let splitCount = 0;
+    try {
+      for (const clip of track.clips) {
+        if (!selectedClipIds.has(clip.id)) {
+          nextClips.push(clip);
+          continue;
+        }
+        const asset = findAsset(clip.assetId, project);
+        const parts = splitClipAtProjectFrame({
+          clip, asset, projectFrame: playhead, projectFrameRate: project.settings.fps,
+        });
+        if (!parts) {
+          nextClips.push(clip);
+          continue;
+        }
+        nextClips.push(parts.left, parts.right);
+        splitIds.add(parts.right.id);
+        splitCount += 1;
+      }
+      if (!splitCount) {
+        setStatus("MOVE THE PLAYHEAD INSIDE A SELECTED CLIP TO SPLIT");
+        return;
+      }
+      const tracks = project.timeline.tracks.map((item) => item.id === track.id
+        ? { ...item, clips: nextClips } : item);
+      selectedClipIds.clear();
+      for (const id of splitIds) selectedClipIds.add(id);
+      selectedClipId = splitIds.values().next().value ?? "";
+      setProject({ ...project, timeline: { ...project.timeline, tracks } });
+      setStatus("SPLIT " + splitCount + " CLIP(S) AT FRAME " + playhead);
+      render();
+    } catch (error) {
+      setStatus("CLIP SPLIT FAILED / " + error.message, true);
+    }
+  }
+
+  function duplicateSelectedClips() {
+    const project = getProject();
+    const track = selectedTrack(project);
+    if (!track || track.locked || !selectedClipIds.size) return;
+    try {
+      const duplicates = [];
+      for (const clip of track.clips) {
+        if (!selectedClipIds.has(clip.id)) continue;
+        const startFrame = clip.startFrame + clip.durationFrames;
+        if (startFrame + clip.durationFrames > project.timeline.durationFrames)
+          throw new RangeError("There is not enough project duration after " + clip.id + " to duplicate it.");
+        duplicates.push(duplicateMediaClip({
+          clip,
+          asset: findAsset(clip.assetId, project),
+          startFrame,
+          projectFrameRate: project.settings.fps,
+        }));
+      }
+      if (!duplicates.length) return;
+      const tracks = project.timeline.tracks.map((item) => item.id === track.id
+        ? { ...item, clips: [...item.clips, ...duplicates] } : item);
+      selectedClipIds.clear();
+      for (const clip of duplicates) selectedClipIds.add(clip.id);
+      selectedClipId = duplicates[0].id;
+      setProject({ ...project, timeline: { ...project.timeline, tracks } });
+      setStatus("DUPLICATED " + duplicates.length + " CLIP(S)");
+      render();
+    } catch (error) {
+      setStatus("CLIP DUPLICATION FAILED / " + error.message, true);
+    }
+  }
+
+  function renameTrack() {
+    const track = selectedTrack();
+    if (!track) return;
+    try {
+      const project = updateMediaTrack(getProject(), track.id, { name: trackName.value });
+      setProject(project);
+      setStatus("TRACK RENAMED");
+      render();
+    } catch (error) {
+      setStatus("TRACK RENAME FAILED / " + error.message, true);
+    }
+  }
+
+  function changeTrack(patch) {
+    const track = selectedTrack();
+    if (!track) return;
+    try {
+      setProject(updateMediaTrack(getProject(), track.id, patch));
+      render();
+    } catch (error) {
+      setStatus("TRACK UPDATE FAILED / " + error.message, true);
+    }
+  }
+
+  function moveActiveTrack(direction) {
+    const track = selectedTrack();
+    if (!track) return;
+    try {
+      setProject(reorderMediaTrack(getProject(), track.id, direction));
+      render();
+    } catch (error) {
+      setStatus("TRACK REORDER FAILED / " + error.message, true);
+    }
   }
 
   sourceSelect.addEventListener("change", () => {
@@ -429,12 +648,14 @@ export function bindEditWorkspace({
     audioStop.disabled = true;
     selectedAssetId = sourceSelect.value;
     selectedClipId = "";
+    selectedClipIds.clear();
     render();
   });
   previewButton.addEventListener("click", () => renderPreview(getFrame()));
   trackSelect.addEventListener("change", () => {
     selectedTrackId = trackSelect.value;
     selectedClipId = "";
+    selectedClipIds.clear();
     render();
   });
   addVideoTrack.addEventListener("click", () => addTrack("video"));
@@ -443,13 +664,68 @@ export function bindEditWorkspace({
   clipList.addEventListener("click", (event) => {
     const button = event.target.closest("[data-clip-id]");
     if (!button) return;
-    selectedClipId = button.dataset.clipId;
+    const trackId = button.dataset.trackId;
+    if (selectedTrackId !== trackId) {
+      selectedTrackId = trackId;
+      selectedClipIds.clear();
+    }
+    const clipId = button.dataset.clipId;
+    if (event.shiftKey) {
+      if (selectedClipIds.has(clipId)) selectedClipIds.delete(clipId);
+      else selectedClipIds.add(clipId);
+    } else {
+      selectedClipIds.clear();
+      selectedClipIds.add(clipId);
+    }
+    selectedClipId = selectedClipIds.has(clipId)
+      ? clipId : selectedClipIds.values().next().value ?? "";
     const clip = selectedClip();
     if (clip) selectedAssetId = clip.assetId;
     render();
   });
   clipApply.addEventListener("click", applyClipChanges);
+  clipSplit.addEventListener("click", splitSelectedClip);
+  clipDuplicate.addEventListener("click", duplicateSelectedClips);
   clipRemove.addEventListener("click", removeClip);
+  trackRename.addEventListener("click", renameTrack);
+  trackName.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      renameTrack();
+    }
+  });
+  trackUp.addEventListener("click", () => moveActiveTrack(-1));
+  trackDown.addEventListener("click", () => moveActiveTrack(1));
+  trackMute.addEventListener("click", () => {
+    const track = selectedTrack();
+    if (track) changeTrack({ muted: !track.muted });
+  });
+  trackHide.addEventListener("click", () => {
+    const track = selectedTrack();
+    if (track) changeTrack({ hidden: !track.hidden });
+  });
+  trackLock.addEventListener("click", () => {
+    const track = selectedTrack();
+    if (track) changeTrack({ locked: !track.locked });
+  });
+  document.addEventListener("keydown", (event) => {
+    const panel = query('[data-workspace-panel="edit"]');
+    if (panel.hidden) return;
+    const target = event.target;
+    if (target?.isContentEditable ||
+        ["INPUT", "TEXTAREA", "SELECT"].includes(target?.tagName))
+      return;
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "d") {
+      event.preventDefault();
+      duplicateSelectedClips();
+    } else if (event.key === "Delete" || event.key === "Backspace") {
+      event.preventDefault();
+      removeClip();
+    } else if (event.key.toLowerCase() === "s") {
+      event.preventDefault();
+      splitSelectedClip();
+    }
+  });
   audioPlay.addEventListener("click", async () => {
     const asset = selectedAsset();
     if (!asset || asset.kind !== "audio") return;
