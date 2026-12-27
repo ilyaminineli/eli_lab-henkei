@@ -1,6 +1,7 @@
 import { createProject } from "../../core/project/create-project.js";
 import { createScene } from "../model/create-scene.js";
 import { createLayer } from "../model/create-layer.js";
+import { updateLayerNode } from "../model/layer-tree.js";
 import {
   createSeededRandom,
   deriveSeed,
@@ -397,6 +398,32 @@ export function createPathsCrossingStationProject({ seed = 240713 } = {}) {
     "MASTER / PATHS CROSSING — STATION",
     [paper, station, railway, crossing, figure, typography],
   );
+  master.masterLayer = {
+    version: 1,
+    role: "scene-master",
+    variation: {
+      version: 1,
+      seed,
+      slots: [
+        {
+          id: "paper-speckle",
+          generator: "sample.paper-speckle",
+          label: "PAPER / GRAIN",
+          targetLayerId: "paper-grain",
+          enabled: true,
+          locked: false,
+        },
+        {
+          id: "rail-sleepers",
+          generator: "sample.rail-sleepers",
+          label: "TRACK / SLEEPERS",
+          targetLayerId: "rail-sleepers",
+          enabled: true,
+          locked: false,
+        },
+      ],
+    },
+  };
   const scene = createScene({
     width: WIDTH,
     height: HEIGHT,
@@ -413,9 +440,101 @@ export function createPathsCrossingStationProject({ seed = 240713 } = {}) {
     variations: {
       paperSpeckle: "seeded",
       railSleepers: "seeded",
-      editableSeedControl: false,
+      editableSeedControl: true,
     },
     purpose: "C1 nested composition debug and Eikyotan object-coverage study",
   };
   return project;
+}
+
+
+/**
+ * Regenerate only unlocked sample variation slots. The authored composition,
+ * layer IDs, transforms and all non-variation properties remain untouched.
+ */
+export function updatePathsCrossingStationVariation(project, { seed } = {}) {
+  if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
+    throw new RangeError("Master variation seed must be an unsigned 32-bit integer.");
+  if (project?.extensions?.["henkei.sample"]?.id !== "paths-crossing-station")
+    throw new Error("The selected project is not the Paths Crossing / Station sample.");
+
+  const sceneIndex = (project.scenes ?? []).findIndex(
+    (scene) => scene.layers?.some(
+      (layer) => layer.id === "master-paths-crossing-station",
+    ),
+  );
+  if (sceneIndex < 0) throw new Error("The sample Master Layer is missing.");
+  let scene = project.scenes[sceneIndex];
+  const master = scene.layers.find(
+    (layer) => layer.id === "master-paths-crossing-station",
+  );
+  if (
+    master?.masterLayer?.version !== 1 ||
+    master.masterLayer.role !== "scene-master" ||
+    master.masterLayer.variation?.version !== 1
+  ) {
+    throw new Error("The sample Master Layer variation contract is incompatible.");
+  }
+
+  for (const slot of master.masterLayer.variation.slots ?? []) {
+    if (!slot.enabled || slot.locked) continue;
+    let elements;
+    if (slot.generator === "sample.paper-speckle")
+      elements = makePaper(seed).elements;
+    else if (slot.generator === "sample.rail-sleepers")
+      elements = makeTrackSleepers(seed).elements;
+    else continue;
+    scene = updateLayerNode(scene, slot.targetLayerId, { elements });
+  }
+
+  scene = updateLayerNode(scene, master.id, {
+    masterLayer: {
+      ...master.masterLayer,
+      variation: {
+        ...master.masterLayer.variation,
+        seed,
+      },
+    },
+  });
+  const scenes = [...project.scenes];
+  scenes[sceneIndex] = scene;
+  return {
+    ...project,
+    scenes,
+    extensions: {
+      ...project.extensions,
+      "henkei.sample": {
+        ...project.extensions["henkei.sample"],
+        variationSeed: seed,
+      },
+    },
+  };
+}
+
+export function setPathsCrossingStationVariationLock(project, slotId, locked) {
+  if (typeof locked !== "boolean")
+    throw new TypeError("Variation slot lock must be boolean.");
+  const master = project?.scenes?.[0]?.layers?.find(
+    (layer) => layer.id === "master-paths-crossing-station",
+  );
+  if (master?.masterLayer?.variation?.version !== 1)
+    throw new Error("The sample Master Layer variation contract is missing.");
+  const slot = master.masterLayer.variation.slots.find(
+    (item) => item.id === slotId,
+  );
+  if (!slot) throw new Error("Unknown master variation slot: " + slotId);
+  const scene = updateLayerNode(project.scenes[0], master.id, {
+    masterLayer: {
+      ...master.masterLayer,
+      variation: {
+        ...master.masterLayer.variation,
+        slots: master.masterLayer.variation.slots.map((item) =>
+          item.id === slotId ? { ...item, locked } : item,
+        ),
+      },
+    },
+  });
+  const scenes = [...project.scenes];
+  scenes[0] = scene;
+  return { ...project, scenes };
 }
