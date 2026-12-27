@@ -106,6 +106,21 @@ test("PNG still export uses the canonical frame renderer and preserves transpare
   }
 });
 
+test("PNG export forwards the requested color space to the raster backend", async () => {
+  const state = setup();
+  try {
+    await state.exporter({
+      project: state.project,
+      frame: 2,
+      colorSpace: "display-p3",
+      deliver: false,
+    });
+    assert.equal(state.getRasterRequest().options.colorSpace, "display-p3");
+  } finally {
+    state.restore();
+  }
+});
+
 test("PNG export supports higher scale without changing project frame evaluation", async () => {
   const state = setup();
   try {
@@ -161,7 +176,8 @@ test("browser SVG rasterizer draws at selected scale and revokes temporary URLs"
         width: 0,
         height: 0,
         drawn: null,
-        getContext() {
+        getContext(_type, options) {
+          canvas.contextOptions = options;
           return {
             fillRect() {},
             save() {},
@@ -184,9 +200,11 @@ test("browser SVG rasterizer draws at selected scale and revokes temporary URLs"
     height: 360,
     scale: 2,
     background: "#ffffff",
+    colorSpace: "display-p3",
   });
   assert.equal(canvas.width, 1280);
   assert.equal(canvas.height, 720);
+  assert.deepEqual(canvas.contextOptions, { alpha: true, colorSpace: "display-p3" });
   assert.deepEqual(
     {
       x: canvas.drawn.x,

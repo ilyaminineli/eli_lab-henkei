@@ -19,19 +19,21 @@ function fixture(withVideo = true) {
   return project;
 }
 function canvasFixture() {
-  const draws = [];
+  const draws = [], backgrounds = [], state = { contextOptions: null };
+  let fillStyle = "";
   const canvas = {
     width: 0, height: 0,
-    getContext() {
+    getContext(_type, options) {
+      state.contextOptions = options;
       return {
-        fillRect() { draws.push("background"); },
+        fillRect() { draws.push("background"); backgrounds.push(fillStyle); },
         drawImage(image) { draws.push(image.label); },
-        set fillStyle(_value) {},
+        set fillStyle(value) { fillStyle = value; },
       };
     },
     toBlob(callback) { callback(new Blob(["composite"], { type: "image/png" })); },
   };
-  return { canvas, draws };
+  return { canvas, draws, backgrounds, state };
 }
 
 test("project frame composer layers topmost timeline video beneath the canonical scene frame", async () => {
@@ -75,4 +77,26 @@ test("project frame composer records missing sequence/video diagnostics and stil
   assert.equal(result.diagnostics.length, 1);
   assert.equal(diagnostics.length, 1);
   assert.match(diagnostics[0], /VIDEO SOURCE ERROR/);
+});
+
+test("project frame composer applies profile color space, alpha and explicit background", async () => {
+  const project = fixture(false);
+  const { canvas, draws, backgrounds, state } = canvasFixture();
+  const composer = createProjectFrameComposer({
+    exportScenePngFrame: async () => ({
+      filename: "scene-f000000.png", width: 640, height: 360,
+      frameContext: { frame: 0 }, blob: new Blob(["scene"]),
+    }),
+    mediaRuntime: {},
+    createCanvas: () => canvas,
+    createImageBitmap: async () => ({ label: "scene", close() {} }),
+  });
+  await composer({
+    project,
+    frame: 0,
+    profile: { width: 640, height: 360, alpha: false, colorSpace: "display-p3", backgroundColor: "#223344" },
+  });
+  assert.deepEqual(state.contextOptions, { alpha: false, colorSpace: "display-p3" });
+  assert.deepEqual(draws, ["background", "scene"]);
+  assert.deepEqual(backgrounds, ["#223344"]);
 });

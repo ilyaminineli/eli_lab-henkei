@@ -24,7 +24,7 @@ function recorderFactory() {
   return { create: (stream, options) => new Recorder(stream, options), state };
 }
 function canvasFactory() {
-  const state = { frames: 0, addedAudio: 0, stopped: 0 };
+  const state = { frames: 0, addedAudio: 0, stopped: 0, contextOptions: null, fills: 0, background: null };
   const videoTrack = { requestFrame() { state.frames += 1; }, stop() { state.stopped += 1; } };
   const audioTrack = { stop() { state.stopped += 1; } };
   const stream = {
@@ -35,7 +35,15 @@ function canvasFactory() {
   };
   const canvas = {
     width: 0, height: 0,
-    getContext: () => ({ clearRect() {}, drawImage() {} }),
+    getContext: (_type, options) => {
+      state.contextOptions = options;
+      return {
+        clearRect() {},
+        fillRect() { state.fills += 1; },
+        drawImage() {},
+        set fillStyle(value) { state.background = value; },
+      };
+    },
     captureStream: () => stream,
   };
   return { canvas, state };
@@ -69,11 +77,17 @@ test("WebM exporter records canonical project frames and delivers a browser-nati
     now: () => time,
     waitFrame: async (milliseconds) => { time += milliseconds; },
   });
-  const result = await exporter({ project: project(), profile: profile() });
+  const result = await exporter({
+    project: project(),
+    profile: { ...profile(), alpha: false, colorSpace: "display-p3", backgroundColor: "#102030" },
+  });
   assert.equal(result.frameCount, 2);
   assert.equal(downloads.length, 1);
   assert.equal(downloads[0].type, "video/webm");
   assert.equal(canvas.state.frames, 2);
+  assert.deepEqual(canvas.state.contextOptions, { alpha: false, colorSpace: "display-p3" });
+  assert.equal(canvas.state.fills, 2);
+  assert.equal(canvas.state.background, "#102030");
   assert.equal(recorder.state.instances[0].state, "inactive");
 });
 
