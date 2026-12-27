@@ -100,3 +100,6 @@ The register is a capability map, not a promise to copy whole applications. Ever
 - `eli_lab-mv-titler` is the primary reference for typography, subtitle/cue structure, Japanese text, ruby/furigana, layout, motion choreography and deterministic Canvas rendering.
 - Character rigs and face rigs are out of HENKEI scope.
 - `eli_lab-kanji-animator` is excluded as an implementation reference because its final implementation did not work. Do not port its glyph pipeline.
+
+
+| [eli_lab-svg-composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | Candidate source/reference for procedural SVG composition, native SVG vocabulary, generator and ordered preset-pipeline UX. Port suitable algorithms and interaction patterns only; do not import its standalone app shell or private state. | SCENE / VECTOR workflow | Inspect / proposed |
