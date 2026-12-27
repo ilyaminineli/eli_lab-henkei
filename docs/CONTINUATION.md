@@ -763,3 +763,15 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Documentation current: `README.md`, `docs/ROADMAP.md`, `docs/FOUNDATION_STATUS.md`, `docs/ARCHITECTURE.md`, `docs/PROJECT_FORMAT.md`, `docs/NATIVE_OBJECT_COMPOSITION_MODEL.md`, `docs/SAMPLE_PATHS_CROSSING_STATION.md` and `docs/MASTER_LAYER_AND_VARIATION_MODEL.md`.
 - Trello: C1.4 is complete — [Hierarchical layer workflow and group operations](https://trello.com/c/rpBXDwvH/24-c14-hierarchical-layer-workflow-and-group-operations). C1.5 is active — [Group compositing, masks and effect boundaries](https://trello.com/c/dYV5nbUw/26-c15-group-compositing-masks-and-effect-boundaries).
 - **Next exact task: C1.5 — group compositing, masks and effect boundaries.** Define isolated/pass-through semantics, group blend modes, child clipping/overflow, vector/alpha masks, and object/group/composition effect order through the one canonical render path. Use Paths Crossing / Station to mask a station window, clip the train/figure at group boundaries, compare isolated/pass-through overlap and apply a group-level analogue treatment. Verify identical semantics in Scene preview, SVG and PNG still output with deterministic pixel fixtures. Do not create a second renderer or change to Smart Scene linked-source implementation before C1.5 is stable.
+
+
+## Proposed workflow handoff — VECTOR / UNFIXED (2026-12-27)
+
+- Product clarification: `eli_lab-svg-composer` is a capability/workflow inside HENKEI, not an independent product or editor. UNFIXED is a conceptual/visual-method reference for modular, parametric, experimental composition; it does not define a second runtime or project model.
+- Initial entry point: an internal VECTOR / UNFIXED mode within SCENE, potentially with a focused/full-screen editing surface. Do not add a top-level workspace until a later deliberate product decision.
+- Canonical state: ELIHK shared project model only. Use existing asset, scene graph, editable-definition/source-instance, command/history, renderer and OUTPUT contracts. No private parallel SVG document or private undo stack.
+- Output: editable native HENKEI vector nodes/groups or versioned editable definitions/instances. SVG is interchange/export, not canonical project persistence.
+- Pipeline: typed, ordered, deterministic operations with explicit version, parameters, target scope, dependencies and enabled/bypass state. Original inputs and provenance remain recoverable.
+- Current scheduling constraint: HENKEI's current active C1.5 work remains first. VECTOR design is recorded for future scheduling; no code implementation or roadmap reprioritisation is implied.
+- Source repository: https://github.com/ilyaminineli/eli_lab-svg-composer. It was inspected and found nearly empty at the time of review; its initial separate-app approach must not be developed independently.
+- Next VECTOR task when scheduled: inspect existing vector preset registry/source records, generic renderer/effect registry, SCENE command/session APIs and relevant tests; map extension points and identify duplicate infrastructure before proposing any new persistent schema.
