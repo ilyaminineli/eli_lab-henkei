@@ -55,7 +55,7 @@
   },
   "properties": {
     "schemaVersion": {
-      "const": 1
+      "const": 2
     },
     "id": {
       "type": "string",
@@ -135,6 +135,15 @@
           "items": {
             "type": "object"
           }
+        },
+        "workRange": {
+          "type": "object",
+          "required": ["startFrame", "endFrameExclusive"],
+          "properties": {
+            "startFrame": { "type": "integer", "minimum": 0 },
+            "endFrameExclusive": { "type": "integer", "minimum": 1 }
+          },
+          "additionalProperties": false
         }
       },
       "additionalProperties": true
