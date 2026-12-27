@@ -209,6 +209,37 @@ export function removeUnusedProjectAssets(project) {
   };
 }
 
+export function restoreMissingProjectAssetSource(project, assetId, source) {
+  if (typeof assetId !== "string" || !assetId.trim())
+    throw new TypeError("A missing asset reference requires a stable asset ID.");
+  if ((project.assets ?? []).some((asset) => asset.id === assetId))
+    throw new Error("Asset source already exists: " + assetId);
+  if (
+    !source ||
+    typeof source.data !== "string" ||
+    !source.data.startsWith("data:") ||
+    !["image/png", "image/jpeg", "image/webp", "image/svg+xml"].includes(source.mimeType) ||
+    !Number.isSafeInteger(source.size) ||
+    source.size < 0 ||
+    source.size > MAX_IMAGE_ASSET_BYTES
+  )
+    throw new TypeError("Replacement must be a valid image source no larger than 64 MiB.");
+  const now = new Date().toISOString();
+  const asset = {
+    id: assetId,
+    name: source.name ?? source.sourceName ?? assetId,
+    sourceName: source.sourceName ?? source.name ?? assetId,
+    mimeType: source.mimeType,
+    kind: source.mimeType === "image/svg+xml" ? "vector" : "image",
+    size: source.size,
+    data: source.data,
+    ...(source.intrinsic ? { intrinsic: { ...source.intrinsic } } : {}),
+    createdAt: now,
+    recoveredAt: now,
+  };
+  return { ...project, assets: [...(project.assets ?? []), asset] };
+}
+
 export function replaceProjectAssetSource(project, assetId, source) {
   const index = (project.assets ?? []).findIndex((asset) => asset.id === assetId);
   if (index < 0) throw new Error("Asset source not found: " + assetId);
