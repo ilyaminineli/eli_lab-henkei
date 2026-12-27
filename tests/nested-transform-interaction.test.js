@@ -41,14 +41,9 @@ test("nested bounds retain local frame and expose composed document AABBs", () =
 });
 
 test("nested hit testing inverse maps document points through all ancestors", () => {
-  const matrix = [
-    ...parent.slice(0, 4),
-    parent[4],
-    parent[5],
-  ];
-  const inside = transformPoint(matrix, { x: 20, y: 15 });
-  const outside = transformPoint(matrix, { x: 60, y: 15 });
   const resolved = resolveLayerBounds(child, { parentTransform: parent });
+  const inside = transformPoint(resolved.documentTransform, { x: 20, y: 15 });
+  const outside = transformPoint(resolved.documentTransform, { x: 60, y: 15 });
   assert.deepEqual(resolved.visual, { x: 0, y: 0, width: 40, height: 30 });
   const localPoint = transformPoint(
     invertTransform(resolved.documentTransform),
