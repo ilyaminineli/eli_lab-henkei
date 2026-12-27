@@ -1,3 +1,4 @@
+import { invertTransform, transformVector } from "./compose-layer-transform.js";
 function rotateVector(vector, degrees) {
   const angle = ((Number(degrees) || 0) * Math.PI) / 180,
     c = Math.cos(angle),
@@ -34,11 +35,17 @@ export function resizeLayer(layer, handle, delta, options = {}) {
     north = handle.includes("n"),
     south = handle.includes("s");
   if (!east && !west && !north && !south) return next;
+  if (![delta?.x, delta?.y].every(Number.isFinite))
+    throw new TypeError("Resize delta must be finite.");
+  const parentDelta = transformVector(
+    invertTransform(options.parentTransform ?? [1, 0, 0, 1, 0, 0]),
+    delta,
+  );
   const angle = (-(Number(layer.rotation) || 0) * Math.PI) / 180,
     c = Math.cos(angle),
     s = Math.sin(angle);
-  const dx = (Number(delta?.x) || 0) * c - (Number(delta?.y) || 0) * s,
-    dy = (Number(delta?.x) || 0) * s + (Number(delta?.y) || 0) * c;
+  const dx = parentDelta.x * c - parentDelta.y * s,
+    dy = parentDelta.x * s + parentDelta.y * c;
   let width = layer.width,
     height = layer.height;
   if (east) width = Math.max(min, layer.width + dx);
