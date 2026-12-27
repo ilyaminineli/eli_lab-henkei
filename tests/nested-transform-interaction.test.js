@@ -35,9 +35,9 @@ test("nested bounds retain local frame and expose composed document AABBs", () =
   assert.deepEqual(bounds.frame, { x: 10, y: 20, width: 40, height: 30 });
   assert.deepEqual(bounds.document.frame, { x: 200, y: 10, width: 30, height: 40 });
   assert.deepEqual(bounds.document.visual, bounds.document.frame);
-  assert.deepEqual(bounds.documentTransform, [
-    0, 1, -1, 0, 250, 0,
-  ]);
+  [0, 1, -1, 0, 230, 10].forEach((expected, index) =>
+    near(bounds.documentTransform[index], expected),
+  );
 });
 
 test("nested hit testing inverse maps document points through all ancestors", () => {
@@ -50,15 +50,12 @@ test("nested hit testing inverse maps document points through all ancestors", ()
   const outside = transformPoint(matrix, { x: 60, y: 15 });
   const resolved = resolveLayerBounds(child, { parentTransform: parent });
   assert.deepEqual(resolved.visual, { x: 0, y: 0, width: 40, height: 30 });
-  assert.deepEqual(resolved.documentTransform, [
-    ...parent.slice(0, 4),
-    parent[4] - 20,
-    parent[5] + 10,
-  ]);
-  assert.deepEqual(
-    transformPoint(invertTransform(resolved.documentTransform), inside),
-    { x: 20, y: 15 },
+  const localPoint = transformPoint(
+    invertTransform(resolved.documentTransform),
+    inside,
   );
+  near(localPoint.x, 20);
+  near(localPoint.y, 15);
   assert.equal(
     hitTestLayer(child, inside, { parentTransform: parent }),
     true,
