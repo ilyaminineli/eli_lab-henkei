@@ -56,9 +56,10 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
     throw new RangeError("maxAssetBytes must be a positive safe integer.");
   validateProject(project);
   const { references, layerIds } = collectReferences(project);
-  const seen = new Set();
+  const idCounts = new Map();
   const contentGroups = new Map();
   for (const asset of project.assets ?? []) {
+    idCounts.set(asset.id, (idCounts.get(asset.id) ?? 0) + 1);
     if (typeof asset.data !== "string" || !asset.data.startsWith("data:")) continue;
     const group = contentGroups.get(asset.data) ?? [];
     group.push(asset.id);
@@ -69,9 +70,8 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
   const warnings = [];
   for (const asset of project.assets ?? []) {
     const issues = [];
-    if (seen.has(asset.id))
+    if ((idCounts.get(asset.id) ?? 0) > 1)
       issues.push({ code: "duplicate-id", severity: "error" });
-    seen.add(asset.id);
     const bytes = estimateDataUrlBytes(asset.data);
     if (bytes == null)
       issues.push({ code: "invalid-data-url", severity: "error" });
