@@ -291,3 +291,23 @@ export function reparentLayer(
     layers: insertAt(removed.layers, moved, targetIndex),
   };
 }
+
+
+/** Reorder a layer relative to another sibling, or move it beside another parent. */
+export function moveLayerRelative(scene, layerId, targetId, position = "before") {
+  if (layerId === targetId) return scene;
+  const source = resolveLayerNode(scene, layerId);
+  const target = resolveLayerNode(scene, targetId);
+  if (!source || !target) throw new Error("Both source and target layers must exist.");
+  if (!source.editable || !target.editable)
+    throw new Error("Hidden or locked ancestry prevents layer reordering.");
+  const sameSiblings = source.siblings === target.siblings;
+  let index = target.index + (position === "after" ? 1 : 0);
+  if (sameSiblings && source.index < index) index -= 1;
+  return reparentLayer(
+    scene,
+    layerId,
+    target.parent?.id ?? null,
+    index,
+  );
+}
