@@ -161,3 +161,17 @@ The competing geometry contracts have now been reconciled:
 **Verification:** the geometry convergence commit family culminated at `17a848634bb952a3d8c09fe53075422b6bc26f39`; GitHub Actions run [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905) passed the full unit suite, JavaScript syntax checks and the Chromium object-library smoke test. The subsequent browser test extension for vector and composition source editors is tracked separately in the continuation handoff.
 
 Remaining geometry limits: arc commands and more complex SVG transforms/filter/clip/mask interactions are not exact; provider measurement for imported SVG/raster must be scheduled/cached by the asset lifecycle before use; registered effect-specific expansion still needs a complete per-effect contract; nested group geometry is part of the upcoming C1 composition system.
+
+
+## 10. Source-editor browser acceptance — complete (2026-12-27)
+
+The Chromium browser smoke workflow now covers the two source-editor families that previously had model/source tests but no browser-level acceptance:
+
+- **Vector preset:** insert Registration Frame from the SCENE library, open its original definition, change a source default width, return to the instance and verify the effective instance width reflects the new inherited default.
+- **Native composition:** insert Logo / Motion, open the original composition definition, change the shared duration parameter, return to the placed instance and verify the effective instance duration reflects the updated source definition.
+- The workflow verifies source/instance mode transitions through the actual browser UI and runs alongside the existing scene-plate source editor, material palette, imported asset, keyboard interaction and responsive library checks.
+- A test-harness issue was resolved by explicitly switching the library back to ALL after the material-palette interaction and asserting the active category before looking up the next entry. The underlying hidden option registry contained the entries; the browser had retained the prior active category.
+
+**Verification:** GitHub Actions [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517) passed on `3f9372f0f22677150c107b196a8eb495ddb50542`, including Node tests, syntax checks and the Chromium smoke test. Both the geometry convergence card and this browser-acceptance item are marked complete on the HENKEI Trello board.
+
+The next work is no longer a foundation acceptance task: proceed to C1.1 in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md).
