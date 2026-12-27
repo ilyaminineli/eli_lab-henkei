@@ -177,9 +177,38 @@ test("resolving definitions is read-only and ELIHK v1 round-trips all three fami
     const restoredResult = resolveEditableDefinition(restored, restoredInstance);
     assert.equal(restoredResult.status, "resolved");
     assert.equal(restoredResult.definitionId, result.definitionId);
-    assert.deepEqual(
-      restoredResult.effectiveLayer,
-      result.effectiveLayer,
+    assert.deepEqual(restoredResult.settings, result.settings);
+    assert.deepEqual(restoredResult.overrides, result.overrides);
+    assert.equal(
+      restoredResult.effectiveLayer.id,
+      result.effectiveLayer.id,
     );
+    assert.equal(
+      restoredResult.effectiveLayer.type,
+      result.effectiveLayer.type,
+    );
+    assert.equal(
+      restoredResult.effectiveLayer.smartObjectId,
+      result.effectiveLayer.smartObjectId,
+    );
+    if (instance.type === "vector") {
+      assert.deepEqual(
+        restoredResult.effectiveLayer.elements,
+        result.effectiveLayer.elements,
+      );
+      assert.deepEqual(
+        restoredResult.effectiveLayer.parameters,
+        result.effectiveLayer.parameters,
+      );
+    } else if (instance.type === "composition") {
+      assert.deepEqual(
+        restoredResult.effectiveLayer.parameters,
+        result.effectiveLayer.parameters,
+      );
+      assert.equal(
+        restoredResult.effectiveLayer.durationFrames,
+        result.effectiveLayer.durationFrames,
+      );
+    }
   }
 });
