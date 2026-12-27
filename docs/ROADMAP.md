@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** C1 — Native Object & Composition Core (C1.3 nested rendering and transforms)
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** C1 — Native Object & Composition Core (C1.4 hierarchical layer workflow)
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. Remaining integrity, browser QA and theme cleanup tasks stay in the maintenance lane; C1 now governs the next core object/composition work.
 
