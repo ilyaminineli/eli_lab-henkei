@@ -1,5 +1,6 @@
 import { query } from "../../shared/dom/query.js";
 import { renderSceneWorkspace } from "./render-scene-workspace.js";
+import { renderProjectFrame } from "../render/render-project-frame.js";
 import { handleAddLayer } from "./handle-add-layer.js";
 import { handleAddCompositionLayer } from "./handle-add-composition-layer.js";
 import { handleCompositionChange } from "./handle-composition-change.js";
@@ -51,6 +52,7 @@ export function bindSceneWorkspace({
   setProject,
   scenePlateRenderer,
   compositionRenderer,
+  getFrame = () => 0,
   onSelectionChange = () => {},
 }) {
   let selectedLayerId = null,
@@ -125,6 +127,7 @@ export function bindSceneWorkspace({
         onReparentRoot: reparentToRoot,
         scenePlateRenderer,
         compositionRenderer,
+        frame: getFrame(),
         editingSmartObjectId,
         onSmartObjectAction: handleSmartObjectAction,
         preserveInspector: handlingInspectorChange,
@@ -150,6 +153,37 @@ export function bindSceneWorkspace({
         renderQueued = false;
         queueMicrotask(render);
       }
+    }
+  };
+  const renderFrame = (frame = getFrame()) => {
+    const project = getProject();
+    try {
+      const result = renderProjectFrame({
+        svg,
+        project,
+        frame,
+        selectedLayerId,
+        renderOptions: {
+          renderScenePlate: scenePlateRenderer,
+          renderComposition: compositionRenderer,
+        },
+      });
+      document.documentElement.dataset.sceneWorkspaceFrameStatus = "rendered";
+      document.documentElement.dataset.sceneWorkspaceFrameError = "";
+      const selected = layerFor(project, selectedLayerId);
+      renderTransformControls(
+        svg,
+        selected,
+        [],
+        contextFor(project, selectedLayerId)?.parentTransform,
+      );
+      return result;
+    } catch (error) {
+      document.documentElement.dataset.sceneWorkspaceFrameStatus = "error";
+      document.documentElement.dataset.sceneWorkspaceFrameError = String(
+        error?.stack ?? error,
+      );
+      throw error;
     }
   };
   const getSelectedLayer = () =>
@@ -241,6 +275,7 @@ export function bindSceneWorkspace({
       onReparentRoot: reparentToRoot,
       scenePlateRenderer,
       compositionRenderer,
+      frame: getFrame(),
       editingSmartObjectId,
       onSmartObjectAction: handleSmartObjectAction,
     });
@@ -864,6 +899,7 @@ export function bindSceneWorkspace({
   render();
   return Object.freeze({
     render,
+    renderFrame,
     selectedLayerId: () => selectedLayerId,
     getSelectedLayer,
     selectLayer,
