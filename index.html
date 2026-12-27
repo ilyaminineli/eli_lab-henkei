@@ -664,10 +664,26 @@
                       step="1"
                   /></label>
                   <label for="output-profile-color-space"
-                    >COLOR SPACE<input
-                      id="output-profile-color-space"
+                    >COLOR SPACE
+                    <select id="output-profile-color-space" class="text-field">
+                      <option value="srgb">sRGB</option>
+                      <option value="display-p3">DISPLAY P3</option>
+                    </select>
+                  </label>
+                  <label for="output-profile-name-template"
+                    >OUTPUT FILENAME TEMPLATE<input
+                      id="output-profile-name-template"
                       class="text-field"
                       type="text"
+                      maxlength="120"
+                  /></label>
+                  <label for="output-profile-background"
+                    >BACKGROUND / TRANSPARENT<input
+                      id="output-profile-background"
+                      class="text-field"
+                      type="text"
+                      maxlength="32"
+                      placeholder="#000000 or transparent"
                   /></label>
                   <label for="output-profile-start"
                     >START FRAME<input
@@ -794,6 +810,20 @@
               </div>
               <progress id="output-render-progress" max="1" value="0"></progress>
               <p id="output-render-status" role="status" aria-live="polite">SELECT A PNG SEQUENCE OR WEBM PROFILE.</p>
+              <div class="output-history-header">
+                <h3>RENDER HISTORY / RECOVERY</h3>
+                <button id="output-render-cleanup" type="button">CLEAN TERMINAL HISTORY</button>
+              </div>
+              <div id="output-render-history" class="output-render-history" aria-live="polite"></div>
+              <section class="output-capability-panel" aria-labelledby="output-capabilities-title">
+                <h3 id="output-capabilities-title">BROWSER / STORAGE CAPABILITIES</h3>
+                <div class="output-capability-actions">
+                  <button id="output-diagnostics-refresh" type="button">REFRESH DIAGNOSTICS</button>
+                  <button id="output-storage-persist" type="button" disabled>REQUEST PERSISTENT STORAGE</button>
+                </div>
+                <p id="output-capabilities-report" role="status">INSPECTING BROWSER CAPABILITIES…</p>
+                <p id="output-storage-report" role="status">INSPECTING CHECKPOINT STORAGE…</p>
+              </section>
             </section>
           </div>
         </section>

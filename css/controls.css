@@ -1685,3 +1685,21 @@
 }
 #output-render-status[data-state="error"] { color: var(--danger); }
 #output-render-status[data-state="success"] { color: var(--accent); }
+
+
+/* M1.12 — OUTPUT queue history and diagnostics */
+.output-history-header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:12px; }
+.output-history-header h3,.output-capability-panel h3 { margin:0; color:var(--muted); font:8px var(--mono); letter-spacing:.08em; }
+.output-history-header button,.output-capability-actions button { min-height:25px; padding:4px 8px; border:1px solid var(--line); background:transparent; color:var(--soft); font:8px var(--mono); }
+.output-render-history { display:grid; gap:5px; max-height:230px; overflow:auto; }
+.output-history-item { display:flex; align-items:center; gap:6px; padding:7px; border:1px solid var(--line); background:var(--panel); }
+.output-history-info { display:flex; flex:1; min-width:0; flex-direction:column; gap:4px; }
+.output-history-info strong { overflow-wrap:anywhere; color:var(--text); font:8px var(--mono); }
+.output-history-info small { color:var(--muted); font:7px var(--mono); }
+.output-history-item button { flex:none; min-height:24px; padding:3px 6px; border:1px solid var(--line); background:transparent; color:var(--soft); font:7px var(--mono); }
+.output-history-empty { margin:0; color:var(--muted); font:8px var(--mono); }
+.output-capability-panel { display:grid; gap:7px; padding-top:10px; border-top:1px solid var(--line); }
+.output-capability-actions { display:flex; flex-wrap:wrap; gap:5px; }
+.output-capability-panel p { margin:0; color:var(--muted); overflow-wrap:anywhere; font:7px/1.6 var(--mono); }
+.output-capability-panel p[data-state="error"] { color:var(--danger); }
+.output-capability-panel .text-field { min-width:0; }

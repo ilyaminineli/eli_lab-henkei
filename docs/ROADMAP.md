@@ -164,13 +164,13 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.12 — Render Queue Recovery and Delivery Hardening
 
-**Status:** Planned implementation milestone.
+**Status:** Implementation complete; focused browser and alpha/color-space acceptance remains part of final verification.
 
-- [ ] Add persistent queue history, storage quota diagnostics and safe checkpoint cleanup policies.
-- [ ] Add a portable render manifest to sequence archives (project identity, scene, frame range, resolution, frame rate and profile).
-- [ ] Add browser capability diagnostics for WebM codecs, audio capture, canvas capture and IndexedDB availability.
-- [ ] Add output naming templates and explicit recovery for interrupted WebM recordings.
-- [ ] Add delivery-level color-space/background controls and verify alpha handling across PNG/WebM.
+- [x] Add persistent queue history, storage quota diagnostics and safe checkpoint cleanup policies.
+- [x] Add a portable render manifest to sequence archives (project identity, scene, frame range, resolution, frame rate and profile).
+- [x] Add browser capability diagnostics for WebM codecs, audio capture, canvas capture and IndexedDB availability.
+- [x] Add output naming templates and explicit recovery for interrupted WebM recordings.
+- [x] Add delivery-level color-space/background controls and verify alpha handling across PNG/WebM.
 
 
 

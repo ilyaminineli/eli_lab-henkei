@@ -36,6 +36,7 @@ import { createPngSequenceArchive } from "../output/create-png-sequence-archive.
 import { createRenderQueueStore } from "../output/create-render-queue-store.js";
 import { createPngSequenceRenderQueue } from "../output/create-png-sequence-render-queue.js";
 import { createWebMVideoExporter } from "../output/create-webm-video-exporter.js";
+import { inspectOutputCapabilities } from "../output/inspect-output-capabilities.js";
 import { createPathsCrossingStationProject } from "../scene/samples/create-paths-crossing-station.js";
 
 function createProjectFromPreferences(preferences) {
@@ -305,6 +306,7 @@ export function startApplication() {
     mediaRuntime,
     createCanvas,
     createImageBitmap: (blob) => globalThis.createImageBitmap(blob),
+    store: renderQueueStore,
     createMediaRecorder: typeof globalThis.MediaRecorder === "function"
       ? (stream, options) => new globalThis.MediaRecorder(stream, options)
       : null,
@@ -323,7 +325,10 @@ export function startApplication() {
     renderQueue,
     exportWebMVideo,
     checkpointPersistent: renderQueueStore.supported,
+    renderQueueStore,
+    inspectCapabilities: inspectOutputCapabilities,
   });
+  void renderQueueStore.recoverInterruptedJobs().then(() => outputWorkspace?.render());
 
   async function restore() {
     try {
