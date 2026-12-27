@@ -19,15 +19,6 @@ function rect(x, y, width, height) {
     height: clean(Math.max(0, height)),
   };
 }
-function union(a, b) {
-  if (!a) return b;
-  if (!b) return a;
-  const left = Math.min(a.x, b.x),
-    top = Math.min(a.y, b.y),
-    right = Math.max(a.x + a.width, b.x + b.width),
-    bottom = Math.max(a.y + a.height, b.y + b.height);
-  return rect(left, top, right - left, bottom - top);
-}
 function expand(bounds, amount) {
   const r = Math.max(0, finite(amount));
   return rect(
@@ -196,23 +187,21 @@ export function resolveLayerBounds(
   let measurement = geometryMeasurement;
   if (layer.type === "vector" && Array.isArray(layer.elements)) {
     const vector = measureNativeVector(layer, measureText);
-    if (vector.visualBounds || vector.partialBounds) {
-      measurement = {
-        sourceBounds: {
-          x: 0,
-          y: 0,
-          width: positive(layer.sourceWidth, layer.width),
-          height: positive(layer.sourceHeight, layer.height),
-        },
-        visualBounds: vector.visualBounds,
-        effectBounds: vector.effectBounds,
-        complete: vector.complete,
-        visualComplete: vector.complete && Boolean(vector.visualBounds),
-        approximate: vector.approximate,
-        unsupported: vector.unsupported,
-        measuredElements: vector.measuredElements,
-      };
-    }
+    measurement = {
+      sourceBounds: {
+        x: 0,
+        y: 0,
+        width: positive(layer.sourceWidth, layer.width),
+        height: positive(layer.sourceHeight, layer.height),
+      },
+      visualBounds: vector.visualBounds,
+      effectBounds: vector.effectBounds,
+      complete: vector.complete,
+      visualComplete: vector.complete && Boolean(vector.visualBounds),
+      approximate: vector.approximate,
+      unsupported: vector.unsupported,
+      measuredElements: vector.measuredElements,
+    };
   }
 
   if (isBounds(measurement?.sourceBounds)) source = rect(
@@ -242,8 +231,8 @@ export function resolveLayerBounds(
 
   let localVisual = { ...sourceDisplay },
     measurementVisualComplete = false,
-    measurementApproximate = false,
-    measuredUnsupported = [];
+    measurementApproximate = measurement?.approximate === true,
+    measuredUnsupported = measurement?.unsupported ?? [];
   if (
     isBounds(measurement?.visualBounds) &&
     (measurement.visualComplete === true ||
@@ -257,8 +246,8 @@ export function resolveLayerBounds(
     if (mapped) {
       localVisual = mapped;
       measurementVisualComplete = true;
-      measurementApproximate = measurement.approximate === true;
-      measuredUnsupported = measurement.unsupported ?? [];
+      measurementApproximate = measurement?.approximate === true;
+      measuredUnsupported = measurement?.unsupported ?? [];
     }
   }
 
@@ -333,6 +322,8 @@ export function resolveLayerBounds(
       visual: toDocument(localVisual),
       effect: toDocument(localEffect),
     },
+    rotation: Number(layer.rotation ?? 0),
+    center,
     completeness: {
       visual: measurementVisualComplete,
       effects: effects.complete && measurement?.effectComplete !== false,
@@ -341,6 +332,7 @@ export function resolveLayerBounds(
         layer.type === "image"
           ? measurement?.visualComplete === true
           : null,
+      measurement: measurement?.complete ?? null,
       approximate: measurementApproximate,
       unsupported: measuredUnsupported,
     },
