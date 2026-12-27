@@ -29,8 +29,8 @@ export function createProjectSession(initialProject, onChange = () => {}) {
     onChange(project, history);
     return getProject();
   }
-  function createNewProject() {
-    return replaceProject(createProject());
+  function createNewProject(options = {}) {
+    return replaceProject(createProject(options));
   }
   function undo() {
     if (history.canUndo()) restoreProject(history.undo());
