@@ -38,6 +38,7 @@ export function renderLayerInspector(
   fillInput.disabled = sourceEditing;
   if (layer.type === "group") {
     const panel = query("#preset-parameters");
+    panel.hidden = false;
     panel.replaceChildren();
     const countDescendants = (children) =>
       (children ?? []).reduce(
