@@ -381,6 +381,8 @@ export function bindOutputWorkspace({
       renderStatus.textContent = "EXPORTED " + progress.filename;
     else if (progress.status === "cancelled")
       renderStatus.textContent = "VIDEO EXPORT CANCELLED";
+    else if (progress.status === "interrupted")
+      renderStatus.textContent = "RECORDING INTERRUPTED / PARTIAL WEBM MAY BE RECOVERED FROM HISTORY";
     else if (progress.status === "failed")
       renderStatus.textContent = "RENDER FAILED / " + progress.error;
     renderStatus.dataset.state = ["failed", "cancelled"].includes(progress.status)
@@ -437,9 +439,11 @@ export function bindOutputWorkspace({
         throw new Error("Select a PNG sequence or WebM video profile.");
       }
     } catch (error) {
-      renderStatus.textContent = error.name === "AbortError"
-        ? "VIDEO EXPORT CANCELLED" : "RENDER FAILED / " + error.message;
-      renderStatus.dataset.state = error.name === "AbortError" ? "idle" : "error";
+      const interrupted = lastRenderJobStatus === "interrupted";
+      renderStatus.textContent = interrupted
+        ? "RECORDING INTERRUPTED / PARTIAL WEBM MAY BE RECOVERED FROM HISTORY"
+        : error.name === "AbortError" ? "VIDEO EXPORT CANCELLED" : "RENDER FAILED / " + error.message;
+      renderStatus.dataset.state = interrupted || error.name === "AbortError" ? "idle" : "error";
     } finally {
       renderBusy = false;
       renderController = null;
@@ -524,6 +528,8 @@ export function bindOutputWorkspace({
     selectedProfileId = profile.id;
     render();
   }
+
+  sceneSelect.addEventListener("change", () => void refreshRenderJobs());
 
   profileSelect.addEventListener("change", () => {
     selectedProfileId = profileSelect.value;
