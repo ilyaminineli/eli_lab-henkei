@@ -112,3 +112,8 @@ PhotoCraft is an architectural reference for engine-first pure-data documents, t
 ## Research and acceptance reference
 
 See [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md) for the evidence-based product definition, domain vocabulary, geometry/provider contract, media/material requirements, reference-project adaptation policy and representative production acceptance fixtures.
+
+
+## Native object implementation contract
+
+The detailed C1 implementation boundary, current code audit, proposed definition/instance resolution API, ELIHK v2 hierarchy/migration, group semantics, command/transaction boundary and canonical composition render plan are specified in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md). Treat it as a proposed contract until each implementation slice is verified; do not interpret its illustrative schema as already persisted data.
