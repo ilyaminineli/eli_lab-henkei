@@ -87,7 +87,7 @@ test("project frame composer applies profile color space, alpha and explicit bac
       filename: "scene-f000000.png", width: 640, height: 360,
       frameContext: { frame: 0 }, blob: new Blob(["scene"]),
     }),
-    mediaRuntime: {},
+    mediaRuntime: { async getClipVideoFrame() { return null; } },
     createCanvas: () => canvas,
     createImageBitmap: async () => ({ label: "scene", close() {} }),
   });
