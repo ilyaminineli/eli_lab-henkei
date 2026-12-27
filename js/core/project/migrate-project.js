@@ -1,5 +1,22 @@
 export const CURRENT_PROJECT_SCHEMA_VERSION = 2;
 
+function normalizeTimeline(timeline) {
+  if (!timeline || typeof timeline !== "object" || Array.isArray(timeline))
+    return timeline;
+  const durationFrames = timeline.durationFrames;
+  if (
+    timeline.workRange == null &&
+    Number.isSafeInteger(durationFrames) &&
+    durationFrames > 0
+  ) {
+    return {
+      ...timeline,
+      workRange: { startFrame: 0, endFrameExclusive: durationFrames },
+    };
+  }
+  return timeline;
+}
+
 export function migrateProject(project) {
   if (!project || typeof project !== "object" || Array.isArray(project))
     throw new TypeError("Project must be an object.");
@@ -9,6 +26,7 @@ export function migrateProject(project) {
       ...project,
       format: project.format ?? "ELIHK",
       formatVersion: 2,
+      timeline: normalizeTimeline(project.timeline),
     };
   }
 
@@ -37,6 +55,7 @@ export function migrateProject(project) {
     formatVersion: 2,
     settings,
     outputProfiles: project.outputProfiles ?? [],
+    timeline: normalizeTimeline(project.timeline),
     assets: (project.assets ?? []).map((asset) => ({
       ...asset,
       kind:
