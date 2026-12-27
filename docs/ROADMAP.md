@@ -286,3 +286,49 @@ ELIHK remains the only persistent source of truth. All operations are validated 
 ### Definition of completion
 
 A capability is not complete because a registry, schema or draft UI exists. It must be connected to the canonical project/session, survive ELIHK save/load, keep source/instance semantics intact, have deterministic render/evaluation tests, pass relevant browser workflow acceptance, and be documented with real limitations. Every milestone must include an Eikyotan example proving its creative usefulness.
+
+
+## VECTOR / UNFIXED — proposed workflow integration
+
+**Status:** Design accepted; implementation deferred until it can be integrated against the active C1.5/C2 work without bypassing HENKEI's current milestone order.
+
+The proposed SVG Composer is a workflow within HENKEI, not a standalone editor or a second project. Its initial entry point should be an internal VECTOR / UNFIXED mode within SCENE (not a new top-level workspace). It may use a focused/full-screen editing surface, but remains connected to the selected HENKEI project, definition, instance and command history.
+
+### Product intent
+
+A browser-native procedural vector composition environment for Eikyotan assets, editorial plates, diagrams, typography-led graphics, geometric systems and experimental visual constructions. UNFIXED contributes design methodology and visual direction—parametric construction, modular systems, controlled irregularity and non-prescriptive composition—not a separate app shell, project model or renderer.
+
+### Shared architecture constraints
+
+- ELIHK remains the only persistent source of truth.
+- Persisted generators and preset recipes are versioned editable definitions, with stable identity, source/default parameters, palette and provenance.
+- Generated output should become native editable vector objects/groups or linked editable definitions/instances in the existing scene graph—not a flattened SVG/PNG or opaque parallel document.
+- Generator and preset execution must use validated project commands/atomic transactions and existing undo/redo.
+- Preset stages are typed, ordered, deterministic operations with declared inputs/outputs, parameters, scope, enabled state and version. Preserve original source geometry and non-destructive operation descriptors.
+- Reuse HENKEI's project assets, asset import/sanitization, layer hierarchy, selection/transforms, canonical render-plan/frame renderer, effect/material infrastructure and OUTPUT export.
+- SVG serialization is an interchange/export representation; it must not replace ELIHK as the authoritative project model.
+- Keep pure generator/evaluation logic separate from DOM adapters and UI. Use native HTML/CSS/JavaScript/SVG; no Python/Qt runtime or external rendering service.
+- All visual output must be deterministic for an explicit seed and parameter snapshot. Preview and export must evaluate the same canonical state.
+- Preserve editable text semantics and keep text objects distinct from scene plates.
+- Audit source licenses and bundled fonts/assets before porting code or resources from UNFIXED or the SVG Composer source repository.
+
+### Proposed capability areas
+
+1. **Native SVG construction:** path/rect/circle/ellipse/line/polyline/polygon/text/tspan/textPath; defs/symbol/use; gradients/patterns; markers; clipPath/mask; SVG filters and references; transforms, viewBox, styles and paint properties. Each primitive maps to native HENKEI object/definition contracts where practical.
+2. **Procedural generators:** geometric systems, modular grids, mathematical curves, fields, tilings, cellular systems, organic contours, distributions, diagrams, typography layouts and seeded pattern studies.
+3. **Preset pipeline:** a typed, validated operation registry; ordered stages; per-object/group/selection scope; bypass/reorder/duplicate; parameter schema; dependency declarations; deterministic evaluation; provenance and version migrations.
+4. **Composition systems:** alignment, distribution, hierarchy, responsive safe areas, modular ratios, symmetry, repetition, controlled asymmetry and variation profiles.
+5. **Optical/print systems:** non-destructive blur/diffusion, halation-like glow where appropriate, grain, misregistration, ink separation, roughness, distortion, edge/contour treatment and SVG-native filter effects. Coordinate-space ownership and effects must share C1.5/C4 effect-boundary semantics rather than introduce a competing effect stack.
+6. **Typography and assets:** native text layouts, font references, SVG/raster asset inputs, reusable symbol/definition slots and later Japanese typography integration through the shared typography/cue model.
+7. **Workflow and interchange:** open selected editable source/instance in VECTOR; generate new construction; commit result into the active scene; preserve source link and instance overrides; serialize through ELIHK; hand off to OUTPUT for SVG/PNG. SVG import/export remains explicit interchange.
+
+### Proposed acceptance slices (not yet scheduled ahead of current roadmap)
+
+- **V0 — Domain contracts:** generator definition, preset recipe, operation descriptor, deterministic evaluation context and provenance model. Audit existing registries and generic effect-stack infrastructure first; avoid duplicate registries/geometry/effect systems.
+- **V1 — Native SVG primitive bridge:** create/edit representative native vector nodes and round-trip to ELIHK without flattening.
+- **V2 — Seeded generator studio:** build an acceptance composition with geometric distribution, modular grid, typography/annotations and reproducible seed.
+- **V3 — Typed preset pipeline:** chain geometry, composition, optical and print operations over selected groups/definitions; reorder/bypass and prove undo/redo.
+- **V4 — Asset and typography inputs:** use existing canonical assets and shared text representation.
+- **V5 — Full acceptance:** open-original / back-to-instance, insert generated nested group into SCENE, save/reopen ELIHK, rerender deterministically and export through OUTPUT.
+
+The first future atomic task, after roadmap priority permits, is a code/test audit of existing vector preset definitions, composition source records, renderer adapters, generic registry/effect-stack contracts and SCENE command APIs; only then define the minimal VECTOR generator/preset schema. Do not start a duplicate app or replace the C1.5 active track.
