@@ -8,6 +8,7 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 - Legacy .json project import remains available through the same v1-to-v2 migration path.
 - Document aspect presets and custom dimensions update project settings and scene coordinate spaces without scaling existing placed objects. Composition presets adapt to the active document width/height and proportionally scale numeric composition parameters when inserted.
 - Assets are stored separately from placements. Raster and SVG imports create asset records; placements reference those records.
+- The SCENE **ASSETS** manager audits embedded source integrity, exact duplicate data URLs, duplicate IDs, nested placement usage, recorded/embedded size and missing references. PNG/JPEG/WebP/SVG imports are capped at 64 MiB; source relinking preserves asset IDs and existing placements, and unused source records can be removed safely.
 - Imported visual assets are available from the scene insertion dropdown alongside vector presets and reusable objects.
 - SVG import removes active elements, event handlers and external references before embedding.
 - Placed image/vector/primitive objects share position, dimensions and rotation fields.
@@ -28,7 +29,7 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 ## Still open
 
 - User-configurable positional snap/grid settings.
-- Asset management: thumbnails, duplicate detection, size limits, integrity checks and missing-source recovery.
+- Asset thumbnails/previews, batch import and relinking for non-image media types.
 - Complete audit of hardcoded UI colors.
 - Broader browser-level smoke tests for import, theme switching, dimension changes, responsive layout and native file round trips.
 - More complete functional draft interactions in MOTION, MATERIAL, EDIT and OUTPUT.
