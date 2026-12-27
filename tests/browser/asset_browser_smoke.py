@@ -427,6 +427,29 @@ def main() -> None:
                 '#scene-svg > g[data-layer-id="master-paths-crossing-station"]'
             )
             assert master.count() == 1
+            # Blend/isolation and bounds clipping apply to the station group.
+            page.locator('#layer-list .layer-tree-row[data-layer-id="group-station"]').click()
+            page.locator('#preset-parameters [data-group-property="blendMode"]').select_option("multiply")
+            page.locator('#preset-parameters [data-group-property="isolation"]').select_option("pass-through")
+            page.locator('#preset-parameters [data-group-property="clipToBounds"]').check()
+            station_group = page.locator('#scene-svg [data-layer-id="group-station"]')
+            station_compositing = station_group.locator(":scope > g")
+            station_style = station_compositing.get_attribute("style") or ""
+            assert "mix-blend-mode: multiply" in station_style, station_style
+            assert "isolation: auto" in station_style, station_style
+            assert station_compositing.get_attribute("clip-path") is not None
+            # A smaller nested group exercises vector luminance mask and SVG effect boundary.
+            page.locator('#layer-list .layer-tree-row[data-layer-id="group-waiting-figure"]').click()
+            page.locator('#preset-parameters [data-group-property="maskShape"]').select_option("ellipse")
+            page.locator('#preset-parameters [data-group-property="maskMode"]').select_option("luminance")
+            page.locator('#preset-parameters [data-group-property="effectPreset"]').select_option("drop-shadow")
+            figure_group = page.locator('#scene-svg [data-layer-id="group-waiting-figure"]')
+            figure_compositing = figure_group.locator(":scope > g")
+            assert figure_compositing.get_attribute("mask") is not None
+            assert figure_compositing.get_attribute("filter") is not None
+            assert page.locator("#scene-svg defs clipPath").count() >= 1
+            assert page.locator("#scene-svg defs mask").count() >= 1
+            assert page.locator("#scene-svg defs filter feDropShadow").count() >= 1
             for group_id in (
                 "group-paper",
                 "group-station",
