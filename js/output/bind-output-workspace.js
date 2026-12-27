@@ -36,19 +36,24 @@ export function bindOutputWorkspace({
   getProject,
   setProject,
   exportSvgFrame,
+  exportPngFrame,
 }) {
   if (
     typeof getProject !== "function" ||
     typeof setProject !== "function" ||
-    typeof exportSvgFrame !== "function"
+    typeof exportSvgFrame !== "function" ||
+    typeof exportPngFrame !== "function"
   ) {
     throw new TypeError(
-      "Output workspace requires project read/write and SVG export functions",
+      "Output workspace requires project read/write plus SVG and PNG export functions",
     );
   }
   const sceneSelect = query("#output-scene");
   const frameInput = query("#output-frame");
   const exportButton = query("#output-export-svg");
+  const exportPngButton = query("#output-export-png");
+  const pngScale = query("#output-png-scale");
+  let pngExporting = false;
   const status = query("#output-status");
   const profileSelect = query("#output-profile-select");
   const profileNew = query("#output-profile-new");
@@ -217,7 +222,7 @@ export function bindOutputWorkspace({
         updated.encoder.status.toUpperCase();
       profileNote.textContent =
         updated.encoder.status === "available"
-          ? "SVG still export is available; profile overrides are not yet applied by the export button."
+          ? "SVG and PNG still frames are available; output-profile overrides are not yet applied by the export buttons."
           : "PLANNED ENCODER — profile metadata only; exporter not implemented.";
       status.dataset.state = "idle";
     } catch (error) {
@@ -340,6 +345,46 @@ export function bindOutputWorkspace({
     field[name].addEventListener("input", previewDraft);
     field[name].addEventListener("change", previewDraft);
   }
+
+  exportPngButton.addEventListener("click", async () => {
+    const project = getProject();
+    const frame = Number(frameInput.value);
+    if (
+      !Number.isInteger(frame) ||
+      frame < 0 ||
+      frame >= project.timeline.durationFrames
+    ) {
+      status.dataset.state = "error";
+      status.textContent = "Frame must be inside the project duration.";
+      frameInput.focus();
+      return;
+    }
+    pngExporting = true;
+    exportPngButton.disabled = true;
+    pngScale.disabled = true;
+    status.dataset.state = "working";
+    status.textContent = "RENDERING PNG FRAME…";
+    try {
+      const scale = Number(pngScale.value) || 1;
+      const result = await exportPngFrame({
+        project,
+        sceneId: sceneSelect.value,
+        frame,
+        scale,
+        background: null,
+      });
+      status.dataset.state = "success";
+      status.textContent =
+        `EXPORTED ${result.filename} · ${result.width} × ${result.height} PNG · FRAME ${result.frameContext.frame}`;
+    } catch (error) {
+      status.dataset.state = "error";
+      status.textContent = error.message;
+    } finally {
+      pngExporting = false;
+      exportPngButton.disabled = (getProject().scenes ?? []).length === 0;
+      pngScale.disabled = (getProject().scenes ?? []).length === 0;
+    }
+  });
 
   exportButton.addEventListener("click", () => {
     const project = getProject();
