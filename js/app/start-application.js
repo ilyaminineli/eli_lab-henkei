@@ -10,6 +10,9 @@ import { restoreLastProject } from "./persistence/restore-last-project.js";
 import { query } from "../shared/dom/query.js";
 import { bindDocumentSettings } from "./bind-document-settings.js";
 import { bindTheme } from "./bind-theme.js";
+import { bindPreferences } from "./bind-preferences.js";
+import { createPreferencesStore } from "./preferences/create-preferences-store.js";
+import { bindMotionWorkspace } from "./bind-motion-workspace.js";
 import { bindTestHubSceneLibrary } from "../scene/ui/bind-test-hub-scene-library.js";
 import { createTestHubScenePlateRenderer } from "../scene/render/create-test-hub-scene-plate-renderer.js";
 import { createTestHubCompositionRenderer } from "../scene/render/create-test-hub-composition-renderer.js";
@@ -22,7 +25,21 @@ import {
   createPngFrameExporter,
 } from "../output/create-png-frame-exporter.js";
 import { createPathsCrossingStationProject } from "../scene/samples/create-paths-crossing-station.js";
+
+function createProjectFromPreferences(preferences) {
+  const defaults = preferences.get().newProject;
+  return createProject({
+    settings: {
+      width: defaults.width,
+      height: defaults.height,
+      fps: defaults.fps,
+    },
+    durationSeconds: defaults.durationSeconds,
+  });
+}
+
 export function startApplication() {
+  const preferences = createPreferencesStore();
   let store;
   try {
     store = createProjectStore();
@@ -34,16 +51,22 @@ export function startApplication() {
       },
     };
   }
-  let sceneWorkspace, outputWorkspace, materialWorkspace, assetManagement;
-  const session = createProjectSession(createProject(), (project, history) => {
-    renderProjectControls(project, history);
-    sceneWorkspace?.render();
-    outputWorkspace?.render();
-    materialWorkspace?.render();
-    assetManagement?.render();
-    query("#save-status").textContent = "UNSAVED";
-    query("#save-status").dataset.state = "unsaved";
-  });
+
+  let sceneWorkspace, motionWorkspace, outputWorkspace, materialWorkspace, assetManagement;
+  const session = createProjectSession(
+    createProjectFromPreferences(preferences),
+    (project, history) => {
+      renderProjectControls(project, history);
+      motionWorkspace?.syncProject(project);
+      sceneWorkspace?.render(motionWorkspace?.getFrame() ?? 0);
+      outputWorkspace?.render();
+      materialWorkspace?.render();
+      assetManagement?.render();
+      query("#save-status").textContent = "UNSAVED";
+      query("#save-status").dataset.state = "unsaved";
+    },
+  );
+
   const saveProject = createProjectSaveAction({
     getProject: session.getProject,
     getRevision: session.getRevision,
@@ -60,18 +83,28 @@ export function startApplication() {
       if (status !== "SAVING") query("#save-project").disabled = false;
     },
   });
+
   const createCanvas = () => document.createElement("canvas");
   const scenePlateRenderer = createTestHubScenePlateRenderer({ createCanvas });
   const compositionRenderer = createTestHubCompositionRenderer({
     createCanvas,
   });
+
   sceneWorkspace = bindSceneWorkspace({
     getProject: session.getProject,
     setProject: session.commitProject,
+    getFrame: () => motionWorkspace?.getFrame() ?? 0,
     scenePlateRenderer,
     compositionRenderer,
     onSelectionChange: () => materialWorkspace?.render(),
   });
+
+  motionWorkspace = bindMotionWorkspace({
+    getProject: session.getProject,
+    setProject: session.commitProject,
+    onFrameChange: (frame) => sceneWorkspace.renderFrame(frame),
+  });
+
   materialWorkspace = bindMaterialWorkspace({
     getProject: session.getProject,
     setProject: session.commitProject,
@@ -81,8 +114,10 @@ export function startApplication() {
     getProject: session.getProject,
     setProject: session.commitProject,
   });
+
   query("#load-sample").addEventListener("click", () => {
     if (
+      preferences.get().confirmBeforeReplace &&
       !confirm(
         "Load the Paths Crossing / Station sample? The current project will be replaced.",
       )
@@ -90,18 +125,33 @@ export function startApplication() {
       return;
     session.replaceProject(createPathsCrossingStationProject());
   });
+
   bindProjectControls({
     getProject: session.getProject,
     setProject: session.commitProject,
     replaceProject: session.replaceProject,
     restoreProject: session.restoreProject,
-    createNewProject: session.createNewProject,
+    createNewProject: () => {
+      const defaults = preferences.get().newProject;
+      session.createNewProject({
+        settings: {
+          width: defaults.width,
+          height: defaults.height,
+          fps: defaults.fps,
+        },
+        durationSeconds: defaults.durationSeconds,
+      });
+    },
+    getPreferences: preferences.get,
     history: session.getHistory(),
     renderHeader: () =>
       renderProjectControls(session.getProject(), session.getHistory()),
     saveProject,
   });
-  bindWorkspaceNavigation();
+
+  bindWorkspaceNavigation({
+    initialWorkspace: preferences.get().startupWorkspace,
+  });
   bindTestHubSceneLibrary({
     getProject: session.getProject,
     setProject: session.commitProject,
@@ -111,6 +161,13 @@ export function startApplication() {
     getProject: session.getProject,
     setProject: session.commitProject,
   });
+
+  const themeController = bindTheme({ preferences });
+  bindPreferences({
+    store: preferences,
+    setTheme: themeController.setTheme,
+  });
+
   const exportSvgFrame = createSvgFrameExporter({
     renderScenePlate: scenePlateRenderer,
     renderComposition: compositionRenderer,
@@ -154,7 +211,7 @@ export function startApplication() {
     exportSvgFrame,
     exportPngFrame,
   });
-  bindTheme();
+
   async function restore() {
     try {
       const saved = await restoreLastProject(store);
@@ -171,6 +228,7 @@ export function startApplication() {
       console.error(error);
     }
   }
+
   restore();
   return session;
 }
