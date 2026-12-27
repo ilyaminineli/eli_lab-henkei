@@ -63,7 +63,7 @@ test("nested selection is propagated and group selection draws its frame", () =>
       ],
     });
     const selectedChild = renderLayer(layer, false, [], { selectedLayerId: "child" });
-    assert.equal(selectedChild.children[0].attributes.stroke, undefined);
+    assert.equal(selectedChild.children[0].attributes.stroke, "var(--selection)");
     assert.equal(selectedChild.children[0].dataset.layerId, "child");
     const selectedGroup = renderLayer(layer, true);
     assert.equal(selectedGroup.children.at(-1).tag, "rect");
