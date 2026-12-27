@@ -15,6 +15,7 @@ import { createTestHubScenePlateRenderer } from "../scene/render/create-test-hub
 import { createTestHubCompositionRenderer } from "../scene/render/create-test-hub-composition-renderer.js";
 import { bindOutputWorkspace } from "../output/bind-output-workspace.js";
 import { bindMaterialWorkspace } from "../material/ui/bind-material-workspace.js";
+import { bindAssetManagement } from "./bind-asset-management.js";
 import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
 import {
   createBrowserSvgRasterizer,
@@ -33,12 +34,13 @@ export function startApplication() {
       },
     };
   }
-  let sceneWorkspace, outputWorkspace, materialWorkspace;
+  let sceneWorkspace, outputWorkspace, materialWorkspace, assetManagement;
   const session = createProjectSession(createProject(), (project, history) => {
     renderProjectControls(project, history);
     sceneWorkspace?.render();
     outputWorkspace?.render();
     materialWorkspace?.render();
+    assetManagement?.render();
     query("#save-status").textContent = "UNSAVED";
     query("#save-status").dataset.state = "unsaved";
   });
@@ -74,6 +76,10 @@ export function startApplication() {
     getProject: session.getProject,
     setProject: session.commitProject,
     getSelectedLayer: sceneWorkspace.getSelectedLayer,
+  });
+  assetManagement = bindAssetManagement({
+    getProject: session.getProject,
+    setProject: session.commitProject,
   });
   query("#load-sample").addEventListener("click", () => {
     if (
