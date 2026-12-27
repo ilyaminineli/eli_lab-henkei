@@ -262,7 +262,7 @@ test("precomputed SVG/provider measurements share the canonical source-to-frame 
     id: "svg-source",
     kind: "vector",
     mimeType: "image/svg+xml",
-    data: "data:image/svg+xml,%3Csvg/%3E",
+    data: "data:image/svg+xml,%3Csvg%20width%3D%22100%22%20height%3D%2250%22%20viewBox%3D%2210%2020%20100%2050%22%3E%3C%2Fsvg%3E",
   };
   const providers = createDefaultGeometryProviderRegistry({
     svgMeasurer: () => ({
