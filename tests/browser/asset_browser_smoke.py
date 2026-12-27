@@ -601,7 +601,7 @@ def main() -> None:
             png_download = png_download_info.value
             assert png_download.suggested_filename.endswith(".png")
             with open(png_download.path(), "rb") as png_file:
-                assert png_file.read(8) == b"\\x89PNG\\r\\n\\x1a\\n"
+                assert png_file.read(8) == b"\x89PNG\r\n\x1a\n"
             assert "EXPORTED" in page.locator("#output-status").inner_text()
 
             # Verify the compact/mobile layout stays within the viewport.
