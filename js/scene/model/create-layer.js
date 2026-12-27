@@ -5,6 +5,15 @@ const defaults = {
   text: { width: 400, height: 80, text: "TEXT", fontSize: 64, fill: "#d9ddd2" },
   "scene-plate": { width: 1920, height: 1080 },
   composition: { width: 1920, height: 1080 },
+  group: {
+    width: 640,
+    height: 360,
+    rotation: 0,
+    groupVersion: 1,
+    blendMode: "source-over",
+    isolation: "isolated",
+    children: [],
+  },
 };
 export function createLayer(type, { name } = {}) {
   if (!Object.hasOwn(defaults, type))
