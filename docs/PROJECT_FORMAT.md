@@ -29,7 +29,7 @@ A browser file-picker relink stores only a `browser-file` locator descriptor (na
 
 Video and audio source timebases use rational values rather than floating-point FPS. timebase.frameRate is { numerator, denominator }; source duration, when known, is represented as rational time. The pure mapProjectFrameToSourceFrame helper maps project frames to rational source-frame positions using rational project/source rates, source in-point and playback speed. It deliberately does not decode media, clamp to duration, round to an integer frame or create clip/timeline state.
 
-The first lifecycle slice supports embedded imports, legacy normalization, source availability reporting and in-place image relinking. External path/URL resolution, sequence manifests, decoders, audio waveform generation and font activation are intentionally not claimed as implemented.
+The lifecycle contract supports embedded imports, legacy normalization, source availability reporting, in-place relinking and adapter-driven external resolution. Image sequences use `assets[].source.locator.type: image-sequence` plus a version-1 `source.imageSequence` manifest. The manifest stores a rational frame cadence, ordered frame numbers, typed per-frame locators, file metadata, and an explicit `preserve-gaps` policy. Missing frame numbers are retained as gaps rather than silently renumbered or duplicated. Runtime sequence resolution returns one ordered result per present frame plus the gap index; decoded image objects remain runtime-only. Video/audio/font decoders, waveform generation and font activation remain separate import/runtime milestones.
 
 ### Timeline work range and transient transport
 

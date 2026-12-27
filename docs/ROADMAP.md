@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.2 — External Source Resolution (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.3 — Image Sequence Sources (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
@@ -33,7 +33,7 @@ See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIA
 - [x] Validate source lifecycle records and document the ELIHK v2 contract.
 - [ ] Add browser acceptance for relinking after save/reopen and for missing external-source diagnostics.
 - [x] Add external path/URL resolver and user-driven browser-file relink workflow without persisting runtime handles.
-- [ ] Add image-sequence manifests (ordered frames, numbering/gaps, rational cadence) as a source kind/capability.
+- [x] Add image-sequence manifests (ordered frames, numbering/gaps, rational cadence) as a source kind/capability.
 - [ ] Add native video/audio/font importers and decoders only after lifecycle resolution is stable.
 - [ ] Add source-time mapping to clip instances, including source in/out, playback speed and duration clamping.
 
@@ -55,6 +55,45 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 - [ ] Add content fingerprint verification and media metadata mismatch diagnostics when importer contracts are defined.
 
 **Boundary:** resolution does not imply decoding or playback. Video/audio/font importers, image-sequence manifests, waveform generation and timeline clip instances remain subsequent tasks.
+
+
+## M1.3 — Image Sequence Sources
+
+**Status:** Manifest and runtime resolution contract implemented; implementation phase continues without pausing for dedicated browser acceptance.
+
+- [x] Define a versioned JSON image-sequence manifest on the existing asset source record.
+- [x] Preserve original frame numbers and deterministic ordering; reject duplicate frame numbers and mixed filename families.
+- [x] Record rational sequence cadence without floating-point FPS conversion.
+- [x] Derive explicit gaps and preserve missing-frame positions; do not silently renumber frames or invent held frames.
+- [x] Support typed per-frame URI, project-relative, absolute-path and browser-file locators.
+- [x] Resolve present frames through the shared external source resolver and return ordered per-frame availability plus explicit sequence gaps.
+- [x] Validate sequence manifests as part of native project validation and describe the ELIHK v2 schema.
+- [ ] Add import UI for selecting a numbered image sequence and creating a project-relative or browser-file manifest.
+- [ ] Add image sequence preview/decoding and frame-cache policy as part of the media runtime milestone.
+
+**Boundary:** M1.3 defines the source and resolution representation. It does not create timeline clips, choose a missing-frame fill policy, or implement image decoding/playback.
+
+## M1.4 — Native Media Import Contracts
+
+**Status:** Planned implementation milestone.
+
+- [ ] Define shared importer descriptors and capability metadata for raster images, SVG, image sequences, video, audio and fonts.
+- [ ] Add browser-native video/audio metadata readers with duration and rational timebase extraction; keep decode/playback resources ephemeral.
+- [ ] Add font import records with family/style metadata and explicit session activation/release lifecycle.
+- [ ] Add content fingerprints and declared-vs-observed metadata diagnostics for relinked sources.
+- [ ] Extend asset management to show importer capability, source metadata and mismatch state.
+- [ ] Keep codec-specific decoding behind adapters; no custom codec stack or second asset registry.
+
+## M1.5 — Clip Source-Time Mapping
+
+**Status:** Planned implementation milestone.
+
+- [ ] Define a versioned clip instance model that references the existing assetId/source identity.
+- [ ] Store project start/duration and rational source in/out positions independently.
+- [ ] Support rational playback speed, reverse mapping policy and exact fractional source-frame positions.
+- [ ] Clamp clip duration to known source duration without destroying intended source in/out metadata.
+- [ ] Add deterministic mapping helpers for image sequences, video and audio using one shared source-time contract.
+- [ ] Keep clip instances in the canonical timeline model; do not introduce a second editor timeline or media registry.
 
 ## RF — Test Hub Renderer Foundation Port (temporary enabling track)
 

@@ -29,13 +29,29 @@
         "parameters"
       ],
       "properties": {
-        "id": { "type": "string", "minLength": 1 },
-        "type": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
-        "version": { "type": "integer", "minimum": 1 },
-        "enabled": { "type": "boolean" },
-        "order": { "type": "integer" },
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "order": {
+          "type": "integer"
+        },
         "seed": {
-          "type": ["integer", "null"],
+          "type": [
+            "integer",
+            "null"
+          ],
           "minimum": 0,
           "maximum": 4294967295
         },
@@ -48,7 +64,9 @@
             "transition"
           ]
         },
-        "parameters": { "type": "object" }
+        "parameters": {
+          "type": "object"
+        }
       },
       "additionalProperties": true
     }
@@ -75,7 +93,11 @@
     },
     "settings": {
       "type": "object",
-      "required": ["width", "height", "fps"],
+      "required": [
+        "width",
+        "height",
+        "fps"
+      ],
       "properties": {
         "width": {
           "type": "integer",
@@ -97,20 +119,267 @@
       "items": {
         "type": "object",
         "properties": {
-          "id": { "type": "string", "minLength": 1 },
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
           "source": {
             "type": "object",
-            "required": ["id", "kind", "availability", "locator", "provenance"],
+            "required": [
+              "id",
+              "kind",
+              "availability",
+              "locator",
+              "provenance"
+            ],
             "properties": {
-              "id": { "type": "string", "minLength": 1 },
-              "kind": { "enum": ["embedded", "external", "generated"] },
-              "availability": { "enum": ["available", "missing", "unresolved"] },
-              "locator": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string", "minLength": 1 } }, "additionalProperties": true },
-              "mimeType": { "type": ["string", "null"] },
-              "size": { "type": "integer", "minimum": 0 },
-              "checksum": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
-              "provenance": { "type": "object" },
-              "timebase": { "type": "object", "required": ["frameRate"], "properties": { "frameRate": { "type": "object", "required": ["numerator", "denominator"], "properties": { "numerator": { "type": "integer", "minimum": 1 }, "denominator": { "type": "integer", "minimum": 1 } }, "additionalProperties": false }, "duration": { "type": "object", "required": ["numerator", "denominator"], "properties": { "numerator": { "type": "integer", "minimum": 0 }, "denominator": { "type": "integer", "minimum": 1 } }, "additionalProperties": false } }, "additionalProperties": true }
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "kind": {
+                "enum": [
+                  "embedded",
+                  "external",
+                  "generated"
+                ]
+              },
+              "availability": {
+                "enum": [
+                  "available",
+                  "missing",
+                  "unresolved"
+                ]
+              },
+              "locator": {
+                "type": "object",
+                "required": [
+                  "type"
+                ],
+                "properties": {
+                  "type": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "additionalProperties": true
+              },
+              "mimeType": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "size": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "checksum": {
+                "type": "string",
+                "pattern": "^[a-fA-F0-9]{64}$"
+              },
+              "provenance": {
+                "type": "object"
+              },
+              "timebase": {
+                "type": "object",
+                "required": [
+                  "frameRate"
+                ],
+                "properties": {
+                  "frameRate": {
+                    "type": "object",
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "denominator": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "duration": {
+                    "type": "object",
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "denominator": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  }
+                },
+                "additionalProperties": true
+              },
+              "imageSequence": {
+                "type": "object",
+                "required": [
+                  "type",
+                  "version",
+                  "frameRate",
+                  "firstFrameNumber",
+                  "lastFrameNumber",
+                  "frameCount",
+                  "presentFrameCount",
+                  "missingFramePolicy",
+                  "frames",
+                  "gaps"
+                ],
+                "properties": {
+                  "type": {
+                    "const": "image-sequence"
+                  },
+                  "version": {
+                    "const": 1
+                  },
+                  "frameRate": {
+                    "type": "object",
+                    "required": [
+                      "numerator",
+                      "denominator"
+                    ],
+                    "properties": {
+                      "numerator": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "denominator": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "additionalProperties": false
+                  },
+                  "firstFrameNumber": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "lastFrameNumber": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "frameCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "presentFrameCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "missingFramePolicy": {
+                    "const": "preserve-gaps"
+                  },
+                  "frames": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "index",
+                        "frameNumber",
+                        "name",
+                        "mimeType",
+                        "locator"
+                      ],
+                      "properties": {
+                        "index": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "frameNumber": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "name": {
+                          "type": "string",
+                          "minLength": 1
+                        },
+                        "mimeType": {
+                          "enum": [
+                            "image/png",
+                            "image/jpeg",
+                            "image/webp",
+                            "image/avif",
+                            "image/tiff"
+                          ]
+                        },
+                        "locator": {
+                          "type": "object",
+                          "required": [
+                            "type"
+                          ],
+                          "properties": {
+                            "type": {
+                              "enum": [
+                                "uri",
+                                "relative-path",
+                                "absolute-path",
+                                "browser-file"
+                              ]
+                            }
+                          },
+                          "additionalProperties": true
+                        },
+                        "size": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "checksum": {
+                          "type": "string",
+                          "pattern": "^[a-fA-F0-9]{64}$"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "gaps": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": [
+                        "afterFrameNumber",
+                        "beforeFrameNumber",
+                        "missingFrameNumbers"
+                      ],
+                      "properties": {
+                        "afterFrameNumber": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "beforeFrameNumber": {
+                          "type": "integer",
+                          "minimum": 1
+                        },
+                        "missingFrameNumbers": {
+                          "type": "array",
+                          "items": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "minItems": 1
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  }
+                },
+                "additionalProperties": false
+              }
             },
             "additionalProperties": true
           }
@@ -144,7 +413,10 @@
     },
     "timeline": {
       "type": "object",
-      "required": ["durationFrames", "tracks"],
+      "required": [
+        "durationFrames",
+        "tracks"
+      ],
       "properties": {
         "durationFrames": {
           "type": "integer",
@@ -158,10 +430,19 @@
         },
         "workRange": {
           "type": "object",
-          "required": ["startFrame", "endFrameExclusive"],
+          "required": [
+            "startFrame",
+            "endFrameExclusive"
+          ],
           "properties": {
-            "startFrame": { "type": "integer", "minimum": 0 },
-            "endFrameExclusive": { "type": "integer", "minimum": 1 }
+            "startFrame": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "endFrameExclusive": {
+              "type": "integer",
+              "minimum": 1
+            }
           },
           "additionalProperties": false
         }

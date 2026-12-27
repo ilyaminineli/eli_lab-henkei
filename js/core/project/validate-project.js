@@ -12,6 +12,7 @@ import { validatePreset } from "../../scene/presets/validate-preset.js";
 import { validatePresetParameters } from "../../scene/presets/validate-preset-parameters.js";
 import { createCompositionLayer } from "../../scene/model/create-composition-layer.js";
 import { resolveCompositionSmartObject } from "../../scene/model/create-composition-smart-object.js";
+import { validateImageSequenceManifest } from "../assets/create-image-sequence-manifest.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -567,6 +568,14 @@ export function validateProject(project) {
       if (source.size != null && (!Number.isSafeInteger(source.size) || source.size < 0)) throw new Error("Asset source size must be a non-negative safe integer.");
       if (source.checksum != null && (typeof source.checksum !== "string" || !/^[a-f0-9]{64}$/i.test(source.checksum))) throw new Error("Asset source checksum must be a SHA-256 hex digest.");
       if (source.timebase != null && (!isRecord(source.timebase) || !isRecord(source.timebase.frameRate) || !Number.isSafeInteger(source.timebase.frameRate.numerator) || !Number.isSafeInteger(source.timebase.frameRate.denominator) || source.timebase.frameRate.numerator <= 0 || source.timebase.frameRate.denominator <= 0)) throw new Error("Asset source timebase must use a positive rational frame rate.");
+      if (source.imageSequence != null) {
+        try { validateImageSequenceManifest(source.imageSequence); }
+        catch (error) { throw new Error("Asset image sequence manifest is invalid: " + error.message); }
+        if (source.locator.type !== "image-sequence")
+          throw new Error("Image sequence source requires an image-sequence locator.");
+      } else if (source.locator.type === "image-sequence") {
+        throw new Error("Image sequence locator requires a manifest.");
+      }
     }
     if (asset.intrinsic == null) continue;
     const dimensions = asset.intrinsic;
