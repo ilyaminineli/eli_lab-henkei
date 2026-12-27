@@ -1,7 +1,7 @@
 # HENKEI — Native Object and Composition Model
 
 **Milestone:** C1 — Native Object & Composition Core  
-**Document status:** Living implementation contract; C1.1, C1.2 and C1.3 are implemented; C1.4–C1.5 remain planned  
+**Document status:** Living implementation contract; C1.1–C1.4 are implemented; C1.5 remains planned  
 **Date:** 2026-12-27  
 **Branch:** main  
 **Research basis:** [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md)
@@ -341,7 +341,7 @@ All examples must be native editable objects. A screenshot/flattened bitmap is n
 
 ## 11. Current milestone status
 
-**C1.1, C1.2 and C1.3 are complete and verified.**
+**C1.1, C1.2, C1.3 and C1.4 are complete and verified.**
 
 - Geometry provider convergence passed GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905).
 - Vector-preset and native-composition OPEN ORIGINAL / BACK TO INSTANCE browser coverage passed GitHub Actions [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517).
@@ -349,10 +349,23 @@ All examples must be native editable objects. A screenshot/flattened bitmap is n
 - C1.2 ELIHK v2 hierarchy/migration passed full CI [#837](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032966131) on `15d3598ad7048067c66daac8adb34c3ea2b63e17`.
 - C1.3 recursive nested SVG rendering, composed parent transforms, document-space bounds, inverse hit testing, parent-local drag/resize, document-space snapping and Chromium SVG `getCTM()` parity passed full CI [#874](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52082746462) on `b52b30781e1a87e742647add58d9b85015fb2817`.
 
-**Current limitation:** the SCENE layer panel and gesture routing remain flat. The transform, rendering and ancestry APIs support nested nodes, but the UI does not yet expose hierarchical selection, group/ungroup or reparenting. Group opacity follows SVG group opacity; true group blend/isolation, clipping, masks and group-level effect boundaries remain C1.5.
+**Current limitation:** nested layers can now be navigated and structurally edited in SCENE, and canvas manipulation resolves each selected child's parent transform. Group opacity follows SVG group opacity; true group blend/isolation, clipping, masks and group-level effect boundaries remain C1.5. The station sample's Master Layer is local to the project with two deterministic variation slots; reusable linked Smart Scene definitions, inherited source updates and general asset variation remain C1.6.
 
-**Next implementation task: C1.4 — hierarchical layer workflow and group operations.** Implement recursive layer selection/navigation, expand/collapse, group/ungroup/reparent/reorder, preservation of document-space appearance, parent-aware gesture routing through `resolveLayerContext`, group/instance inspector behaviour and browser acceptance for undo/redo and save/reopen.
+**Next implementation task: C1.5 — group compositing and masks.** Define isolated/pass-through group compositing, blend modes, clipping/overflow, vector/alpha masks and group/object/composition effect order in one canonical render plan. Preserve preview/SVG/PNG parity and add deterministic renderer/browser fixtures. C1.6 will then evolve the local Master Layer descriptor into linked Smart Scene definitions and general parameter/variation evaluation.
 
+
+
+### C1.4 implementation checkpoint — hierarchical layer workflow and Master Layer sample (2026-12-27)
+
+- C1.4 is complete on `main`.
+- Added a recursive accessible SCENE layer tree with expand/collapse, depth indicators, independent parent/child selection and inherited hidden/locked editability.
+- Added group selected siblings, ungroup, drag into group, sibling reorder, OUT to parent/root and document-space preserving reparent operations. Structural operations retain stable IDs and child-local transforms.
+- Integrated the C1.3 ancestry/transform context into pointer selection and canvas gesture paths. Nested canvas dragging, resize, rotation and snapping convert between document and parent-local coordinates.
+- Group properties are distinct from vector/composition instances. The sample root now has a validated version-1 `masterLayer` descriptor and properties for variation seed, REROLL, paper-grain lock and sleeper lock. REROLL deterministically regenerates only unlocked sample targets.
+- Paths Crossing / Station now includes a native vector train carriage in the railway assembly, in addition to station, platform, tracks, crossing, signals, waiting figure and editorial type.
+- Chromium browser acceptance checks nested figure pointer-drag isolation (figure moves, station stays fixed), station-sign reparent matrix preservation, grouping/ungrouping, undo/redo, save/reopen, Master Layer seed/locks and SVG/PNG downloads. PNG download bytes are verified as PNG.
+- OUTPUT still export: SVG remains the editable vector source; PNG still frames are rasterized from the same canonical `renderProjectFrame` SVG output at 1×/2×/3× with transparency by default. PNG sequences/video remain planned.
+- Verification: GitHub Actions [#939](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52089143747) passed Node unit tests, JavaScript syntax checks and Chromium browser smoke on `8b138059eaa0320085a4a53074a30e64fa1bfead`.
 
 ### C1.3 implementation checkpoint — parent-aware geometry and manipulation (2026-12-27)
 
