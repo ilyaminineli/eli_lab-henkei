@@ -58,3 +58,52 @@ Composition parameters and effect descriptors are persistent; Canvas contexts, P
 ## Output profiles and delivery
 
 The project root stores versioned output profiles separately from render-time state. Each profile records a half-open frame range, FPS, derived frame count/duration, dimensions/color space and explicit container/MIME/codec/bitrate metadata. Profiles are validated and serialized with the project. The SVG still serializer is available; PNG sequence and WebM profiles are currently planned metadata only, not executable exporters. Renderers remain independent of encoder orchestration.
+
+
+## Eikyotan production model — source, definition, instance and composition
+
+HENKEI's central abstraction is a reusable, editable creative source placed into one or more independent instances. “Smart Object” is a provisional UI name borrowed from familiar image-editing terminology; it is not a constraint on the domain model.
+
+Keep these concepts distinct:
+
+- **Source asset:** preserved external or embedded material (raster, SVG, video, image sequence, audio or font) with stable identity, provenance and relink metadata. Runtime handles and decoded resources are never serialized.
+- **Editable definition:** a reusable native object or composition recipe (vector, typography, frame, material, generator or nested composition) with a versioned schema and renderer/source identity.
+- **Instance:** a placement/use of an asset or definition. It owns transforms, timing, visibility, local parameter overrides and links to its source/definition. Source edits propagate only to inheriting properties; local overrides remain local.
+- **Composition/group:** an ordered hierarchy of child instances and groups with explicit parent-child transforms, clipping, isolation, opacity and blend semantics. A composition is editable structure, not a flattened template.
+- **Realisation:** an independently editable interpretation of shared source material. Realisations share preserved sources but can carry distinct compositions, graphs, timelines, materials and provenance.
+- **Material definition / application:** reusable procedural surface or treatment definitions (paper, ink, film grain, print/photocopy, dust/scratches) are separate from effect operations and from their application to an object/group/composition/output.
+
+ELIHK remains the sole persistent source of truth. These concepts extend the existing project model; they do not create a second project store or a parallel editor application. Persistent schema changes must be versioned and migrated explicitly, retaining unknown extension fields.
+
+## Canonical edit and render pipeline
+
+All persistent changes enter through validated commands and atomic transactions. A user gesture is translated into a domain operation; the command validates inputs and targets, commits one coherent state change, records undo/redo history and provenance, and publishes a new immutable project revision. UI selection, viewport zoom/pan, panel arrangement and pointer previews remain transient unless deliberately promoted to project data.
+
+The renderer lowers the canonical document hierarchy into a backend-neutral render plan. The plan expresses ordered group boundaries, child composition, clipping/masks, blend/opacity, source draws, material/effect operations and output stages. SVG/Canvas2D remain current browser implementations; future WebGL/WebGPU/encoder paths consume the same evaluated semantics rather than reimplementing layer rules. A deterministic CPU/reference path and known-scene regression fixtures should be retained where practical before optimizing an accelerated path.
+
+Preview, playback, comparison and export evaluate the same immutable project snapshot at an explicit rational frame/time and the same canonical scene/composition model. Cache keys include source revision, parameters, frame/time, coordinate-space ownership, effect descriptors and renderer versions. Runtime handles, decoded video frames, Canvas objects, Path2D, GPU resources and object URLs are reconstructed and never serialized.
+
+## Eikyotan production scope
+
+HENKEI is a local-first Eikyotan composition, motion and post-production workstation. Its primary material is editable vector/typographic structures plus external moving-image and image-sequence sources, then non-destructive post-production over those materials. It is not a generic image editor or a conventional NLE clone.
+
+Representative native families include ArchiveFrame, PrintedPage, IllustrationFrame, RegistrationMark, CalibrationMarks, AnnotationText, EditorialCard, SignalVisualizer, FrameMask, HatchingPattern, PrintedBorder, PaperSurface, FilmTexture and PrintTreatment. These are semantic families with different controls and geometry contracts, not merely preset thumbnails.
+
+Materials/effects must declare their target and coordinate space: object-local, group-local, composition-local, source-local or output/frame-local. Preserve the distinction between source bounds, stable transform frame bounds, visible painted bounds and effect-expanded bounds. Unknown measurement must be reported as incomplete rather than guessed. Guides remain non-rendering editor aids; visible frames and graphic marks are separate native artwork.
+
+External media remains external and recoverable. Project records store identity, provenance, technical metadata, source references and relink information; browser runtime handles are transient. Video/image-sequence time mapping uses rational frame/time values and bounded decode caches. Missing media must not destroy dependent edits.
+
+## Product principles
+
+- Construct first: templates instantiate editable object trees; they do not replace them with flattened pictures.
+- Preserve source identity: edits are reversible and originals remain recoverable.
+- One semantic model: timeline, graph, viewer, inspector, SCENE and OUTPUT are authoring/evaluation views over the same project.
+- Deterministic interpretation: procedural variation uses explicit versioned seeds; frame evaluation does not read wall-clock time or global randomness.
+- Progressive browser capability: Canvas2D/native media elements are the baseline; WebCodecs, WebGPU, workers and file APIs are capability-checked accelerators, not hidden runtime requirements.
+- Eikyotan acceptance governs feature value: a capability is complete only when it improves construction, motion or post-production of representative Eikyotan work and passes project round-trip and render/interaction checks.
+
+## References and boundaries
+
+The parallel `eli_lab-video_editor` repository is a workflow/model reference for editable realisations, shared immutable source assets, command/transaction history, typed processing graphs and multitrack authoring. Its UI, schema, local asset model and render implementation are not to be copied wholesale; HENKEI's ELIHK model and browser runtime remain canonical. Timeline authoring drafts may be ported only after the HENKEI frame/timebase and canonical composition graph are adequate.
+
+PhotoCraft is an architectural reference for engine-first pure-data documents, typed commands, transaction history, backend-neutral render planning, reference compositing and bounded caching. Do not import its Rust/egui architecture, Photoshop parity scope, proprietary assets or unnecessary pixel-painting feature surface. Adapt principles to HENKEI's HTML/CSS/JavaScript local runtime and Eikyotan vector/video/post-production scope.
