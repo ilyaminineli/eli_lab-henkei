@@ -160,3 +160,33 @@ test("clip audio playback duration is bounded by the clip end, not the full sour
   assert.deepEqual(result.durationSeconds, { numerator: 1, denominator: 1 });
   runtime.dispose();
 });
+
+test("concurrent audio consumers share one decode operation", async () => {
+  let decodeCount = 0;
+  let resolveDecode;
+  const buffer = {
+    length: 48000, numberOfChannels: 1, sampleRate: 48000,
+    getChannelData: () => new Float32Array(48000),
+  };
+  const asset = {
+    id: "audio", kind: "audio", source: { id: "audio-source" },
+    mediaMetadata: { version: 1, kind: "audio", duration: { numerator: 1, denominator: 1 }, sampleRate: 48000 },
+  };
+  const runtime = createMediaRuntime({ adapters: {
+    resolveSource: async () => ({}),
+    decodeAudio: async () => {
+      decodeCount += 1;
+      await new Promise((resolve) => { resolveDecode = resolve; });
+      return buffer;
+    },
+  }});
+  const first = runtime.getAudioBuffer(asset);
+  const second = runtime.getAudioBuffer(asset);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(decodeCount, 1);
+  resolveDecode();
+  const [a, b] = await Promise.all([first, second]);
+  assert.equal(a, buffer);
+  assert.equal(b, buffer);
+  runtime.dispose();
+});

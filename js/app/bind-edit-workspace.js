@@ -4,6 +4,7 @@ import {
   createMediaClip,
   getAssetSourceTimebase,
 } from "../core/media/create-media-clip.js";
+import { evaluateMediaTimelineAtFrame } from "../core/media/evaluate-media-timeline.js";
 import {
   splitClipAtProjectFrame,
   duplicateMediaClip,
@@ -75,6 +76,7 @@ export function bindEditWorkspace({
 }) {
   const sourceSelect = query("#edit-source-select");
   const previewButton = query("#edit-preview-source");
+  const previewModeButton = query("#edit-preview-mode");
   const previewCanvas = query("#edit-preview-canvas");
   const previewContext = previewCanvas.getContext("2d");
   const previewPlaceholder = query("#edit-preview-placeholder");
@@ -114,6 +116,7 @@ export function bindEditWorkspace({
   let selectedClipId = "";
   const selectedClipIds = new Set();
   let previewRevision = 0;
+  let previewMode = "program";
   let activeAudioHandle = null;
   let previewObjectUrl = null;
 
@@ -296,8 +299,13 @@ export function bindEditWorkspace({
       previewObjectUrl = null;
     }
     const project = getProject();
-    const clip = selectedClip(project);
-    const asset = selectedAsset(project);
+    const selected = selectedClip(project);
+    const evaluation = evaluateMediaTimelineAtFrame(project, frame);
+    const timelineClip = evaluation.activeVideoClip?.clip ??
+      evaluation.activeAudioClips[0]?.clip ?? null;
+    const clip = previewMode === "program" ? timelineClip : selected;
+    const asset = clip ? findAsset(clip.assetId, project) : findAsset(selectedAssetId, project);
+    previewModeButton.textContent = previewMode === "program" ? "PROGRAM MONITOR" : "SOURCE MONITOR";
     const playheadPercent = Math.max(0, Math.min(100, frame / project.timeline.durationFrames * 100));
     for (const marker of [timelineRuler, clipList].flatMap((root) => [...root.querySelectorAll(".edit-playhead-marker")]))
       marker.style.left = playheadPercent + "%";
@@ -462,6 +470,7 @@ export function bindEditWorkspace({
       setProject({ ...project, timeline: { ...project.timeline, tracks } });
       selectedTrackId = track.id;
       selectedClipId = clip.id;
+      previewMode = "program";
       selectedClipIds.clear();
       selectedClipIds.add(clip.id);
       setStatus("CLIP ADDED / " + asset.name + " / " + clip.durationFrames + " FRAMES");
@@ -647,11 +656,19 @@ export function bindEditWorkspace({
     activeAudioHandle = null;
     audioStop.disabled = true;
     selectedAssetId = sourceSelect.value;
+    previewMode = "source";
     selectedClipId = "";
     selectedClipIds.clear();
     render();
   });
-  previewButton.addEventListener("click", () => renderPreview(getFrame()));
+  previewButton.addEventListener("click", () => {
+    previewMode = "source";
+    renderPreview(getFrame());
+  });
+  previewModeButton.addEventListener("click", () => {
+    previewMode = previewMode === "program" ? "source" : "program";
+    renderPreview(getFrame());
+  });
   trackSelect.addEventListener("change", () => {
     selectedTrackId = trackSelect.value;
     selectedClipId = "";

@@ -63,12 +63,20 @@ export function createMediaRuntime({
     throw new RangeError("Media runtime cache limits must be positive safe integers.");
   const sources = new Map();
   const cache = new Map();
+  const inFlight = new Map();
   let cacheBytes = 0;
   let disposed = false;
   const audioPlaybackHandles = new Set();
 
   function assertActive() {
     if (disposed) throw new Error("Media runtime has been disposed.");
+  }
+  async function resolveOnce(key, factory) {
+    if (inFlight.has(key)) return inFlight.get(key);
+    const pending = Promise.resolve().then(factory);
+    inFlight.set(key, pending);
+    try { return await pending; }
+    finally { if (inFlight.get(key) === pending) inFlight.delete(key); }
   }
   function close(value, kind) {
     if (typeof adapters.releaseDecodedResource === "function")
@@ -93,6 +101,10 @@ export function createMediaRuntime({
     return entry ? touch(key, entry) : null;
   }
   function putCache(key, value, kind, sourceId, bytes = estimateBytes(value, kind)) {
+    if (disposed) {
+      close(value, kind);
+      throw new Error("Media runtime was disposed during decoding.");
+    }
     if (cache.has(key)) deleteCacheEntry(key);
     if (!Number.isSafeInteger(bytes) || bytes < 0) bytes = 0;
     if (bytes > maxCacheBytes) return value;
@@ -148,7 +160,7 @@ export function createMediaRuntime({
       return Object.freeze({ status: "missing", frameNumber, resource: null });
     if (typeof adapters.decodeImage !== "function")
       throw new Error("Image decoder adapter is unavailable.");
-    const bitmap = await adapters.decodeImage(source);
+    const bitmap = await resolveOnce(key, () => adapters.decodeImage(source));
     if (!bitmap) throw new Error("Image decoder returned no frame.");
     const value = putCache(key, bitmap, "image", asset.source.id);
     return Object.freeze({ status: "available", frameNumber, resource: value, cached: cache.has(key) });
@@ -164,7 +176,7 @@ export function createMediaRuntime({
     const source = await resolveSource(asset);
     if (typeof adapters.decodeVideoFrame !== "function")
       throw new Error("Video frame decoder adapter is unavailable.");
-    const bitmap = await adapters.decodeVideoFrame(source, seconds, asset);
+    const bitmap = await resolveOnce(key, () => adapters.decodeVideoFrame(source, seconds, asset));
     if (!bitmap) throw new Error("Video decoder returned no frame.");
     const value = putCache(key, bitmap, "image", asset.source.id);
     return Object.freeze({ status: "available", resource: value, sourceTime: seconds, cached: cache.has(key) });
@@ -184,13 +196,15 @@ export function createMediaRuntime({
     const key = asset.source.id + ":audio-buffer";
     const cached = getCached(key);
     if (cached) return cached;
-    const source = await resolveSource(asset);
-    if (typeof adapters.decodeAudio !== "function")
-      throw new Error("Audio decoder adapter is unavailable.");
-    const buffer = await adapters.decodeAudio(source, asset);
-    if (!buffer || !Number.isSafeInteger(buffer.length) || !Number.isSafeInteger(buffer.numberOfChannels))
-      throw new Error("Audio decoder returned an invalid buffer.");
-    return putCache(key, buffer, "audio", asset.source.id);
+    return resolveOnce(key, async () => {
+      const source = await resolveSource(asset);
+      if (typeof adapters.decodeAudio !== "function")
+        throw new Error("Audio decoder adapter is unavailable.");
+      const buffer = await adapters.decodeAudio(source, asset);
+      if (!buffer || !Number.isSafeInteger(buffer.length) || !Number.isSafeInteger(buffer.numberOfChannels))
+        throw new Error("Audio decoder returned an invalid buffer.");
+      return putCache(key, buffer, "audio", asset.source.id);
+    });
   }
   async function getAudioWaveform(asset, { samplesPerBucket = 1024 } = {}) {
     assertActive();
@@ -302,6 +316,7 @@ export function createMediaRuntime({
     for (const [sourceId, resource] of sources) adapters.releaseSource?.(sourceId, resource);
     sources.clear();
     for (const key of [...cache.keys()]) deleteCacheEntry(key);
+    inFlight.clear();
     disposed = true;
     stopAudioPlayback();
     adapters.dispose?.();

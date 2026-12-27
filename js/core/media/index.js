@@ -20,3 +20,7 @@ export {
   reorderMediaTrack,
   updateMediaTrack,
 } from "./edit-media-timeline.js";
+export {
+  evaluateMediaTimelineAtFrame,
+  createMediaTimelinePlaybackController,
+} from "./evaluate-media-timeline.js";

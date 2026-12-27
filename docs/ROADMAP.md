@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.9 — Timeline Editing Operations (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.10 — Timeline Playback and Track Evaluation (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
@@ -143,14 +143,25 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.10 — Timeline Playback and Track Evaluation
 
+**Status:** Canonical timeline evaluation and transport-driven audio/video preview implemented; acceptance and synchronization refinement remain deferred.
+
+- [x] Evaluate all active media tracks at a project frame using canonical clip/source mapping.
+- [x] Mix overlapping active audio clips through the shared audio runtime; respect track mute/visibility and clip playback-rate/reverse semantics.
+- [x] Define deterministic program-monitor overlap policy: the last visible video clip in track/clip order is topmost.
+- [x] Integrate transport play/pause, work-range looping and frame stepping with audio/video runtime.
+- [x] Handle sequence gaps, permission loss and decoder errors without blocking the scene renderer; failed audio sources are skipped with diagnostics.
+- [x] Keep media evaluation separate from FILTERS effects and scene geometry ownership.
+
+## M1.11 — Output Sequence and Video Delivery
+
 **Status:** Planned implementation milestone.
 
-- [ ] Evaluate all active media tracks at a project frame using canonical clip/source mapping.
-- [ ] Mix active audio clips with track mute/visibility and clip playback-rate/reverse semantics.
-- [ ] Define deterministic overlap policy for video tracks and preview compositing.
-- [ ] Integrate transport play/pause, loop range and frame stepping with audio/video runtime.
-- [ ] Handle source gaps, permission loss and decoder stalls without blocking the scene renderer.
-- [ ] Keep media evaluation separate from FILTERS effects and scene geometry ownership.
+- [ ] Add deterministic frame-sequence rendering through the canonical project-frame renderer.
+- [ ] Add output-range, resolution and frame-rate controls from output profiles.
+- [ ] Add a render queue with progress, cancellation and resumable frame checkpoints.
+- [ ] Add browser-native video encoding where supported and a documented image-sequence fallback.
+- [ ] Keep output artifacts separate from project source assets and preserve local-first operation.
+
 
 
 

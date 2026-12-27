@@ -16,6 +16,7 @@ export function bindMotionWorkspace({
   getProject,
   setProject,
   onFrameChange = () => {},
+  onPlaybackStateChange = () => {},
   requestFrame = globalThis.requestAnimationFrame?.bind(globalThis),
   cancelFrame = globalThis.cancelAnimationFrame?.bind(globalThis),
 }) {
@@ -66,6 +67,7 @@ export function bindMotionWorkspace({
   }
 
   function pause() {
+    const wasPlaying = playing;
     playing = false;
     previousTimestamp = null;
     frameAccumulator = 0;
@@ -73,6 +75,7 @@ export function bindMotionWorkspace({
       cancelFrame(animationHandle);
     animationHandle = null;
     render();
+    if (wasPlaying) onPlaybackStateChange(false, transport.getState().frame);
   }
 
   function setFrame(frame) {
@@ -105,6 +108,7 @@ export function bindMotionWorkspace({
     previousTimestamp = null;
     frameAccumulator = 0;
     render();
+    onPlaybackStateChange(true, transport.getState().frame);
     animationHandle = requestFrame(tick);
   }
 
@@ -183,6 +187,7 @@ export function bindMotionWorkspace({
 
   function syncProject(project = getProject()) {
     const changedProject = project.id !== activeProjectId;
+    if (changedProject && playing) pause();
     activeProjectId = project.id;
     const durationFrames = Number(project.timeline?.durationFrames) || 1;
     let snapshot = transport.reconfigure({

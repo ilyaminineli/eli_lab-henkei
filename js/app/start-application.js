@@ -25,6 +25,7 @@ import {
 } from "../core/media/create-media-runtime.js";
 import { createBrowserFileHandleStore } from "../core/media/create-browser-file-handle-store.js";
 import { bindEditWorkspace } from "./bind-edit-workspace.js";
+import { createMediaTimelinePlaybackController } from "../core/media/evaluate-media-timeline.js";
 import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
 import {
   createBrowserSvgRasterizer,
@@ -60,6 +61,7 @@ export function startApplication() {
 
   let sceneWorkspace, motionWorkspace, outputWorkspace, materialWorkspace, assetManagement, editWorkspace;
   let mediaRuntime;
+  let timelinePlayback;
   const fileHandleStore = createBrowserFileHandleStore();
   const session = createProjectSession(
     createProjectFromPreferences(preferences),
@@ -114,7 +116,10 @@ export function startApplication() {
     onFrameChange: (frame) => {
       sceneWorkspace.renderFrame(frame);
       editWorkspace?.renderPreview(frame);
+      timelinePlayback?.updateFrame(frame);
     },
+    onPlaybackStateChange: (playing, frame) =>
+      timelinePlayback?.setPlaying(playing, frame),
   });
 
   materialWorkspace = bindMaterialWorkspace({
@@ -131,6 +136,15 @@ export function startApplication() {
         return source instanceof Map ? source.get(frame.name) ?? null : null;
       },
     }),
+  });
+  timelinePlayback = createMediaTimelinePlaybackController({
+    getProject: session.getProject,
+    mediaRuntime,
+    onStatus: (message) => {
+      const output = query("#edit-status");
+      output.textContent = message;
+      output.dataset.state = "error";
+    },
   });
   assetManagement = bindAssetManagement({
     getProject: session.getProject,
@@ -271,7 +285,9 @@ export function startApplication() {
     mediaRuntime,
     fileHandleStore,
     editWorkspace,
+    timelinePlayback,
     async dispose() {
+      timelinePlayback.dispose();
       editWorkspace.dispose();
       mediaRuntime.dispose();
       await fileHandleStore.close();
