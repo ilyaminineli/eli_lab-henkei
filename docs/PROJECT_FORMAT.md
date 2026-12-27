@@ -1,20 +1,52 @@
 # HENKEI — Native Project Format
 
-## ELIHK v1
+## ELIHK v2
 
-The native extension is .elihk. Like eli_lab MV TITLER's .elimv, it is a versioned UTF-8 JSON project document, not a ZIP container or opaque binary.
+The native extension is `.elihk`. Like eli_lab MV TITLER's `.elimv`, it is a versioned UTF-8 JSON project document, not a ZIP container or opaque binary.
 
-The root identifies the native format with format: "ELIHK" and formatVersion: 1. The application schema remains separately versioned through schemaVersion. This keeps the file envelope and creative project model independently evolvable.
+The root identifies the native envelope with `format: "ELIHK"` and `formatVersion: 2`. The creative project schema is separately versioned through `schemaVersion: 2`. This keeps the file envelope and project model independently evolvable.
 
-- settings: document dimensions, aspect ratio, frame rate and color space.
-- assets: source records. Embedded image/vector sources use data URLs so one .elihk file is portable.
-- scenes: placed objects reference assets by stable assetId; they do not duplicate source data.
-- timeline: duration in frames and tracks.
-- extensions: namespaced forward-compatible data.
+The root model includes:
 
-Legacy .henkei.json project files remain importable. They are migrated in memory to ELIHK v1 conventions; the original file is not rewritten until explicit export.
+- `settings`: document dimensions, aspect ratio, frame rate and color space.
+- `assets`: preserved source records. Embedded image/vector sources use data URLs so a single `.elihk` file can remain portable.
+- `scenes`: ordered layer entries, including native groups with ordered nested `children`.
+- `smartObjects`: existing project-persistent editable source definitions. The persisted name is retained for compatibility; the domain-level term is editable definition.
+- `timeline`: duration in frames and tracks.
+- `outputProfiles`: versioned delivery profiles and encoder metadata.
+- `extensions`: namespaced forward-compatible data.
 
-Runtime-only resources (decoded images, DOM nodes, object URLs, workers, canvas contexts and GPU handles) are never serialized.
+Source assets and placed instances remain distinct. A layer may refer to an asset using `assetId`, or to a project-persistent editable definition using `smartObjectId`. The source record retains definition defaults and renderer/source identity; the instance retains transform, timing and local overrides.
+
+### Group container record
+
+ELIHK v2 introduces a native structural group layer. Its current persisted contract is:
+
+- `type: "group"`, `groupVersion: 1`, stable `id` and non-empty `name`.
+- Common frame/transform fields: `x`, `y`, `width`, `height`, `rotation`.
+- Common interaction/appearance fields: `visible`, `locked`, `opacity`.
+- Group compositing settings: `blendMode` and `isolation` (`isolated` or `pass-through`).
+- Ordered `children: []`, whose entries may be ordinary layer records or nested groups.
+
+The nested array is the parent/child ownership model: a child belongs to exactly the group array in which it is stored. Layer IDs must be unique within a scene hierarchy, group children must be arrays, group data must be JSON-compatible, and nesting is bounded to 32 levels. Existing layer-specific fields and source links are preserved when a leaf layer is placed under a group.
+
+**Implementation boundary:** C1.2 establishes persistence, migration and validation only. The current SCENE renderer, transforms, hit testing, snapping and layer-list UI still operate on the existing flat layer workflow; they do not yet recursively render or edit nested groups. Parent-local transforms, recursive rendering and hierarchical editing are C1.3/C1.4 work. A group record is therefore a schema capability, not yet a complete interactive group feature.
+
+## v1 and legacy migration
+
+ELIHK v1 files (`formatVersion: 1`, `schemaVersion: 1`) remain importable. Parsing migrates them in memory to `formatVersion: 2` / `schemaVersion: 2`:
+
+- Existing `scene.layers[]` order is retained as the v2 root order; v1 layers are not flattened, regrouped or reordered.
+- Project, scene, layer, asset and editable-definition IDs are preserved.
+- Existing transforms, z-order, source references, `smartObjectId` links, instance overrides and renderer-specific data are retained.
+- Existing v1 layer defaults that were already part of migration (for example `rotation: 0` and `assetId: null`) remain.
+- Unknown layer fields, project extension namespaces and other forward-compatible JSON data are preserved.
+- Migration and validation remain separate operations. The validator accepts current schema v2; parsers/migration entry points upgrade v1 before validation.
+- Previously saved local browser projects are migrated when restored from IndexedDB, not only when imported from a file.
+
+Legacy `.henkei.json` / JSON project data remains importable through the JSON parser and follows the same in-memory migration path. Importing never rewrites the original file; only an explicit export writes the current ELIHK v2 envelope.
+
+Runtime-only resources (decoded images/video frames, DOM nodes, object URLs, workers, canvas contexts, Path2D/CanvasPattern objects and GPU handles) are never serialized.
 
 SVG import strips scripts, foreign objects, event handlers and external references before the source is embedded. This is a security boundary, not a lossy vector conversion.
 
@@ -22,22 +54,22 @@ SVG import strips scripts, foreign objects, event handlers and external referenc
 
 Scene-plate layers may carry an optional `effects` array. Each entry is a serializable, versioned descriptor containing a stable instance ID, effect type/version, enabled state, stage, order, optional seed and JSON-compatible parameters. Descriptors contain no renderer functions or runtime resources. The runtime registry resolves their effect types and backend implementations.
 
-ELIHK v1 projects without an `effects` field remain valid. On newly created Test Hub scene plates, the source-matching analogue stack is stored explicitly so its settings travel with the project and can be edited independently per layer. The Canvas grain texture remains a runtime cache and is never serialized.
+Older ELIHK files without an `effects` field remain valid. Newly created Test Hub scene plates store their source-matching analogue stack explicitly so its settings travel with the project and can be edited independently per layer. The Canvas grain texture remains a runtime cache and is never serialized.
 
 ## Native composition layers
 
-Logo, Title and Text Insert compositions use one versioned native layer type rather than workspace-local state. A composition layer stores `compositionVersion`, `sourceLibrary`, `compositionType`, `rendererId`, `rendererVersion`, `parameters`, `effects`, `durationFrames` and `timebase` alongside the shared transform/visibility fields. The renderer identity is validated against the registered composition type.
+Logo, Title, Text Insert and Countdown use one versioned native layer type rather than workspace-local state. A composition layer stores `compositionVersion`, `sourceLibrary`, `compositionType`, `rendererId`, `rendererVersion`, `parameters`, `effects`, `durationFrames` and `timebase` alongside common transform/visibility fields. The renderer identity is validated against the registered composition type.
 
-`parameters` contain authored copy, track typography, layout, palette, motion and other JSON-compatible settings. They are independent per layer and survive ELIHK v1 serialization. Canvas surfaces, Path2D objects, CanvasPattern instances, decoded artwork, DOM nodes and runtime renderer registries are never serialized. The native composition adapter resolves those runtime resources at the render boundary and emits the same SVG image-layer representation for SCENE preview and OUTPUT still export.
+`parameters` contain authored copy, track typography, layout, palette, motion and other JSON-compatible settings. They are independent per instance and survive v2 serialization. Canvas surfaces, Path2D objects, CanvasPattern instances, decoded artwork, DOM nodes and runtime renderer registries are never serialized. The native composition adapter resolves those runtime resources at the render boundary and emits the same SVG image-layer representation for SCENE preview and OUTPUT still export.
 
 The composition effect array uses the same serializable descriptor contract as scene-plate effects. Renderer functions and decoded resources remain runtime-only.
 
 ## Output profiles
 
-Projects may contain an `outputProfiles` array. Each profile is versioned and stores a named output target: format (`svg-still`, `png-sequence` or `webm-video`), dimensions, color space, FPS, a half-open frame range (`startFrame`, `endFrameExclusive`), exact derived `frameCount` and `durationSeconds), alpha/audio flags and encoder metadata (id/version/status, container, MIME type, codecs and bitrates).
+Projects may contain an `outputProfiles` array. Each profile is versioned and stores a named output target: format (`svg-still`, `png-sequence` or `webm-video`), dimensions, color space, FPS, a half-open frame range (`startFrame`, `endFrameExclusive`), exact derived `frameCount` and `durationSeconds`, alpha/audio flags and encoder metadata (id/version/status, container, MIME type, codecs and bitrates).
 
 `frameCount` is always the difference between the exclusive frame range bounds; `durationSeconds` is `frameCount / fps`. Validation rejects inconsistent values and ranges outside the project timeline. SVG still metadata is marked available; PNG sequence and WebM encoder metadata are marked planned. These planned profiles are persistent specifications only—their exporters are not implemented. The current SVG still button continues to use project settings and the frame input; profile overrides are not yet applied to it.
 
 ## Intrinsic image geometry
 
-Image and vector asset records may include an optional `intrinsic` object containing positive finite `width` and `height` values in source display units. Sanitized SVG assets additionally retain their parsed `viewBox` as four finite values `[minX, minY, width, height]`. Raster dimensions are decoded from the imported source. These values are canonical source metadata, not runtime decoder objects, and are embedded with the asset through ELIHK v1 export/import. Legacy assets without `intrinsic` remain valid and use the conservative 640×360 placement fallback. New image instances fit within 80% of the active document bounds, never upscale beyond their intrinsic size, preserve aspect ratio and start centered.
+Image and vector asset records may include an optional `intrinsic` object containing positive finite `width` and `height` values in source display units. Sanitized SVG assets additionally retain their parsed `viewBox` as four finite values `[minX, minY, width, height]`. Raster dimensions are decoded from the imported source. These values are canonical source metadata, not runtime decoder objects, and are embedded with the asset through ELIHK v2 export/import. Legacy assets without `intrinsic` remain valid and use the conservative 640×360 placement fallback. New image instances fit within 80% of the active document bounds, never upscale beyond their intrinsic size, preserve aspect ratio and start centered.
