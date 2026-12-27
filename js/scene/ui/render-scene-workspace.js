@@ -31,6 +31,7 @@ export function renderSceneWorkspace({
   onSelect,
   onToggleGroup,
   onReparent,
+  onReorder,
   onReparentRoot,
   scenePlateRenderer,
   compositionRenderer,
@@ -52,6 +53,7 @@ export function renderSceneWorkspace({
     onSelect,
     onToggleGroup,
     onReparent,
+    onReorder,
     onReparentRoot,
   });
   const instanceCount = countLinkedInstances(
