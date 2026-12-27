@@ -10,13 +10,13 @@
 
 A constructed Eikyotan station/level-crossing scene made entirely from the native vector and SVG primitive capabilities already supported by HENKEI. It uses no imported raster image, no external asset and no flattened background plate.
 
-Its top-level `MASTER / PATHS CROSSING — STATION` is currently an ordinary native group. It demonstrates a useful master composition boundary, but it is not yet a Smart Scene or a special Master Layer object.
+Its top-level `MASTER / PATHS CROSSING — STATION` is now a version-1 local Master Layer over a native group. The group remains the structural/rendering primitive; the descriptor adds the sample seed and typed variation slots. It is not yet a reusable linked Smart Scene definition or a multi-instance source.
 
 The master group contains six nested assemblies:
 
 1. **PAPER & FIELD** — paper colour fields, registration frame, deterministic speckle and fibre marks.
 2. **STATION & PLATFORM** — distant roofline, station building, windows, sign, supports and platform edge.
-3. **TRACKS & CROSSING PATH** — perspective ballast bed, paired rails, sleepers and crossing road markings.
+3. **TRACKS & CROSSING PATH** — perspective ballast bed, paired rails, seeded sleepers, editable local train carriage and crossing road markings.
 4. **SIGNALS & OVERHEAD WIRES** — signal mast, warning lamps, barrier arm and suspended wires.
 5. **WAITING FIGURE** — a constructed figure silhouette and ground shadow.
 6. **EDITORIAL ANNOTATION** — title, station sign, Japanese crossing label and archival caption.
@@ -25,9 +25,9 @@ The scene is authored as nested groups and independent vector layers. The vector
 
 ## Deterministic variation
 
-The sample uses the existing seeded random utility. Paper speckles/fibres and rail sleeper placement/weight are generated from named derived seeds. With the same seed the layer data is identical; changing the seed produces another stable arrangement.
+The sample uses the existing seeded random utility. Paper speckles/fibres and rail sleeper placement/weight are generated from independent named derived seeds. The Master Layer PROPERTIES exposes seed, REROLL and independent slot locks for paper grain and railway sleepers. With the same seed, generated geometry is identical; changing the seed regenerates only enabled/unlocked slots, preserving the hierarchy, stable object IDs, transforms and all other authored data. The seed is recorded both in the Master Layer descriptor and `project.extensions["henkei.sample"].variationSeed`.
 
-This is intentionally a *baked sample-generation* technique, not the final interactive variation system. The seed is recorded in `project.extensions["henkei.sample"].variationSeed`. The current UI does not yet expose a seed field or a REROLL action.
+This is the first sample-specific Master Layer variation prototype, not yet a general variation evaluator or curated asset-variation system. The generator is bounded to the paper and sleeper vector targets.
 
 ## Load and inspect
 
@@ -37,7 +37,7 @@ This is intentionally a *baked sample-generation* technique, not the final inter
 4. Use **EXPORT** to save an editable `.elihk` project.
 5. Reopen that file to test the native nested-group round trip.
 
-The layer panel currently displays the top-level master group only. This is expected until C1.4 implements hierarchical layer selection. Do not interpret the absence of child rows as missing sample data: the child graph is stored in the group `children[]` arrays and rendered recursively.
+The layer panel exposes the nested hierarchy with expand/collapse and independent parent/child selection. You can edit a nested child, group/ungroup siblings, drag an object into a group or reorder it, and use OUT to move it one level upward. Canvas drag/resize/rotation/snapping use the selected child's ancestry. The station-sign reparent test verifies its document-space SVG transform remains unchanged.
 
 ## What this fixture is testing
 
@@ -47,6 +47,9 @@ The layer panel currently displays the top-level master group only. This is expe
 - Mixed SVG element rendering in one composition.
 - Large repeated geometry and deterministic seeded decoration.
 - Export/reopen of a fully native, image-free project.
+- Nested layer tree, group/ungroup/reparent/reorder, undo/redo and canvas drag isolation.
+- Master Layer seed changes and independent variation-slot locks.
+- SVG still export and transparent PNG still export at 1×/2×/3×.
 - A practical master-scene composition boundary.
 
 Automated coverage is in `tests/paths-crossing-station-sample.test.js` and `tests/browser/asset_browser_smoke.py`.
@@ -55,13 +58,13 @@ Automated coverage is in `tests/paths-crossing-station-sample.test.js` and `test
 
 | Observed limitation | Capability needed |
 |---|---|
-| Only the master group appears in the current layer list | Recursive layer tree, expand/collapse and child selection — C1.4 |
-| Group/child selection cannot route editor gestures through ancestry yet | Hierarchical selection/gesture context using `resolveLayerContext` — C1.4 |
+| Group compositing lacks true blend/isolation boundaries | Group blend/isolation and compositing — C1.5 |
+| Master Layer is local to this project and cannot be reused as a linked source | Smart Scene definition/instance adapter and propagation — C1.6/M2 |
 | A vector layer is selectable as a whole; individual paths, points and text spans are not | Vector-object sub-element inspector/editor and path editing — C2 |
 | The paper noise is a list of generated vector dots/lines, not a material | Procedural texture/material layer, bounded grain parameters and render caching — C4 |
 | The figure, station and barrier are manually assembled vector geometry | Reusable semantic Eikyotan objects and authored object definitions — C2 |
 | Japanese annotation uses the basic SVG text path; font-family, glyph metrics and advanced vertical typography controls are absent in this renderer adapter | Typography/text-object model and MV TITLER integration — C2 |
-| Changing the sample seed requires rebuilding the sample project | Master Layer variation controls with deterministic seed and explicit variation rules |
+| The two sample variation slots are fixed generator rules rather than general asset alternatives | Generic rule editor, bounded properties and curated compatible asset slots — C1.6/M4–M5 |
 | There is no linked reusable scene source around the whole group | Smart Scene source definition, master editing mode and linked scene instances |
 | Group opacity renders, but blend/isolation/mask/clipping/effect boundaries are not implemented | C1.5 |
 | There are no station, railway or train image/video assets in this construction | External image, video and sequence asset workflow — C3 |
