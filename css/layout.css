@@ -165,3 +165,13 @@
 .reserved-workspace h1 {
   color: var(--muted);
 }
+
+
+#layer-inspector {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
