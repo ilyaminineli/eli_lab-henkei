@@ -95,6 +95,7 @@
             <h1 id="workspace-heading">SCENE</h1>
             <div class="scene-actions">
               <button id="import-image" class="quiet-button">IMPORT</button
+              ><button id="manage-assets" class="quiet-button" type="button">ASSETS</button
               ><input
                 id="image-file"
                 type="file"
@@ -690,6 +691,33 @@
         </section>
       </main>
     </div>
+    <dialog id="asset-management-dialog" class="asset-management-dialog" aria-labelledby="asset-management-title">
+      <header class="asset-management-header">
+        <div>
+          <p class="property-section-title">PROJECT / SOURCE CONTROL</p>
+          <h2 id="asset-management-title">ASSET MANAGEMENT</h2>
+        </div>
+        <button id="asset-management-close" class="quiet-button" type="button">CLOSE</button>
+      </header>
+      <div class="asset-management-body">
+        <div id="asset-report-summary" class="asset-report-summary" aria-label="Asset summary"></div>
+        <section class="asset-report-section" aria-labelledby="asset-report-health-title">
+          <h3 id="asset-report-health-title">SOURCE INTEGRITY</h3>
+          <div id="asset-report-issues" class="asset-report-issues" role="status" aria-live="polite"></div>
+        </section>
+        <section class="asset-report-section" aria-labelledby="asset-report-items-title">
+          <div class="asset-report-section-heading">
+            <h3 id="asset-report-items-title">PROJECT SOURCES</h3>
+            <button id="asset-remove-unused" class="quiet-button" type="button">REMOVE UNUSED</button>
+          </div>
+          <div id="asset-report-list" class="asset-report-list"></div>
+        </section>
+        <p id="asset-management-status" class="asset-management-status" role="status" aria-live="polite">
+          SOURCE DATA IS EMBEDDED IN THE ELIHK PROJECT.
+        </p>
+        <input id="asset-recovery-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+      </div>
+    </dialog>
     <script type="module" src="./js/app.js"></script>
   </body>
 </html>
