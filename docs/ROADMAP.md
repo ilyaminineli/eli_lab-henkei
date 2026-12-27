@@ -1,8 +1,10 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** C1 — Native Object & Composition Core (C1.5 group compositing, masks and effect boundaries)
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** Architecture and Production Compliance Baseline (2026-12-27); next implementation milestone pending selection after fresh inspection.
 
-H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. Remaining integrity, browser QA and theme cleanup tasks stay in the maintenance lane; C1 now governs the next core object/composition work.
+H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation milestone must be selected after inspecting current main and its tests; it must not be inferred from older unchecked C1.5 items.
+
+See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md) for the current ten-chapter compliance assessment, source/module mapping, companion-repository ownership, cross-cutting gaps, acceptance suite and recommended sequence.
 
 ## RF — Test Hub Renderer Foundation Port (temporary enabling track)
 
