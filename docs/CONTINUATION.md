@@ -639,3 +639,16 @@ This context update does not supersede the existing active sequence. RF5 is reco
 - Trello board: HENKEI — Core & Production Roadmap (private), with product, foundation, object/composition, vector, external media, material/post, motion, multitrack/audio, output and acceptance workstreams.
 
 Next exact implementation task remains: converge geometry providers behind the production `js/scene/transform/resolve-layer-bounds.js` authority, then add browser-level vector-preset and composition OPEN ORIGINAL / BACK TO INSTANCE workflows before starting nested group/composition implementation.
+
+
+## Session handoff — 2026-12-27 (foundation gates complete; C1.1 active)
+
+- Starting verified main SHA: `083c9582155b61abb0dee18a8c1696ba04dafd92`.
+- Foundation geometry implementation: production `js/scene/transform/resolve-layer-bounds.js` remains the single bounds authority; provider measurements are consumed as plain data, the old geometry-package resolver is a compatibility facade, native vector geometry and stroke/path metrics are integrated, approximate/incomplete quality is surfaced. Detailed record: `docs/OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md` and `docs/EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md`.
+- Geometry verification: GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905) passed Node tests, JavaScript syntax checks and Chromium object-library smoke on `17a848634bb952a3d8c09fe53075422b6bc26f39`.
+- Browser source-editor acceptance: `tests/browser/asset_browser_smoke.py` now exercises vector preset OPEN ORIGINAL / BACK TO INSTANCE with a source-width edit, and native Logo composition OPEN ORIGINAL / BACK TO INSTANCE with a source-duration edit. It checks that changed defaults resolve back into the placed instance. GitHub Actions [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517) passed the full configured workflow on `3f9372f0f22677150c107b196a8eb495ddb50542`.
+- Trello cards for geometry-provider convergence and browser source-editor acceptance are marked complete.
+- Research/documentation artifacts: `docs/EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md`, `docs/NATIVE_OBJECT_COMPOSITION_MODEL.md`, updated `ARCHITECTURE.md`, `ROADMAP.md`, `README.md` and `OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md`.
+- Active milestone: C1 — Native Object & Composition Core.
+- Next exact atomic task: **C1.1 — Unified editable-definition resolution**. Add a type-independent resolver for the three existing source families (Test Hub scene plates, vector presets and native compositions), normalize definition/instance/override/effective-layer results, then route render and inspector read paths through it. Preserve existing `project.smartObjects[]`, `layer.smartObjectId`, ELIHK v1 and each type-specific source editor. Add tests for resolved, unlinked, missing, unsupported and incompatible definitions, source propagation and override isolation. Do not add a group type or schema migration in C1.1.
+- Following task: C1.2 — ELIHK v2 hierarchy and migration, after C1.1 passes full tests and browser smoke.
