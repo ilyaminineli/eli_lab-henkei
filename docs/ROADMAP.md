@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** RF — Test Hub Renderer Foundation Port (enabling track before resuming H1–H6)
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** C1 — Native Object & Composition Core (C1.1 unified editable-definition resolution)
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. Remaining integrity, browser QA and theme cleanup tasks stay in the maintenance lane; they do not block H1–H5 work.
 
@@ -23,7 +23,7 @@ The immediate priority is to complete the reusable Test Hub rendering/effects fo
   - [x] Keep three text tracks, five layouts, five ink palettes, six reveal modes and track typography independently configurable.
   - [x] Integrate composition renderers as native project layers with ELIHK v1 round-trip, per-type inspectors, SCENE preview and OUTPUT SVG rendering.
 - [x] RF4 — Countdown and shared render delivery (native renderer and persistent output profile metadata; PNG/WebM exporters remain planned).
-- [ ] RF5 — Coverage audit, regression verification and return to H1–H6.
+- [x] RF5 — Coverage audit, regression verification and return to H1–H6. Source-to-native audit and renderer boundary verification are recorded in `CONTINUATION.md` and `TEST_HUB_COVERAGE_MATRIX.md`.
 
 ## H0 — Shared foundation
 
@@ -253,6 +253,8 @@ The governing product goal is a local-first environment for constructing and pos
 
 ### Core domain model (architecture prerequisite)
 
+Implementation contract: [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md). It records the verified flat-layer/source-link baseline and the proposed C1.1–C1.5 slices.
+
 1. **Source asset** — preserved raster/SVG/video/image-sequence/audio/font source with identity, provenance and relinking metadata.
 2. **Editable definition** — versioned reusable vector object, composition recipe, typography, generator or material definition.
 3. **Instance** — placement of a source/definition with independent transform, timing, visibility and property overrides.
@@ -264,8 +266,8 @@ ELIHK remains the only persistent source of truth. All operations are validated 
 
 ### Updated execution sequence
 
-- **RF5 / foundation convergence:** RF5 source-to-native coverage audit is complete per the continuation record. Before new creative features, verify the coverage matrix and license/provenance caveats, then reconcile the opt-in geometry provider layer behind the production bounds resolver. Preserve one authoritative source/frame/visual/effect bounds contract and finish browser-level vector/composition Open Original acceptance.
-- **C1 — Native object and composition core:** generalize the existing source-definition/instance workflow; define schema and migration; add nested groups/compositions; parent-child transforms; inheritance/override/reset semantics; command/transaction history; and one compositing render-plan contract. Keep this incremental and ELIHK-compatible.
+- **RF5 / foundation convergence — complete:** source-to-native coverage audit, geometry-provider convergence behind the single production bounds resolver, and browser acceptance for vector-preset and native-composition OPEN ORIGINAL / BACK TO INSTANCE have passed. See GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905) and [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517).
+- **C1 — Native object and composition core — active:** start with C1.1 unified editable-definition resolution. Generalize the existing scene-plate, vector-preset and composition source adapters behind one type-independent lookup/effective-state facade before introducing nested group persistence. Then proceed to C1.2 ELIHK v2 hierarchy/migration, C1.3 nested transforms/rendering, C1.4 group/instance editing workflow and C1.5 masks/compositing. Follow [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md). Do not implement nested groups or bump ELIHK schema before C1.1 is integrated and regression-tested. The rest of C1 remains as follows: generalize the existing source-definition/instance workflow; define schema and migration; add nested groups/compositions; parent-child transforms; inheritance/override/reset semantics; command/transaction history; and one compositing render-plan contract. Keep this incremental and ELIHK-compatible.
 - **C2 — Vector and editorial construction:** grow the path/shape model beyond fixed preset SVG; add semantic Eikyotan objects (ArchiveFrame, PrintedPage, IllustrationFrame, RegistrationMark, CalibrationMarks, AnnotationText, EditorialCard, SignalVisualizer, FrameMask, HatchingPattern, PrintedBorder); keep guides separate from visible artwork; establish editable text before full MV Titler Japanese typography integration.
 - **C3 — External moving image and image sequences:** add external source descriptors, metadata and relinking; implement frame-accurate decode and rational time mapping; support numbered/manifest sequences and gap detection; keep sources external and runtime resources transient.
 - **C4 — Materials, masks and post-production:** define reusable PaperSurface/FilmTexture/Ink and effect/application models; declare coordinate-space ownership (object, group, composition, source, output); implement mask/clipping semantics; add non-destructive per-layer/group/composition/final-output stacks; reproduce reference material treatments as independent deterministic passes.
