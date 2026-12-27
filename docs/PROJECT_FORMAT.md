@@ -9,7 +9,7 @@ The root identifies the native envelope with `format: "ELIHK"` and `formatVersio
 The root model includes:
 
 - `settings`: document dimensions, aspect ratio, frame rate and color space.
-- `assets`: preserved source records. Embedded image/vector sources use data URLs so a single `.elihk` file can remain portable. The existing source identity fields include `id`, `name`, `sourceName`, `mimeType`, `kind`, `size`, `data`, optional `intrinsic` dimensions and `createdAt`. Relinking an image source preserves `id` and placement references while replacing source payload metadata; an optional `recoveredAt` timestamp records that operation.
+- `assets`: preserved source records. Embedded image/vector sources use data URLs so a single `.elihk` file can remain portable. The existing source identity fields include `id`, `name`, `sourceName`, `mimeType`, `kind`, `size`, `data`, optional `intrinsic` dimensions and `createdAt`. Relinking an existing image source preserves `id` and placement references while replacing source payload metadata; restoring an orphaned `assetId` creates the missing source record under that same ID so all existing placements reconnect. An optional `recoveredAt` timestamp records either recovery operation.
 - `scenes`: ordered layer entries, including native groups with ordered nested `children`.
 - `smartObjects`: existing project-persistent editable source definitions. The persisted name is retained for compatibility; the domain-level term is editable definition.
 - `timeline`: duration in frames and tracks.
