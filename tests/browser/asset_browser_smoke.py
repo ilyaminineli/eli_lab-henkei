@@ -653,6 +653,8 @@ def main() -> None:
             assert "EXPORTED" in page.locator("#output-status").inner_text()
 
             page.locator('[data-workspace="scene"]').click()
+            if not details.evaluate("(node) => node.open"):
+                summary.click()
 
             # Verify the compact/mobile layout stays within the viewport.
             page.set_viewport_size({"width": 390, "height": 844})
