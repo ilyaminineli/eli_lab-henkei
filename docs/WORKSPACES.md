@@ -6,10 +6,10 @@
 | scenes   | SCENES    | Test Hub scene-plate library and native scene instances                 | Scene descriptors, scene layers, project frame    |
 | motion   | MOTION    | Frame transport, playhead/scrubbing and persisted work range; future keyframes/interpolation | Canonical project timeline, scene objects and frame evaluator |
 | material | MATERIAL  | Source media, surfaces and processing                                   | Asset registry and layer/scene effect descriptors |
-| edit     | EDIT      | Multitrack video/audio assembly, clips, transitions and synchronization | Scenes, media, timeline and subtitle cues         |
+| edit     | EDIT      | Source monitor for stills, sequences, video, audio and fonts; canonical media track/clip creation, source-range trim and preview | Shared assets, media runtime, timeline tracks and MOTION playhead |
 | output   | OUTPUT    | Render settings, queue and delivery                                     | Entire canonical project                          |
 
-| vector*  | VECTOR / UNFIXED (internal SCENE mode, not a top-level workspace) | Procedural vector construction, generator authoring and typed preset recipes | Existing scene graph, definitions, assets, selection and command session |\n\n*VECTOR is a proposed internal workflow, not an additional project/workspace state or new top-level navigation item.*\n\nEvery workspace has a draft or active surface. Controls remain disabled where the engine is not implemented; the shell must not imply that a placeholder is operational.
+| vector*  | VECTOR / UNFIXED (internal SCENE mode, not a top-level workspace) | Procedural vector construction, generator authoring and typed preset recipes | Existing scene graph, definitions, assets, selection and command session |\n\n*VECTOR is a proposed internal workflow, not an additional project/workspace state or new top-level navigation item.*\n\nEvery workspace has a draft or active surface. Controls remain disabled where the engine is not implemented; the shell must not imply that a placeholder is operational. EDIT now has its first functional source monitor and clip-authoring slice. It writes media tracks and clips directly into timeline.tracks and uses the shared media runtime; it does not own a private timeline or renderer.
 
 Persistent creative state belongs to the project. Selection, panel layout, zoom, playback transport and the current playhead belong to the workspace. The work-range interval is persisted in timeline.workRange; active playback and playhead position are transient. Workspaces never keep private copies of the project.
 
@@ -18,6 +18,10 @@ Persistent creative state belongs to the project. Selection, panel layout, zoom,
 Independent source applications become capabilities within these workspaces, not new top-level workspaces by default. Test Hub Titles, Logo, Countdown, Scenes and Texts contribute renderers, presets and authoring panels to SCENE/MOTION/MATERIAL/EDIT/OUTPUT; they do not require five cloned application shells.
 
 MV Titler's subtitle/cue workflow is a larger, coherent authoring domain. A dedicated TYPE workspace is a candidate, provided it edits the shared project cue model and frame timeline rather than keeping its own private project. Cue timing must remain interoperable with EDIT.
+
+## EDIT source monitor and clip-authoring foundation
+
+EDIT previews embedded still/vector assets, image-sequence frames, browser-decoded video frames, audio waveforms and session-activated fonts. Media clips are created and trimmed through the canonical rational source-time model. The active MOTION playhead selects the source frame/sample through the shared media runtime. Sequence gaps are surfaced as explicit missing-frame states; no hold-frame is invented. Clip mutations are committed through the project session/history boundary.
 
 ## MOTION transport foundation
 

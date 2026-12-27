@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.7 — Durable External Source Permissions (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.8 — Source Preview and Clip Authoring (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
@@ -121,13 +121,25 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.8 — Source Preview and Clip Authoring
 
+**Status:** First functional EDIT source monitor and clip-authoring surface implemented; acceptance and interaction refinement are deferred.
+
+- [x] Add a source preview surface for still images, image sequences, video and audio using the M1.6 media runtime; fonts receive a live specimen preview.
+- [x] Add timeline video/audio track creation and clip placement/trim controls using the M1.5 clip model.
+- [x] Connect the MOTION playhead to clip evaluation and runtime frame/sample retrieval.
+- [x] Add sequence gap visibility and missing-source diagnostics in preview.
+- [x] Keep all editing mutations in the canonical ELIHK timeline and existing history/session boundary.
+
+## M1.9 — Timeline Editing Operations
+
 **Status:** Planned implementation milestone.
 
-- [ ] Add a source preview surface for still images, image sequences, video and audio using the M1.6 media runtime.
-- [ ] Add timeline track creation and clip placement/trim controls using the M1.5 clip model.
-- [ ] Connect the MOTION playhead to clip evaluation and runtime frame/sample retrieval.
-- [ ] Add sequence gap visibility and missing-source diagnostics in preview.
-- [ ] Keep all editing mutations in the canonical ELIHK timeline and existing history/session boundary.
+- [ ] Add visible project-frame ruler, clip blocks and track lanes without creating a second timeline model.
+- [ ] Add clip split-at-playhead, duplicate, delete and precise source/project trim operations.
+- [ ] Add track reorder, mute/visibility, lock and naming controls.
+- [ ] Add snapping to frame grid, clip edges and project markers.
+- [ ] Add multi-selection and keyboard editing commands through the existing project history/session boundary.
+- [ ] Preserve rational source mapping, clip duration clamps and source identity through every edit.
+- [ ] Keep transitions/effects outside this milestone; those remain owned by FILTERS and later integration boundaries.
 
 
 

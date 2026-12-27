@@ -16,6 +16,19 @@ function multiply(a, b) {
     throw new RangeError("Runtime source time exceeds safe rational bounds.");
   return { numerator: Number(numerator), denominator: Number(denominator) };
 }
+function subtractRational(a, b) {
+  const n = BigInt(a.numerator) * BigInt(b.denominator) -
+    BigInt(b.numerator) * BigInt(a.denominator);
+  const d = BigInt(a.denominator) * BigInt(b.denominator);
+  const gcd = (x, y) => y ? gcd(y, x % y) : x || 1n;
+  const g = gcd(n, d);
+  return { numerator: Number(n / g), denominator: Number(d / g) };
+}
+function compareRational(a, b) {
+  const left = BigInt(a.numerator) * BigInt(b.denominator);
+  const right = BigInt(b.numerator) * BigInt(a.denominator);
+  return left < right ? -1 : left > right ? 1 : 0;
+}
 function floorRational(value) {
   return Math.floor(value.numerator / value.denominator);
 }
@@ -52,6 +65,7 @@ export function createMediaRuntime({
   const cache = new Map();
   let cacheBytes = 0;
   let disposed = false;
+  const audioPlaybackHandles = new Set();
 
   function assertActive() {
     if (disposed) throw new Error("Media runtime has been disposed.");
@@ -210,17 +224,70 @@ export function createMediaRuntime({
       peaks,
     }), "waveform", asset.source.id, peaks.byteLength);
   }
+  async function playAudioBuffer(asset, {
+    samplePosition = { numerator: 0, denominator: 1 },
+    playbackRate = { numerator: 1, denominator: 1 },
+    reverse = false,
+    durationSeconds = null,
+  } = {}) {
+    assertActive();
+    const buffer = await getAudioBuffer(asset);
+    if (typeof adapters.playAudioBuffer !== "function")
+      throw new Error("Audio playback adapter is unavailable.");
+    const sample = rational(samplePosition);
+    const speed = rational(playbackRate);
+    const handle = await adapters.playAudioBuffer(buffer, {
+      samplePosition: sample,
+      sampleRate: buffer.sampleRate,
+      playbackRate: speed,
+      reverse: Boolean(reverse),
+      durationSeconds,
+    });
+    if (handle) audioPlaybackHandles.add(handle);
+    return handle ?? null;
+  }
+  function stopAudioPlayback(handle = null) {
+    const targets = handle ? [handle] : [...audioPlaybackHandles];
+    for (const target of targets) {
+      try { target.stop?.(); } catch { /* already stopped */ }
+      audioPlaybackHandles.delete(target);
+    }
+  }
   async function getClipAudioPosition({ asset, clip, projectFrame, projectFrameRate }) {
     const position = mapClipProjectFrameToSourcePosition({ clip, projectFrame, projectFrameRate });
     if (!position) return null;
     const buffer = await getAudioBuffer(asset);
+    const sampleRate = { numerator: buffer.sampleRate, denominator: 1 };
     const samples = position.unit === "samples"
       ? position.position
-      : multiply(position.position, { numerator: buffer.sampleRate, denominator: 1 });
+      : multiply(position.position, sampleRate);
+    const rangeIn = clip.sourceRange.unit === "samples"
+      ? clip.sourceRange.in : multiply(clip.sourceRange.in, sampleRate);
+    const rangeOut = clip.sourceRange.unit === "samples"
+      ? clip.sourceRange.out : multiply(clip.sourceRange.out, sampleRate);
+    const remainingSamples = clip.reverse
+      ? subtractRational(samples, rangeIn)
+      : subtractRational(rangeOut, samples);
+    const sourceRemainingSeconds = multiply(remainingSamples, {
+      numerator: 1, denominator: buffer.sampleRate,
+    });
+    const projectRate = typeof projectFrameRate === "number"
+      ? { numerator: Math.round(projectFrameRate * 1000), denominator: 1000 }
+      : rational(projectFrameRate);
+    const remainingProjectFrames = clip.startFrame + clip.durationFrames - projectFrame;
+    const projectRemainingSeconds = multiply(
+      { numerator: remainingProjectFrames * projectRate.denominator, denominator: projectRate.numerator },
+      clip.playbackRate,
+    );
+    const durationSeconds = compareRational(sourceRemainingSeconds, projectRemainingSeconds) < 0
+      ? sourceRemainingSeconds : projectRemainingSeconds;
     return Object.freeze({
       audioBuffer: buffer,
       samplePosition: samples,
       sampleIndex: floorRational(samples),
+      playbackRate: clip.playbackRate,
+      reverse: clip.reverse,
+      durationSeconds,
     });
   }
   function unregisterSource(sourceId) {
@@ -236,6 +303,7 @@ export function createMediaRuntime({
     sources.clear();
     for (const key of [...cache.keys()]) deleteCacheEntry(key);
     disposed = true;
+    stopAudioPlayback();
     adapters.dispose?.();
   }
 
@@ -253,6 +321,8 @@ export function createMediaRuntime({
     decodeVideoFrame,
     getClipVideoFrame,
     getAudioBuffer,
+    playAudioBuffer,
+    stopAudioPlayback,
     getAudioWaveform,
     getClipAudioPosition,
     getCacheStats() {
@@ -332,6 +402,43 @@ export function createBrowserMediaRuntimeAdapters({
       audioContext ??= createAudioContext();
       const bytes = resource instanceof ArrayBuffer ? resource : await resource.arrayBuffer();
       return audioContext.decodeAudioData(bytes.slice(0));
+    },
+    playAudioBuffer(buffer, {
+      samplePosition = { numerator: 0, denominator: 1 },
+      sampleRate,
+      playbackRate = { numerator: 1, denominator: 1 },
+      reverse = false,
+      durationSeconds = null,
+    }) {
+      audioContext ??= createAudioContext();
+      const source = audioContext.createBufferSource();
+      let playbackBuffer = buffer;
+      const sourceSample = samplePosition.numerator / samplePosition.denominator;
+      if (reverse) {
+        playbackBuffer = audioContext.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+        for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
+          const input = buffer.getChannelData(channel);
+          const output = playbackBuffer.getChannelData(channel);
+          for (let index = 0; index < buffer.length; index += 1)
+            output[index] = input[buffer.length - index - 1];
+        }
+      }
+      source.buffer = playbackBuffer;
+      source.playbackRate.value = playbackRate.numerator / playbackRate.denominator;
+      source.connect(audioContext.destination);
+      const offsetSamples = reverse ? buffer.length - sourceSample - 1 : sourceSample;
+      const offset = Math.max(0, offsetSamples) / sampleRate;
+      if (durationSeconds) source.start(0, offset, durationSeconds.numerator / durationSeconds.denominator);
+      else source.start(0, offset);
+      let stopped = false;
+      return {
+        stop() {
+          if (stopped) return;
+          stopped = true;
+          try { source.stop(); } catch { /* source already ended */ }
+          source.disconnect?.();
+        },
+      };
     },
     releaseSource(sourceId, resource) {
       void sourceId;

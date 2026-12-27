@@ -24,6 +24,7 @@ import {
   createBrowserMediaRuntimeAdapters,
 } from "../core/media/create-media-runtime.js";
 import { createBrowserFileHandleStore } from "../core/media/create-browser-file-handle-store.js";
+import { bindEditWorkspace } from "./bind-edit-workspace.js";
 import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
 import {
   createBrowserSvgRasterizer,
@@ -57,7 +58,7 @@ export function startApplication() {
     };
   }
 
-  let sceneWorkspace, motionWorkspace, outputWorkspace, materialWorkspace, assetManagement;
+  let sceneWorkspace, motionWorkspace, outputWorkspace, materialWorkspace, assetManagement, editWorkspace;
   let mediaRuntime;
   const fileHandleStore = createBrowserFileHandleStore();
   const session = createProjectSession(
@@ -69,6 +70,7 @@ export function startApplication() {
       outputWorkspace?.render();
       materialWorkspace?.render();
       assetManagement?.render();
+      editWorkspace?.render();
       query("#save-status").textContent = "UNSAVED";
       query("#save-status").dataset.state = "unsaved";
     },
@@ -109,7 +111,10 @@ export function startApplication() {
   motionWorkspace = bindMotionWorkspace({
     getProject: session.getProject,
     setProject: session.commitProject,
-    onFrameChange: (frame) => sceneWorkspace.renderFrame(frame),
+    onFrameChange: (frame) => {
+      sceneWorkspace.renderFrame(frame);
+      editWorkspace?.renderPreview(frame);
+    },
   });
 
   materialWorkspace = bindMaterialWorkspace({
@@ -135,6 +140,14 @@ export function startApplication() {
     unregisterRuntimeSource: (sourceId) =>
       mediaRuntime.unregisterSource(sourceId),
     fileHandleStore,
+  });
+  editWorkspace = bindEditWorkspace({
+    getProject: session.getProject,
+    setProject: session.commitProject,
+    getFrame: () => motionWorkspace?.getFrame() ?? 0,
+    mediaRuntime,
+    getResolvedExternalSource: (sourceId) =>
+      assetManagement?.getResolvedExternalSource(sourceId) ?? null,
   });
 
   query("#load-sample").addEventListener("click", () => {
@@ -257,7 +270,9 @@ export function startApplication() {
     ...session,
     mediaRuntime,
     fileHandleStore,
+    editWorkspace,
     async dispose() {
+      editWorkspace.dispose();
       mediaRuntime.dispose();
       await fileHandleStore.close();
     },

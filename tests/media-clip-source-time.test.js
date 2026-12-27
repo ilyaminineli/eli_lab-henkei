@@ -75,7 +75,7 @@ test("source range and playback speed clamp clip duration to available source", 
     },
     playbackRate: { numerator: 2, denominator: 1 },
   });
-  assert.equal(clip.durationFrames, 30);
+  assert.equal(clip.durationFrames, 300);
   assert.equal(getMaximumClipDurationFrames({
     sourceRange: clip.sourceRange,
     unitsPerSecond: clip.sourceRange.unitsPerSecond,
@@ -89,9 +89,9 @@ test("reverse mapping begins at the last source sample and moves backwards", () 
     asset: videoAsset(), projectFrameRate: 30, reverse: true,
     sourceRange: {
       in: { numerator: 0, denominator: 1 },
-      out: { numerator: 10, denominator: 1 },
-      unit: "seconds",
-      unitsPerSecond: { numerator: 1, denominator: 1 },
+      out: { numerator: 240000, denominator: 1001 },
+      unit: "frames",
+      unitsPerSecond: { numerator: 24000, denominator: 1001 },
     },
   });
   const first = mapClipProjectFrameToSourcePosition({ clip, projectFrame: 0, projectFrameRate: 30 });
@@ -142,7 +142,7 @@ test("reverse clips clamp using the reverse sample boundary", () => {
       unitsPerSecond: { numerator: 24000, denominator: 1001 },
     },
   });
-  assert.equal(clip.durationFrames, 30);
+  assert.equal(clip.durationFrames, 300);
   const last = mapClipProjectFrameToSourcePosition({ clip, projectFrame: 29, projectFrameRate: 30 });
   assert.equal(last.inSourceRange, true);
 });

@@ -140,3 +140,23 @@ test("clip audio position returns exact sample offsets from the canonical clip m
   assert.equal(result.sampleIndex, 1600);
   runtime.dispose();
 });
+
+test("clip audio playback duration is bounded by the clip end, not the full source", async () => {
+  const buffer = {
+    length: 96000, numberOfChannels: 1, sampleRate: 48000,
+    getChannelData: () => new Float32Array(96000),
+  };
+  const asset = {
+    id: "audio", kind: "audio", source: { id: "audio-source" },
+    mediaMetadata: { version: 1, kind: "audio", duration: { numerator: 2, denominator: 1 }, sampleRate: 48000 },
+  };
+  const clip = createMediaClip({ asset, durationFrames: 30, projectFrameRate: 30 });
+  const runtime = createMediaRuntime({ adapters: {
+    resolveSource: async () => ({}), decodeAudio: async () => buffer,
+  }});
+  const result = await runtime.getClipAudioPosition({
+    asset, clip, projectFrame: 0, projectFrameRate: 30,
+  });
+  assert.deepEqual(result.durationSeconds, { numerator: 1, denominator: 1 });
+  runtime.dispose();
+});
