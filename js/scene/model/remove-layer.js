@@ -1,6 +1,4 @@
+import { removeLayerNode } from "./layer-tree.js";
 export function removeLayer(scene, layerId) {
-  return {
-    ...scene,
-    layers: scene.layers.filter((layer) => layer.id !== layerId),
-  };
+  return removeLayerNode(scene, layerId);
 }
