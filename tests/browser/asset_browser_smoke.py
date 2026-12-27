@@ -339,6 +339,46 @@ def main() -> None:
             imported_entry.click()
             assert page.locator("#layer-list .layer-row").count() == 5
 
+            # Import the same payload again to exercise exact duplicate
+            # detection, then relink one source without changing its ID or uses.
+            page.locator("#image-file").set_input_files(
+                {
+                    "name": "browser-smoke-copy.png",
+                    "mimeType": "image/png",
+                    "buffer": png,
+                }
+            )
+            assert page.locator("#layer-list .layer-row").count() == 6
+            page.locator("#manage-assets").click()
+            asset_dialog = page.locator("#asset-management-dialog")
+            assert asset_dialog.evaluate("(node) => node.open")
+            asset_rows = page.locator("#asset-report-list .asset-report-row")
+            assert asset_rows.count() == 2
+            assert "DUPLICATE-CONTENT" in page.locator("#asset-report-issues").inner_text()
+            first_asset_row = asset_rows.nth(0)
+            first_asset_id = first_asset_row.get_attribute("data-asset-id")
+            assert first_asset_id
+            assert "2 PLACEMENTS" in first_asset_row.locator(".asset-report-main p").first.inner_text()
+            first_asset_row.locator("[data-recover-asset-id]").click()
+            page.locator("#asset-recovery-file").set_input_files(
+                {
+                    "name": "browser-smoke-recovered.png",
+                    "mimeType": "image/png",
+                    "buffer": png,
+                }
+            )
+            page.wait_for_function(
+                "() => document.querySelector('#asset-management-status').textContent.startsWith('SOURCE RELINKED')",
+                timeout=10000,
+            )
+            recovered_row = page.locator(
+                f'#asset-report-list .asset-report-row[data-asset-id="{first_asset_id}"]'
+            )
+            assert recovered_row.count() == 1
+            assert "2 PLACEMENTS" in recovered_row.locator(".asset-report-main p").first.inner_text()
+            page.locator("#asset-management-close").click()
+            assert not asset_dialog.evaluate("(node) => node.open")
+
             # Verify nested SVG transforms against the canonical parent matrix
             # using the browser's real SVG getCTM() implementation.
             nested_geometry = page.evaluate(
