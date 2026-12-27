@@ -608,6 +608,14 @@ export function bindOutputWorkspace({
       status.textContent = error.message;
     }
   });
+  field.alpha.addEventListener("change", () => {
+    if (!draftProfile) return;
+    const previousBackground = draftProfile.backgroundColor ??
+      (draftProfile.alpha ? "transparent" : "#000000");
+    if (field.backgroundColor.value.trim() === previousBackground)
+      field.backgroundColor.value = field.alpha.checked ? "transparent" : "#000000";
+    previewDraft();
+  });
 
   for (const name of [
     "fps",
