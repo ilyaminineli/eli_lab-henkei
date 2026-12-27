@@ -4,7 +4,10 @@ import { snapTransform } from "./snap-transform.js";
 export function dragLayer(layer, delta, context = {}) {
   if (!layer || ![delta?.x, delta?.y].every(Number.isFinite))
     throw new TypeError("Layer drag requires a layer and finite document delta.");
-  const parentTransform = context.parentTransform ?? [1, 0, 0, 1, 0, 0];
+  const parentTransform =
+    context.parentTransformForLayer?.(layer) ??
+    context.parentTransform ??
+    [1, 0, 0, 1, 0, 0];
   const parentDelta = transformVector(invertTransform(parentTransform), delta);
   const moved = {
     ...layer,
