@@ -22,7 +22,7 @@ See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIA
 
 ## M1.1 — Media / Source Lifecycle
 
-**Status:** First contract slice implemented; external resolvers, importers and decoders remain open.
+**Status:** First contract slice implemented and verified. Checkpoint `ec7b04f68b7ee25e00aa47472be898675849ed0d`; CI #1041 passed (364/364 unit tests, JavaScript syntax and Chromium smoke). External resolvers, importers and decoders remain open.
 
 - [x] Define source identity separately from stable project asset identity; placements continue to reference assetId only.
 - [x] Add source kind, availability, typed locator, MIME/size metadata and provenance to new embedded assets.
