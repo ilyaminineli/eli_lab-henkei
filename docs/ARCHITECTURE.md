@@ -124,3 +124,10 @@ The detailed C1 implementation boundary, current code audit, proposed definition
 ## Shared editable-definition resolution
 
 C1.1 adds `js/scene/model/resolve-editable-definition.js` as the type-independent read facade over existing ELIHK v1 `project.smartObjects[]` and `layer.smartObjectId` records. It currently adapts Test Hub scene plates, registered vector presets and native Test Hub compositions, returning definition identity/kind, instance identity, local overrides, effective settings/layer and explicit missing/unsupported/incompatible status. Renderer and inspector read paths use this facade; family-specific source editing and mutation handlers remain adapters. This is not yet a generic definition authoring system or command registry. See [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md) for the C1 contract and next migration slice.
+
+
+## Parent-aware nested transforms
+
+C1.3 defines one SVG-convention affine matrix contract in `js/scene/transform/compose-layer-transform.js`. Matrices map each layer's own frame-local coordinates into its parent coordinate space; group matrices compose from the scene root toward the selected child. `resolveLayerContext(scene, layerId)` returns the selected node, ancestor group chain and parent-to-document matrix. `resolveLayerBounds` preserves local source/frame/visual/effect bounds and separately returns document-space AABBs and the complete document transform. Pointer hit tests invert the complete matrix; drag/resize deltas are converted from document space to parent-local axes; snapping measures AABBs in document space and converts the final correction back to parent-local translation. Omitted parent transforms default to identity, preserving flat root-layer callers.
+
+The current editor layer list and gesture routing are still flat; C1.4 will connect the hierarchical selection/inspector UI to `resolveLayerContext`. Group opacity currently follows SVG group opacity semantics; actual blend/isolation and mask/effect boundary behaviour remains C1.5. See [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md) for implementation and limits.
