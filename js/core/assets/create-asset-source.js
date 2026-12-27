@@ -78,9 +78,9 @@ export function resolveAssetSource(asset) {
   const embedded = typeof asset.data === "string" && asset.data.startsWith("data:");
   return createAssetSource({
     id: "source:" + asset.id,
-    kind: embedded ? "embedded" : "external",
+    kind: "embedded",
     availability: embedded ? "available" : "missing",
-    locator: embedded ? { type: "embedded" } : { type: "unresolved" },
+    locator: { type: "embedded" },
     mimeType: asset.mimeType,
     size: Number.isSafeInteger(asset.size) && asset.size >= 0 ? asset.size : null,
     provenance: {

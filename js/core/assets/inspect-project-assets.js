@@ -75,8 +75,8 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
     if (source.kind !== "embedded" && source.availability !== "available") issues.push({ code: "source-" + source.availability, severity: source.availability === "missing" ? "error" : "warning" });
     if ((idCounts.get(asset.id) ?? 0) > 1)
       issues.push({ code: "duplicate-id", severity: "error" });
-    const bytes = estimateDataUrlBytes(asset.data);
-    if (bytes == null)
+    const bytes = source.kind === "embedded" ? estimateDataUrlBytes(asset.data) : null;
+    if (source.kind === "embedded" && bytes == null)
       issues.push({ code: "invalid-data-url", severity: "error" });
     if (
       (bytes != null && bytes > maxAssetBytes) ||
@@ -170,7 +170,7 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
     errors: warnings.filter((item) => item.severity === "error").length,
     warnings: warnings.filter((item) => item.severity === "warning").length,
     duplicateRecords: assets.filter((asset) => asset.duplicateIds.length).length,
-    missingSources: assets.filter((asset) => asset.issues.some((issue) => issue.code === "invalid-data-url")).length,
+    missingSources: assets.filter((asset) => asset.availability !== "available" || asset.issues.some((issue) => issue.code === "invalid-data-url")).length,
     oversized: assets.filter((asset) => asset.issues.some((issue) => issue.code === "asset-too-large")).length,
     brokenReferences: missingReferences.length,
   };

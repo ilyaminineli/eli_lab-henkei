@@ -25,9 +25,9 @@ function normalizeAssets(assets = []) {
       kind: asset.kind ?? (asset.mimeType === "image/svg+xml" ? "vector" : asset.mimeType?.startsWith("image/") ? "image" : asset.mimeType?.startsWith("audio/") ? "audio" : asset.mimeType?.startsWith("video/") ? "video" : asset.mimeType?.startsWith("font/") ? "font" : "binary"),
       ...(asset.source ? {} : { source: {
         id: "source:" + asset.id,
-        kind: embedded ? "embedded" : "external",
+        kind: "embedded",
         availability: embedded ? "available" : "missing",
-        locator: embedded ? { type: "embedded" } : { type: "unresolved" },
+        locator: { type: "embedded" },
         mimeType: asset.mimeType ?? null,
         ...(Number.isSafeInteger(asset.size) && asset.size >= 0 ? { size: asset.size } : {}),
         provenance: { originalName: asset.sourceName ?? asset.name ?? null, importedAt: asset.createdAt ?? null, migratedFromLegacyAsset: true, revision: 0 },
