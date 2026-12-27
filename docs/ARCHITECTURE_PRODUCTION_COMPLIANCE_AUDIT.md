@@ -388,17 +388,19 @@ Acceptance:
 
 ### Chapter 05 — Motion, narrative timing and subtitle choreography
 
-**Status: Early / partial time foundation.**
+**Status: Partial — integrated frame-transport foundation.**
 
 Implemented evidence:
-- Project duration and FPS data.
-- Explicit project-frame evaluation and immutable frame context.
-- Deterministic frame/time helpers and seeded rendering.
-- Some Test Hub composition renderers accept explicit time/frame inputs.
+- Project duration/FPS, rational-time helpers and explicit project-frame evaluation with immutable frame context.
+- A pure integer-frame transport with stepping, scrubbing, range-limited playback and reconfiguration.
+- MOTION play/pause controls and frame-time display driven by project FPS.
+- A validated half-open timeline.workRange persisted in ELIHK v2; older projects are normalized to the full range.
+- A transient playhead and active playback state; canvas refresh passes an explicit frame through the existing canonical renderProjectFrame path.
+- Application Preferences stored separately from ELIHK, covering theme, startup workspace, new-project defaults and replacement confirmation.
 
 Gaps:
-- No complete interactive frame timeline or transport.
-- No complete keyframe, interpolation, easing or animation-curve authoring.
+- No full multitrack timeline, clip editor or shot/sequence authoring.
+- No keyframe, interpolation, easing or animation-curve authoring yet.
 - No nested composition/source/project time-domain contract in production.
 - No fully integrated subtitle choreography or cue timing.
 - No narrative edit workflow for holds, shot duration, framing and continuity.
@@ -633,7 +635,7 @@ This table identifies the current integration points to inspect before implement
 | Editable definitions | js/scene/model/resolve-editable-definition.js; js/scene/model/create-*-smart-object.js; tests/editable-definition-resolution.test.js; tests/scene-smart-object.test.js; tests/composition-smart-object.test.js | Three supported linked source families; general linked Smart Scene still missing. |
 | Nested groups and transforms | js/scene/model/layer-tree.js; js/scene/transform/; js/scene/render/render-layer.js; tests/layer-tree-operations.test.js; tests/nested-transform-interaction.test.js | Recursive model, manipulation and first group-compositing slice exist. |
 | Bounds and geometry | js/scene/transform/resolve-layer-bounds.js; js/scene/geometry/; tests/geometry-providers.test.js; tests/layer-bounds.test.js | One production resolver exists; keep optional provider infrastructure reconciled and do not add a competing authority. |
-| Canonical frame evaluation | js/core/timeline/evaluate-project-frame.js; js/scene/render/render-project-frame.js; tests/project-frame-evaluation.test.js | Explicit project frame context and shared project render entry point exist; not a complete timeline engine. |
+| Canonical frame evaluation and transport | js/core/timeline/evaluate-project-frame.js; js/core/timeline/create-timeline-transport.js; js/app/bind-motion-workspace.js; js/scene/render/render-project-frame.js; tests/project-frame-evaluation.test.js; tests/timeline-transport.test.js; tests/project-work-range.test.js | Explicit project frame context, work-range transport and canonical canvas refresh exist; keyframes, clips and source-time mapping remain incomplete. |
 | Test Hub renderer families | js/scene/render/; js/render/composition/; js/render/presets/; tests/test-hub-*.test.js; tests/paths-crossing-station-sample.test.js | Scene/Logo/Title/Text/Countdown renderer coverage exists; source UI and media encoders are not ported. |
 | Material/effect descriptors | js/render/effects/; js/material/; tests/render-foundation-contracts.test.js; tests/material-effect-workspace.test.js | Test Hub effects and scene-plate editor exist; typed physical-process graph and microscope do not. |
 | Output profiles and still export | js/output/; tests/output-profile.test.js; tests/svg-frame-export.test.js; tests/png-frame-export.test.js | Profiles and SVG/PNG still exporters exist; image sequence/video/audio delivery does not. |
@@ -801,3 +803,17 @@ The next stage is not to keep adding isolated effects, geometry algorithms or co
 The companion repositories should deepen specialized capabilities without dividing the production document. FILTERS and SVG Composer remain capability laboratories with explicit integration gates. HENKEI remains the place where the final creative structure, timeline, provenance and output are assembled.
 
 **The governing measure of progress is an editable, recoverable, deterministic Eikyotan production from source material to final delivery—not the number of features ported.**
+
+
+## 12. Implementation update — T0 temporal transport and Preferences (2026-12-27)
+
+The first temporal implementation slice is now present in HENKEI:
+
+- createTimelineTransport owns bounded integer-frame transport logic and a half-open work range.
+- MOTION exposes frame stepping, numeric frame entry, scrubbing, play/pause and work-range controls.
+- Each displayed frame uses the existing renderProjectFrame entry point. No second project/session or renderer was introduced.
+- timeline.workRange is persisted and validated in ELIHK v2. Migration supplies the full range for older documents that do not have the field.
+- Playhead position and active playback state remain transient; current frame is not silently serialized as project creative data.
+- Preferences are kept separately in local browser storage and currently cover theme, startup workspace, new-project dimensions/FPS/duration and replacement confirmation.
+
+This advances Chapter 05 but does not satisfy the complete requirement. Keyframes, interpolation/easing, object-property animation, nested time domains, source-time mapping, subtitles and multitrack edits remain open. Media/source lifecycle is the next candidate after this temporal foundation.

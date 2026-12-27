@@ -39,7 +39,8 @@ The current system-wide compliance and ownership baseline is [ARCHITECTURE_PRODU
 - Do not continue HENKEI's physical-process/effect foundation while ELI LAB FILTERS owns that foundation. Keep FILTERS development isolated until it is coherent and validated; HENKEI integration is a final-stage adapter task.
 - Do not continue HENKEI's vector/geometry-authoring foundation while SVG Composer / VECTOR owns that workflow. HENKEI integration remains deferred to its scheduled boundary.
 - Preserve existing HENKEI implementation as an integration baseline. Do not create parallel renderers, registries, project stores, scene graphs, timelines or application shells.
-- Prioritize independent HENKEI responsibilities: media/source lifecycle, project/source time and narrative motion, typography/cues, editing/montage and output delivery. Select one exact next milestone only after inspecting current main and its tests; do not start these areas in parallel by default.
+- T0 — temporal transport and application Preferences — now provides frame stepping, scrubbing, pause/playback, a persisted half-open timeline.workRange and application-local settings separate from ELIHK. The playhead remains transient and canvas refreshes use the canonical frame renderer. Keyframes, source-time mapping and clip editing remain incomplete.
+- The next independent HENKEI responsibility is media/source lifecycle: inspect current asset/media contracts, then define video/image-sequence/audio/font source metadata, durable identity, availability, recovery and relinking before implementing decoders. Keep project time and source time distinct. Typography/cues, editing/montage and output delivery follow as separate milestones.
 - The older H1–H6 and C1.5 execution notes below/above remain useful historical plans and acceptance references, but their effect/geometry tasks do not override this scope correction.
 
 ## Current project state at last handoff
@@ -54,7 +55,9 @@ The exact current state must be re-read from `main`; this list is a navigation a
 - A visible frame-range readout was added to the SCENE workspace. It reports document start/end/total frames/FPS; editable in/out points and playhead remain future work.
 - Alignment controls live in Properties; rotation snapping is configurable and Alt bypasses snapping.
 - Test Hub's 36 original scene architectures and full text-free frame composition are extracted into `js/scene/render/test-hub-scene-architecture.js` and `js/scene/render/test-hub-scene-frame.js`. A versioned `scene-plate` layer factory, ELIHK v1 validation/round-trip, Canvas-backed SVG adapter, SCENES insertion and native palette/loop/seed controls now exist. `evaluateProjectFrame` and `renderProjectFrame` provide the canonical project-frame and project-to-SVG composition contracts. SCENE preview and OUTPUT SVG still-frame export use this path. Playback, PNG/video delivery and browser QA remain open.
-- Subtitle styling, title animation, character rigs, procedural generators, multitrack edit and final video export are not complete merely because their source repos are registered.
+- Subtitle cue authoring, full Japanese typesetting, keyframe/curve editing, source-time mapping, external video/audio/image-sequence/font lifecycle, multitrack editing and final video export are not complete merely because their source repos are registered.
+- Application Preferences are stored in a separate versioned local preference record (henkei:preferences:v1), not in ELIHK. New-project defaults do not mutate existing or imported projects.
+- MOTION transport uses timeline.workRange as an inclusive-start/exclusive-end interval. Current playhead and playing state are transient workspace state; every visible frame is evaluated through the canonical project-frame renderer.
 
 ## Historical source-port execution plan (not the current priority order)
 
@@ -837,3 +840,15 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Added [docs/ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md), mapping all ten Visual Language chapters to observed HENKEI modules, tests, limitations, external ownership and acceptance requirements.
 - The audit records the current repository state at HEAD `abce83ffe0593ee50ec652f9460dd70cd1e0dfed`; the audit-document commit and subsequent documentation-link commits follow that inspected implementation state.
 - The latest implementation scope correction remains binding: no further HENKEI physical-effect or vector/geometry foundation work during the FILTERS / SVG Composer foundation phase. Choose the next independent HENKEI milestone only after a fresh main-branch inspection.
+
+
+## Session handoff — 2026-12-27 (T0 temporal transport and Preferences)
+
+- Starting main revision: fc6836c93e0ccb01f6298eab8f62e2468cd52f20 (architecture/production compliance audit and scope reconciliation).
+- T0 adds a pure integer-frame transport, MOTION play/pause/step/scrub controls, range-limited playback and an ELIHK-persisted half-open work range. The playhead and active playback state remain transient.
+- Canvas refreshes from transport use the existing renderProjectFrame path; no second project/session or renderer was introduced.
+- Preferences are stored separately from ELIHK and include theme, startup workspace, new-project width/height/FPS/duration defaults and project-replacement confirmation. The legacy henkei-theme preference is read when the new preference record is absent.
+- Added tests: tests/preferences.test.js, tests/timeline-transport.test.js and tests/project-work-range.test.js.
+- Initial CI exposed one overly specific test-message regex, which was corrected. A subsequent browser smoke run exposed mobile top-bar overflow from the Preferences label; the control was reduced to an accessible icon and must be rechecked by the latest CI.
+- This is a transport foundation, not a complete animation/timeline engine. Keyframes, interpolation/easing, source-time mapping and clip editing remain open.
+- Next exact milestone: inspect the asset/media registry and media-inspection consumers, then define the smallest versioned source-lifecycle extension for video, image sequences, audio and fonts. Preserve stable source identity and the existing image relinking path; do not introduce a second asset registry.

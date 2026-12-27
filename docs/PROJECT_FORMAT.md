@@ -12,11 +12,19 @@ The root model includes:
 - `assets`: preserved source records. Embedded image/vector sources use data URLs so a single `.elihk` file can remain portable. The existing source identity fields include `id`, `name`, `sourceName`, `mimeType`, `kind`, `size`, `data`, optional `intrinsic` dimensions and `createdAt`. Relinking an existing image source preserves `id` and placement references while replacing source payload metadata; restoring an orphaned `assetId` creates the missing source record under that same ID so all existing placements reconnect. An optional `recoveredAt` timestamp records either recovery operation.
 - `scenes`: ordered layer entries, including native groups with ordered nested `children`.
 - `smartObjects`: existing project-persistent editable source definitions. The persisted name is retained for compatibility; the domain-level term is editable definition.
-- `timeline`: duration in frames and tracks.
+- `timeline`: project duration in frames, ordered tracks and an optional persisted work range.
 - `outputProfiles`: versioned delivery profiles and encoder metadata.
 - `extensions`: namespaced forward-compatible data.
 
 Source assets and placed instances remain distinct. A layer may refer to an asset using `assetId`, or to a project-persistent editable definition using `smartObjectId`. The source record retains definition defaults and renderer/source identity; the instance retains transform, timing and local overrides.
+
+### Timeline work range and transient transport
+
+ELIHK v2 may persist timeline.workRange as a half-open frame interval: { startFrame, endFrameExclusive }. The start is inclusive and the end is exclusive. When present, validation requires safe integer bounds satisfying 0 <= startFrame < endFrameExclusive <= timeline.durationFrames.
+
+Older v1 and v2 projects without this field remain importable; migration normalizes them to the full project range without changing duration or track data.
+
+The interactive playhead and active playing/paused state are workspace/runtime state. They are not serialized as creative project state by the MOTION transport. Rendering receives an explicit integer frame through the existing canonical project-frame evaluator. Output-profile frame ranges remain separately owned by each output profile.
 
 ### Group container record
 

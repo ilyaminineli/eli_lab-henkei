@@ -1,10 +1,25 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** Architecture and Production Compliance Baseline (2026-12-27); next implementation milestone pending selection after fresh inspection.
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** T0 — Temporal Transport and Application Preferences (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation milestone must be selected after inspecting current main and its tests; it must not be inferred from older unchecked C1.5 items.
 
-See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md) for the current ten-chapter compliance assessment, source/module mapping, companion-repository ownership, cross-cutting gaps, acceptance suite and recommended sequence.
+See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md) for the ten-chapter compliance assessment, source/module mapping, companion-repository ownership, cross-cutting gaps, acceptance suite and longer-term sequence.
+
+## T0 — Temporal transport and application Preferences
+
+**Status:** First integrated slice implemented; keyframe and clip authoring remain future work.
+
+- [x] Add a pure timeline transport with integer-frame stepping, bounded scrubbing, range-limited playback and explicit reconfiguration.
+- [x] Render each playhead update through the existing canonical renderProjectFrame path; do not introduce a second renderer or private scene copy.
+- [x] Persist a half-open timeline.workRange in ELIHK v2, validate its bounds, and normalize older projects without changing their duration or tracks.
+- [x] Keep the interactive playhead and playing/paused state transient to the MOTION workspace.
+- [x] Add application Preferences separate from ELIHK: theme, startup workspace, defaults for new projects and project-replacement confirmation.
+- [x] Add unit coverage for preference normalization/storage, transport behaviour, work-range validation and project migration/round trip.
+- [ ] Add dedicated browser acceptance for Preferences, startup workspace restoration, transport controls and work-range save/reopen.
+- [ ] Add keyframes, interpolation/easing and object-property evaluation only as a later temporal milestone.
+
+**Next candidate after T0:** media/source lifecycle. Inspect and extend the canonical asset and media contracts for footage, image sequences, audio and fonts; define durable source identity, metadata, missing-source reporting and relinking before implementing decoders. Keep project time and source-media time distinct and rational.
 
 ## RF — Test Hub Renderer Foundation Port (temporary enabling track)
 

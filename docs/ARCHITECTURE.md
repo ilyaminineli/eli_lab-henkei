@@ -7,7 +7,7 @@ The project is the only persistent source of truth. Workspaces operate on the sa
 - Document settings define the composition coordinate space, frame rate and color space.
 - Assets retain original source data and stable identity.
 - Scenes contain placed objects that reference assets by ID.
-- The timeline owns frame-based tracks and later keyframe/clip data.
+- The timeline owns project duration, ordered frame-based tracks and an optional half-open workRange. Interactive playhead and playing state remain transient workspace state; keyframes, clips and nested time domains are future timeline data.
 - Extensions preserve namespaced data added by future modules.
 
 A placed object separates its source from its transform. Native vector geometry, imported SVG, raster images and generated materials use the same placement contract: position, dimensions, rotation, opacity, visibility and lock state. Source-specific properties remain on the source/object definition.
@@ -37,7 +37,7 @@ Transform math is independent of pointer events and SVG. Dragging converts scree
 
 ## Rendering
 
-SCENE preview, MOTION evaluation, EDIT playback and OUTPUT rendering must consume the same canonical scene/object model. SVG is the current renderer, not the definition of the project format. Source objects should remain renderer-agnostic.
+SCENE preview, MOTION frame transport, EDIT playback and OUTPUT rendering must consume the same canonical scene/object model. MOTION refreshes the canvas by supplying an explicit frame to the existing renderProjectFrame path; it must not maintain a private scene or rendering model. SVG is the current renderer, not the definition of the project format. Source objects should remain renderer-agnostic.
 
 ## Theme and UI state
 

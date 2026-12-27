@@ -21,10 +21,10 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 - Frame alignment presets live in PROPERTIES and position the selected object at left, horizontal center, right, top, vertical center, bottom or full center.
 - Rotation snapping is configurable in PROPERTIES (off, 5°, 15°, 30°, 45° or 90°); Alt temporarily bypasses it.
 - Object insertion is consolidated into one type-grouped selector instead of separate shape buttons.
-- Dark and light themes use semantic token sets and a persisted application preference.
+- Dark and light themes use semantic token sets. The Preferences dialog stores theme, startup workspace, new-project defaults and replacement confirmations in a versioned application-local preference record, separate from ELIHK.
 - The top-bar SAMPLE action loads the native-vector Paths Crossing / Station debug project, with nested groups, station/platform, a native local train carriage, perspective rails, crossing signals, figure silhouette and archival typography. Its root is a local versioned Master Layer exposing deterministic paper-grain and sleeper variation seed/locks. It contains no imported media and is documented in `docs/SAMPLE_PATHS_CROSSING_STATION.md`.
 - SCENES is a dedicated workspace containing all 36 Test Hub scene identities, original five groups, kind IDs and palette metadata. Selecting a preset inserts a native, ELIHK-persistent scene-plate layer into the active project; the existing SVG canvas previews its deterministic Canvas render, normal layer selection/transforms apply, and palette/loop/grain-seed controls are persisted per instance. Live playback and preview/export parity remain open.
-- MOTION, EDIT and OUTPUT retain draft layouts while their engines are under development. MATERIAL has a functional non-destructive Test Hub scene-plate effect-stack editor; broader effects on vector, image, group and output targets remain open.
+- MOTION now has frame stepping, scrubbing, requestAnimationFrame playback at project FPS, pause and a persisted half-open work range. Frame changes refresh the canvas through the canonical project renderer. Keyframes, animation curves, clip/source-time mapping and nested time domains remain future work. EDIT retains its draft layout while multitrack sequencing and montage are under development. MATERIAL has a functional non-destructive Test Hub scene-plate effect-stack editor; broader physical-process foundations remain deferred under the companion-repository boundary.
 
 ## Still open
 
@@ -32,7 +32,7 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 - Asset thumbnails/previews, batch import and relinking for non-image media types.
 - Complete audit of hardcoded UI colors.
 - Broader browser-level smoke tests for import, theme switching, dimension changes, responsive layout and native file round trips.
-- More complete functional draft interactions in MOTION, MATERIAL, EDIT and OUTPUT.
+- Keyframe/interpolation authoring and deeper MOTION acceptance beyond transport; complete external video/audio/sequence/font source lifecycle and relinking; broader EDIT integration; wider browser acceptance for Preferences, startup restoration, work-range persistence and responsive settings.
 
 ## Exit criteria
 

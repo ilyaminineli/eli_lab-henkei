@@ -4,20 +4,24 @@
 | -------- | --------- | ----------------------------------------------------------------------- | ------------------------------------------------- |
 | scene    | SCENE     | Composition, objects, arrangement and guides                            | Document, assets, scene graph                     |
 | scenes   | SCENES    | Test Hub scene-plate library and native scene instances                 | Scene descriptors, scene layers, project frame    |
-| motion   | MOTION    | Keyframes, interpolation and procedural movement                        | Scene objects and frame model                     |
+| motion   | MOTION    | Frame transport, playhead/scrubbing and persisted work range; future keyframes/interpolation | Canonical project timeline, scene objects and frame evaluator |
 | material | MATERIAL  | Source media, surfaces and processing                                   | Asset registry and layer/scene effect descriptors |
 | edit     | EDIT      | Multitrack video/audio assembly, clips, transitions and synchronization | Scenes, media, timeline and subtitle cues         |
 | output   | OUTPUT    | Render settings, queue and delivery                                     | Entire canonical project                          |
 
 | vector*  | VECTOR / UNFIXED (internal SCENE mode, not a top-level workspace) | Procedural vector construction, generator authoring and typed preset recipes | Existing scene graph, definitions, assets, selection and command session |\n\n*VECTOR is a proposed internal workflow, not an additional project/workspace state or new top-level navigation item.*\n\nEvery workspace has a draft or active surface. Controls remain disabled where the engine is not implemented; the shell must not imply that a placeholder is operational.
 
-Persistent creative state belongs to the project. Selection, panel layout, zoom, playback transport and other transient state belong to the workspace. Workspaces never keep private copies of the project.
+Persistent creative state belongs to the project. Selection, panel layout, zoom, playback transport and the current playhead belong to the workspace. The work-range interval is persisted in timeline.workRange; active playback and playhead position are transient. Workspaces never keep private copies of the project.
 
 ## Porting policy
 
 Independent source applications become capabilities within these workspaces, not new top-level workspaces by default. Test Hub Titles, Logo, Countdown, Scenes and Texts contribute renderers, presets and authoring panels to SCENE/MOTION/MATERIAL/EDIT/OUTPUT; they do not require five cloned application shells.
 
 MV Titler's subtitle/cue workflow is a larger, coherent authoring domain. A dedicated TYPE workspace is a candidate, provided it edits the shared project cue model and frame timeline rather than keeping its own private project. Cue timing must remain interoperable with EDIT.
+
+## MOTION transport foundation
+
+MOTION currently provides integer-frame stepping, range-limited playback, scrubbing, pause and a persisted half-open work range. Each displayed frame is evaluated through the canonical renderProjectFrame entry point. The playhead and active playback state are transient; only timeline.workRange is stored in ELIHK. Keyframes, interpolation, animation curves, clip/source-time mapping and nested time domains are not implied by this transport foundation.
 
 ## Effect-stack persistence
 
