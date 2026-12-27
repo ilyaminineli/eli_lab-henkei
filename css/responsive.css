@@ -137,3 +137,14 @@
     max-height: 190px;
   }
 }
+
+
+@media (max-width: 640px) {
+  .top-actions {
+    gap: 3px;
+  }
+  .top-actions button:not(.icon-button) {
+    padding-right: 3px;
+    padding-left: 3px;
+  }
+}
