@@ -40,7 +40,15 @@ def main() -> None:
             page = browser.new_page(viewport={"width": 1365, "height": 900})
             errors: list[str] = []
             dialogs: list[str] = []
-            page.on("dialog", lambda dialog: (dialogs.append(dialog.message), dialog.dismiss()))
+            page.on(
+                "dialog",
+                lambda dialog: (
+                    dialogs.append(dialog.message),
+                    dialog.accept()
+                    if dialog.message.startswith("Load the Paths Crossing / Station sample?")
+                    else dialog.dismiss(),
+                ),
+            )
             console_messages: list[str] = []
             failed_requests: list[str] = []
             page.on("pageerror", lambda error: errors.append(str(error)))
@@ -408,6 +416,42 @@ def main() -> None:
             assert nested_geometry["localFrame"] == {
                 "x": 5, "y": 7, "width": 20, "height": 10
             }, nested_geometry
+
+            # Load the native-only Paths Crossing / Station sample. It must
+            # render as a nested editable group tree, not a flattened image.
+            page.locator("#load-sample").click()
+            assert page.locator("#project-name").input_value() == (
+                "PATHS CROSSING / STATION — Eikyotan Study"
+            )
+            master = page.locator(
+                '#scene-svg > g[data-layer-id="master-paths-crossing-station"]'
+            )
+            assert master.count() == 1
+            for group_id in (
+                "group-paper",
+                "group-station",
+                "group-railway",
+                "group-signals",
+                "group-waiting-figure",
+                "group-typography",
+            ):
+                assert master.locator(
+                    f'[data-layer-id="{group_id}"]'
+                ).count() == 1, group_id
+            for object_id in (
+                "paper-grain",
+                "station-building",
+                "rail-sleepers",
+                "rails",
+                "signal-pole",
+                "waiting-person",
+                "title-type",
+            ):
+                assert master.locator(
+                    f'[data-layer-id="{object_id}"]'
+                ).count() == 1, object_id
+            assert page.locator("#scene-svg circle").count() >= 190
+            assert not errors, "Sample render browser errors: " + "; ".join(errors)
 
             # Verify the compact/mobile layout stays within the viewport.
             page.set_viewport_size({"width": 390, "height": 844})
