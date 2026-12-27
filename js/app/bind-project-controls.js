@@ -11,6 +11,7 @@ export function bindProjectControls({
   history,
   renderHeader,
   saveProject,
+  getPreferences = () => ({ confirmBeforeReplace: true }),
 }) {
   query("#save-project").addEventListener("click", async () => {
     try {
@@ -31,8 +32,10 @@ export function bindProjectControls({
   query("#redo-button").addEventListener("click", () => {
     if (history.canRedo()) restoreProject(history.redo());
   });
+  const confirmBeforeReplace = (message) =>
+    getPreferences().confirmBeforeReplace === false || confirm(message);
   query("#new-project").addEventListener("click", () => {
-    if (confirm("Create a new project? Unsaved changes will be discarded."))
+    if (confirmBeforeReplace("Create a new project? Unsaved changes will be discarded."))
       createNewProject();
   });
   query("#export-project").addEventListener("click", () => {
@@ -55,6 +58,10 @@ export function bindProjectControls({
   query("#project-file").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (!confirmBeforeReplace("Open this project and replace the current project? Unsaved changes will be discarded.")) {
+      event.target.value = "";
+      return;
+    }
     try {
       const source = await file.text();
       replaceProject(
