@@ -16,6 +16,7 @@ import { createTestHubCompositionRenderer } from "../scene/render/create-test-hu
 import { bindOutputWorkspace } from "../output/bind-output-workspace.js";
 import { bindMaterialWorkspace } from "../material/ui/bind-material-workspace.js";
 import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
+import { createPathsCrossingStationProject } from "../scene/samples/create-paths-crossing-station.js";
 export function startApplication() {
   let store;
   try {
@@ -69,6 +70,15 @@ export function startApplication() {
     getProject: session.getProject,
     setProject: session.commitProject,
     getSelectedLayer: sceneWorkspace.getSelectedLayer,
+  });
+  query("#load-sample").addEventListener("click", () => {
+    if (
+      !confirm(
+        "Load the Paths Crossing / Station sample? The current project will be replaced.",
+      )
+    )
+      return;
+    session.replaceProject(createPathsCrossingStationProject());
   });
   bindProjectControls({
     getProject: session.getProject,
