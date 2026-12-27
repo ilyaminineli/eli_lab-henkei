@@ -1,3 +1,5 @@
+import { measureVectorElements } from "../geometry/measure-vector-elements.js";
+
 function finite(value, fallback = 0) {
   return Number.isFinite(Number(value)) ? Number(value) : fallback;
 }
@@ -35,92 +37,28 @@ function expand(bounds, amount) {
     bounds.height + r * 2,
   );
 }
-function elementBounds(element, options) {
-  const n = (key) => finite(element[key]),
-    stroke = Math.max(0, n("stroke-width")) / 2;
-  let bounds = null;
-  switch (element.type) {
-    case "rect":
-      bounds = rect(n("x"), n("y"), n("width"), n("height"));
-      break;
-    case "circle":
-      bounds = rect(n("cx") - n("r"), n("cy") - n("r"), n("r") * 2, n("r") * 2);
-      break;
-    case "ellipse":
-      bounds = rect(
-        n("cx") - n("rx"),
-        n("cy") - n("ry"),
-        n("rx") * 2,
-        n("ry") * 2,
-      );
-      break;
-    case "line":
-      bounds = rect(
-        Math.min(n("x1"), n("x2")),
-        Math.min(n("y1"), n("y2")),
-        Math.abs(n("x2") - n("x1")),
-        Math.abs(n("y2") - n("y1")),
-      );
-      break;
-    case "polygon": {
-      const points = Array.isArray(element.points) ? element.points : [];
-      if (points.length) {
-        const xs = points.map((p) => finite(p.x)),
-          ys = points.map((p) => finite(p.y));
-        bounds = rect(
-          Math.min(...xs),
-          Math.min(...ys),
-          Math.max(...xs) - Math.min(...xs),
-          Math.max(...ys) - Math.min(...ys),
-        );
-      }
-      break;
-    }
-    case "text": {
-      const size = Math.max(0, n("font-size") || 16),
-        text = String(element.text ?? "");
-      const measured = options.measureText?.(text, {
-        fontSize: size,
-        fontFamily: element.fontFamily,
-        fontWeight: element["font-weight"],
-        letterSpacing: n("letter-spacing"),
-      });
-      const chars = [...text];
-      const width = Number.isFinite(measured?.width)
-        ? measured.width
-        : chars.reduce(
-            (sum, ch) =>
-              sum +
-              size *
-                (/\p{Script=Han}|\p{Script=Hiragana}|\p{Script=Katakana}/u.test(
-                  ch,
-                )
-                  ? 1
-                  : 0.58),
-            0,
-          ) +
-          Math.max(0, chars.length - 1) * n("letter-spacing");
-      const anchor = element["text-anchor"] ?? "start",
-        x =
-          n("x") -
-          (anchor === "middle" ? width / 2 : anchor === "end" ? width : 0);
-      bounds = rect(x, n("y") - size * 0.82, width, size);
-      break;
-    }
-    default:
-      return null;
-  }
-  return stroke ? expand(bounds, stroke) : bounds;
+function isBounds(value) {
+  return (
+    Boolean(value) &&
+    Number.isFinite(value.x) &&
+    Number.isFinite(value.y) &&
+    Number.isFinite(value.width) &&
+    Number.isFinite(value.height) &&
+    value.width >= 0 &&
+    value.height >= 0
+  );
 }
-function vectorContentBounds(layer, options) {
-  let bounds = null,
-    complete = true;
-  for (const element of layer.elements ?? []) {
-    const current = elementBounds(element, options);
-    if (current) bounds = union(bounds, current);
-    else complete = false;
-  }
-  return { bounds, complete };
+function mapSourceBounds(bounds, source, destination) {
+  if (!isBounds(bounds) || !isBounds(source) || !isBounds(destination))
+    return null;
+  const scaleX = destination.width / Math.max(source.width, 1e-12),
+    scaleY = destination.height / Math.max(source.height, 1e-12);
+  return rect(
+    destination.x + (bounds.x - source.x) * scaleX,
+    destination.y + (bounds.y - source.y) * scaleY,
+    bounds.width * scaleX,
+    bounds.height * scaleY,
+  );
 }
 function rotatedBounds(bounds, rotation = 0, center = null) {
   const angle = (finite(rotation) * Math.PI) / 180;
@@ -166,7 +104,8 @@ function effectReach(effects = []) {
     const values = keys
       .filter((key) => p[key] != null)
       .map((key) => finite(p[key], NaN));
-    if (values.some((v) => !Number.isFinite(v) || v < 0)) complete = false;
+    if (values.some((value) => !Number.isFinite(value) || value < 0))
+      complete = false;
     if (values.length)
       reach = Math.max(reach, ...values.filter(Number.isFinite));
     else if (effect?.type) complete = false;
@@ -178,21 +117,52 @@ function effectReach(effects = []) {
   }
   return { reach, complete };
 }
-function isBounds(value) {
-  return (
-    Boolean(value) &&
-    Number.isFinite(value.x) &&
-    Number.isFinite(value.y) &&
-    Number.isFinite(value.width) &&
-    Number.isFinite(value.height) &&
-    value.width >= 0 &&
-    value.height >= 0
-  );
+function measureNativeVector(layer, measureText) {
+  const textMetrics = measureText
+    ? (input) => {
+        const measured = measureText(input.text, {
+          fontSize: input.fontSize,
+          fontFamily: input.fontFamily,
+          fontWeight: input.fontWeight,
+          fontStyle: input.fontStyle,
+          letterSpacing: input.letterSpacing,
+        });
+        if (!measured) return null;
+        return {
+          width: measured.width,
+          actualBoundingBoxAscent:
+            measured.actualBoundingBoxAscent ?? measured.ascent,
+          actualBoundingBoxDescent:
+            measured.actualBoundingBoxDescent ?? measured.descent,
+          actualBoundingBoxLeft: measured.actualBoundingBoxLeft,
+          actualBoundingBoxRight: measured.actualBoundingBoxRight,
+        };
+      }
+    : undefined;
+  return measureVectorElements(layer.elements ?? [], { textMetrics });
 }
-/** Resolve source, stable frame, visual and effect bounds. Image alpha and unsupported path geometry remain explicitly incomplete. */
+
+/**
+ * The production resolver is the sole authority for transform, hit-test and
+ * snapping bounds. Geometry providers supply measurements; this function maps
+ * those measurements into the stable editable frame and document coordinate
+ * spaces without mutating the layer or asset.
+ *
+ * geometryMeasurement values are measured in source-local coordinates:
+ * { sourceBounds, visualBounds, effectBounds, complete, visualComplete }.
+ * Raster alpha may be incomplete even when intrinsic source dimensions are
+ * known. Runtime decoder/DOM handles must never be placed in this object.
+ */
 export function resolveLayerBounds(
   layer,
-  { asset = null, measureText, getVisualBounds } = {},
+  {
+    asset = null,
+    measureText,
+    getVisualBounds,
+    getEffectBounds,
+    geometryMeasurement = asset?.geometry ?? null,
+    effectExpansion = 0,
+  } = {},
 ) {
   if (
     !layer ||
@@ -206,58 +176,93 @@ export function resolveLayerBounds(
     throw new TypeError(
       "Layer bounds require finite position and non-negative dimensions.",
     );
+  if (!Number.isFinite(Number(layer.rotation ?? 0)))
+    throw new TypeError("Layer rotation must be finite.");
+  if (!Number.isFinite(effectExpansion) || effectExpansion < 0)
+    throw new RangeError("Effect expansion must be non-negative and finite.");
+
   const frame = rect(layer.x, layer.y, layer.width, layer.height),
     intrinsic = asset?.intrinsic ?? {
       width: asset?.intrinsicWidth,
       height: asset?.intrinsicHeight,
     },
-    viewBox = Array.isArray(intrinsic.viewBox) ? intrinsic.viewBox : null;
-  const sourceWidth = positive(
-      layer.sourceWidth,
-      positive(intrinsic.width, layer.width),
-    ),
-    sourceHeight = positive(
-      layer.sourceHeight,
-      positive(intrinsic.height, layer.height),
-    );
-  const source = viewBox
+    viewBox = Array.isArray(intrinsic.viewBox) ? intrinsic.viewBox : null,
+    intrinsicWidth = positive(intrinsic.width, layer.width),
+    intrinsicHeight = positive(intrinsic.height, layer.height);
+  let source = viewBox
     ? rect(viewBox[0], viewBox[1], viewBox[2], viewBox[3])
-    : rect(0, 0, sourceWidth, sourceHeight);
-  let localVisual = rect(0, 0, layer.width, layer.height),
-    sourceDisplay = rect(0, 0, layer.width, layer.height),
-    visualComplete = false;
-  if (layer.type === "vector") {
-    const content = vectorContentBounds(layer, { measureText });
-    if (content.bounds && content.complete) {
-      const sx =
-          layer.width / Math.max(1, positive(layer.sourceWidth, layer.width)),
-        sy =
-          layer.height /
-          Math.max(1, positive(layer.sourceHeight, layer.height));
-      localVisual = rect(
-        content.bounds.x * sx,
-        content.bounds.y * sy,
-        content.bounds.width * sx,
-        content.bounds.height * sy,
-      );
-      visualComplete = true;
+    : rect(0, 0, intrinsicWidth, intrinsicHeight);
+
+  let measurement = geometryMeasurement;
+  if (layer.type === "vector" && Array.isArray(layer.elements)) {
+    const vector = measureNativeVector(layer, measureText);
+    if (vector.visualBounds || vector.partialBounds) {
+      measurement = {
+        sourceBounds: {
+          x: 0,
+          y: 0,
+          width: positive(layer.sourceWidth, layer.width),
+          height: positive(layer.sourceHeight, layer.height),
+        },
+        visualBounds: vector.visualBounds,
+        effectBounds: vector.effectBounds,
+        complete: vector.complete,
+        visualComplete: vector.complete && Boolean(vector.visualBounds),
+        approximate: vector.approximate,
+        unsupported: vector.unsupported,
+        measuredElements: vector.measuredElements,
+      };
     }
-  } else if (layer.type === "image") {
-    if (layer.preserveAspectRatio === false)
-      sourceDisplay = rect(0, 0, layer.width, layer.height);
-    else {
-      const scale = Math.min(
-          layer.width / Math.max(1, sourceWidth),
-          layer.height / Math.max(1, sourceHeight),
-        ),
-        w = sourceWidth * scale,
-        h = sourceHeight * scale;
-      sourceDisplay = rect((layer.width - w) / 2, (layer.height - h) / 2, w, h);
+  }
+
+  if (isBounds(measurement?.sourceBounds)) source = rect(
+    measurement.sourceBounds.x,
+    measurement.sourceBounds.y,
+    measurement.sourceBounds.width,
+    measurement.sourceBounds.height,
+  );
+  const sourceWidth = positive(source.width, intrinsicWidth),
+    sourceHeight = positive(source.height, intrinsicHeight);
+
+  let sourceDisplay = rect(0, 0, layer.width, layer.height);
+  if (layer.type === "image" && layer.preserveAspectRatio !== false) {
+    const scale = Math.min(
+        layer.width / Math.max(1, sourceWidth),
+        layer.height / Math.max(1, sourceHeight),
+      ),
+      width = sourceWidth * scale,
+      height = sourceHeight * scale;
+    sourceDisplay = rect(
+      (layer.width - width) / 2,
+      (layer.height - height) / 2,
+      width,
+      height,
+    );
+  }
+
+  let localVisual = { ...sourceDisplay },
+    measurementVisualComplete = false,
+    measurementApproximate = false,
+    measuredUnsupported = [];
+  if (
+    isBounds(measurement?.visualBounds) &&
+    (measurement.visualComplete === true ||
+      (measurement.visualComplete == null && measurement.complete === true))
+  ) {
+    const mapped = mapSourceBounds(
+      measurement.visualBounds,
+      source,
+      sourceDisplay,
+    );
+    if (mapped) {
+      localVisual = mapped;
+      measurementVisualComplete = true;
+      measurementApproximate = measurement.approximate === true;
+      measuredUnsupported = measurement.unsupported ?? [];
     }
-    localVisual = sourceDisplay;
-    // Intrinsic viewport is not an alpha-tight pixel boundary.
-    visualComplete = false;
-  } else if (layer.type === "text") {
+  }
+
+  if (layer.type === "text") {
     const metrics = measureText?.(String(layer.text ?? ""), {
       fontSize: finite(layer.fontSize, 16),
       fontFamily: layer.fontFamily,
@@ -275,11 +280,12 @@ export function resolveLayerBounds(
         metrics.width,
         metrics.ascent + metrics.descent,
       );
-      visualComplete = true;
+      measurementVisualComplete = true;
     }
-  } else if (["scene-plate", "rect", "ellipse"].includes(layer.type))
-    visualComplete = true;
-  else if (layer.type === "composition") {
+  } else if (["scene-plate", "rect", "ellipse"].includes(layer.type)) {
+    localVisual = rect(0, 0, layer.width, layer.height);
+    measurementVisualComplete = true;
+  } else if (layer.type === "composition") {
     const supplied = getVisualBounds?.(layer);
     if (isBounds(supplied)) {
       localVisual = rect(
@@ -288,18 +294,36 @@ export function resolveLayerBounds(
         supplied.width,
         supplied.height,
       );
-      visualComplete = true;
+      measurementVisualComplete = true;
+      measurementApproximate = false;
     }
   }
-  const effects = effectReach(layer.effects),
-    localEffect = expand(localVisual, effects.reach),
-    center = { x: layer.x + layer.width / 2, y: layer.y + layer.height / 2 };
-  const toDocument = (b) =>
+
+  const suppliedEffectBounds = getEffectBounds?.(layer),
+    mappedEffectBounds =
+      layer.type === "composition" && isBounds(suppliedEffectBounds)
+        ? rect(
+            suppliedEffectBounds.x,
+            suppliedEffectBounds.y,
+            suppliedEffectBounds.width,
+            suppliedEffectBounds.height,
+          )
+        : mapSourceBounds(measurement?.effectBounds, source, sourceDisplay),
+    measuredEffect = mappedEffectBounds ?? localVisual;
+  const effects = effectReach(layer.effects);
+  let localEffect = expand(measuredEffect, effects.reach + effectExpansion);
+  if (!effects.complete) localEffect = expand(localEffect, 0);
+  const center = {
+    x: layer.x + layer.width / 2,
+    y: layer.y + layer.height / 2,
+  };
+  const toDocument = (bounds) =>
     rotatedBounds(
-      rect(layer.x + b.x, layer.y + b.y, b.width, b.height),
+      rect(layer.x + bounds.x, layer.y + bounds.y, bounds.width, bounds.height),
       layer.rotation,
       center,
     );
+
   return {
     source,
     frame,
@@ -312,10 +336,15 @@ export function resolveLayerBounds(
       effect: toDocument(localEffect),
     },
     completeness: {
-      visual: visualComplete,
-      effects: effects.complete,
-      vectorGeometry: layer.type === "vector" ? visualComplete : null,
-      rasterAlpha: layer.type === "image" ? false : null,
+      visual: measurementVisualComplete,
+      effects: effects.complete && measurement?.effectComplete !== false,
+      vectorGeometry: layer.type === "vector" ? measurementVisualComplete : null,
+      rasterAlpha:
+        layer.type === "image"
+          ? measurement?.visualComplete === true
+          : null,
+      approximate: measurementApproximate,
+      unsupported: measuredUnsupported,
     },
   };
 }
