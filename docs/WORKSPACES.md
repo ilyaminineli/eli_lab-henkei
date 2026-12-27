@@ -9,7 +9,7 @@
 | edit     | EDIT      | Multitrack video/audio assembly, clips, transitions and synchronization | Scenes, media, timeline and subtitle cues         |
 | output   | OUTPUT    | Render settings, queue and delivery                                     | Entire canonical project                          |
 
-Every workspace has a draft or active surface. Controls remain disabled where the engine is not implemented; the shell must not imply that a placeholder is operational.
+| vector*  | VECTOR / UNFIXED (internal SCENE mode, not a top-level workspace) | Procedural vector construction, generator authoring and typed preset recipes | Existing scene graph, definitions, assets, selection and command session |\n\n*VECTOR is a proposed internal workflow, not an additional project/workspace state or new top-level navigation item.*\n\nEvery workspace has a draft or active surface. Controls remain disabled where the engine is not implemented; the shell must not imply that a placeholder is operational.
 
 Persistent creative state belongs to the project. Selection, panel layout, zoom, playback transport and other transient state belong to the workspace. Workspaces never keep private copies of the project.
 
