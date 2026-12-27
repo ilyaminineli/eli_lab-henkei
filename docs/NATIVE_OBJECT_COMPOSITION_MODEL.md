@@ -319,6 +319,7 @@ At minimum, C1 must demonstrate:
 
 - **Printed Memory:** one group containing paper, a rough border, illustration frame and editable Japanese annotations. Moving the group preserves internal spacing.
 - **Technical Archive:** one group containing technical frame, calibration marks, tracking frame, label and waveform. Child elements can still be edited individually.
+- **Paths Crossing / Station:** the implemented image-free debug fixture in [SAMPLE_PATHS_CROSSING_STATION.md](SAMPLE_PATHS_CROSSING_STATION.md), with nested station/platform, railway, crossing, signal, figure and editorial groups. Use its fixed seed and stable IDs for renderer and serialization regression tests.
 - **Linked definition:** two instances of the same graphic definition; source edit updates inherited properties while different instance overrides remain unchanged.
 - **Nested composition:** a composition contains a group which contains another composition and media source. Selection, transform, save/reopen and rendering remain stable.
 
