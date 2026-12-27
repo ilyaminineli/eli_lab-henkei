@@ -379,7 +379,9 @@ def main() -> None:
                   const renderedLeaf = svg.querySelector(
                     '[data-layer-id="browser-nested-leaf"]'
                   );
-                  const rendered = new DOMPoint(10, 5).matrixTransform(
+                  // SVG rect x/y are geometry coordinates, whereas the
+                  // canonical layer matrix maps frame-local coordinates.
+                  const rendered = new DOMPoint(leaf.x + 10, leaf.y + 5).matrixTransform(
                     renderedLeaf.getCTM()
                   );
                   const calculated = transforms.transformPoint(
