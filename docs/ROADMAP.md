@@ -16,7 +16,8 @@ See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIA
 - [x] Keep the interactive playhead and playing/paused state transient to the MOTION workspace.
 - [x] Add application Preferences separate from ELIHK: theme, startup workspace, defaults for new projects and project-replacement confirmation.
 - [x] Add unit coverage for preference normalization/storage, transport behaviour, work-range validation and project migration/round trip.
-- [ ] Add dedicated browser acceptance for Preferences, startup workspace restoration, transport controls and work-range save/reopen.
+- [x] Add Chromium smoke coverage for Preferences dialog storage/reset, transport controls, work-range edits and playback.
+- [ ] Verify startup-workspace selection after reload and complete browser-level ELIHK save/reopen acceptance for work-range behaviour.
 - [ ] Add keyframes, interpolation/easing and object-property evaluation only as a later temporal milestone.
 
 **Next candidate after T0:** media/source lifecycle. Inspect and extend the canonical asset and media contracts for footage, image sequences, audio and fonts; define durable source identity, metadata, missing-source reporting and relinking before implementing decoders. Keep project time and source-media time distinct and rational.

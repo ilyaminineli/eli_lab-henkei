@@ -32,7 +32,7 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 - Asset thumbnails/previews, batch import and relinking for non-image media types.
 - Complete audit of hardcoded UI colors.
 - Broader browser-level smoke tests for import, theme switching, dimension changes, responsive layout and native file round trips.
-- Keyframe/interpolation authoring and deeper MOTION acceptance beyond transport; complete external video/audio/sequence/font source lifecycle and relinking; broader EDIT integration; wider browser acceptance for Preferences, startup restoration, work-range persistence and responsive settings.
+- Keyframe/interpolation authoring and deeper MOTION acceptance beyond transport; complete external video/audio/sequence/font source lifecycle and relinking; broader EDIT integration; dedicated startup-workspace reload acceptance and browser-level work-range save/reopen; wider responsive/settings QA.
 
 ## Exit criteria
 
