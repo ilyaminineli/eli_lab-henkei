@@ -451,7 +451,158 @@ def main() -> None:
                     f'[data-layer-id="{object_id}"]'
                 ).count() == 1, object_id
             assert page.locator("#scene-svg circle").count() >= 190
+            assert page.locator(
+                '#layer-list .layer-row[data-layer-id="waiting-person"]'
+            ).count() == 1
+            assert page.locator(
+                '#layer-list .layer-tree-row[data-layer-id="waiting-person"]'
+            ).get_attribute("data-layer-depth") == "2"
             assert not errors, "Sample render browser errors: " + "; ".join(errors)
+
+            # Select and edit a child several levels down. Its property values
+            # are parent-local, and selection must not select the ancestor.
+            figure_row = page.locator(
+                '#layer-list .layer-row[data-layer-id="waiting-person"]'
+            )
+            figure_row.click()
+            assert page.locator("html").get_attribute(
+                "data-scene-inspector-layer-type"
+            ) == "vector"
+            assert page.locator("#layer-x").input_value() == "920"
+            page.locator("#layer-x").fill("930")
+            page.locator("#layer-x").press("Tab")
+            assert page.locator("#layer-x").input_value() == "930"
+
+            # Reparent the station sign into the station assembly. Its real
+            # document-space SVG matrix must remain unchanged.
+            sign_node = page.locator(
+                '#scene-svg [data-layer-id="station-sign"]'
+            )
+            before_matrix = sign_node.evaluate(
+                """node => {
+                  const m = node.getCTM();
+                  return [m.a, m.b, m.c, m.d, m.e, m.f];
+                }"""
+            )
+            sign_row = page.locator(
+                '#layer-list .layer-tree-row[data-layer-id="station-sign"]'
+            )
+            station_row = page.locator(
+                '#layer-list .layer-tree-row[data-layer-id="group-station"]'
+            )
+            sign_row.drag_to(station_row)
+            moved_sign_row = page.locator(
+                '#layer-list .layer-tree-row[data-layer-id="station-sign"]'
+            )
+            assert moved_sign_row.get_attribute("data-layer-depth") == "2"
+            after_matrix = page.locator(
+                '#scene-svg [data-layer-id="station-sign"]'
+            ).evaluate(
+                """node => {
+                  const m = node.getCTM();
+                  return [m.a, m.b, m.c, m.d, m.e, m.f];
+                }"""
+            )
+            for before, after in zip(before_matrix, after_matrix):
+                assert abs(before - after) < 1e-6, {
+                    "before": before_matrix,
+                    "after": after_matrix,
+                }
+
+            # Group and ungroup two station siblings. The operations preserve
+            # the hierarchy and expose normal undo/redo history snapshots.
+            page.locator(
+                '#layer-list .layer-row[data-layer-id="distant-houses"]'
+            ).click()
+            page.locator(
+                '#layer-list .layer-row[data-layer-id="station-building"]'
+            ).click(modifiers=["Control"])
+            assert not page.locator("#group-layers").is_disabled()
+            page.locator("#group-layers").click()
+            created_group_id = page.locator(
+                "#layer-list .layer-row.is-selected"
+            ).get_attribute("data-layer-id")
+            assert created_group_id
+            assert page.locator(
+                f'#layer-list .layer-tree-row[data-layer-id="{created_group_id}"]'
+            ).count() == 1
+            assert page.locator("#ungroup-layer").is_enabled()
+            page.locator("#ungroup-layer").click()
+            assert page.locator(
+                f'#layer-list .layer-tree-row[data-layer-id="{created_group_id}"]'
+            ).count() == 0
+            page.locator("#undo-button").click()
+            assert page.locator(
+                f'#layer-list .layer-tree-row[data-layer-id="{created_group_id}"]'
+            ).count() == 1
+            page.locator("#redo-button").click()
+            assert page.locator(
+                f'#layer-list .layer-tree-row[data-layer-id="{created_group_id}"]'
+            ).count() == 0
+
+            # OUT moves the station sign one parent level upward without
+            # changing its world-space placement.
+            before_out = page.locator(
+                '#scene-svg [data-layer-id="station-sign"]'
+            ).evaluate(
+                """node => {
+                  const m = node.getCTM();
+                  return [m.a, m.b, m.c, m.d, m.e, m.f];
+                }"""
+            )
+            page.locator(
+                '#layer-list .layer-row[data-layer-id="station-sign"]'
+            ).click()
+            assert page.locator("#layer-out").is_enabled()
+            page.locator("#layer-out").click()
+            assert page.locator(
+                '#layer-list .layer-tree-row[data-layer-id="station-sign"]'
+            ).get_attribute("data-layer-depth") == "1"
+            after_out = page.locator(
+                '#scene-svg [data-layer-id="station-sign"]'
+            ).evaluate(
+                """node => {
+                  const m = node.getCTM();
+                  return [m.a, m.b, m.c, m.d, m.e, m.f];
+                }"""
+            )
+            for before, after in zip(before_out, after_out):
+                assert abs(before - after) < 1e-6
+
+            # Save and reload the nested document through the existing
+            # persistent project store.
+            page.locator("#save-project").click()
+            page.locator("#save-status").wait_for()
+            page.wait_for_function(
+                "() => document.querySelector('#save-status').textContent === 'SAVED'",
+                timeout=15000,
+            )
+            page.reload()
+            page.wait_for_function(
+                "() => document.querySelector('#project-name').value === 'PATHS CROSSING / STATION — Eikyotan Study'",
+                timeout=15000,
+            )
+            assert page.locator(
+                '#layer-list .layer-row[data-layer-id="waiting-person"]'
+            ).count() == 1
+            assert page.locator(
+                '#layer-list .layer-tree-row[data-layer-id="station-sign"]'
+            ).get_attribute("data-layer-depth") == "1"
+
+            # SVG remains the editable vector export. PNG rasterizes the same
+            # canonical output frame and is delivered as a still image.
+            page.locator('[data-workspace="output"]').click()
+            with page.expect_download(timeout=30000) as svg_download_info:
+                page.locator("#output-export-svg").click()
+            svg_download = svg_download_info.value
+            assert svg_download.suggested_filename.endswith(".svg")
+            with page.expect_download(timeout=30000) as png_download_info:
+                page.locator("#output-export-png").click()
+            png_download = png_download_info.value
+            assert png_download.suggested_filename.endswith(".png")
+            with open(png_download.path(), "rb") as png_file:
+                assert png_file.read(8) == b"\\x89PNG\\r\\n\\x1a\\n"
+            assert "EXPORTED" in page.locator("#output-status").inner_text()
 
             # Verify the compact/mobile layout stays within the viewport.
             page.set_viewport_size({"width": 390, "height": 844})
