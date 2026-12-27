@@ -156,6 +156,9 @@ export function bindSceneWorkspace({
     ) {
       editingSmartObjectId = null;
     }
+    const context = id ? contextFor(getProject(), id) : null;
+    for (const ancestor of context?.ancestors ?? [])
+      collapsedGroups.delete(ancestor.id);
     if (multi) {
       const next = new Set(selectedLayerIds);
       if (next.has(id)) next.delete(id);
@@ -208,13 +211,23 @@ export function bindSceneWorkspace({
       empty,
       inspector,
       selectedLayerId,
+      selectedLayerIds,
+      collapsedGroups,
       onSelect: selectLayer,
+      onToggleGroup,
+      onReparent: reparentIntoGroup,
+      onReparentRoot: reparentToRoot,
       scenePlateRenderer,
       compositionRenderer,
       editingSmartObjectId,
       onSmartObjectAction: handleSmartObjectAction,
     });
-    renderTransformControls(svg, layer, guides);
+    renderTransformControls(
+      svg,
+      layer,
+      guides,
+      contextFor(base, layer.id)?.parentTransform,
+    );
   };
   const commit = (base, layer) => {
     setProject(
@@ -303,6 +316,38 @@ export function bindSceneWorkspace({
       alert(error.message);
     }
     event.target.value = "";
+  });
+  query("#group-layers").addEventListener("click", () => {
+    const project = getProject();
+    try {
+      const result = groupLayers(
+        sceneFor(project),
+        [...selectedLayerIds],
+        { name: "Group" },
+      );
+      setProject(updateActiveScene(project, result.scene));
+      selectLayer(result.group.id);
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+  query("#ungroup-layer").addEventListener("click", () => {
+    const project = getProject();
+    try {
+      const result = ungroupLayer(sceneFor(project), selectedLayerId);
+      setProject(updateActiveScene(project, result.scene));
+      selectLayer(result.children[0]?.id ?? null);
+    } catch (error) {
+      alert(error.message);
+    }
+  });
+  query("#layer-out").addEventListener("click", () => {
+    const context = contextFor(getProject(), selectedLayerId);
+    if (!context?.parent) return;
+    const destination = context.ancestors.length > 1
+      ? context.ancestors.at(-2).id
+      : null;
+    applyReparent(selectedLayerId, destination);
   });
   query("#delete-layer").addEventListener("click", () => {
     handleRemoveLayer({
