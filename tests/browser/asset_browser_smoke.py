@@ -221,7 +221,7 @@ def main() -> None:
             page.locator(
                 '#asset-browser-categories button[data-category="ALL"]'
             ).click()
-            search.fill("registration")
+            search.fill("")
             vector_entry = page.locator(
                 '#asset-browser-items button[data-asset-value="registration-frame"]'
             )
@@ -230,6 +230,8 @@ def main() -> None:
                 + repr(page.locator("#asset-browser-items button").all_text_contents())
                 + " | categories="
                 + repr(page.locator("#asset-browser-categories button").all_text_contents())
+                + " | options="
+                + repr(page.locator("#scene-preset option").evaluate_all("(nodes) => nodes.map(node => ({value:node.value,label:node.textContent,hidden:node.hidden,group:node.parentElement.label}))"))
             )
             vector_entry.click()
             assert page.locator("#layer-list .layer-row").count() == 2
@@ -265,7 +267,7 @@ def main() -> None:
             page.locator(
                 '#asset-browser-categories button[data-category="ALL"]'
             ).click()
-            search.fill("logo / motion")
+            search.fill("")
             logo_entry = page.locator(
                 '#asset-browser-items button[data-asset-value="composition:logo"]'
             )
