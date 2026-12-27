@@ -56,16 +56,19 @@ function clone(value) {
   return { ...value, newProject: { ...value.newProject } };
 }
 
-export function createPreferencesStore(storage = globalThis.localStorage) {
+export function createPreferencesStore(storage) {
   let current = normalizePreferences();
-  let persistent = Boolean(storage);
+  let targetStorage = storage;
+  let persistent = false;
 
   try {
-    const saved = storage?.getItem(STORAGE_KEY);
+    if (targetStorage === undefined) targetStorage = globalThis.localStorage;
+    const saved = targetStorage?.getItem(STORAGE_KEY);
+    persistent = Boolean(targetStorage);
     if (saved) {
       current = normalizePreferences(JSON.parse(saved));
     } else {
-      const legacyTheme = storage?.getItem(LEGACY_THEME_KEY);
+      const legacyTheme = targetStorage?.getItem(LEGACY_THEME_KEY);
       if (legacyTheme === "light" || legacyTheme === "dark")
         current = normalizePreferences({ theme: legacyTheme });
     }
@@ -76,8 +79,8 @@ export function createPreferencesStore(storage = globalThis.localStorage) {
 
   function persist() {
     try {
-      storage?.setItem(STORAGE_KEY, JSON.stringify(current));
-      persistent = Boolean(storage);
+      targetStorage?.setItem(STORAGE_KEY, JSON.stringify(current));
+      persistent = Boolean(targetStorage);
     } catch {
       persistent = false;
     }
