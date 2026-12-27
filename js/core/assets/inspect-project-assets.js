@@ -75,11 +75,15 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
     const bytes = estimateDataUrlBytes(asset.data);
     if (bytes == null)
       issues.push({ code: "invalid-data-url", severity: "error" });
-    if (bytes != null && bytes > maxAssetBytes)
+    if (
+      (bytes != null && bytes > maxAssetBytes) ||
+      (Number.isFinite(asset.size) && asset.size > maxAssetBytes)
+    )
       issues.push({
         code: "asset-too-large",
         severity: "warning",
         bytes,
+        declaredBytes: Number.isFinite(asset.size) ? asset.size : null,
         limit: maxAssetBytes,
       });
     if (
