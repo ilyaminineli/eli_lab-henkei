@@ -373,3 +373,10 @@ The first research-derived foundation task is implemented on `main`:
 - Regression tests exercise vector/stroke/path, raster-alpha, SVG source mapping, unknown-geometry fallback and the single-authority compatibility boundary.
 
 GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905) passed the full test suite, syntax checks and the then-current Chromium smoke test on `17a848634bb952a3d8c09fe53075422b6bc26f39`. The next browser verification extends that smoke test to vector-preset and native-composition OPEN ORIGINAL / BACK TO INSTANCE workflows.
+
+
+### Browser acceptance follow-up — 2026-12-27
+
+Vector-preset and native-composition source editing now have browser-level OPEN ORIGINAL / BACK TO INSTANCE coverage. The Chromium smoke test edits a vector definition's width and a native Logo composition's duration, then verifies that the effective placed instance inherits those source edits. GitHub Actions [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517) passed on `3f9372f0f22677150c107b196a8eb495ddb50542`.
+
+The two foundation gates preceding C1 are complete. The proposed next implementation slice is C1.1 — type-independent editable-definition resolution, specified in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md). The resolver should unify the existing scene-plate, vector-preset and composition adapters without changing ELIHK v1 storage in the first slice.
