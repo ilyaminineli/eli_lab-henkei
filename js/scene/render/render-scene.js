@@ -16,7 +16,7 @@ export function renderScene(
       layer,
       layer.id === selectedLayerId,
       assets,
-      renderOptions,
+      { ...renderOptions, selectedLayerId },
     );
     if (node) svg.append(node);
   }
