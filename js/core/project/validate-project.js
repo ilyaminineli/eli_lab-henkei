@@ -374,57 +374,6 @@ function validateLayerHierarchy(layers, layerIds, leafLayers, depth = 0) {
   }
 }
 
-function validateGroupLayer(layer) {
-  if (layer.groupVersion !== 1)
-    throw new Error("Group layer requires groupVersion 1.");
-  if (typeof layer.name !== "string" || !layer.name.trim())
-    throw new Error("Group name must be a non-empty string.");
-  for (const key of ["x", "y", "width", "height", "rotation"]) {
-    if (!Number.isFinite(layer[key]))
-      throw new Error("Group " + key + " must be finite.");
-  }
-  if (layer.width <= 0 || layer.height <= 0)
-    throw new Error("Group dimensions must be positive.");
-  if (
-    !Number.isFinite(layer.opacity) ||
-    layer.opacity < 0 ||
-    layer.opacity > 1
-  )
-    throw new Error("Group opacity must be between 0 and 1.");
-  if (typeof layer.visible !== "boolean" || typeof layer.locked !== "boolean")
-    throw new Error("Group visibility and lock state must be boolean.");
-  if (!SMART_OBJECT_BLEND_MODES.has(layer.blendMode))
-    throw new Error("Group blendMode is unsupported.");
-  if (!["isolated", "pass-through"].includes(layer.isolation))
-    throw new Error("Group isolation must be isolated or pass-through.");
-  if (!Array.isArray(layer.children))
-    throw new Error("Group children must be an ordered array.");
-  if (!isJsonCompatible(layer))
-    throw new Error("Group data must be JSON-compatible.");
-}
-
-function validateLayerHierarchy(layers, layerIds, leafLayers, depth = 0) {
-  if (!Array.isArray(layers))
-    throw new Error("Layer hierarchy children must be arrays.");
-  if (depth > 32)
-    throw new Error("Layer group nesting exceeds the maximum depth of 32.");
-  for (const layer of layers) {
-    if (!isRecord(layer))
-      throw new Error("Layer hierarchy entries must be objects.");
-    if (typeof layer.id !== "string" || !layer.id.trim())
-      throw new Error("Every layer requires a non-empty stable ID.");
-    if (layerIds.has(layer.id))
-      throw new Error("Layer IDs must be unique within a scene: " + layer.id);
-    layerIds.add(layer.id);
-    if (layer.type === "group") {
-      validateGroupLayer(layer);
-      validateLayerHierarchy(layer.children, layerIds, leafLayers, depth + 1);
-    } else {
-      leafLayers.push(layer);
-    }
-  }
-}
-
 function validateScenePlateLayer(layer) {
   if (layer.scenePlateVersion !== 1) {
     throw new Error("Scene plate requires scenePlateVersion 1.");
