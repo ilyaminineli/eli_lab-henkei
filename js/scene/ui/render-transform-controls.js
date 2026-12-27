@@ -1,17 +1,19 @@
 import { createSvgNode } from "../render/create-svg-node.js";
-export function renderTransformControls(svg, layer, guides = []) {
+
+export function renderTransformControls(
+  svg,
+  layer,
+  guides = [],
+  parentTransform = [1, 0, 0, 1, 0, 0],
+) {
   if (!layer) return;
-  const group = createSvgNode("g", {
-      class: "transform-controls",
-      "pointer-events": "all",
-    }),
-    x = layer.x,
-    y = layer.y,
-    w = layer.width,
-    h = layer.height;
+  const guideLayer = createSvgNode("g", {
+    class: "transform-guides",
+    "pointer-events": "none",
+  });
   for (const guide of guides) {
     if (guide.axis === "x")
-      group.append(
+      guideLayer.append(
         createSvgNode("line", {
           x1: guide.position,
           y1: 0,
@@ -21,7 +23,7 @@ export function renderTransformControls(svg, layer, guides = []) {
         }),
       );
     else
-      group.append(
+      guideLayer.append(
         createSvgNode("line", {
           x1: 0,
           y1: guide.position,
@@ -31,18 +33,27 @@ export function renderTransformControls(svg, layer, guides = []) {
         }),
       );
   }
-  const cx = x + w / 2,
-    cy = y + h / 2,
-    selected = createSvgNode("g", {
-      class: "transform-control-frame",
-      transform: `rotate(${Number(layer.rotation ?? 0)} ${cx} ${cy})`,
-    });
+  svg.append(guideLayer);
+
+  const parent = createSvgNode("g", {
+    class: "transform-control-parent",
+    transform: "matrix(" + parentTransform.join(" ") + ")",
+    "pointer-events": "all",
+  });
+  const cx = layer.width / 2;
+  const cy = layer.height / 2;
+  const selected = createSvgNode("g", {
+    class: "transform-control-frame",
+    transform:
+      "translate(" + layer.x + " " + layer.y + ") rotate(" +
+      Number(layer.rotation ?? 0) + " " + cx + " " + cy + ")",
+  });
   selected.append(
     createSvgNode("rect", {
-      x,
-      y,
-      width: w,
-      height: h,
+      x: 0,
+      y: 0,
+      width: layer.width,
+      height: layer.height,
       fill: "none",
       stroke: "var(--selection)",
       "stroke-width": 1.5,
@@ -51,14 +62,14 @@ export function renderTransformControls(svg, layer, guides = []) {
     }),
   );
   const handles = [
-    ["nw", x, y],
-    ["n", cx, y],
-    ["ne", x + w, y],
-    ["e", x + w, cy],
-    ["se", x + w, y + h],
-    ["s", cx, y + h],
-    ["sw", x, y + h],
-    ["w", x, cy],
+    ["nw", 0, 0],
+    ["n", cx, 0],
+    ["ne", layer.width, 0],
+    ["e", layer.width, cy],
+    ["se", layer.width, layer.height],
+    ["s", cx, layer.height],
+    ["sw", 0, layer.height],
+    ["w", 0, cy],
   ];
   for (const [name, hx, hy] of handles)
     selected.append(
@@ -76,11 +87,11 @@ export function renderTransformControls(svg, layer, guides = []) {
         "data-transform-handle": name,
       }),
     );
-  const rotationY = y - 28;
+  const rotationY = -28;
   selected.append(
     createSvgNode("line", {
       x1: cx,
-      y1: y,
+      y1: 0,
       x2: cx,
       y2: rotationY,
       stroke: "var(--selection)",
@@ -102,6 +113,6 @@ export function renderTransformControls(svg, layer, guides = []) {
       "data-transform-handle": "rotate",
     }),
   );
-  group.append(selected);
-  svg.append(group);
+  parent.append(selected);
+  svg.append(parent);
 }
