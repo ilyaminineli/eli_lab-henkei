@@ -8,6 +8,7 @@ import {
   MAX_IMAGE_ASSET_BYTES,
   removeUnusedProjectAssets,
   replaceProjectAssetSource,
+  restoreMissingProjectAssetSource,
 } from "../js/core/assets/inspect-project-assets.js";
 import { readImageAssetFile } from "../js/scene/ui/read-image-asset-file.js";
 
@@ -106,6 +107,33 @@ test("source recovery preserves the asset ID and every existing layer reference"
   assert.equal(recovered.assets[0].sourceName, "replacement.png");
   assert.equal(recovered.scenes[0].layers[0].assetId, "source");
   assert.equal(inspectProjectAssets(recovered).assets[0].status, "healthy");
+});
+
+test("restores a missing source record under its original ID for every broken placement", () => {
+  const input = project([], [
+    imageLayer("broken-a", "restored-id"),
+    imageLayer("broken-b", "restored-id"),
+  ]);
+  const before = inspectProjectAssets(input);
+  assert.deepEqual(before.missingReferences, [{
+    assetId: "restored-id",
+    layerIds: ["broken-a", "broken-b"],
+  }]);
+  const restored = restoreMissingProjectAssetSource(input, "restored-id", {
+    name: "restored.png",
+    sourceName: "restored.png",
+    mimeType: "image/png",
+    size: 4,
+    data,
+    intrinsic: { width: 1, height: 1 },
+  });
+  const after = inspectProjectAssets(restored);
+  assert.equal(restored.assets[0].id, "restored-id");
+  assert.equal(after.missingReferences.length, 0);
+  assert.equal(after.assets[0].referenceCount, 2);
+  assert.equal(after.assets[0].status, "healthy");
+  assert.equal(restored.scenes[0].layers[0].assetId, "restored-id");
+  assert.equal(restored.scenes[0].layers[1].assetId, "restored-id");
 });
 
 test("image source reader rejects over-limit files before decoding", async () => {
