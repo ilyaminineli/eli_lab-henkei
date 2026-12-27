@@ -39,7 +39,7 @@ function group(id, children) {
 
 test("asset inspection counts references recursively through nested groups", () => {
   const report = inspectProjectAssets(project(
-    [asset("used"), asset("unused")],
+    [asset("used"), asset("unused", { data: "data:image/png;base64,BQYH", size: 3 })],
     [group("outer", [group("inner", [
       imageLayer("image-a", "used"),
       imageLayer("image-b", "used"),
@@ -55,7 +55,7 @@ test("asset inspection counts references recursively through nested groups", () 
 test("asset inspection detects missing data, size violations and duplicate payloads", () => {
   const report = inspectProjectAssets(project([
     asset("missing", { data: null }),
-    asset("large", { size: MAX_IMAGE_ASSET_BYTES + 1 }),
+    asset("large", { size: MAX_IMAGE_ASSET_BYTES + 1, data: "data:image/png;base64,BQYH" }),
     asset("duplicate-a"),
     asset("duplicate-b"),
   ]));
