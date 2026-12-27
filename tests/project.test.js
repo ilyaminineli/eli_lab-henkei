@@ -9,7 +9,7 @@ import {
 
 test("creates a versioned project with stable empty collections", () => {
   const project = createProject({ name: "First Eikyotan" });
-  assert.equal(project.schemaVersion, 1);
+  assert.equal(project.schemaVersion, 2);
   assert.equal(project.name, "First Eikyotan");
   assert.ok(project.id);
   assert.deepEqual(project.assets, []);
@@ -22,7 +22,7 @@ test("rejects unsupported schema versions and malformed projects", () => {
     () => validateProject({ schemaVersion: 99 }),
     /schema version/i,
   );
-  assert.throws(() => validateProject({ schemaVersion: 1, id: "" }), /id/i);
+  assert.throws(() => validateProject({ schemaVersion: 2, id: "" }), /id/i);
 });
 
 test("round-trips project JSON without dropping unknown extension fields", () => {
