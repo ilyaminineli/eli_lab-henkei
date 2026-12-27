@@ -16,7 +16,7 @@ export async function readImageAssetFile(file) {
   if (!Number.isFinite(file.size) || file.size < 0)
     throw new TypeError("The selected file has an invalid size.");
   if (file.size > MAX_IMAGE_ASSET_BYTES)
-    throw new RangeError("Image assets are limited to 25 MiB per source.");
+    throw new RangeError("Image assets are limited to 64 MiB per source.");
 
   let data;
   let intrinsic;
