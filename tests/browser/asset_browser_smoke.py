@@ -521,6 +521,61 @@ def main() -> None:
             page.locator("#layer-x").press("Tab")
             assert page.locator("#layer-x").input_value() == "930"
 
+            # Drag the nested figure on the canvas itself. The figure's
+            # document transform must change while the station architecture
+            # remains stationary.
+            figure_node = page.locator(
+                '#scene-svg [data-layer-id="waiting-person"]'
+            )
+            station_node = page.locator(
+                '#scene-svg [data-layer-id="station-building"]'
+            )
+            figure_before_drag = figure_node.evaluate(
+                """node => {
+                  const m = node.getCTM();
+                  return [m.a, m.b, m.c, m.d, m.e, m.f];
+                }"""
+            )
+            station_before_drag = station_node.evaluate(
+                """node => {
+                  const m = node.getCTM();
+                  return [m.a, m.b, m.c, m.d, m.e, m.f];
+                }"""
+            )
+            figure_box = figure_node.bounding_box()
+            assert figure_box is not None
+            drag_x = figure_box["x"] + figure_box["width"] * 0.5
+            drag_y = figure_box["y"] + figure_box["height"] * 0.42
+            page.mouse.move(drag_x, drag_y)
+            page.mouse.down()
+            page.mouse.move(drag_x + 28, drag_y + 16, steps=6)
+            page.mouse.up()
+            figure_after_drag = page.locator(
+                '#scene-svg [data-layer-id="waiting-person"]'
+            ).evaluate(
+                """node => {
+                  const m = node.getCTM();
+                  return [m.a, m.b, m.c, m.d, m.e, m.f];
+                }"""
+            )
+            station_after_drag = page.locator(
+                '#scene-svg [data-layer-id="station-building"]'
+            ).evaluate(
+                """node => {
+                  const m = node.getCTM();
+                  return [m.a, m.b, m.c, m.d, m.e, m.f];
+                }"""
+            )
+            assert abs(figure_after_drag[4] - figure_before_drag[4]) > 1, {
+                "before": figure_before_drag,
+                "after": figure_after_drag,
+            }
+            for before, after in zip(station_before_drag, station_after_drag):
+                assert abs(before - after) < 1e-6, {
+                    "before": station_before_drag,
+                    "after": station_after_drag,
+                }
+
             # Reparent the station sign into the station assembly. Its real
             # document-space SVG matrix must remain unchanged.
             sign_node = page.locator(
