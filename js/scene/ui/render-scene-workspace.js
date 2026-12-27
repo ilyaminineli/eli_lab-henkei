@@ -3,6 +3,22 @@ import { findLayer } from "./find-layer.js";
 import { renderLayerList } from "./render-layer-list.js";
 import { renderLayerInspector } from "./render-layer-inspector.js";
 
+function countLinkedInstances(scenes, smartObjectId) {
+  if (!smartObjectId) return 0;
+  const visit = (layers) =>
+    (layers ?? []).reduce(
+      (count, layer) =>
+        count +
+        (layer.smartObjectId === smartObjectId ? 1 : 0) +
+        (layer.type === "group" ? visit(layer.children) : 0),
+      0,
+    );
+  return (scenes ?? []).reduce(
+    (count, scene) => count + visit(scene.layers),
+    0,
+  );
+}
+
 export function renderSceneWorkspace({
   project,
   svg,
@@ -10,7 +26,12 @@ export function renderSceneWorkspace({
   empty,
   inspector,
   selectedLayerId,
+  selectedLayerIds,
+  collapsedGroups,
   onSelect,
+  onToggleGroup,
+  onReparent,
+  onReparentRoot,
   scenePlateRenderer,
   compositionRenderer,
   editingSmartObjectId = null,
@@ -21,16 +42,21 @@ export function renderSceneWorkspace({
     editingSmartObjectId ?? "none";
   const scene = project.scenes?.[0] ?? null;
   const selectedLayer = findLayer(scene, selectedLayerId);
-  renderLayerList({ list, empty, scene, selectedLayerId, onSelect });
-  const instanceCount = (project.scenes ?? []).reduce(
-    (count, item) =>
-      count +
-      (item.layers ?? []).filter(
-        (layer) =>
-          layer.smartObjectId === editingSmartObjectId ||
-          layer.smartObjectId === selectedLayer?.smartObjectId,
-      ).length,
-    0,
+  renderLayerList({
+    list,
+    empty,
+    scene,
+    selectedLayerId,
+    selectedLayerIds,
+    collapsedGroups,
+    onSelect,
+    onToggleGroup,
+    onReparent,
+    onReparentRoot,
+  });
+  const instanceCount = countLinkedInstances(
+    project.scenes,
+    editingSmartObjectId ?? selectedLayer?.smartObjectId,
   );
   if (!preserveInspector) {
     renderLayerInspector(
