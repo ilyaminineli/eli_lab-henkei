@@ -155,6 +155,60 @@ export function renderLayerInspector(
       promote.textContent = "PROMOTE TO MASTER LAYER";
       section.append(heading, detail, note, promote);
     }
+    const compositingHeading = document.createElement("p");
+    compositingHeading.className = "property-section-title";
+    compositingHeading.textContent = "GROUP COMPOSITING";
+    section.append(compositingHeading);
+    const appendSelect = (labelText, property, value, options) => {
+      const label = document.createElement("label");
+      label.className = "field-label";
+      label.textContent = labelText;
+      const select = document.createElement("select");
+      select.className = "text-field";
+      select.dataset.groupProperty = property;
+      select.setAttribute("aria-label", labelText);
+      for (const [optionValue, optionLabel] of options) {
+        const option = document.createElement("option");
+        option.value = optionValue;
+        option.textContent = optionLabel;
+        select.append(option);
+      }
+      select.value = value;
+      section.append(label, select);
+      return select;
+    };
+    appendSelect("BLEND MODE", "blendMode", layer.blendMode ?? "source-over", [
+      ["source-over","NORMAL"],["multiply","MULTIPLY"],["screen","SCREEN"],["overlay","OVERLAY"],
+      ["darken","DARKEN"],["lighten","LIGHTEN"],["difference","DIFFERENCE"],["exclusion","EXCLUSION"],
+      ["color-dodge","COLOR DODGE"],["color-burn","COLOR BURN"],["hard-light","HARD LIGHT"],["soft-light","SOFT LIGHT"],
+    ]);
+    appendSelect("GROUP SCOPE", "isolation", layer.isolation ?? "isolated", [
+      ["isolated","ISOLATED"],["pass-through","PASS THROUGH"],
+    ]);
+    const clipLabel = document.createElement("label");
+    clipLabel.className = "smart-object-pass-visible";
+    const clipInput = document.createElement("input");
+    clipInput.type = "checkbox";
+    clipInput.checked = Boolean(layer.clip);
+    clipInput.dataset.groupProperty = "clipToBounds";
+    const clipText = document.createElement("span");
+    clipText.textContent = "CLIP TO GROUP BOUNDS";
+    clipLabel.append(clipInput, clipText);
+    section.append(clipLabel);
+    appendSelect("VECTOR MASK", "maskShape", layer.mask?.shape?.type ?? "none", [
+      ["none","NONE"],["rect","RECTANGLE"],["ellipse","ELLIPSE"],["path","PATH"],
+    ]);
+    const maskMode = appendSelect("MASK INTERPRETATION", "maskMode", layer.mask?.mode ?? "alpha", [
+      ["alpha","ALPHA"],["luminance","LUMINANCE"],
+    ]);
+    maskMode.disabled = !layer.mask;
+    appendSelect("GROUP EFFECT", "effectPreset", layer.effects?.[0]?.type ?? "none", [
+      ["none","NONE"],["blur","SOFT BLUR"],["drop-shadow","INK SHADOW"],
+    ]);
+    const compositingNote = document.createElement("p");
+    compositingNote.className = "smart-object-link-note";
+    compositingNote.textContent = "CLIP, MASK AND EFFECTS APPLY TO THE COMPOSITED GROUP. CHILDREN REMAIN EDITABLE.";
+    section.append(compositingNote);
     panel.append(section);
   } else if (layer.type === "scene-plate") {
     renderScenePlateControls(query("#preset-parameters"), layer, {
