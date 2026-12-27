@@ -4,7 +4,7 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 
 ## Implemented
 
-- Native .elihk export and import. Current files use inspectable UTF-8 JSON with format identity ELIHK, native formatVersion 2 and project schemaVersion 2. ELIHK v1 and legacy JSON projects migrate in memory to v2 while retaining IDs, order, sources and unknown extensions. Group containers are serializable/validated, and C1.3 now renders nested groups recursively through the canonical frame renderer with parent-aware document bounds and transform utilities. The current SCENE layer panel remains flat; hierarchical selection and group editing are C1.4, while full group blend/isolation/mask compositing is C1.5.
+- Native .elihk export and import. Current files use inspectable UTF-8 JSON with format identity ELIHK, native formatVersion 2 and project schemaVersion 2. ELIHK v1 and legacy JSON projects migrate in memory to v2 while retaining IDs, order, sources and unknown extensions. ELIHK v2 supports validated nested groups; C1.3 recursive rendering/parent-aware transforms and C1.4 hierarchical editing/group operations are implemented. Full group blend/isolation/mask compositing remains C1.5.
 - Legacy .json project import remains available through the same v1-to-v2 migration path.
 - Document aspect presets and custom dimensions update project settings and scene coordinate spaces without scaling existing placed objects. Composition presets adapt to the active document width/height and proportionally scale numeric composition parameters when inserted.
 - Assets are stored separately from placements. Raster and SVG imports create asset records; placements reference those records.
@@ -13,12 +13,15 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 - Placed image/vector/primitive objects share position, dimensions and rotation fields.
 - Canvas dragging uses document coordinates and snaps to canvas and peer-object bounds/centers, with live smart alignment guides.
 - The canvas now draws an explicit document boundary, corner marks and a 5% safe-area guide, independent of the surrounding editor viewport.
+- The SCENE layer inspector exposes a recursive accessible layer tree, expand/collapse, independent nested selection, group/ungroup, drag reparent/reorder and OUT. Canvas hit testing, drag, resize, rotation and snapping resolve the selected layer's ancestor transform. Grouping/ungrouping/reparenting preserve document-space transforms.
+- The sample Master Layer inspector exposes a seed, REROLL and independently lockable paper-grain/rail-sleeper variation slots. Generic Smart Scene linking and general asset variation rules remain future work.
+- OUTPUT exports editable SVG stills and transparent PNG stills at 1×/2×/3× from the canonical frame renderer; PNG sequences and video are not yet available.
 - Selection exposes eight resize handles and a rotation handle with live preview; Shift locks aspect ratio during corner resizing.
 - Frame alignment presets live in PROPERTIES and position the selected object at left, horizontal center, right, top, vertical center, bottom or full center.
 - Rotation snapping is configurable in PROPERTIES (off, 5°, 15°, 30°, 45° or 90°); Alt temporarily bypasses it.
 - Object insertion is consolidated into one type-grouped selector instead of separate shape buttons.
 - Dark and light themes use semantic token sets and a persisted application preference.
-- The top-bar SAMPLE action loads the native-vector Paths Crossing / Station debug project, with nested groups, a station/platform, perspective rails, crossing signals, figure silhouette, archival typography and deterministic paper/track variation. It contains no imported media and is documented in `docs/SAMPLE_PATHS_CROSSING_STATION.md`.
+- The top-bar SAMPLE action loads the native-vector Paths Crossing / Station debug project, with nested groups, station/platform, a native local train carriage, perspective rails, crossing signals, figure silhouette and archival typography. Its root is a local versioned Master Layer exposing deterministic paper-grain and sleeper variation seed/locks. It contains no imported media and is documented in `docs/SAMPLE_PATHS_CROSSING_STATION.md`.
 - SCENES is a dedicated workspace containing all 36 Test Hub scene identities, original five groups, kind IDs and palette metadata. Selecting a preset inserts a native, ELIHK-persistent scene-plate layer into the active project; the existing SVG canvas previews its deterministic Canvas render, normal layer selection/transforms apply, and palette/loop/grain-seed controls are persisted per instance. Live playback and preview/export parity remain open.
 - MOTION, EDIT and OUTPUT retain draft layouts while their engines are under development. MATERIAL has a functional non-destructive Test Hub scene-plate effect-stack editor; broader effects on vector, image, group and output targets remain open.
 
@@ -27,7 +30,7 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 - User-configurable positional snap/grid settings.
 - Asset management: thumbnails, duplicate detection, size limits, integrity checks and missing-source recovery.
 - Complete audit of hardcoded UI colors.
-- Browser-level smoke tests for import, drag/snap, theme switching, dimension changes and native file round trips.
+- Broader browser-level smoke tests for import, theme switching, dimension changes, responsive layout and native file round trips.
 - More complete functional draft interactions in MOTION, MATERIAL, EDIT and OUTPUT.
 
 ## Exit criteria
