@@ -18,6 +18,7 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 - Rotation snapping is configurable in PROPERTIES (off, 5°, 15°, 30°, 45° or 90°); Alt temporarily bypasses it.
 - Object insertion is consolidated into one type-grouped selector instead of separate shape buttons.
 - Dark and light themes use semantic token sets and a persisted application preference.
+- The top-bar SAMPLE action loads the native-vector Paths Crossing / Station debug project, with nested groups, a station/platform, perspective rails, crossing signals, figure silhouette, archival typography and deterministic paper/track variation. It contains no imported media and is documented in `docs/SAMPLE_PATHS_CROSSING_STATION.md`.
 - SCENES is a dedicated workspace containing all 36 Test Hub scene identities, original five groups, kind IDs and palette metadata. Selecting a preset inserts a native, ELIHK-persistent scene-plate layer into the active project; the existing SVG canvas previews its deterministic Canvas render, normal layer selection/transforms apply, and palette/loop/grain-seed controls are persisted per instance. Live playback and preview/export parity remain open.
 - MOTION, EDIT and OUTPUT retain draft layouts while their engines are under development. MATERIAL has a functional non-destructive Test Hub scene-plate effect-stack editor; broader effects on vector, image, group and output targets remain open.
 
