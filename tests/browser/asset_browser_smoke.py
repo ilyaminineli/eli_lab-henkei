@@ -218,15 +218,19 @@ def main() -> None:
             assert instance_color.input_value() == "#aabbcc"
 
             # Verify vector-preset OPEN ORIGINAL / BACK TO INSTANCE in a real browser.
-            composition_category = page.locator(
-                '#asset-browser-categories button[data-category="COMPOSITION"]'
-            )
-            composition_category.click()
+            page.locator(
+                '#asset-browser-categories button[data-category="ALL"]'
+            ).click()
             search.fill("registration")
             vector_entry = page.locator(
                 '#asset-browser-items button[data-asset-value="registration-frame"]'
             )
-            assert vector_entry.count() == 1
+            assert vector_entry.count() == 1, (
+                "Vector preset missing from shared object catalog; "
+                + repr(page.locator("#asset-browser-items button").all_text_contents())
+                + " | categories="
+                + repr(page.locator("#asset-browser-categories button").all_text_contents())
+            )
             vector_entry.click()
             assert page.locator("#layer-list .layer-row").count() == 2
             vector_instance_width = page.locator(
@@ -258,15 +262,17 @@ def main() -> None:
 
             # Verify native composition OPEN ORIGINAL / BACK TO INSTANCE and
             # that a source-level timing edit propagates to the placed instance.
-            composition_category = page.locator(
-                '#asset-browser-categories button[data-category="TEST HUB COMPOSITIONS"]'
-            )
-            composition_category.click()
+            page.locator(
+                '#asset-browser-categories button[data-category="ALL"]'
+            ).click()
             search.fill("logo / motion")
             logo_entry = page.locator(
                 '#asset-browser-items button[data-asset-value="composition:logo"]'
             )
-            assert logo_entry.count() == 1
+            assert logo_entry.count() == 1, (
+                "Native composition missing from shared object catalog; "
+                + repr(page.locator("#asset-browser-items button").all_text_contents())
+            )
             logo_entry.click()
             assert page.locator("#layer-list .layer-row").count() == 3
 
