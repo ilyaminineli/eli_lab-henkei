@@ -132,12 +132,12 @@ export function measureVectorElements(elements, { textMetrics, locale } = {}) {
       continue;
     }
     approximate ||= geometry.approximate;
-    const hasStroke = element.stroke != null && element.stroke !== "none";
+    const declaredStrokeWidth = element.strokeWidth ?? element["stroke-width"];
+    const hasStroke =
+      (element.stroke != null && element.stroke !== "none") ||
+      (declaredStrokeWidth != null && Number(declaredStrokeWidth) > 0);
     const strokeWidth = hasStroke
-      ? Math.max(
-          0,
-          numeric(element.strokeWidth ?? element["stroke-width"], 1),
-        )
+      ? Math.max(0, numeric(declaredStrokeWidth, 1))
       : 0;
     const miterLimit =
       hasStroke &&
