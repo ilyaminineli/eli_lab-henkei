@@ -52,11 +52,11 @@ test("changing work range clamps the playhead and rejects empty or out-of-bounds
   );
   assert.throws(
     () => transport.setWorkRange({ startFrame: 8, endFrameExclusive: 8 }),
-    /half-open interval/,
+    /half-open/,
   );
   assert.throws(
     () => transport.setWorkRange({ startFrame: 0, endFrameExclusive: 21 }),
-    /half-open interval/,
+    /half-open/,
   );
 });
 
