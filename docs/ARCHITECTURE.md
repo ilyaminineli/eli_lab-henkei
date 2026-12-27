@@ -29,7 +29,7 @@ ELIHK v2 is versioned UTF-8 JSON with a dedicated file extension. The native env
 
 ELIHK v1 (`formatVersion: 1`, `schemaVersion: 1`) and legacy .henkei.json files remain importable through explicit in-memory migration. Migration is separate from validation. New exports use v2; the original source file is not rewritten by import. See [Native Project Format](PROJECT_FORMAT.md) for the persisted hierarchy and migration rules.
 
-The v2 scene layer list remains an ordered root array. A `group` record stores `groupVersion: 1` and ordered nested `children`. The schema validates stable IDs, children arrays, JSON compatibility, blend/isolation fields and bounded nesting. This is currently a persistence contract only: recursive render, transform, hit-test, snapping and hierarchical UI support are C1.3/C1.4 work.
+The v2 scene layer list remains an ordered root array. A `group` record stores `groupVersion: 1` and ordered nested `children`. The schema validates stable IDs, children arrays, JSON compatibility, blend/isolation fields and bounded nesting. C1.3 adds recursive rendering and parent-aware transforms; C1.4 adds the hierarchical layer tree, nested selection, group/ungroup/reparent/reorder and parent-aware canvas gestures. True group blend/isolation, clipping, masks and group-level effect boundaries remain C1.5.
 
 ## Transform and snapping
 
