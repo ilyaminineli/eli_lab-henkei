@@ -556,12 +556,9 @@ export function validateProject(project) {
     throw new Error("Project name must be a non-empty string.");
   if (!Array.isArray(project.assets) || !Array.isArray(project.scenes))
     throw new Error("Project assets and scenes must be arrays.");
-  const assetIds = new Set();
   const sourceIds = new Set();
   for (const asset of project.assets) {
     if (!isRecord(asset) || typeof asset.id !== "string" || !asset.id.trim()) throw new Error("Every project asset requires a stable ID.");
-    if (assetIds.has(asset.id)) throw new Error("Project asset IDs must be unique: " + asset.id);
-    assetIds.add(asset.id);
     if (asset.source != null) {
       const source = asset.source;
       if (!isRecord(source) || typeof source.id !== "string" || !source.id.trim() || !["embedded", "external", "generated"].includes(source.kind) || !["available", "missing", "unresolved"].includes(source.availability) || !isRecord(source.locator) || typeof source.locator.type !== "string" || !isRecord(source.provenance ?? {})) throw new Error("Asset source lifecycle metadata is invalid: " + asset.id);

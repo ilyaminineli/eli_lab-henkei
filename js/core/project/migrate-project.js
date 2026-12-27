@@ -22,7 +22,7 @@ function normalizeAssets(assets = []) {
     const embedded = typeof asset.data === "string" && asset.data.startsWith("data:");
     return {
       ...asset,
-      kind: asset.kind ?? (asset.mimeType?.includes("svg") ? "vector" : "image"),
+      kind: asset.kind ?? (asset.mimeType === "image/svg+xml" ? "vector" : asset.mimeType?.startsWith("image/") ? "image" : asset.mimeType?.startsWith("audio/") ? "audio" : asset.mimeType?.startsWith("video/") ? "video" : asset.mimeType?.startsWith("font/") ? "font" : "binary"),
       ...(asset.source ? {} : { source: {
         id: "source:" + asset.id,
         kind: embedded ? "embedded" : "external",

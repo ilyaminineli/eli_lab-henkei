@@ -72,7 +72,7 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
   for (const asset of project.assets ?? []) {
     const issues = [];
     const source = resolveAssetSource(asset);
-    if (source.availability !== "available") issues.push({ code: "source-" + source.availability, severity: source.availability === "missing" ? "error" : "warning" });
+    if (source.kind !== "embedded" && source.availability !== "available") issues.push({ code: "source-" + source.availability, severity: source.availability === "missing" ? "error" : "warning" });
     if ((idCounts.get(asset.id) ?? 0) > 1)
       issues.push({ code: "duplicate-id", severity: "error" });
     const bytes = estimateDataUrlBytes(asset.data);

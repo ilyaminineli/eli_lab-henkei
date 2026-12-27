@@ -62,6 +62,21 @@ test("v1 migration normalizes legacy assets without changing asset identity", ()
   assert.doesNotThrow(() => validateProject(migrated));
 });
 
+test("external source records report availability without requiring embedded data", () => {
+  const project = createProject();
+  project.assets.push({
+    id: "external-audio", name: "ambience.wav", kind: "audio", mimeType: "audio/wav",
+    source: { id: "source-audio", kind: "external", availability: "unresolved",
+      locator: { type: "file-path", path: "media/ambience.wav" },
+      provenance: { originalName: "ambience.wav" } },
+  });
+  const report = inspectProjectAssets(project);
+  assert.equal(report.assets[0].availability, "unresolved");
+  assert.ok(report.assets[0].issues.some((issue) => issue.code === "source-unresolved"));
+  assert.ok(!report.assets[0].issues.some((issue) => issue.code === "invalid-data-url"));
+  assert.equal(report.summary.missingSources, 1);
+});
+
 test("source lifecycle metadata rejects invalid availability and duplicate source IDs", () => {
   const project = createProject();
   const first = createAsset({ name: "a.png", mimeType: "image/png", data: "data:image/png;base64,AA==" });
