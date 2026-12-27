@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.3 — Image Sequence Sources (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.5 — Clip Source-Time Mapping (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
@@ -59,7 +59,7 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.3 — Image Sequence Sources
 
-**Status:** Manifest and runtime resolution contract implemented; implementation phase continues without pausing for dedicated browser acceptance.
+**Status:** Manifest, runtime resolution and ASSET MANAGEMENT import workflow implemented; dedicated browser acceptance is deferred.
 
 - [x] Define a versioned JSON image-sequence manifest on the existing asset source record.
 - [x] Preserve original frame numbers and deterministic ordering; reject duplicate frame numbers and mixed filename families.

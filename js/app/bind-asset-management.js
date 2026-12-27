@@ -247,7 +247,7 @@ export function bindAssetManagement({ getProject, setProject }) {
     removeUnused.disabled = totals.unusedAssets === 0;
     if (statusMessage) {
       status.textContent = statusMessage;
-      status.dataset.state = /^(RECOVERY|RESOLUTION|MEDIA IMPORT) FAILED/.test(statusMessage) || statusMessage.includes("ACTIVATION FAILED") ? "error" : "normal";
+      status.dataset.state = /^(RECOVERY|RESOLUTION|MEDIA IMPORT|SEQUENCE IMPORT) FAILED/.test(statusMessage) || statusMessage.includes("ACTIVATION FAILED") ? "error" : "normal";
     } else {
       status.textContent = "EMBEDDED SOURCES TRAVEL WITH ELIHK; EXTERNAL LOCATORS REQUIRE RESOLUTION.";
       status.dataset.state = "normal";
