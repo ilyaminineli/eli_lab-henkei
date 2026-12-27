@@ -380,3 +380,10 @@ GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/run
 Vector-preset and native-composition source editing now have browser-level OPEN ORIGINAL / BACK TO INSTANCE coverage. The Chromium smoke test edits a vector definition's width and a native Logo composition's duration, then verifies that the effective placed instance inherits those source edits. GitHub Actions [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517) passed on `3f9372f0f22677150c107b196a8eb495ddb50542`.
 
 The two foundation gates preceding C1 are complete. The proposed next implementation slice is C1.1 — type-independent editable-definition resolution, specified in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md). The resolver should unify the existing scene-plate, vector-preset and composition adapters without changing ELIHK v1 storage in the first slice.
+
+
+### C1.1 integration checkpoint — 2026-12-27
+
+The type-independent editable-definition resolver has been implemented for the three existing linked-source families and integrated into vector/composition layer rendering, Test Hub scene-plate rendering and the SCENE inspector's effective-layer read path. It reports resolved, missing, unsupported and incompatible definitions; unlinked layers remain unlinked. Unit tests cover the three families, link failure cases, immutability and ELIHK v1 round-trip. GitHub Actions [#812](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032202013) passed the full configured CI workflow on `e83cc927d1af8a4e92ab1c073f6450b9996492a5`.
+
+The implementation intentionally retains the existing `smartObjects` and `smartObjectId` persistence fields. Next is C1.2 schema/migration work as specified in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md); nested rendering is not yet implemented.
