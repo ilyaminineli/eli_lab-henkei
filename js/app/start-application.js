@@ -16,6 +16,10 @@ import { createTestHubCompositionRenderer } from "../scene/render/create-test-hu
 import { bindOutputWorkspace } from "../output/bind-output-workspace.js";
 import { bindMaterialWorkspace } from "../material/ui/bind-material-workspace.js";
 import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
+import {
+  createBrowserSvgRasterizer,
+  createPngFrameExporter,
+} from "../output/create-png-frame-exporter.js";
 import { createPathsCrossingStationProject } from "../scene/samples/create-paths-crossing-station.js";
 export function startApplication() {
   let store;
@@ -116,10 +120,33 @@ export function startApplication() {
       setTimeout(() => URL.revokeObjectURL(url), 0);
     },
   });
+  const rasterizeSvg = createBrowserSvgRasterizer({
+    createImage: () => new Image(),
+    createCanvas,
+    createObjectURL: (blob) => URL.createObjectURL(blob),
+    revokeObjectURL: (url) => URL.revokeObjectURL(url),
+  });
+  const exportPngFrame = createPngFrameExporter({
+    renderScenePlate: scenePlateRenderer,
+    renderComposition: compositionRenderer,
+    createSvg: () =>
+      document.createElementNS("http://www.w3.org/2000/svg", "svg"),
+    serializeSvg: (svg) => new XMLSerializer().serializeToString(svg),
+    rasterizeSvg,
+    download: (blob, filename) => {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 0);
+    },
+  });
   outputWorkspace = bindOutputWorkspace({
     getProject: session.getProject,
     setProject: session.commitProject,
     exportSvgFrame,
+    exportPngFrame,
   });
   bindTheme();
   async function restore() {
