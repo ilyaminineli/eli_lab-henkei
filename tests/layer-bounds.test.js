@@ -55,7 +55,7 @@ test("resolves vector primitive geometry and stroke expansion in source coordina
 });
 test("uses artboard fallback and marks unsupported SVG arc geometry incomplete", () => {
   const result = resolveLayerBounds(
-    base({ type: "vector", elements: [{ type: "path", d: "M0 0L10 10" }] }),
+    base({ type: "vector", elements: [{ type: "path", d: "M0 0 A20 20 0 0 1 40 40" }] }),
   );
   assert.deepEqual(result.visual, { x: 0, y: 0, width: 100, height: 50 });
   assert.equal(result.completeness.visual, false);
