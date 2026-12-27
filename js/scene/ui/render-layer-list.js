@@ -1,19 +1,138 @@
+function appendLayerRows({
+  parent,
+  layers,
+  depth,
+  selectedLayerIds,
+  collapsedGroups,
+  onSelect,
+  onToggleGroup,
+  onReparent,
+}) {
+  for (const layer of [...layers].reverse()) {
+    const row = document.createElement("div");
+    row.className = "layer-tree-row";
+    row.dataset.layerId = layer.id;
+    row.dataset.layerType = layer.type;
+    row.dataset.layerDepth = String(depth);
+    row.setAttribute("role", "treeitem");
+    row.setAttribute("aria-level", String(depth + 1));
+    row.style.setProperty("--layer-depth", String(depth));
+
+    if (layer.type === "group") {
+      const expanded = !collapsedGroups.has(layer.id);
+      const toggle = document.createElement("button");
+      toggle.type = "button";
+      toggle.className = "layer-tree-toggle";
+      toggle.textContent = expanded ? "▾" : "▸";
+      toggle.setAttribute("aria-label", (expanded ? "Collapse " : "Expand ") + layer.name);
+      toggle.setAttribute("aria-expanded", String(expanded));
+      toggle.addEventListener("click", (event) => {
+        event.stopPropagation();
+        onToggleGroup(layer.id);
+      });
+      row.append(toggle);
+    } else {
+      const spacer = document.createElement("span");
+      spacer.className = "layer-tree-toggle-spacer";
+      row.append(spacer);
+    }
+
+    const select = document.createElement("button");
+    select.type = "button";
+    select.className =
+      "layer-row" +
+      (selectedLayerIds.has(layer.id) ? " is-selected" : "") +
+      (layer.type === "group" ? " is-group" : "");
+    select.dataset.layerId = layer.id;
+    select.textContent = layer.name;
+    select.title = layer.name;
+    select.setAttribute("aria-selected", String(selectedLayerIds.has(layer.id)));
+    select.addEventListener("click", (event) =>
+      onSelect(layer.id, {
+        multi: event.ctrlKey || event.metaKey || event.shiftKey,
+      }),
+    );
+    row.append(select);
+
+    const kind = document.createElement("span");
+    kind.className = "layer-tree-kind";
+    kind.textContent = layer.type === "group" ? "GROUP" : layer.type.toUpperCase();
+    row.append(kind);
+
+    row.draggable = true;
+    row.addEventListener("dragstart", (event) => {
+      event.dataTransfer?.setData("text/henkei-layer-id", layer.id);
+      if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+    });
+    row.addEventListener("dragover", (event) => {
+      if (layer.type !== "group") return;
+      event.preventDefault();
+      row.classList.add("is-drop-target");
+      if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
+    });
+    row.addEventListener("dragleave", () => row.classList.remove("is-drop-target"));
+    row.addEventListener("drop", (event) => {
+      event.preventDefault();
+      row.classList.remove("is-drop-target");
+      const sourceId = event.dataTransfer?.getData("text/henkei-layer-id");
+      if (sourceId && layer.type === "group" && sourceId !== layer.id)
+        onReparent(sourceId, layer.id);
+    });
+    parent.append(row);
+
+    if (
+      layer.type === "group" &&
+      Array.isArray(layer.children) &&
+      !collapsedGroups.has(layer.id)
+    ) {
+      appendLayerRows({
+        parent,
+        layers: layer.children,
+        depth: depth + 1,
+        selectedLayerIds,
+        collapsedGroups,
+        onSelect,
+        onToggleGroup,
+        onReparent,
+      });
+    }
+  }
+}
+
 export function renderLayerList({
   list,
   empty,
   scene,
   selectedLayerId,
+  selectedLayerIds = new Set(selectedLayerId ? [selectedLayerId] : []),
+  collapsedGroups = new Set(),
   onSelect,
+  onToggleGroup = () => {},
+  onReparent = () => {},
+  onReparentRoot = () => {},
 }) {
   list.replaceChildren();
-  for (const layer of [...(scene?.layers ?? [])].reverse()) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className =
-      "layer-row" + (layer.id === selectedLayerId ? " is-selected" : "");
-    button.textContent = layer.name;
-    button.addEventListener("click", () => onSelect(layer.id));
-    list.append(button);
-  }
+  list.setAttribute("role", "tree");
+  list.setAttribute("aria-label", "Scene layer hierarchy");
+  appendLayerRows({
+    parent: list,
+    layers: scene?.layers ?? [],
+    depth: 0,
+    selectedLayerIds,
+    collapsedGroups,
+    onSelect,
+    onToggleGroup,
+    onReparent,
+  });
+  list.ondragover = (event) => {
+    if (event.target !== list) return;
+    event.preventDefault();
+  };
+  list.ondrop = (event) => {
+    if (event.target !== list) return;
+    event.preventDefault();
+    const sourceId = event.dataTransfer?.getData("text/henkei-layer-id");
+    if (sourceId) onReparentRoot(sourceId);
+  };
   empty.hidden = Boolean(scene?.layers.length);
 }
