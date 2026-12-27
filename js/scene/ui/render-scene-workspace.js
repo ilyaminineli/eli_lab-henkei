@@ -35,6 +35,7 @@ export function renderSceneWorkspace({
   onReparentRoot,
   scenePlateRenderer,
   compositionRenderer,
+  frame = 0,
   editingSmartObjectId = null,
   onSmartObjectAction = () => {},
   preserveInspector = false,
@@ -75,6 +76,7 @@ export function renderSceneWorkspace({
     rendered = renderProjectFrame({
       svg,
       project,
+      frame,
       selectedLayerId,
       renderOptions: {
         renderScenePlate: scenePlateRenderer,
