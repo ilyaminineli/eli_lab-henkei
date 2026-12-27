@@ -30,6 +30,17 @@ import { getActiveScene } from "./get-active-scene.js";
 import { updateActiveScene } from "./update-active-scene.js";
 import { renderTransformControls } from "./render-transform-controls.js";
 import { applyMaterialCatalogItem } from "../../material/catalog/apply-material-catalog-item.js";
+import { findLayer } from "./find-layer.js";
+import {
+  groupLayers,
+  ungroupLayer,
+  reparentLayer,
+  resolveLayerNode,
+} from "../model/layer-tree.js";
+import {
+  invertTransform,
+  transformPoint,
+} from "../transform/compose-layer-transform.js";
 export function bindSceneWorkspace({
   getProject,
   setProject,
@@ -38,6 +49,7 @@ export function bindSceneWorkspace({
   onSelectionChange = () => {},
 }) {
   let selectedLayerId = null,
+    selectedLayerIds = new Set(),
     gesture = null,
     rotationSnapStep = 15,
     editingSmartObjectId = null,
@@ -49,6 +61,7 @@ export function bindSceneWorkspace({
   let rendering = false;
   let renderQueued = false;
   let activeBrowserCategory = "ALL";
+  const collapsedGroups = new Set();
   const objectSelect = query("#scene-preset");
   const addButton = query("#add-preset");
   const renderBrowser = () => {
@@ -76,8 +89,9 @@ export function bindSceneWorkspace({
       result.visible + " / " + result.total + " ENTRIES";
   };
   const sceneFor = (project) => getActiveScene(project);
-  const layerFor = (project, id) =>
-    sceneFor(project)?.layers.find((item) => item.id === id);
+  const layerFor = (project, id) => findLayer(sceneFor(project), id);
+  const contextFor = (project, id) =>
+    resolveLayerNode(sceneFor(project), id);
   const render = () => {
     // Replacing a focused inspector control can synchronously dispatch blur/change.
     // Coalesce that re-entrant render instead of mutating the same subtree twice.
@@ -97,7 +111,12 @@ export function bindSceneWorkspace({
         empty,
         inspector,
         selectedLayerId,
+        selectedLayerIds,
+        collapsedGroups,
         onSelect: selectLayer,
+        onToggleGroup,
+        onReparent: reparentIntoGroup,
+        onReparentRoot: reparentToRoot,
         scenePlateRenderer,
         compositionRenderer,
         editingSmartObjectId,
@@ -108,7 +127,17 @@ export function bindSceneWorkspace({
       filterAssetOptions(objectSelect, query("#asset-browser-search").value);
       renderBrowser();
       query("#delete-layer").disabled = !selectedLayerId;
-      renderTransformControls(svg, layerFor(project, selectedLayerId));
+      query("#group-layers").disabled = selectedLayerIds.size < 2;
+      const selected = layerFor(project, selectedLayerId);
+      query("#ungroup-layer").disabled = selected?.type !== "group";
+      query("#layer-out").disabled = !contextFor(project, selectedLayerId)?.parent;
+      const context = contextFor(project, selectedLayerId);
+      renderTransformControls(
+        svg,
+        selected,
+        [],
+        context?.parentTransform,
+      );
     } finally {
       rendering = false;
       if (renderQueued) {
@@ -119,7 +148,7 @@ export function bindSceneWorkspace({
   };
   const getSelectedLayer = () =>
     layerFor(getProject(), selectedLayerId) ?? null;
-  const selectLayer = (id) => {
+  const selectLayer = (id, { multi = false } = {}) => {
     const nextLayer = layerFor(getProject(), id);
     if (
       editingSmartObjectId &&
@@ -127,10 +156,41 @@ export function bindSceneWorkspace({
     ) {
       editingSmartObjectId = null;
     }
-    selectedLayerId = id;
+    if (multi) {
+      const next = new Set(selectedLayerIds);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      selectedLayerIds = next;
+      if (next.has(id)) selectedLayerId = id;
+      else if (selectedLayerId === id) selectedLayerId = [...next].at(-1) ?? null;
+    } else {
+      selectedLayerId = id;
+      selectedLayerIds = new Set(id ? [id] : []);
+    }
     render();
     onSelectionChange(getSelectedLayer());
   };
+  const onToggleGroup = (id) => {
+    if (collapsedGroups.has(id)) collapsedGroups.delete(id);
+    else collapsedGroups.add(id);
+    render();
+  };
+  const applyReparent = (layerId, parentId) => {
+    try {
+      const project = getProject();
+      const scene = sceneFor(project);
+      const nextScene = reparentLayer(scene, layerId, parentId);
+      setProject(updateActiveScene(project, nextScene));
+      selectLayer(layerId);
+    } catch (error) {
+      alert(error.message);
+    }
+  };
+  const reparentIntoGroup = (layerId, parentId) => {
+    if (layerId === parentId) return;
+    applyReparent(layerId, parentId);
+  };
+  const reparentToRoot = (layerId) => applyReparent(layerId, null);
   const point = (event) => {
     const p = svg.createSVGPoint();
     p.x = event.clientX;
