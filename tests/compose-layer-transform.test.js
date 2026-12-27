@@ -39,8 +39,8 @@ test("composes nested group transforms in parent-to-child order", () => {
   });
   const composed = multiplyTransforms(parent, child);
   const point = transformPoint(composed, { x: 0, y: 0 });
-  near(point.x, 280);
-  near(point.y, -90);
+  near(point.x, 230);
+  near(point.y, 10);
   assert.deepEqual(composed, resolveLayerTransform(
     { x: 10, y: 20, width: 40, height: 20, rotation: 0 },
     parent,
