@@ -182,6 +182,7 @@ test("Countdown native layer round-trips explicit target timezone and sequence p
 test("legacy Countdown layers migrate to the custom scene template without changing timing", () => {
   const { project } = projectWithComposition("countdown");
   delete project.scenes[0].layers[0].parameters.sceneTemplateId;
+  project.schemaVersion = 1;
   const migrated = migrateProject(project);
   const layer = migrated.scenes[0].layers[0];
   assert.equal(layer.parameters.sceneTemplateId, "custom");
