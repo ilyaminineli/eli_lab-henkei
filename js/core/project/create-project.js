@@ -10,7 +10,7 @@ export function createProject(options = {}) {
     ...(options.settings ?? {}),
   };
   return {
-    schemaVersion: 1,
+    schemaVersion: 2,
     id: options.id ?? createId("project"),
     name: String(options.name ?? "Untitled HENKEI").trim() || "Untitled HENKEI",
     createdAt: options.createdAt ?? now,
