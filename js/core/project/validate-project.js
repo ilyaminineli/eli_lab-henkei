@@ -348,6 +348,54 @@ function validateGroupLayer(layer) {
     throw new Error("Group isolation must be isolated or pass-through.");
   if (!Array.isArray(layer.children))
     throw new Error("Group children must be an ordered array.");
+  const validateShape = (shape, label) => {
+    if (!isRecord(shape) || !["rect", "ellipse", "path"].includes(shape.type))
+      throw new Error(label + " shape type is unsupported.");
+    if (shape.type === "path") {
+      if (typeof shape.d !== "string" || !shape.d.trim())
+        throw new Error(label + " path requires non-empty path data.");
+    } else {
+      for (const key of ["x", "y", "width", "height"]) {
+        if (!Number.isFinite(shape[key])) throw new Error(label + " " + key + " must be finite.");
+      }
+      if (shape.width <= 0 || shape.height <= 0) throw new Error(label + " dimensions must be positive.");
+      if (shape.rx != null && (!Number.isFinite(shape.rx) || shape.rx < 0))
+        throw new Error(label + " rx must be non-negative and finite.");
+    }
+    if (shape.fill != null && (typeof shape.fill !== "string" || !shape.fill.trim()))
+      throw new Error(label + " fill must be a non-empty color string.");
+    if (shape.opacity != null && (!Number.isFinite(shape.opacity) || shape.opacity < 0 || shape.opacity > 1))
+      throw new Error(label + " opacity must be between 0 and 1.");
+  };
+  if (layer.clip != null) {
+    if (!isRecord(layer.clip) || layer.clip.version !== 1)
+      throw new Error("Group clip descriptor must use version 1.");
+    validateShape(layer.clip.shape, "Group clip");
+  }
+  if (layer.mask != null) {
+    if (!isRecord(layer.mask) || layer.mask.version !== 1 ||
+        !["alpha", "luminance"].includes(layer.mask.mode))
+      throw new Error("Group mask descriptor must use version 1 and alpha/luminance mode.");
+    validateShape(layer.mask.shape, "Group mask");
+  }
+  if (layer.effects != null) {
+    let effects;
+    try { effects = normalizeRenderEffectStack(layer.effects); }
+    catch (error) { throw new Error("Group effect stack is invalid: " + error.message); }
+    for (const effect of effects) {
+      const p = effect.parameters;
+      if (effect.type === "blur") {
+        if (!Number.isFinite(p.radius) || p.radius < 0 || p.radius > 128)
+          throw new Error("Group blur radius must be between 0 and 128.");
+      } else if (effect.type === "drop-shadow") {
+        if (!Number.isFinite(p.dx) || !Number.isFinite(p.dy) ||
+            !Number.isFinite(p.radius) || p.radius < 0 || p.radius > 128 ||
+            typeof p.color !== "string" || !p.color.trim() ||
+            !Number.isFinite(p.opacity) || p.opacity < 0 || p.opacity > 1)
+          throw new Error("Group drop-shadow parameters are invalid.");
+      } else throw new Error("Unsupported group effect type: " + effect.type);
+    }
+  }
   if (layer.masterLayer !== undefined && layer.masterLayer !== null) {
     const master = layer.masterLayer;
     if (
