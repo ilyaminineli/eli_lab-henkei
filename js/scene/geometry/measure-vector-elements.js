@@ -88,8 +88,13 @@ function geometryFor(element, textMetrics, locale) {
       approximate: false,
     };
   }
-  if (element.type === "path")
-    return { bounds: parseSvgPathBounds(element.d), approximate: false };
+  if (element.type === "path") {
+    const bounds = parseSvgPathBounds(element.d);
+    return {
+      bounds,
+      approximate: bounds?.conservative === true,
+    };
+  }
   if (element.type === "text") {
     const result = measureTypography(element, { textMetrics, locale });
     return {
@@ -129,7 +134,10 @@ export function measureVectorElements(elements, { textMetrics, locale } = {}) {
     approximate ||= geometry.approximate;
     const hasStroke = element.stroke != null && element.stroke !== "none";
     const strokeWidth = hasStroke
-      ? Math.max(0, numeric(element.strokeWidth, 1))
+      ? Math.max(
+          0,
+          numeric(element.strokeWidth ?? element["stroke-width"], 1),
+        )
       : 0;
     const miterLimit =
       hasStroke &&
