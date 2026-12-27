@@ -73,3 +73,21 @@ test("reset returns all preferences to defaults", () => {
   store.update({ theme: "light", startupWorkspace: "output" });
   assert.deepEqual(store.reset(), normalizePreferences(DEFAULT_PREFERENCES));
 });
+
+
+test("preference storage failures degrade to memory-only defaults without blocking startup", () => {
+  const unavailable = {
+    getItem() {
+      throw new Error("Storage access denied");
+    },
+    setItem() {
+      throw new Error("Storage access denied");
+    },
+  };
+  const store = createPreferencesStore(unavailable);
+  assert.equal(store.get().theme, "dark");
+  assert.equal(store.isPersistent(), false);
+  assert.doesNotThrow(() => store.update({ theme: "light" }));
+  assert.equal(store.get().theme, "light");
+  assert.equal(store.isPersistent(), false);
+});
