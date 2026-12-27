@@ -652,3 +652,17 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Active milestone: C1 — Native Object & Composition Core.
 - Next exact atomic task: **C1.1 — Unified editable-definition resolution**. Add a type-independent resolver for the three existing source families (Test Hub scene plates, vector presets and native compositions), normalize definition/instance/override/effective-layer results, then route render and inspector read paths through it. Preserve existing `project.smartObjects[]`, `layer.smartObjectId`, ELIHK v1 and each type-specific source editor. Add tests for resolved, unlinked, missing, unsupported and incompatible definitions, source propagation and override isolation. Do not add a group type or schema migration in C1.1.
 - Following task: C1.2 — ELIHK v2 hierarchy and migration, after C1.1 passes full tests and browser smoke.
+
+
+## Session handoff — 2026-12-27 (C1.1 unified editable-definition resolution)
+
+- Starting verified main SHA: `083c9582155b61abb0dee18a8c1696ba04dafd92`.
+- Ending verified main SHA: `e83cc927d1af8a4e92ab1c073f6450b9996492a5`.
+- Milestone: C1.1 — unified editable-definition resolution.
+- Added `js/scene/model/resolve-editable-definition.js` with `getEditableDefinition(project, definitionId)` and `resolveEditableDefinition(project, instance)`. It normalizes the three existing definition families: `test-hub-scene`, `vector-preset`, and `composition-preset`. Results distinguish resolved, missing, unsupported and incompatible links; unlinked instances return null. Resolved results expose definition identity/kind, instance identity, overrides, effective settings and effective layer.
+- Routed `js/scene/render/render-layer.js`, `js/scene/render/create-test-hub-scene-plate-renderer.js` and `js/scene/ui/render-layer-inspector.js` read paths through the shared facade. Type-specific source-edit controls and mutation handlers remain unchanged.
+- Added `tests/editable-definition-resolution.test.js` for all three source families; unlinked/missing/unsupported/incompatible cases; resolver immutability; and ELIHK v1 source/instance/effective data round-trip.
+- Compatibility: no ELIHK schema/format bump; `project.smartObjects[]`, `layer.smartObjectId`, source definitions and instance override fields remain intact. ELIHK v1 migration's existing normalization (including `assetId: null` for legacy vector layers) is preserved.
+- Verification: GitHub Actions [#812](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032202013) passed Node unit tests, JavaScript syntax checks and the Chromium browser smoke test on `e83cc927d1af8a4e92ab1c073f6450b9996492a5`.
+- Trello C1.1 card marked complete. C1.2 — ELIHK v2 hierarchy and v1 migration — is prepared as the next open card.
+- Next exact task: C1.2 schema-only slice. Define native group/container persistence with ordered nested children; add explicit v1 → v2 migration and format compatibility; validate unique IDs, parent ownership, cycles and sibling order; preserve project/source/layer IDs, transforms, z-order, overrides and unknown extensions. Add v1/v2 round-trip tests. Do not start nested rendering, transforms, layer-tree UI or masks until the new persisted hierarchy contract is validated.
