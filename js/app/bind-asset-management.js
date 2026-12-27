@@ -3,6 +3,7 @@ import {
   inspectProjectAssets,
   removeUnusedProjectAssets,
   replaceProjectAssetSource,
+  restoreMissingProjectAssetSource,
 } from "../core/assets/inspect-project-assets.js";
 import { readImageAssetFile } from "../scene/ui/read-image-asset-file.js";
 
@@ -134,7 +135,33 @@ export function bindAssetManagement({ getProject, setProject }) {
       row.append(main, actions);
       list.append(row);
     }
-    if (!report.assets.length) {
+    for (const missing of report.missingReferences ?? []) {
+      const row = document.createElement("article");
+      row.className = "asset-report-row asset-report-row-missing";
+      row.dataset.assetId = missing.assetId;
+      row.dataset.assetStatus = "missing";
+      const main = document.createElement("div");
+      main.className = "asset-report-main";
+      const title = document.createElement("strong");
+      title.textContent = "MISSING SOURCE / " + missing.assetId;
+      const detail = document.createElement("p");
+      detail.textContent =
+        missing.layerIds.length + " EXISTING PLACEMENT" +
+        (missing.layerIds.length === 1 ? "" : "S") +
+        " WILL RECONNECT WHEN THIS ID IS RESTORED.";
+      main.append(title, detail);
+      const actions = document.createElement("div");
+      actions.className = "asset-report-actions";
+      const restore = document.createElement("button");
+      restore.type = "button";
+      restore.className = "quiet-button";
+      restore.dataset.restoreMissingAssetId = missing.assetId;
+      restore.textContent = "RESTORE SOURCE";
+      actions.append(restore);
+      row.append(main, actions);
+      list.append(row);
+    }
+    if (!report.assets.length && !report.missingReferences?.length) {
       const empty = document.createElement("p");
       empty.className = "asset-report-empty";
       empty.textContent = "NO IMPORTED SOURCES IN THIS PROJECT";
@@ -157,21 +184,27 @@ export function bindAssetManagement({ getProject, setProject }) {
   });
   query("#asset-management-close").addEventListener("click", () => dialog.close());
   list.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-recover-asset-id]");
+    const button = event.target.closest("[data-recover-asset-id], [data-restore-missing-asset-id]");
     if (!button) return;
-    recoveryTargetId = button.dataset.recoverAssetId;
+    recoveryTargetId = {
+      id: button.dataset.recoverAssetId ?? button.dataset.restoreMissingAssetId,
+      missing: Boolean(button.dataset.restoreMissingAssetId),
+    };
     recoveryFile.value = "";
     recoveryFile.click();
   });
   recoveryFile.addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     if (!file || !recoveryTargetId) return;
-    const targetId = recoveryTargetId;
+    const target = recoveryTargetId;
     recoveryTargetId = null;
     try {
       const source = await readImageAssetFile(file);
-      setProject(replaceProjectAssetSource(getProject(), targetId, source));
-      setStatus("SOURCE RELINKED / " + file.name);
+      const nextProject = target.missing
+        ? restoreMissingProjectAssetSource(getProject(), target.id, source)
+        : replaceProjectAssetSource(getProject(), target.id, source);
+      setProject(nextProject);
+      setStatus((target.missing ? "SOURCE RESTORED / " : "SOURCE RELINKED / ") + file.name);
       render();
     } catch (error) {
       setStatus("RECOVERY FAILED / " + error.message, true);
