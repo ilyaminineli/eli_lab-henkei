@@ -397,12 +397,6 @@ export function createPathsCrossingStationProject({ seed = 240713 } = {}) {
     "MASTER / PATHS CROSSING — STATION",
     [paper, station, railway, crossing, figure, typography],
   );
-  master.masterCandidate = {
-    version: 0,
-    description: "Sample master-group placeholder; reusable Smart Scene semantics are not implemented.",
-    variationSeed: seed,
-  };
-
   const scene = createScene({
     width: WIDTH,
     height: HEIGHT,
