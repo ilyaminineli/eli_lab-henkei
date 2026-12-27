@@ -1,7 +1,7 @@
 # HENKEI — Native Object and Composition Model
 
 **Milestone:** C1 — Native Object & Composition Core  
-**Document status:** Proposed implementation contract; not yet implemented  
+**Document status:** Living implementation contract; C1.1 and C1.2 are implemented, C1.3–C1.5 remain planned  
 **Date:** 2026-12-27  
 **Branch:** main  
 **Research basis:** [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md)
@@ -33,9 +33,9 @@ The following are present in the repository at the time this contract was writte
 
 | Concern | Current implementation |
 |---|---|
-| Project schema | schemaVersion: 1 |
-| Native file | ELIHK formatVersion: 1 |
-| Scene storage | Flat ordered scene.layers[] array |
+| Project schema | schemaVersion: 2 |
+| Native file | ELIHK formatVersion: 2; v1 accepted and migrated |
+| Scene storage | Ordered scene.layers[] root array; v2 group records may contain ordered nested children |
 | Editable source records | project.smartObjects[] |
 | Instance-to-source link | layer.smartObjectId |
 | Source kinds | Test Hub scene, registered vector preset, native Test Hub composition |
@@ -45,8 +45,9 @@ The following are present in the repository at the time this contract was writte
 | Project session | commitProject, replaceProject, undo/redo and revision counter |
 | Rendering | renderScene walks the flat layer list and calls renderLayer |
 | Layer tree UI | Flat layer rows, no nesting |
-| Group/container type | Not implemented |
-| Nested transform composition | Not implemented |
+| Group/container type | Persisted and validated as groupVersion 1 with ordered children |
+| Nested transform composition | Not implemented in renderer/interaction paths |
+
 | Typed command registry | Not implemented |
 | Transaction grouping | Not implemented as a domain API |
 
@@ -65,7 +66,7 @@ Important files inspected:
 - js/scene/ui/find-layer.js
 - js/scene/ui/render-layer-list.js
 
-The current generic source/instance concept is therefore real but not yet a general native object hierarchy.
+The current source/instance concept is real. ELIHK v2 now persists a nested group hierarchy, but recursive rendering, parent-aware transforms, hit testing, snapping and hierarchical UI are not implemented yet. The hierarchy is currently a persistence/validation capability.
 
 ## 3. Domain terminology
 
@@ -109,9 +110,7 @@ An independently editable interpretation of shared source material. A realisatio
 
 ### 4.1 Versioning
 
-The existing schemaVersion: 1 and native formatVersion: 1 must remain valid for import. Nested groups and composition semantics require explicit, tested schema evolution; do not silently add complex nested data to v1 and claim compatibility with older HENKEI builds.
-
-C1 should first define a new internal schema and native file version, then implement explicit v1 → v2 migration. The implementation must:
+The current schemaVersion and native formatVersion are both 2. ELIHK v1 (formatVersion: 1, schemaVersion: 1) remains a supported input and is upgraded in memory by the explicit v1 → v2 migration. New projects and native exports use v2. The migration implementation must:
 
 - Preserve all existing source assets, scene/layer IDs, transforms, z-order and smartObjects.
 - Preserve unknown extensions and namespaced extension data.
@@ -120,46 +119,64 @@ C1 should first define a new internal schema and native file version, then imple
 - Keep validation separate from migration.
 - Round-trip old v1 files through the new application without losing data.
 - Reject invalid or cyclic hierarchy rather than silently repairing it.
+- Apply the same migration when restoring existing projects from browser IndexedDB, not only when parsing file imports.
 
-Do not change createProject, migrateProject or serialization version fields until migration tests cover representative existing projects.
+**Implemented:** new projects use schemaVersion 2; native exports use formatVersion 2; parseProject, parseNativeProject and restoreLastProject migrate v1 data before validation/session use. The migration preserves flat v1 root order and identity, assets, source definitions, instance links/overrides, existing defaults and unknown JSON extensions.
 
-### 4.2 Proposed native object tree
+### 4.2 Native object tree (ELIHK v2 schema)
 
 The target document should use a nested tree at the scene layer boundary. Existing scene.layers[] remains the ordered root list; a native group stores ordered children[] of layer/instance records. This is preferable to a separate parallel object registry or a UI-only tree because the hierarchy is the creative document itself.
 
-Illustrative v2 shape (conceptual; not yet an accepted schema):
+Current v2 group shape (persisted and validated; recursive renderer support is not yet implemented):
 
 ~~~~json
 {
   "id": "group-001",
   "type": "group",
   "name": "Printed Page",
-  "frame": { "x": 0, "y": 0, "width": 1920, "height": 1080 },
-  "transform": { "rotation": 0, "scaleX": 1, "scaleY": 1 },
+  "groupVersion": 1,
+  "x": 0,
+  "y": 0,
+  "width": 1920,
+  "height": 1080,
+  "rotation": 0,
   "visible": true,
   "locked": false,
   "opacity": 1,
-  "blendMode": "normal",
+  "blendMode": "source-over",
   "isolation": "isolated",
   "children": [
     {
       "id": "paper-001",
-      "type": "native-object",
-      "definitionId": "definition-paper-surface",
-      "frame": { "x": 64, "y": 64, "width": 1792, "height": 952 },
-      "overrides": {}
+      "type": "rect",
+      "name": "Paper Surface",
+      "x": 64,
+      "y": 64,
+      "width": 1792,
+      "height": 952,
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "fill": "#d9d0bd"
     },
     {
       "id": "illustration-001",
-      "type": "image",
-      "assetId": "asset-illustration",
-      "frame": { "x": 220, "y": 160, "width": 900, "height": 620 }
+      "type": "rect",
+      "name": "Illustration Placeholder",
+      "x": 220,
+      "y": 160,
+      "width": 900,
+      "height": 620,
+      "opacity": 1,
+      "visible": true,
+      "locked": false,
+      "fill": "#777777"
     }
   ]
 }
 ~~~~
 
-This is an explanatory shape, not the final field contract. Existing layer-specific data (presetId, smartObjectId, renderer identity, timebase, effects and so on) must not be discarded or moved into generic blobs merely to make the schema look uniform.
+Every group also carries its stable `id`, `type: group`, `name`, `groupVersion: 1`, `x/y/width/height/rotation`, `visible`, `locked`, `opacity`, `blendMode`, `isolation` and ordered `children`. Validation requires JSON-compatible data, positive dimensions, finite transforms, supported blend/isolation values, unique IDs within a scene hierarchy and a maximum nesting depth of 32. Existing leaf-layer data (presetId, smartObjectId, renderer identity, timebase, effects and so on) remains intact when nested. The example above is illustrative of the shape only; rendering and local-coordinate interpretation are not implemented by C1.2.
 
 ### 4.3 Group semantics
 
@@ -184,21 +201,14 @@ C1 must distinguish object-local, group-local, composition-local, source-local a
 
 ## 5. Definition and instance resolution API
 
-C1 should establish a type-independent access layer before adding more source kinds.
+C1.1 established the first type-independent read facade over the existing definition families. The current implemented entry points are:
 
-Proposed responsibilities:
+- `getEditableDefinition(project, definitionId)`
+- `resolveEditableDefinition(project, instance)`
 
-- getEditableDefinition(project, definitionId)
-- resolveObjectInstance(project, instance)
-- getInstanceOverrides(instance)
-- setInstanceOverride(instance, propertyPath, value)
-- resetInstanceOverride(instance, propertyPath)
-- updateEditableDefinition(project, definitionId, patch)
-- listDefinitionInstances(project, definitionId)
+`resolveEditableDefinition` currently adapts Test Hub scene plates, registered vector presets and native Test Hub compositions. It returns a normalized status (`resolved`, `missing`, `unsupported`, `incompatible`) plus definition identity/kind, instance identity, overrides, effective settings and effective layer. Unlinked instances return `null`. The facade is integrated into render-layer vector/composition reads, the Test Hub scene-plate renderer and the layer inspector. Family-specific edit controls and mutation handlers remain in place.
 
-The public API should return a normalized result containing definition identity/version, effective properties, source dependencies, instance overrides and completeness/error information. Existing Test Hub scene, vector preset and native composition adapters should register/implement the resolver contract without changing their source renderer semantics.
-
-The old smartObjectId can be read as a compatibility link until a later format migration. Do not keep duplicating source-resolution logic across rendering, inspectors, validation and source-edit handlers.
+Still planned: reusable setters/resetters for overrides, definition updates and instance enumeration. The persisted `smartObjects` / `smartObjectId` field names are retained deliberately; a storage rename is not part of C1.
 
 ### 5.1 Update semantics
 
@@ -265,7 +275,7 @@ C1 is split into testable atomic slices:
 - Define type-independent definition and instance access API.
 - Adapt current scene-plate, vector-preset and composition source families.
 - Route source lookup/effective-state resolution in renderer and inspectors through the shared API.
-- Preserve ELIHK v1 fields and behaviour during this slice.
+- Preserve ELIHK v1 fields and behaviour during this slice. **Complete:** implemented in `js/scene/model/resolve-editable-definition.js`.
 - Test source propagation, local override isolation, missing/incompatible definitions and ELIHK round-trip.
 
 ### C1.2 — ELIHK v2 hierarchy and migration
@@ -273,7 +283,7 @@ C1 is split into testable atomic slices:
 - Implement explicit v1 → v2 project migration.
 - Add native group/container records with nested children.
 - Validate unique IDs, parent ownership, hierarchy cycles, sibling order and common transforms.
-- Round-trip legacy v1 and new v2 examples.
+- Round-trip legacy v1 and new v2 examples. **Complete:** new files serialize as format/schema v2; native/JSON v1 imports and previously stored IndexedDB projects migrate before validation/session use.
 
 ### C1.3 — Nested rendering and transforms
 
@@ -320,17 +330,20 @@ All examples must be native editable objects. A screenshot/flattened bitmap is n
 - Do not start full multitrack authoring before HENKEI's frame/time and nested composition model are adequate.
 - Do not add a generic raster painting/brush subsystem.
 - Do not create an independent workspace state store.
-- Do not rename the persisted smartObjects field or bump ELIHK version before migration and compatibility tests exist.
+- Do not rename the persisted `smartObjects` field without a separate migration decision. ELIHK v2 is now implemented; do not treat persisted groups as a complete nested composition feature before C1.3/C1.4.
 - Do not call group masks, blend modes or nested composition rendering complete when only the schema exists.
 
 ---
 
 ## 11. Current milestone status
 
-**C1.1 design is specified here; implementation has not started.** The foundation gates preceding C1 are verified:
+**C1.1 and C1.2 are complete and verified.**
 
 - Geometry provider convergence passed GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905).
 - Vector-preset and native-composition OPEN ORIGINAL / BACK TO INSTANCE browser coverage passed GitHub Actions [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517).
-- Exact source commit: 3f9372f0f22677150c107b196a8eb495ddb50542.
+- C1.1 unified editable-definition resolution passed full CI [#812](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032202013) on `e83cc927d1af8a4e92ab1c073f6450b9996492a5`.
+- C1.2 ELIHK v2 hierarchy/migration, nested group validation, native/legacy file parsing, JSON serialization and local IndexedDB restore migration passed full CI [#837](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032966131) on `15d3598ad7048067c66daac8adb34c3ea2b63e17`.
 
-Next implementation task: C1.1 — implement the type-independent editable-definition/instance resolution facade and migrate one current source family at a time, beginning with the render and inspector read paths. Preserve the current project storage and ELIHK v1 compatibility in this first slice.
+**Current limitation:** groups persist and validate as nested records, but SCENE rendering, transforms, hit-testing, snapping and the layer UI still use the existing flat interaction/render path. The schema does not claim working group editing or nested rendering.
+
+**Next implementation task: C1.3 — recursive rendering and parent-aware transforms.** Implement a shared recursive scene traversal, pure parent/child transform composition, and parent-aware visual/frame/effect bounds, hit-testing, resize and snapping. Preserve flat v2 root layers and ensure projects without groups render identically. Add deterministic nested-group renderer tests and browser acceptance before beginning C1.4's group/ungroup UI.
