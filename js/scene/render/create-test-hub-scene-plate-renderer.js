@@ -5,7 +5,7 @@ import {
 } from "./test-hub-scene-frame.js";
 import { testHubScenePresets } from "../scenes/test-hub-scene-presets.js";
 import { getTestHubPalette } from "../../material/palettes/test-hub-palettes.js";
-import { resolveTestHubSceneSmartObject } from "../model/create-test-hub-smart-object.js";
+import { resolveEditableDefinition } from "../model/resolve-editable-definition.js";
 
 const RENDERER_ID = "test-hub-scene-frame";
 const RENDERER_VERSION = 1;
@@ -127,8 +127,9 @@ export function createTestHubScenePlateRenderer({
     const localFrame = frame - startFrame;
     if (localFrame < 0 || localFrame >= durationFrames) return null;
 
-    const linked = resolveTestHubSceneSmartObject(renderOptions.project, layer);
-    const settings = linked?.settings ?? layer;
+    const linked = resolveEditableDefinition(renderOptions.project, layer);
+    const settings =
+      linked?.status === "resolved" ? linked.settings : layer;
     const timeSeconds = localFrame / layerFps;
     const loopSeconds = Number(
       settings.parameters?.loopSeconds ?? DEFAULT_LOOP_SECONDS,
