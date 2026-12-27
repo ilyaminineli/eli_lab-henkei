@@ -278,7 +278,7 @@ export function bindOutputWorkspace({
         resume.addEventListener("click", () => {
           lastRenderJobId = job.id;
           lastRenderJobStatus = job.status;
-          void startRender({ resume: true, jobId: job.id });
+          void startRender({ resume: true, jobId: job.id, profileOverride: job.profileSnapshot, sceneIdOverride: job.sceneId });
         });
         row.append(resume);
       }
@@ -316,7 +316,7 @@ export function bindOutputWorkspace({
     try {
       const jobs = await queue.listJobs();
       const matching = jobs.filter((job) =>
-        job.type === "png-sequence" && job.profileSnapshot?.id === selectedProfileId)
+        job.type === "png-sequence" && job.profileSnapshot?.id === selectedProfileId && job.sceneId === sceneSelect.value)
         .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
       if (matching.length) {
         lastRenderJobId = matching[0].id;
@@ -388,22 +388,27 @@ export function bindOutputWorkspace({
     updateRenderControls();
   }
 
-  async function startRender({ resume = false, jobId = null } = {}) {
+  async function startRender({ resume = false, jobId = null, profileOverride = null, sceneIdOverride = null } = {}) {
     const project = getProject();
-    const profile = selectedProfile(project);
+    const profile = profileOverride ?? selectedProfile(project);
     if (!profile || renderBusy) return;
     renderController = new AbortController();
     renderBusy = true;
     renderStatus.dataset.state = "working";
+    let storageLabel = checkpointPersistent ? "INDEXEDDB CHECKPOINTS" : "SESSION-ONLY CHECKPOINTS";
+    try {
+      const diagnostics = await renderQueueStore?.getStorageDiagnostics?.();
+      storageLabel = diagnostics?.indexedDBOpen ? "INDEXEDDB CHECKPOINTS" : "SESSION-ONLY CHECKPOINTS";
+    } catch { /* the queue will continue using its memory fallback */ }
     renderStatus.textContent = (resume ? "RESUMING FRAME CHECKPOINTS…" : "PREPARING RENDER…") +
-      (checkpointPersistent ? " / INDEXEDDB CHECKPOINTS" : " / SESSION-ONLY CHECKPOINTS");
+      " / " + storageLabel;
     renderProgress.value = 0;
     updateRenderControls();
     try {
       const options = {
         project,
         profile,
-        sceneId: sceneSelect.value,
+        sceneId: sceneIdOverride ?? sceneSelect.value,
         signal: renderController.signal,
         onProgress: reportRenderProgress,
       };
