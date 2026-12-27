@@ -595,3 +595,47 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Implementation commit: `a6c49c8999fb93bb2d3eebd91d2c4893be073235`.
 - Verification: GitHub Actions [#51968765415](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51968765415) passed **274/274 Node tests**, JavaScript syntax checks and Chromium browser smoke.
 - Next task remains geometry contract convergence: integrate provider measurements behind the production `js/scene/transform/resolve-layer-bounds.js` authority, rather than creating another transform-bounds path.
+
+
+## Product-context update — Eikyotan / native object core (2026-12-27)
+
+### User-confirmed product intent
+
+HENKEI is intended to combine selected Photoshop-like construction/editing capabilities with video-editor capabilities, specifically for Eikyotan production. The user identifies the reusable editable object concept as the core of the application; “Smart Object” is only a provisional borrowed name and may be renamed. The parallel `eli_lab-video_editor` repository contains multitrack and scene/workspace drafts created for later selective integration once HENKEI's sequencer is sufficiently functional. The supplied stills are visual references for the user's Eikyotan work and are acceptance references, not generic style inspiration.
+
+### Visual acceptance references observed in this session
+
+- Printed Memory: 4:3 paper/card compositions with a rough dark frame or plate, visible fibres/grain, hand-drawn or inked illustration, editorial Japanese text (including vertical side text and larger title/caption treatment), generous negative space and imperfect printed edges.
+- Technical Archive: dark high-contrast plates with registration crosses/ticks, corner marks, dashed tracking/crop guides, technical labels, waveform/signal traces, layered moving subjects and grain/dust/scan disturbance.
+- Hybrid graphic/moving-image composition: preserved moving-image/sequence source placed under vector frames, typography, calibration elements and independent post-production passes.
+- Frames show that the material is not one universal filter: paper, charcoal/black, ink, linework, colour pencil accents, halftone/noise and technical overlays must remain controllable separately.
+
+### Core terminology and invariants
+
+Use the following distinct concepts in architecture and discussion:
+
+- Source asset: preserved external/embedded media, stable identity, provenance and relink contract.
+- Editable definition: versioned reusable vector, object, composition recipe, typography, generator or material definition.
+- Instance: placed use of a source/definition with independent transform/time and property overrides.
+- Composition/group: nested editable hierarchy with ordered children and explicit transforms/mask/clip/blend/opacity semantics.
+- Realisation: independent creative interpretation sharing source assets but retaining its own composition and timeline/graph state.
+- Material definition, effect operation and application instance are distinct entities.
+
+ELIHK remains the one persistent source of truth. “Smart Object” may remain a user-facing label temporarily but must not dictate the model. Source changes propagate to inheriting instances only; local overrides remain local. Commands/transactions own persistent mutation and history. Rendering lowers the canonical hierarchy into one backend-neutral plan; preview, playback and output evaluate the same immutable project snapshot at explicit rational time. Runtime handles/decoded media/GPU resources are not serialized.
+
+### Selective reference use
+
+- `eli_lab-video_editor`: realisation branching/A-B comparison, source registry separation, command/transaction history, typed graph concepts, multi-track authoring and timeline interaction. Do not import its UI, project schema or separate app state. Its current timeline/multitrack draft can be integrated only after HENKEI frame/timebase and sequencer requirements are met.
+- PhotoCraft: engine-first pure-data core, stable typed commands, atomic transactions, history semantics, render-plan lowering, CPU reference composition, backend parity, immutable snapshots and bounded caching. Do not import its Rust/egui stack, Photoshop parity scope, PSD work or proprietary assets.
+
+### Current execution guardrail
+
+This context update does not supersede the existing active sequence. RF5 is recorded complete in the detailed continuation, but mainline handoff notes still identify geometry convergence and browser Open Original coverage as the next atomic tasks. Re-read the exact latest handoff/roadmap state before implementation. Do not jump directly into timeline features or a new object hierarchy while geometry/provider authority and source/instance browser acceptance remain open.
+
+### Added artifacts
+
+- `docs/ARCHITECTURE.md`: Eikyotan production model and source/definition/instance/composition/realisation semantics; command/transaction and canonical render-plan contract; local media and material coordinate-space requirements; reference-project adaptation boundaries.
+- `docs/ROADMAP.md`: phased C1–C8 expansion, dependencies and acceptance rules, while retaining RF5/H1–H5 existing tracking.
+- Trello board: HENKEI — Core & Production Roadmap (private), with product, foundation, object/composition, vector, external media, material/post, motion, multitrack/audio, output and acceptance workstreams.
+
+Next exact implementation task remains: converge geometry providers behind the production `js/scene/transform/resolve-layer-bounds.js` authority, then add browser-level vector-preset and composition OPEN ORIGINAL / BACK TO INSTANCE workflows before starting nested group/composition implementation.
