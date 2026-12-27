@@ -217,6 +217,78 @@ def main() -> None:
             instance_color.fill("#aabbcc")
             assert instance_color.input_value() == "#aabbcc"
 
+            # Verify vector-preset OPEN ORIGINAL / BACK TO INSTANCE in a real browser.
+            composition_category = page.locator(
+                '#asset-browser-categories button[data-category="COMPOSITION"]'
+            )
+            composition_category.click()
+            search.fill("registration")
+            vector_entry = page.locator(
+                '#asset-browser-items button[data-asset-value="registration-frame"]'
+            )
+            assert vector_entry.count() == 1
+            vector_entry.click()
+            assert page.locator("#layer-list .layer-row").count() == 2
+            vector_instance_width = page.locator(
+                '#preset-parameters input[data-preset-key="parameter:width"]'
+            )
+            assert vector_instance_width.count() == 1
+            original_width = int(float(vector_instance_width.input_value()))
+
+            page.locator(
+                '#preset-parameters [data-smart-object-action="open"]'
+            ).click()
+            assert page.locator("html").get_attribute("data-smart-object-editor-mode") == "source"
+            vector_source_width = page.locator(
+                '#preset-parameters input[data-smart-object-key="definition.defaults.width"]'
+            )
+            assert vector_source_width.count() == 1
+            updated_width = original_width + 1
+            vector_source_width.fill(str(updated_width))
+            assert int(float(vector_source_width.input_value())) == updated_width
+            page.locator(
+                '#preset-parameters [data-smart-object-action="back"]'
+            ).click()
+            assert page.locator("html").get_attribute("data-smart-object-editor-mode") == "instance"
+            vector_instance_width = page.locator(
+                '#preset-parameters input[data-preset-key="parameter:width"]'
+            )
+            assert vector_instance_width.count() == 1
+            assert int(float(vector_instance_width.input_value())) == updated_width
+
+            # Verify native composition OPEN ORIGINAL / BACK TO INSTANCE and
+            # that a source-level timing edit propagates to the placed instance.
+            composition_category = page.locator(
+                '#asset-browser-categories button[data-category="TEST HUB COMPOSITIONS"]'
+            )
+            composition_category.click()
+            search.fill("logo / motion")
+            logo_entry = page.locator(
+                '#asset-browser-items button[data-asset-value="composition:logo"]'
+            )
+            assert logo_entry.count() == 1
+            logo_entry.click()
+            assert page.locator("#layer-list .layer-row").count() == 3
+
+            page.locator(
+                '#preset-parameters [data-smart-object-action="open"]'
+            ).click()
+            assert page.locator("html").get_attribute("data-smart-object-editor-mode") == "source"
+            source_duration = page.locator(
+                '#preset-parameters input[data-smart-object-key="parameters.durationSeconds"]'
+            )
+            assert source_duration.count() == 1
+            source_duration.fill("12")
+            assert float(source_duration.input_value()) == 12
+            page.locator(
+                '#preset-parameters [data-smart-object-action="back"]'
+            ).click()
+            assert page.locator("html").get_attribute("data-smart-object-editor-mode") == "instance"
+            instance_duration = page.locator(
+                '#preset-parameters input[data-composition-key="parameters.durationSeconds"]'
+            )
+            assert instance_duration.count() == 1
+            assert float(instance_duration.input_value()) == 12
 
             # Import through the real hidden file input; the library must derive
             # its imported entry from the canonical project asset collection.
@@ -240,9 +312,9 @@ def main() -> None:
             )
             imported_entry.wait_for()
             assert imported_entry.inner_text() == "BROWSER-SMOKE.PNG"
-            assert page.locator("#layer-list .layer-row").count() == 2
+            assert page.locator("#layer-list .layer-row").count() == 4
             imported_entry.click()
-            assert page.locator("#layer-list .layer-row").count() == 3
+            assert page.locator("#layer-list .layer-row").count() == 5
 
             # Verify the compact/mobile layout stays within the viewport.
             page.set_viewport_size({"width": 390, "height": 844})
