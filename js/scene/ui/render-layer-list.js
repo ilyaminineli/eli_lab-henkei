@@ -7,6 +7,7 @@ function appendLayerRows({
   onSelect,
   onToggleGroup,
   onReparent,
+  onReorder,
 }) {
   for (const layer of [...layers].reverse()) {
     const row = document.createElement("div");
@@ -75,8 +76,17 @@ function appendLayerRows({
       event.preventDefault();
       row.classList.remove("is-drop-target");
       const sourceId = event.dataTransfer?.getData("text/henkei-layer-id");
-      if (sourceId && layer.type === "group" && sourceId !== layer.id)
+      if (!sourceId || sourceId === layer.id) return;
+      if (layer.type === "group") {
         onReparent(sourceId, layer.id);
+      } else {
+        const bounds = row.getBoundingClientRect();
+        onReorder(
+          sourceId,
+          layer.id,
+          event.clientY < bounds.top + bounds.height / 2 ? "before" : "after",
+        );
+      }
     });
     parent.append(row);
 
@@ -94,6 +104,7 @@ function appendLayerRows({
         onSelect,
         onToggleGroup,
         onReparent,
+        onReorder,
       });
     }
   }
@@ -109,6 +120,7 @@ export function renderLayerList({
   onSelect,
   onToggleGroup = () => {},
   onReparent = () => {},
+  onReorder = () => {},
   onReparentRoot = () => {},
 }) {
   list.replaceChildren();
@@ -123,6 +135,7 @@ export function renderLayerList({
     onSelect,
     onToggleGroup,
     onReparent,
+    onReorder,
   });
   list.ondragover = (event) => {
     if (event.target !== list) return;
