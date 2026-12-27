@@ -66,7 +66,6 @@ function appendLayerRows({
       if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
     });
     row.addEventListener("dragover", (event) => {
-      if (layer.type !== "group") return;
       event.preventDefault();
       row.classList.add("is-drop-target");
       if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
