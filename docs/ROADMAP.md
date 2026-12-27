@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.6 — Media Runtime and Decoding (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.7 — Durable External Source Permissions (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
@@ -34,8 +34,8 @@ See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIA
 - [ ] Add browser acceptance for relinking after save/reopen and for missing external-source diagnostics.
 - [x] Add external path/URL resolver and user-driven browser-file relink workflow without persisting runtime handles.
 - [x] Add image-sequence manifests (ordered frames, numbering/gaps, rational cadence) as a source kind/capability.
-- [ ] Add native video/audio/font importers and decoders only after lifecycle resolution is stable.
-- [ ] Add source-time mapping to clip instances, including source in/out, playback speed and duration clamping.
+- [x] Add native video/audio/font import contracts and runtime decoders after lifecycle resolution is stable (M1.4/M1.6).
+- [x] Add source-time mapping to clip instances, including source in/out, playback speed and duration clamping (M1.5).
 
 Boundary: this milestone establishes metadata and resolution contracts, not codecs, waveform generation, font activation or an EDIT/montage implementation.
 
@@ -51,8 +51,8 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 - [x] Add project-wide external source resolution without mutating ELIHK state.
 - [x] Add user-driven external relinking in ASSET MANAGEMENT; browser-selected files remain session-only and require reselection after reopen.
 - [ ] Add Chromium acceptance for external relink, session resource availability and reopen/relink behavior.
-- [ ] Add durable browser file-handle permission storage outside ELIHK, with explicit permission renewal and graceful unsupported-browser fallback.
-- [ ] Add content fingerprint verification and media metadata mismatch diagnostics when importer contracts are defined.
+- [x] Add durable browser file-handle permission storage outside ELIHK, with explicit permission renewal and graceful unsupported-browser fallback (implemented in M1.7).
+- [x] Add content fingerprint verification and media metadata mismatch diagnostics when importer contracts are defined (implemented in M1.4).
 
 **Boundary:** resolution does not imply decoding or playback. Video/audio/font importers, image-sequence manifests, waveform generation and timeline clip instances remain subsequent tasks.
 
@@ -108,13 +108,27 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.7 — Durable External Source Permissions
 
+**Status:** IndexedDB-backed persistent file-handle lifecycle implemented; permission renewal and browser fallback are wired into ASSET MANAGEMENT.
+
+- [x] Add a browser capability adapter for persistent file handles where supported.
+- [x] Store handles outside ELIHK in IndexedDB, keyed by stable source identity (sequence frames use source ID plus original frame number).
+- [x] Implement permission query/renewal and distinct denied/missing/unsupported states.
+- [x] Retain browser-file picker and ordinary file-input fallbacks for unsupported browsers and private sessions.
+- [x] Restore granted sources after project reopen and expose a user-initiated RESTORE SOURCES permission renewal action.
+- [x] Persist handles during media import, sequence import and external relinking when the browser supports the File System Access API.
+- [x] Remove persisted handles when unused source records are explicitly removed.
+- [x] Ensure project export remains portable and contains locators/metadata only, never live handles.
+
+## M1.8 — Source Preview and Clip Authoring
+
 **Status:** Planned implementation milestone.
 
-- [ ] Add a browser capability adapter for persistent file/directory handles where supported.
-- [ ] Store handles and permission state outside ELIHK, keyed by stable source identity.
-- [ ] Implement permission renewal, denied/missing state transitions and explicit relink fallback.
-- [ ] Retain the browser-file picker fallback for unsupported browsers and private sessions.
-- [ ] Ensure project export remains portable and contains locators/metadata only, never live handles.
+- [ ] Add a source preview surface for still images, image sequences, video and audio using the M1.6 media runtime.
+- [ ] Add timeline track creation and clip placement/trim controls using the M1.5 clip model.
+- [ ] Connect the MOTION playhead to clip evaluation and runtime frame/sample retrieval.
+- [ ] Add sequence gap visibility and missing-source diagnostics in preview.
+- [ ] Keep all editing mutations in the canonical ELIHK timeline and existing history/session boundary.
+
 
 
 ## RF — Test Hub Renderer Foundation Port (temporary enabling track)

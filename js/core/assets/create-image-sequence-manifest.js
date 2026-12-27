@@ -120,6 +120,8 @@ export function createImageSequenceManifest({
     if (sorted[i - 1].frameNumber === sorted[i].frameNumber)
       throw new TypeError("Image sequence contains duplicate frame number " + sorted[i].frameNumber + ".");
   const normalizedRate = rational(frameRate, "Image sequence frame rate");
+  if (sorted[sorted.length - 1].frameNumber >= Number.MAX_SAFE_INTEGER)
+    throw new RangeError("Image sequence last frame number leaves no safe exclusive out-point.");
   const frameCount = sorted[sorted.length - 1].frameNumber - sorted[0].frameNumber + 1;
   if (!Number.isSafeInteger(frameCount))
     throw new RangeError("Image sequence frame span exceeds safe integer bounds.");

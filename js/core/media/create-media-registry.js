@@ -124,6 +124,7 @@ export function createMediaRegistry({ includeBuiltins = true } = {}) {
         "font/otf",
         "application/font-woff",
         "application/vnd.ms-fontobject",
+        "application/vnd.ms-opentype",
       ],
       extensions: ["woff", "woff2", "ttf", "otf", "eot"],
       capabilities: ["typography"],

@@ -13,6 +13,45 @@ function importerDescriptor(descriptor) {
   } : null;
 }
 
+function isJsonData(value, seen = new Set()) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (typeof value !== "object" || seen.has(value)) return false;
+  if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return false;
+  seen.add(value);
+  const valid = Array.isArray(value)
+    ? value.every((item) => isJsonData(item, seen))
+    : Object.values(value).every((item) => isJsonData(item, seen));
+  seen.delete(value);
+  return valid;
+}
+
+export function validateMediaMetadata(metadata, assetKind) {
+  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata) ||
+      !isJsonData(metadata) || metadata.version !== 1 || metadata.kind !== assetKind)
+    throw new TypeError("Media metadata version, kind or JSON data is invalid.");
+  if (metadata.duration != null &&
+      (!Number.isSafeInteger(metadata.duration.numerator) ||
+       !Number.isSafeInteger(metadata.duration.denominator) ||
+       metadata.duration.numerator < 0 || metadata.duration.denominator <= 0))
+    throw new TypeError("Media metadata duration must be a non-negative rational time.");
+  for (const key of ["width", "height", "sampleRate", "channels"]) {
+    if (metadata[key] != null && (!Number.isSafeInteger(metadata[key]) || metadata[key] <= 0))
+      throw new RangeError("Media metadata " + key + " must be a positive safe integer.");
+  }
+  if (metadata.frameRate != null &&
+      (!Number.isSafeInteger(metadata.frameRate.numerator) ||
+       !Number.isSafeInteger(metadata.frameRate.denominator) ||
+       metadata.frameRate.numerator <= 0 || metadata.frameRate.denominator <= 0))
+    throw new TypeError("Media metadata frameRate must be a positive rational value.");
+  if (assetKind === "font") {
+    for (const key of ["family", "style", "weight"])
+      if (typeof metadata[key] !== "string" || !metadata[key].trim())
+        throw new TypeError("Font media metadata requires " + key + ".");
+  }
+  return true;
+}
+
 function rationalMilliseconds(milliseconds) {
   if (!Number.isFinite(milliseconds) || milliseconds < 0)
     throw new RangeError("Media duration must be finite and non-negative.");

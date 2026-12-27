@@ -23,6 +23,7 @@ import {
   createMediaRuntime,
   createBrowserMediaRuntimeAdapters,
 } from "../core/media/create-media-runtime.js";
+import { createBrowserFileHandleStore } from "../core/media/create-browser-file-handle-store.js";
 import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
 import {
   createBrowserSvgRasterizer,
@@ -58,6 +59,7 @@ export function startApplication() {
 
   let sceneWorkspace, motionWorkspace, outputWorkspace, materialWorkspace, assetManagement;
   let mediaRuntime;
+  const fileHandleStore = createBrowserFileHandleStore();
   const session = createProjectSession(
     createProjectFromPreferences(preferences),
     (project, history) => {
@@ -132,6 +134,7 @@ export function startApplication() {
       mediaRuntime.registerSource(sourceId, resource),
     unregisterRuntimeSource: (sourceId) =>
       mediaRuntime.unregisterSource(sourceId),
+    fileHandleStore,
   });
 
   query("#load-sample").addEventListener("click", () => {
@@ -242,6 +245,7 @@ export function startApplication() {
         query("#save-status").textContent = "UNSAVED";
         query("#save-status").dataset.state = "unsaved";
       }
+      await assetManagement?.restorePersistentSources({ requestPermission: false });
     } catch (error) {
       query("#save-status").textContent = "LOCAL STORAGE ERROR";
       console.error(error);
@@ -249,5 +253,13 @@ export function startApplication() {
   }
 
   restore();
-  return Object.freeze({ ...session, mediaRuntime });
+  return Object.freeze({
+    ...session,
+    mediaRuntime,
+    fileHandleStore,
+    async dispose() {
+      mediaRuntime.dispose();
+      await fileHandleStore.close();
+    },
+  });
 }

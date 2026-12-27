@@ -630,6 +630,7 @@ export function validateProject(project) {
   for (const track of project.timeline.tracks) {
     if (track?.type === "media-track") {
       try {
+        if (!isJsonCompatible(track)) throw new TypeError("Media track must contain JSON-compatible data.");
         validateMediaTrack(track, {
           assets: project.assets,
           timelineDurationFrames: project.timeline.durationFrames,

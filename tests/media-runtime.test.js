@@ -117,3 +117,26 @@ test("unregistering a source releases its decoded cache entries", async () => {
   assert.equal(runtime.getCacheStats().entries, 0);
   runtime.dispose();
 });
+
+test("clip audio position returns exact sample offsets from the canonical clip mapping", async () => {
+  const channel = new Float32Array(96000);
+  const buffer = {
+    length: channel.length, numberOfChannels: 1, sampleRate: 48000,
+    getChannelData: () => channel,
+  };
+  const asset = {
+    id: "audio", kind: "audio", source: { id: "audio-source" },
+    mediaMetadata: { version: 1, kind: "audio", duration: { numerator: 2, denominator: 1 }, sampleRate: 48000 },
+  };
+  const clip = createMediaClip({ asset, projectFrameRate: 30 });
+  const runtime = createMediaRuntime({ adapters: {
+    resolveSource: async () => ({}),
+    decodeAudio: async () => buffer,
+  }});
+  const result = await runtime.getClipAudioPosition({
+    asset, clip, projectFrame: 1, projectFrameRate: 30,
+  });
+  assert.deepEqual(result.samplePosition, { numerator: 1600, denominator: 1 });
+  assert.equal(result.sampleIndex, 1600);
+  runtime.dispose();
+});

@@ -9,6 +9,7 @@ import {
   readBrowserMediaMetadata,
   fingerprintMediaResource,
   inspectMediaMetadataMismatch,
+  validateMediaMetadata,
   resolveMediaImporter,
 } from "../js/core/assets/media-importers.js";
 
@@ -21,6 +22,7 @@ test("media importer registry advertises image, sequence, video, audio and font 
   assert.equal(resolveMediaImporter("video/mp4").id, "video");
   assert.equal(resolveMediaImporter("audio/wav").id, "audio");
   assert.equal(resolveMediaImporter("font/woff2").id, "font");
+  assert.equal(resolveMediaImporter("application/vnd.ms-opentype").id, "font");
   assert.equal(resolveMediaImporter("application/x-unknown"), null);
 });
 
@@ -131,4 +133,14 @@ test("native project validation accepts typed media metadata and rejects malform
   assert.doesNotThrow(() => validateProject(project));
   asset.mediaMetadata.duration = { numerator: -1, denominator: 0 };
   assert.throws(() => validateProject(project), /media metadata is invalid/);
+});
+
+test("media metadata validation rejects runtime objects and invalid font descriptors", () => {
+  assert.throws(() => validateMediaMetadata({
+    version: 1, kind: "video", duration: { numerator: 1, denominator: 1 },
+    runtime: new Blob(["not project data"]),
+  }, "video"), /JSON data/);
+  assert.throws(() => validateMediaMetadata({
+    version: 1, kind: "font", family: "Archive Gothic",
+  }, "font"), /style/);
 });

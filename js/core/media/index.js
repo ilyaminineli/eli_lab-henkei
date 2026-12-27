@@ -3,6 +3,7 @@ export {
   createMediaRuntime,
   createBrowserMediaRuntimeAdapters,
 } from "./create-media-runtime.js";
+export { createBrowserFileHandleStore } from "./create-browser-file-handle-store.js";
 export {
   createMediaTrack,
   createMediaClip,

@@ -45,6 +45,7 @@ export function bindAssetManagement({
   setProject,
   registerRuntimeSource = () => {},
   unregisterRuntimeSource = () => {},
+  fileHandleStore = null,
 }) {
   const dialog = query("#asset-management-dialog");
   const summary = query("#asset-report-summary");
@@ -57,6 +58,7 @@ export function bindAssetManagement({
   const importMediaFile = query("#asset-import-file");
   const importSequenceButton = query("#asset-import-sequence");
   const importSequenceFiles = query("#asset-sequence-files");
+  const restorePermissionsButton = query("#asset-restore-permissions");
   let recoveryTargetId = null;
   let statusMessage = "";
   const sessionResources = new Map();
@@ -197,7 +199,7 @@ export function bindAssetManagement({
 
       const actions = document.createElement("div");
       actions.className = "asset-report-actions";
-      if (asset.sourceKind === "external") {
+      if (asset.sourceKind === "external" && asset.kind !== "image-sequence") {
         const relink = document.createElement("button");
         relink.type = "button";
         relink.className = "quiet-button";
@@ -262,12 +264,7 @@ export function bindAssetManagement({
     return report;
   };
 
-  importSequenceButton.addEventListener("click", () => {
-    importSequenceFiles.value = "";
-    importSequenceFiles.click();
-  });
-  importSequenceFiles.addEventListener("change", (event) => {
-    const files = Array.from(event.target.files ?? []);
+  async function importSequence(files, handles = []) {
     if (!files.length) return;
     try {
       const rateText = prompt("Image sequence frame rate (e.g. 24 or 24000/1001)", "24");
@@ -308,22 +305,56 @@ export function bindAssetManagement({
       const sequenceFiles = new Map(files.map((file) => [file.name, file]));
       sessionResources.set(source.id, sequenceFiles);
       registerRuntimeSource(source.id, sequenceFiles);
-      sessionResolutionLabels.set(source.id, "SEQUENCE FILES READY THIS SESSION");
-      setStatus("IMAGE SEQUENCE IMPORTED / " + manifest.presentFrameCount + " FRAMES / " + manifest.gaps.length + " GAP(S)");
+      sessionResolutionLabels.set(source.id, handles.length
+        ? "PERSISTENT SEQUENCE READY" : "SEQUENCE FILES READY THIS SESSION");
+      let persistenceFailures = 0;
+      if (handles.length && fileHandleStore?.supported) {
+        const handlesByName = new Map(handles.map((handle, index) => [files[index].name, handle]));
+        for (const frame of manifest.frames) {
+          const handle = handlesByName.get(frame.name);
+          if (handle) {
+            try { await fileHandleStore.put(source.id + ":frame:" + frame.frameNumber, handle); }
+            catch { persistenceFailures += 1; }
+          }
+        }
+      }
+      setStatus("IMAGE SEQUENCE IMPORTED / " + manifest.presentFrameCount + " FRAMES / " +
+        manifest.gaps.length + " GAP(S)" +
+        (persistenceFailures ? " / HANDLE SAVE FAILURES " + persistenceFailures : ""));
       render();
     } catch (error) {
       setStatus("SEQUENCE IMPORT FAILED / " + error.message, true);
-    } finally {
-      event.target.value = "";
     }
+  }
+
+  importSequenceButton.addEventListener("click", async () => {
+    importSequenceFiles.value = "";
+    if (fileHandleStore?.supported && typeof globalThis.showOpenFilePicker === "function") {
+      try {
+        const handles = await globalThis.showOpenFilePicker({
+          multiple: true,
+          types: [{ description: "Image sequence frames", accept: {
+            "image/png": [".png"], "image/jpeg": [".jpg", ".jpeg"],
+            "image/webp": [".webp"], "image/avif": [".avif"], "image/tiff": [".tif", ".tiff"],
+          }}],
+        });
+        const files = await Promise.all(handles.map((handle) => handle.getFile()));
+        await importSequence(files, handles);
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        setStatus("SEQUENCE PICKER FAILED / " + error.message, true);
+        return;
+      }
+    }
+    importSequenceFiles.click();
+  });
+  importSequenceFiles.addEventListener("change", async (event) => {
+    await importSequence(Array.from(event.target.files ?? []));
+    event.target.value = "";
   });
 
-  importMediaButton.addEventListener("click", () => {
-    importMediaFile.value = "";
-    importMediaFile.click();
-  });
-  importMediaFile.addEventListener("change", async (event) => {
-    const file = event.target.files?.[0];
+  async function importMedia(file, persistentHandle = null) {
     if (!file) return;
     try {
       const mimeType = inferMediaMimeType(file);
@@ -358,7 +389,13 @@ export function bindAssetManagement({
       setProject({ ...project, assets: [...project.assets, asset] });
       sessionResources.set(asset.source.id, file);
       registerRuntimeSource(asset.source.id, file);
-      sessionResolutionLabels.set(asset.source.id, "SESSION RESOURCE READY");
+      sessionResolutionLabels.set(asset.source.id, persistentHandle
+        ? "PERSISTENT SOURCE READY" : "SESSION RESOURCE READY");
+      let persistenceWarning = "";
+      if (persistentHandle && fileHandleStore?.supported) {
+        try { await fileHandleStore.put(asset.source.id, persistentHandle); }
+        catch { persistenceWarning = " / HANDLE SAVE FAILED"; }
+      }
       if (kind === "font" && typeof FontFace === "function" && document.fonts) {
         try {
           const handle = await activateFontAsset(asset, await file.arrayBuffer(), {
@@ -367,19 +404,46 @@ export function bindAssetManagement({
             removeFontFace: (face) => document.fonts.delete(face),
           });
           sessionFontHandles.set(asset.source.id, handle);
-          setStatus("FONT IMPORTED AND ACTIVATED / " + file.name);
+          setStatus("FONT IMPORTED AND ACTIVATED" + (persistentHandle ? " / PERSISTENT ACCESS SAVED" : "") + persistenceWarning);
         } catch (error) {
           setStatus("FONT IMPORTED; ACTIVATION FAILED / " + error.message, true);
         }
       } else {
-        setStatus("EXTERNAL " + kind.toUpperCase() + " IMPORTED / " + file.name + " / SESSION ONLY");
+        setStatus("EXTERNAL " + kind.toUpperCase() + " IMPORTED / " + file.name +
+          (persistentHandle ? " / PERSISTENT ACCESS SAVED" : " / SESSION ONLY") + persistenceWarning);
       }
       render();
     } catch (error) {
       setStatus("MEDIA IMPORT FAILED / " + error.message, true);
-    } finally {
-      event.target.value = "";
     }
+  }
+
+  importMediaButton.addEventListener("click", async () => {
+    importMediaFile.value = "";
+    if (fileHandleStore?.supported && typeof globalThis.showOpenFilePicker === "function") {
+      try {
+        const [handle] = await globalThis.showOpenFilePicker({
+          multiple: false,
+          types: [{ description: "Video, audio or font", accept: {
+            "video/mp4": [".mp4", ".m4v"], "video/webm": [".webm"], "video/quicktime": [".mov"],
+            "audio/mpeg": [".mp3"], "audio/wav": [".wav"], "audio/ogg": [".ogg"],
+            "audio/mp4": [".m4a"], "audio/flac": [".flac"],
+            "font/woff2": [".woff2"], "font/woff": [".woff"], "font/ttf": [".ttf"], "font/otf": [".otf"],
+          }}],
+        });
+        await importMedia(await handle.getFile(), handle);
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        setStatus("MEDIA PICKER FAILED / " + error.message, true);
+        return;
+      }
+    }
+    importMediaFile.click();
+  });
+  importMediaFile.addEventListener("change", async (event) => {
+    await importMedia(event.target.files?.[0]);
+    event.target.value = "";
   });
 
   query("#manage-assets").addEventListener("click", () => {
@@ -387,24 +451,8 @@ export function bindAssetManagement({
     dialog.showModal();
   });
   query("#asset-management-close").addEventListener("click", () => dialog.close());
-  list.addEventListener("click", (event) => {
-    const button = event.target.closest("[data-recover-asset-id], [data-restore-missing-asset-id], [data-resolve-external-asset-id]");
-    if (!button) return;
-    const external = Boolean(button.dataset.resolveExternalAssetId);
-    recoveryTargetId = {
-      id: button.dataset.recoverAssetId ?? button.dataset.restoreMissingAssetId ?? button.dataset.resolveExternalAssetId,
-      missing: Boolean(button.dataset.restoreMissingAssetId),
-      external,
-    };
-    recoveryFile.accept = external ? "*/*" : "image/png,image/jpeg,image/webp,image/svg+xml";
-    recoveryFile.value = "";
-    recoveryFile.click();
-  });
-  recoveryFile.addEventListener("change", async (event) => {
-    const file = event.target.files?.[0];
-    if (!file || !recoveryTargetId) return;
-    const target = recoveryTargetId;
-    recoveryTargetId = null;
+  async function processRecoveryFile(file, target, persistentHandle = null) {
+    if (!file || !target) return;
     try {
       if (target.external) {
         const project = getProject();
@@ -421,7 +469,7 @@ export function bindAssetManagement({
                   lastModified: file.lastModified,
                 },
                 name: file.name,
-                mimeType: file.type || asset.mimeType,
+                mimeType: inferMediaMimeType(file) || asset.mimeType,
                 size: file.size,
                 lastModified: file.lastModified,
               })
@@ -437,6 +485,10 @@ export function bindAssetManagement({
         registerRuntimeSource(updatedAsset.source.id, resolution.resource);
         sessionResolutionLabels.set(updatedAsset.source.id, "SESSION RESOURCE READY");
         const diagnostics = [];
+        if (persistentHandle && fileHandleStore?.supported) {
+          try { await fileHandleStore.put(updatedAsset.source.id, persistentHandle); }
+          catch { diagnostics.push("HANDLE NOT PERSISTED"); }
+        }
         if (updatedAsset.source.checksum && globalThis.crypto?.subtle) {
           const checksum = await fingerprintMediaResource(file, {
             digest: (algorithm, bytes) => globalThis.crypto.subtle.digest(algorithm, bytes),
@@ -468,8 +520,10 @@ export function bindAssetManagement({
         }
         setProject(nextProject);
         setStatus(diagnostics.length
-          ? "EXTERNAL SOURCE RELINKED WITH METADATA MISMATCH / " + diagnostics.join(", ")
-          : "EXTERNAL SOURCE AVAILABLE THIS SESSION / " + file.name + " / RESELECT AFTER REOPEN");
+          ? "EXTERNAL SOURCE RELINKED WITH DIAGNOSTICS / " + diagnostics.join(", ")
+          : persistentHandle
+            ? "EXTERNAL SOURCE RELINKED / PERSISTENT ACCESS SAVED"
+            : "EXTERNAL SOURCE AVAILABLE THIS SESSION / " + file.name + " / RESELECT AFTER REOPEN");
       } else {
         const source = await readImageAssetFile(file);
         const nextProject = target.missing
@@ -481,15 +535,146 @@ export function bindAssetManagement({
       render();
     } catch (error) {
       setStatus((target.external ? "RESOLUTION FAILED / " : "RECOVERY FAILED / ") + error.message, true);
-    } finally {
-      event.target.value = "";
     }
+  }
+
+  function pickerTypesForAsset(asset) {
+    if (asset.kind === "video") return [{ description: "Video", accept: {
+      "video/mp4": [".mp4", ".m4v"], "video/webm": [".webm"], "video/quicktime": [".mov"],
+    }}];
+    if (asset.kind === "audio") return [{ description: "Audio", accept: {
+      "audio/mpeg": [".mp3"], "audio/wav": [".wav"], "audio/ogg": [".ogg"], "audio/mp4": [".m4a"], "audio/flac": [".flac"],
+    }}];
+    return [{ description: "Font", accept: {
+      "font/woff2": [".woff2"], "font/woff": [".woff"], "font/ttf": [".ttf"], "font/otf": [".otf"],
+    }}];
+  }
+
+  async function restorePersistentSources({ requestPermission = false } = {}) {
+    if (!fileHandleStore?.supported)
+      return Object.freeze({ status: "unsupported", restored: 0, permissionRequired: 0 });
+    let restored = 0;
+    let permissionRequired = 0;
+    for (const asset of getProject().assets ?? []) {
+      if (asset.source?.kind !== "external") continue;
+      if (asset.kind === "image-sequence" && asset.source.imageSequence) {
+        const files = new Map();
+        let sequencePermissions = 0;
+        for (const frame of asset.source.imageSequence.frames) {
+          const result = await fileHandleStore.resolve(
+            asset.source.id + ":frame:" + frame.frameNumber,
+            { requestPermission },
+          );
+          if (result.status === "available") files.set(frame.name, result.file);
+          else if (result.status === "permission-required") {
+            permissionRequired += 1;
+            sequencePermissions += 1;
+          }
+        }
+        if (files.size) {
+          sessionResources.set(asset.source.id, files);
+          registerRuntimeSource(asset.source.id, files);
+          sessionResolutionLabels.set(asset.source.id, files.size === asset.source.imageSequence.frames.length
+            ? "PERSISTENT SEQUENCE READY" : "PARTIAL SEQUENCE / " + files.size + " OF " + asset.source.imageSequence.frames.length);
+          restored += files.size;
+        } else if (sequencePermissions) {
+          sessionResolutionLabels.set(asset.source.id, "PERMISSION RENEWAL REQUIRED");
+        }
+        continue;
+      }
+      const result = await fileHandleStore.resolve(asset.source.id, { requestPermission });
+      if (result.status === "available") {
+        sessionResources.set(asset.source.id, result.file);
+        registerRuntimeSource(asset.source.id, result.file);
+        sessionResolutionLabels.set(asset.source.id, "PERSISTENT SOURCE READY");
+        restored += 1;
+        if (asset.kind === "font" && typeof FontFace === "function" && document.fonts) {
+          try {
+            const handle = await activateFontAsset(asset, await result.file.arrayBuffer(), {
+              createFontFace: (family, bytes, descriptors) => new FontFace(family, bytes, descriptors),
+              addFontFace: (face) => document.fonts.add(face),
+              removeFontFace: (face) => document.fonts.delete(face),
+            });
+            sessionFontHandles.set(asset.source.id, handle);
+          } catch {
+            sessionResolutionLabels.set(asset.source.id, "FONT AVAILABLE / ACTIVATION FAILED");
+          }
+        }
+      } else if (result.status === "permission-required") {
+        permissionRequired += 1;
+        sessionResolutionLabels.set(asset.source.id, "PERMISSION RENEWAL REQUIRED");
+      } else if (result.status === "permission-denied" || result.status === "missing") {
+        sessionResolutionLabels.set(asset.source.id, result.status.toUpperCase() + " / RELINK");
+      }
+    }
+    render();
+    return Object.freeze({ status: "complete", restored, permissionRequired });
+  }
+
+  restorePermissionsButton.addEventListener("click", async () => {
+    const result = await restorePersistentSources({ requestPermission: true });
+    setStatus(result.status === "unsupported"
+      ? "PERSISTENT FILE ACCESS IS NOT SUPPORTED IN THIS BROWSER."
+      : "PERSISTENT SOURCES RESTORED / " + result.restored + " / PERMISSIONS REQUIRED " + result.permissionRequired);
   });
-  removeUnused.addEventListener("click", () => {
-    const result = removeUnusedProjectAssets(getProject());
+
+  list.addEventListener("click", async (event) => {
+    const button = event.target.closest("[data-recover-asset-id], [data-restore-missing-asset-id], [data-resolve-external-asset-id]");
+    if (!button) return;
+    const external = Boolean(button.dataset.resolveExternalAssetId);
+    const target = {
+      id: button.dataset.recoverAssetId ?? button.dataset.restoreMissingAssetId ?? button.dataset.resolveExternalAssetId,
+      missing: Boolean(button.dataset.restoreMissingAssetId),
+      external,
+    };
+    if (external && fileHandleStore?.supported &&
+        typeof globalThis.showOpenFilePicker === "function") {
+      try {
+        const project = getProject();
+        const asset = project.assets.find((item) => item.id === target.id);
+        const [handle] = await globalThis.showOpenFilePicker({
+          multiple: false,
+          types: pickerTypesForAsset(asset),
+        });
+        const file = await handle.getFile();
+        await processRecoveryFile(file, target, handle);
+        return;
+      } catch (error) {
+        if (error?.name === "AbortError") return;
+        setStatus("PERSISTENT RELINK FAILED / " + (error.message ?? "Unknown error"), true);
+        return;
+      }
+    }
+    recoveryTargetId = target;
+    recoveryFile.accept = external ? "*/*" : "image/png,image/jpeg,image/webp,image/svg+xml";
+    recoveryFile.value = "";
+    recoveryFile.click();
+  });
+  recoveryFile.addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    if (!file || !recoveryTargetId) return;
+    const target = recoveryTargetId;
+    recoveryTargetId = null;
+    await processRecoveryFile(file, target);
+    event.target.value = "";
+  });
+  removeUnused.addEventListener("click", async () => {
+    const currentProject = getProject();
+    const result = removeUnusedProjectAssets(currentProject);
     if (!result.removedIds.length) return;
     if (!confirm("Remove " + result.removedIds.length + " unused source record(s)?"))
       return;
+    if (fileHandleStore?.supported) {
+      for (const assetId of result.removedIds) {
+        const asset = currentProject.assets.find((item) => item.id === assetId);
+        if (!asset?.source) continue;
+        if (asset.source.imageSequence) {
+          for (const frame of asset.source.imageSequence.frames)
+            await fileHandleStore.delete(asset.source.id + ":frame:" + frame.frameNumber);
+        }
+        await fileHandleStore.delete(asset.source.id);
+      }
+    }
     setProject(result.project);
     setStatus("REMOVED " + result.removedIds.length + " UNUSED SOURCE(S)");
     render();
@@ -500,5 +685,6 @@ export function bindAssetManagement({
     getResolvedExternalSource(sourceId) {
       return sessionResources.get(sourceId) ?? null;
     },
+    restorePersistentSources,
   };
 }
