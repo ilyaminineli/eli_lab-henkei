@@ -660,9 +660,20 @@
                   by the export button.
                 </p>
               </section>
-              <button id="output-export-svg" class="primary-button">
-                EXPORT SVG FRAME
-              </button>
+              <div class="output-export-actions">
+                <label for="output-png-scale" class="field-label">PNG SCALE</label>
+                <select id="output-png-scale" class="text-field">
+                  <option value="1">1× / DOCUMENT SIZE</option>
+                  <option value="2">2× / HIGH RESOLUTION</option>
+                  <option value="3">3× / HIGH RESOLUTION</option>
+                </select>
+                <button id="output-export-svg" class="primary-button">
+                  EXPORT SVG FRAME
+                </button>
+                <button id="output-export-png" class="primary-button">
+                  EXPORT PNG FRAME
+                </button>
+              </div>
               <p id="output-status" role="status" aria-live="polite">
                 Uses the canonical SCENE frame renderer. Editor guides are
                 excluded.
