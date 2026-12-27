@@ -558,6 +558,10 @@ export function bindSceneWorkspace({
                 : { type: rawValue, x: insetX, y: insetY,
                     width: layer.width-insetX*2, height: layer.height-insetY*2, fill: "#ffffff" } } };
           }
+          // The inspector subtree is preserved during property commits, so update
+          // this dependent control in place rather than relying on a full rerender.
+          const maskModeControl = query('#preset-parameters [data-group-property="maskMode"]');
+          if (maskModeControl) maskModeControl.disabled = rawValue === "none";
         } else if (property === "maskMode") {
           if (!layer.mask) return;
           patch = { mask: { ...layer.mask, mode: rawValue } };
