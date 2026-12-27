@@ -4,7 +4,7 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 
 ## Implemented
 
-- Native .elihk export and import. Current files use inspectable UTF-8 JSON with format identity ELIHK, native formatVersion 2 and project schemaVersion 2. ELIHK v1 and legacy JSON projects migrate in memory to v2 while retaining IDs, order, sources and unknown extensions. Group containers are now a serializable/validated schema; recursive rendering and editing remain future work.
+- Native .elihk export and import. Current files use inspectable UTF-8 JSON with format identity ELIHK, native formatVersion 2 and project schemaVersion 2. ELIHK v1 and legacy JSON projects migrate in memory to v2 while retaining IDs, order, sources and unknown extensions. Group containers are serializable/validated, and C1.3 now renders nested groups recursively through the canonical frame renderer with parent-aware document bounds and transform utilities. The current SCENE layer panel remains flat; hierarchical selection and group editing are C1.4, while full group blend/isolation/mask compositing is C1.5.
 - Legacy .json project import remains available through the same v1-to-v2 migration path.
 - Document aspect presets and custom dimensions update project settings and scene coordinate spaces without scaling existing placed objects. Composition presets adapt to the active document width/height and proportionally scale numeric composition parameters when inserted.
 - Assets are stored separately from placements. Raster and SVG imports create asset records; placements reference those records.
