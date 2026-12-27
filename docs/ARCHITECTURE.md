@@ -117,3 +117,8 @@ See [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md
 ## Native object implementation contract
 
 The detailed C1 implementation boundary, current code audit, proposed definition/instance resolution API, ELIHK v2 hierarchy/migration, group semantics, command/transaction boundary and canonical composition render plan are specified in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md). Treat it as a proposed contract until each implementation slice is verified; do not interpret its illustrative schema as already persisted data.
+
+
+## Shared editable-definition resolution
+
+C1.1 adds `js/scene/model/resolve-editable-definition.js` as the type-independent read facade over existing ELIHK v1 `project.smartObjects[]` and `layer.smartObjectId` records. It currently adapts Test Hub scene plates, registered vector presets and native Test Hub compositions, returning definition identity/kind, instance identity, local overrides, effective settings/layer and explicit missing/unsupported/incompatible status. Renderer and inspector read paths use this facade; family-specific source editing and mutation handlers remain adapters. This is not yet a generic definition authoring system or command registry. See [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md) for the C1 contract and next migration slice.
