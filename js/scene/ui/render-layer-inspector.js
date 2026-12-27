@@ -2,8 +2,7 @@ import { query } from "../../shared/dom/query.js";
 import { renderPresetControls } from "./render-preset-controls.js";
 import { renderScenePlateControls } from "./render-scene-plate-controls.js";
 import { renderCompositionControls } from "./render-composition-controls.js";
-import { resolveVectorPresetSmartObject } from "../model/create-vector-preset-smart-object.js";
-import { resolveCompositionSmartObject } from "../model/create-composition-smart-object.js";
+import { resolveEditableDefinition } from "../model/resolve-editable-definition.js";
 
 export function renderLayerInspector(
   inspector,
@@ -19,12 +18,9 @@ export function renderLayerInspector(
   document.documentElement.dataset.sceneInspectorSourceId =
     editingSmartObjectId ?? "none";
   if (!layer) return;
+  const definition = resolveEditableDefinition(project, layer);
   const resolved =
-    layer.type === "vector"
-      ? (resolveVectorPresetSmartObject(project, layer)?.layer ?? layer)
-      : layer.type === "composition"
-        ? (resolveCompositionSmartObject(project, layer)?.layer ?? layer)
-        : layer;
+    definition?.status === "resolved" ? definition.effectiveLayer : layer;
   const sourceEditing = Boolean(
     layer.smartObjectId && layer.smartObjectId === editingSmartObjectId,
   );
