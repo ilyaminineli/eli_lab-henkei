@@ -143,7 +143,13 @@ test("recursive renderer produces the nested sample tree without unsupported nod
     const rendered = renderLayer(project.scenes[0].layers[0]);
     assert.equal(rendered.tag, "g");
     assert.equal(rendered.dataset.layerId, "master-paths-crossing-station");
-    assert.equal(rendered.children.length, 6);
+    const compositing = rendered.children[0];
+    assert.equal(compositing.children[0].tag, "defs");
+    assert.equal(
+      compositing.children.filter((child) => child.tag !== "defs").length,
+      6,
+    );
+    assert.match(compositing.attributes.style, /isolation: isolate/);
 
     const ids = [];
     const visit = (node) => {
