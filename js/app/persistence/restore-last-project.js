@@ -1,4 +1,7 @@
+import { migrateProject } from "../../core/project/migrate-project.js";
+
 export async function restoreLastProject(store) {
   const id = localStorage.getItem("henkei:last-project");
-  return id ? store.load(id) : null;
+  const saved = id ? await store.load(id) : null;
+  return saved ? migrateProject(saved) : null;
 }
