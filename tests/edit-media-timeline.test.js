@@ -55,7 +55,7 @@ test("snapping chooses the nearest clip edge within the configured frame thresho
     { id: "b", startFrame: 40, durationFrames: 10 },
   ] }];
   assert.equal(snapProjectFrameToClipEdges({ frame: 31, tracks, threshold: 3 }), 30);
-  assert.equal(snapProjectFrameToClipEdges({ frame: 36, tracks, threshold: 3 }), 40);
+  assert.equal(snapProjectFrameToClipEdges({ frame: 37, tracks, threshold: 3 }), 40);
   assert.equal(snapProjectFrameToClipEdges({ frame: 35, tracks, threshold: 2 }), 35);
 });
 
