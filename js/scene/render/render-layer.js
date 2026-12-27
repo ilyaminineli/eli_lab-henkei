@@ -1,8 +1,7 @@
 import { createSvgNode } from "./create-svg-node.js";
 import { renderVectorLayer } from "./render-vector-layer.js";
 import { renderImageLayer } from "./render-image-layer.js";
-import { resolveVectorPresetSmartObject } from "../model/create-vector-preset-smart-object.js";
-import { resolveCompositionSmartObject } from "../model/create-composition-smart-object.js";
+import { resolveEditableDefinition } from "../model/resolve-editable-definition.js";
 export function renderLayer(
   layer,
   selected = false,
@@ -11,8 +10,11 @@ export function renderLayer(
 ) {
   if (!layer.visible) return null;
   if (layer.type === "vector") {
-    const linked = resolveVectorPresetSmartObject(renderOptions.project, layer);
-    return renderVectorLayer(linked?.layer ?? layer, selected);
+    const linked = resolveEditableDefinition(renderOptions.project, layer);
+    return renderVectorLayer(
+      linked?.status === "resolved" ? linked.effectiveLayer : layer,
+      selected,
+    );
   }
   if (layer.type === "image")
     return renderImageLayer(
@@ -25,10 +27,10 @@ export function renderLayer(
       renderOptions.renderScenePlate?.(layer, selected, renderOptions) ?? null
     );
   if (layer.type === "composition") {
-    const linked = resolveCompositionSmartObject(renderOptions.project, layer);
+    const linked = resolveEditableDefinition(renderOptions.project, layer);
     return (
       renderOptions.renderComposition?.(
-        linked?.layer ?? layer,
+        linked?.status === "resolved" ? linked.effectiveLayer : layer,
         selected,
         renderOptions,
         assets,
