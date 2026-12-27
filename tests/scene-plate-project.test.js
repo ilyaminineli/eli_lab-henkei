@@ -47,7 +47,7 @@ test("creates a versioned scene-plate layer sized to its document", () => {
   assert.ok(plate.effects.every((effect) => Object.isFrozen(effect)));
 });
 
-test("ELIHK v1 round-trips scene-plate source, timing, palette and extension fields", () => {
+test("ELIHK v2 round-trips scene-plate source, timing, palette and extension fields", () => {
   const { project, plate } = projectWithPlate({
     paletteId: "oxide",
     paletteOverrides: { accent: "#abcdef", futureRole: "#123456" },
@@ -75,8 +75,8 @@ test("ELIHK v1 round-trips scene-plate source, timing, palette and extension fie
   project.extensions["future.scene-plate"] = { enabled: true };
   const restored = parseNativeProject(serializeNativeProject(project));
   const restoredPlate = restored.scenes[0].layers[0];
-  assert.equal(restored.schemaVersion, 1);
-  assert.equal(restored.formatVersion, 1);
+  assert.equal(restored.schemaVersion, 2);
+  assert.equal(restored.formatVersion, 2);
   assert.equal(restoredPlate.sourceSceneId, "winter-archive");
   assert.equal(restoredPlate.rendererVersion, 1);
   assert.equal(restoredPlate.durationFrames, 432);
