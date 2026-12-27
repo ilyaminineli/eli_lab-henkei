@@ -42,7 +42,7 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.2 — External Source Resolution
 
-**Status:** Implementation in progress.
+**Status:** Resolver and session-only relink slice implemented and CI-verified. Commit `2a3bda753870ca56949408e8c9b1342b4b31f824`; CI #1043 passed (371/371 unit tests, JavaScript syntax and existing Chromium smoke). Dedicated external relink/reopen browser acceptance remains open.
 
 - [x] Add a pure resolver contract for external URI, project-relative path, absolute path and browser-file locators.
 - [x] Delegate local path access to an injected host adapter; reject relative path traversal before adapter invocation.
