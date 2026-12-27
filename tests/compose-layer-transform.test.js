@@ -4,6 +4,7 @@ import {
   createLayerTransform,
   multiplyTransforms,
   resolveLayerTransform,
+  resolveLayerContext,
   transformPoint,
 } from "../js/scene/transform/compose-layer-transform.js";
 
@@ -53,4 +54,41 @@ test("rejects malformed or non-finite matrices and frames", () => {
     x: 0, y: 0, width: NaN, height: 10,
   }), /finite frame/);
   assert.throws(() => transformPoint([1, 0, 0, 1, 0, 0], { x: Infinity, y: 0 }), /finite/);
+});
+
+
+test("resolves nested layer ancestry and the accumulated parent transform", () => {
+  const parentGroup = {
+    id: "parent-group", type: "group",
+    x: 100, y: 50, width: 200, height: 100, rotation: 90,
+    children: [],
+  };
+  const childGroup = {
+    id: "child-group", type: "group",
+    x: 10, y: 20, width: 80, height: 60, rotation: -15,
+    children: [],
+  };
+  const leaf = {
+    id: "leaf", type: "rect",
+    x: 5, y: 7, width: 20, height: 10,
+  };
+  childGroup.children.push(leaf);
+  parentGroup.children.push(childGroup);
+  const scene = { layers: [parentGroup] };
+  const context = resolveLayerContext(scene, "leaf");
+  assert.equal(context.layer, leaf);
+  assert.deepEqual(context.ancestors.map((layer) => layer.id), [
+    "parent-group", "child-group",
+  ]);
+  assert.deepEqual(
+    context.parentTransform,
+    resolveLayerTransform(
+      childGroup,
+      resolveLayerTransform(parentGroup),
+    ),
+  );
+  const root = resolveLayerContext(scene, "parent-group");
+  assert.deepEqual(root.parentTransform, [1, 0, 0, 1, 0, 0]);
+  assert.deepEqual(root.ancestors, []);
+  assert.equal(resolveLayerContext(scene, "missing"), null);
 });
