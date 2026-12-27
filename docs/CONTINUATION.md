@@ -772,7 +772,9 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Canonical state: ELIHK shared project model only. Use existing asset, scene graph, editable-definition/source-instance, command/history, renderer and OUTPUT contracts. No private parallel SVG document or private undo stack.
 - Output: editable native HENKEI vector nodes/groups or versioned editable definitions/instances. SVG is interchange/export, not canonical project persistence.
 - Pipeline: typed, ordered, deterministic operations with explicit version, parameters, target scope, dependencies and enabled/bypass state. Original inputs and provenance remain recoverable.
-- Current scheduling constraint: HENKEI's current active C1.5 work remains first. VECTOR design is recorded for future scheduling; no code implementation or roadmap reprioritisation is implied.
+- Development location: continue implementing the actual HTML/CSS/JavaScript/SVG composer in `eli_lab-svg-composer` on that repository's `main` branch. The composer is independently testable as a workflow implementation; its project/editor shell is not a second HENKEI product or source of truth.
+- HENKEI integration boundary: later adapt the composer's reusable generator and preset engine into HENKEI's ELIHK editable-definition, scene graph, command/history and canonical-renderer contracts. Do not move the composer application shell into HENKEI or create a competing persistent document model.
+- Scheduling constraint: HENKEI-side integration work must respect the active C1.5/C2 roadmap. This does not block continued implementation and testing in `eli_lab-svg-composer`.
 - Source repository: https://github.com/ilyaminineli/eli_lab-svg-composer. It was inspected and found nearly empty at the time of review; its initial separate-app approach must not be developed independently.
 - Next VECTOR task when scheduled: inspect existing vector preset registry/source records, generic renderer/effect registry, SCENE command/session APIs and relevant tests; map extension points and identify duplicate infrastructure before proposing any new persistent schema.
 

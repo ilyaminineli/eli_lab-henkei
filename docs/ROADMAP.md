@@ -290,7 +290,7 @@ A capability is not complete because a registry, schema or draft UI exists. It m
 
 ## VECTOR / UNFIXED — proposed workflow integration
 
-**Status:** Design accepted; implementation deferred until it can be integrated against the active C1.5/C2 work without bypassing HENKEI's current milestone order.
+**Status:** The workflow is actively implemented in the dedicated [eli_lab-svg-composer repository](https://github.com/ilyaminineli/eli_lab-svg-composer), on that repository's main branch. HENKEI-side integration remains deferred until the active C1.5/C2 roadmap permits the adapter work; this does not block continued development in the composer repository.
 
 The proposed SVG Composer is a workflow within HENKEI, not a standalone editor or a second project. Its initial entry point should be an internal VECTOR / UNFIXED mode within SCENE (not a new top-level workspace). It may use a focused/full-screen editing surface, but remains connected to the selected HENKEI project, definition, instance and command history.
 

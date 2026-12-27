@@ -102,4 +102,4 @@ The register is a capability map, not a promise to copy whole applications. Ever
 - `eli_lab-kanji-animator` is excluded as an implementation reference because its final implementation did not work. Do not port its glyph pipeline.
 
 
-| [eli_lab-svg-composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | Candidate source/reference for procedural SVG composition, native SVG vocabulary, generator and ordered preset-pipeline UX. Port suitable algorithms and interaction patterns only; do not import its standalone app shell or private state. | SCENE / VECTOR workflow | Inspect / proposed |
+| [eli_lab-svg-composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | Active implementation home for the browser-native SVG Composer / VECTOR workflow. Develop and test the workflow in this repository; later adapt its reusable engine into HENKEI's ELIHK, scene graph, command/history and canonical renderer contracts. Do not import a competing project model or standalone product shell into HENKEI. | SCENE / VECTOR workflow | Active development / integrate later |
