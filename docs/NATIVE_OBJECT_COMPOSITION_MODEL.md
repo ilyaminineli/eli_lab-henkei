@@ -340,16 +340,17 @@ All examples must be native editable objects. A screenshot/flattened bitmap is n
 
 ## 11. Current milestone status
 
-**C1.1 and C1.2 are complete and verified.**
+**C1.1, C1.2 and C1.3 are complete and verified.**
 
 - Geometry provider convergence passed GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905).
 - Vector-preset and native-composition OPEN ORIGINAL / BACK TO INSTANCE browser coverage passed GitHub Actions [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517).
 - C1.1 unified editable-definition resolution passed full CI [#812](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032202013) on `e83cc927d1af8a4e92ab1c073f6450b9996492a5`.
-- C1.2 ELIHK v2 hierarchy/migration, nested group validation, native/legacy file parsing, JSON serialization and local IndexedDB restore migration passed full CI [#837](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032966131) on `15d3598ad7048067c66daac8adb34c3ea2b63e17`.
+- C1.2 ELIHK v2 hierarchy/migration passed full CI [#837](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032966131) on `15d3598ad7048067c66daac8adb34c3ea2b63e17`.
+- C1.3 recursive nested SVG rendering, composed parent transforms, document-space bounds, inverse hit testing, parent-local drag/resize, document-space snapping and Chromium SVG `getCTM()` parity passed full CI [#874](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52082746462) on `b52b30781e1a87e742647add58d9b85015fb2817`.
 
-**Current limitation:** groups persist and validate as nested records, but SCENE rendering, transforms, hit-testing, snapping and the layer UI still use the existing flat interaction/render path. The schema does not claim working group editing or nested rendering.
+**Current limitation:** the SCENE layer panel and gesture routing remain flat. The transform, rendering and ancestry APIs support nested nodes, but the UI does not yet expose hierarchical selection, group/ungroup or reparenting. Group opacity follows SVG group opacity; true group blend/isolation, clipping, masks and group-level effect boundaries remain C1.5.
 
-**Next implementation task: C1.3 — recursive rendering and parent-aware transforms.** Implement a shared recursive scene traversal, pure parent/child transform composition, and parent-aware visual/frame/effect bounds, hit-testing, resize and snapping. Preserve flat v2 root layers and ensure projects without groups render identically. Add deterministic nested-group renderer tests and browser acceptance before beginning C1.4's group/ungroup UI.
+**Next implementation task: C1.4 — hierarchical layer workflow and group operations.** Implement recursive layer selection/navigation, expand/collapse, group/ungroup/reparent/reorder, preservation of document-space appearance, parent-aware gesture routing through `resolveLayerContext`, group/instance inspector behaviour and browser acceptance for undo/redo and save/reopen.
 
 
 ### C1.3 implementation checkpoint — parent-aware geometry and manipulation (2026-12-27)
