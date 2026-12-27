@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** C1 — Native Object & Composition Core (C1.4 hierarchical layer workflow)
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** C1 — Native Object & Composition Core (C1.5 group compositing, masks and effect boundaries)
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. Remaining integrity, browser QA and theme cleanup tasks stay in the maintenance lane; C1 now governs the next core object/composition work.
 
@@ -71,7 +71,8 @@ RF0–RF5 are complete. This track documents the completed reusable Test Hub ren
 - [ ] Layer visibility and lock controls.
 - [ ] Object metadata, lock/visibility and guide semantics.
 - [x] SVG still-frame export through the canonical project-frame renderer, excluding editor-only guides and placeholders.
-- [ ] PNG stills, image sequences and video export through canonical frame output.
+- [x] PNG still-frame export through the canonical frame renderer (SVG still export remains available).
+- [ ] PNG image sequences and video export through canonical frame output.
 
 ## H2 — Motion
 
@@ -154,7 +155,7 @@ See [OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md](OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.m
 - [ ] Decompose Test Hub scene passes/components into editable per-instance data.
 - [ ] Add scene-level final post-processing above all scene layers, separate from per-layer effects.
 - [ ] Integrate MV Titler's cue/ruby/font/motion workflow as native HENKEI data and a TYPE authoring surface.
-- [ ] Add PNG still export; keep SVG SOURCE optional.
+- [x] Add transparent PNG still export at 1×/2×/3× from the canonical SVG frame; retain SVG source export.
 
 ## H1 progress — shared geometry foundation (2026-12-26)
 
@@ -267,7 +268,7 @@ ELIHK remains the only persistent source of truth. All operations are validated 
 ### Updated execution sequence
 
 - **RF5 / foundation convergence — complete:** source-to-native coverage audit, geometry-provider convergence behind the single production bounds resolver, and browser acceptance for vector-preset and native-composition OPEN ORIGINAL / BACK TO INSTANCE have passed. See GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905) and [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517).
-- **C1 — Native object and composition core — active:** C1.1 unified editable-definition resolution, C1.2 ELIHK v2 persistence/migration and C1.3 recursive nested rendering/parent-aware transform foundation are complete. C1.3 passed full CI [#874](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52082746462) on `b52b30781e1a87e742647add58d9b85015fb2817`, including the Chromium nested SVG `getCTM()` parity check. **Current track: C1.4 — hierarchical layer workflow and group operations.** The editable [Paths Crossing / Station sample](SAMPLE_PATHS_CROSSING_STATION.md) is available through the top-bar SAMPLE action and serves as the nested composition regression fixture. Connect `resolveLayerContext` to recursive layer selection, expand/collapse, group/ungroup/reparent/reorder, preserve document-space appearance, route gestures through parent transforms, integrate group/instance source inspector behaviour, and verify undo/redo plus save/reopen in Chromium. C1.5 remains responsible for actual group blend/isolation, masks, clipping and effect-boundary semantics. After C1.4/C1.5, C1.6 will define the semantic Master Layer, reusable Smart Scene source and deterministic variation system using [Master Layer and Variation Model](MASTER_LAYER_AND_VARIATION_MODEL.md). The current sample's root MASTER is intentionally an ordinary group, not a fake implementation. See [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md).
+- **C1 — Native object and composition core — active:** C1.1 unified editable-definition resolution, C1.2 ELIHK v2 hierarchy/migration, C1.3 recursive rendering/parent-aware transforms and C1.4 hierarchical layer editing are complete. C1.4 passed full CI [#939](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52089143747) on `8b138059eaa0320085a4a53074a30e64fa1bfead`. The SCENE workspace now has a recursive layer tree, expand/collapse, parent/child selection, group/ungroup, reparent, sibling reorder, OUT, parent-aware canvas gestures and a group/Master Layer inspector. The Paths Crossing / Station fixture includes a native local train and local Master Layer seed/REROLL/per-slot-lock controls. Browser acceptance covers nested figure dragging without moving station architecture, station-sign reparent transform preservation, undo/redo, save/reopen and SVG/PNG still downloads. **Current track: C1.5 — group compositing, masks and effect boundaries.** Implement real isolated/pass-through group compositing, blend modes, clipping, vector/alpha masks and effect ordering through one canonical frame/render path. Then C1.6 will develop reusable Smart Scene definitions and general deterministic asset variation; the current sample Master Layer is local project state, not yet a reusable linked definition. See [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md), [Sample](SAMPLE_PATHS_CROSSING_STATION.md) and [Master Layer Model](MASTER_LAYER_AND_VARIATION_MODEL.md).
 - **C1.6 — Master Layer, Smart Scene and deterministic variation — proposed:** promote an editable nested composition into a reusable Master Layer; expose high-level master properties; define a linked Smart Scene source/instance adapter in the existing editable-definition system; add typed parameter bindings, deterministic seed/rule evaluation, variation profiles, curated asset slots and per-instance overrides. See [Master Layer and Variation Model](MASTER_LAYER_AND_VARIATION_MODEL.md). Depends on C1.4 hierarchical editing and C1.5 compositing.
 - **C2 — Vector and editorial construction:** grow the path/shape model beyond fixed preset SVG; add semantic Eikyotan objects (ArchiveFrame, PrintedPage, IllustrationFrame, RegistrationMark, CalibrationMarks, AnnotationText, EditorialCard, SignalVisualizer, FrameMask, HatchingPattern, PrintedBorder); keep guides separate from visible artwork; establish editable text before full MV Titler Japanese typography integration.
 - **C3 — External moving image and image sequences:** add external source descriptors, metadata and relinking; implement frame-accurate decode and rational time mapping; support numbered/manifest sequences and gap detection; keep sources external and runtime resources transient.
