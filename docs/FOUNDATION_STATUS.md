@@ -4,8 +4,8 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 
 ## Implemented
 
-- Native .elihk export and import. The file is inspectable UTF-8 JSON with format identity ELIHK and format version 1, following the versioned JSON approach used by .elimv.
-- Legacy .json project import remains available.
+- Native .elihk export and import. Current files use inspectable UTF-8 JSON with format identity ELIHK, native formatVersion 2 and project schemaVersion 2. ELIHK v1 and legacy JSON projects migrate in memory to v2 while retaining IDs, order, sources and unknown extensions. Group containers are now a serializable/validated schema; recursive rendering and editing remain future work.
+- Legacy .json project import remains available through the same v1-to-v2 migration path.
 - Document aspect presets and custom dimensions update project settings and scene coordinate spaces without scaling existing placed objects. Composition presets adapt to the active document width/height and proportionally scale numeric composition parameters when inserted.
 - Assets are stored separately from placements. Raster and SVG imports create asset records; placements reference those records.
 - Imported visual assets are available from the scene insertion dropdown alongside vector presets and reusable objects.
@@ -18,8 +18,8 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 - Rotation snapping is configurable in PROPERTIES (off, 5°, 15°, 30°, 45° or 90°); Alt temporarily bypasses it.
 - Object insertion is consolidated into one type-grouped selector instead of separate shape buttons.
 - Dark and light themes use semantic token sets and a persisted application preference.
-- SCENES is a dedicated workspace containing all 36 Test Hub scene identities, original five groups, kind IDs and palette metadata. Selecting a preset inserts a native, ELIHK-persistent scene-plate layer into the active project; the existing SVG canvas previews its deterministic Canvas render, and normal layer selection/transforms apply. Live playback, scene-specific parameter controls and preview/export parity remain open.
-- MOTION, MATERIAL, EDIT and OUTPUT have visible draft layouts; unfinished engine controls are intentionally inert.
+- SCENES is a dedicated workspace containing all 36 Test Hub scene identities, original five groups, kind IDs and palette metadata. Selecting a preset inserts a native, ELIHK-persistent scene-plate layer into the active project; the existing SVG canvas previews its deterministic Canvas render, normal layer selection/transforms apply, and palette/loop/grain-seed controls are persisted per instance. Live playback and preview/export parity remain open.
+- MOTION, EDIT and OUTPUT retain draft layouts while their engines are under development. MATERIAL has a functional non-destructive Test Hub scene-plate effect-stack editor; broader effects on vector, image, group and output targets remain open.
 
 ## Still open
 
