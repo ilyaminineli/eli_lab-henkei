@@ -1,8 +1,8 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** T0 — Temporal Transport and Application Preferences (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.1 — Media / Source Lifecycle (2026-12-27).
 
-H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation milestone must be selected after inspecting current main and its tests; it must not be inferred from older unchecked C1.5 items.
+H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
 See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md) for the ten-chapter compliance assessment, source/module mapping, companion-repository ownership, cross-cutting gaps, acceptance suite and longer-term sequence.
 
@@ -20,7 +20,24 @@ See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIA
 - [ ] Verify startup-workspace selection after reload and complete browser-level ELIHK save/reopen acceptance for work-range behaviour.
 - [ ] Add keyframes, interpolation/easing and object-property evaluation only as a later temporal milestone.
 
-**Next candidate after T0:** media/source lifecycle. Inspect and extend the canonical asset and media contracts for footage, image sequences, audio and fonts; define durable source identity, metadata, missing-source reporting and relinking before implementing decoders. Keep project time and source-media time distinct and rational.
+## M1.1 — Media / Source Lifecycle
+
+**Status:** First contract slice implemented; external resolvers, importers and decoders remain open.
+
+- [x] Define source identity separately from stable project asset identity; placements continue to reference assetId only.
+- [x] Add source kind, availability, typed locator, MIME/size metadata and provenance to new embedded assets.
+- [x] Normalize legacy asset records in ELIHK v1/v2 migration without changing asset or placement IDs.
+- [x] Preserve asset and source identity during in-place relinking; record relink provenance revision.
+- [x] Surface source identity, kind, locator and availability in the asset integrity report.
+- [x] Define rational source timebase metadata and exact project-frame to source-frame mapping.
+- [x] Validate source lifecycle records and document the ELIHK v2 contract.
+- [ ] Add browser acceptance for relinking after save/reopen and for missing external-source diagnostics.
+- [ ] Add external path/URL resolver and user-driven relink workflow without persisting runtime handles.
+- [ ] Add image-sequence manifests (ordered frames, numbering/gaps, rational cadence) as a source kind/capability.
+- [ ] Add native video/audio/font importers and decoders only after lifecycle resolution is stable.
+- [ ] Add source-time mapping to clip instances, including source in/out, playback speed and duration clamping.
+
+Boundary: this milestone establishes metadata and resolution contracts, not codecs, waveform generation, font activation or an EDIT/montage implementation.
 
 ## RF — Test Hub Renderer Foundation Port (temporary enabling track)
 

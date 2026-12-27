@@ -556,7 +556,21 @@ export function validateProject(project) {
     throw new Error("Project name must be a non-empty string.");
   if (!Array.isArray(project.assets) || !Array.isArray(project.scenes))
     throw new Error("Project assets and scenes must be arrays.");
+  const assetIds = new Set();
+  const sourceIds = new Set();
   for (const asset of project.assets) {
+    if (!isRecord(asset) || typeof asset.id !== "string" || !asset.id.trim()) throw new Error("Every project asset requires a stable ID.");
+    if (assetIds.has(asset.id)) throw new Error("Project asset IDs must be unique: " + asset.id);
+    assetIds.add(asset.id);
+    if (asset.source != null) {
+      const source = asset.source;
+      if (!isRecord(source) || typeof source.id !== "string" || !source.id.trim() || !["embedded", "external", "generated"].includes(source.kind) || !["available", "missing", "unresolved"].includes(source.availability) || !isRecord(source.locator) || typeof source.locator.type !== "string" || !isRecord(source.provenance ?? {})) throw new Error("Asset source lifecycle metadata is invalid: " + asset.id);
+      if (sourceIds.has(source.id)) throw new Error("Asset source IDs must be unique: " + source.id);
+      sourceIds.add(source.id);
+      if (source.size != null && (!Number.isSafeInteger(source.size) || source.size < 0)) throw new Error("Asset source size must be a non-negative safe integer.");
+      if (source.checksum != null && (typeof source.checksum !== "string" || !/^[a-f0-9]{64}$/i.test(source.checksum))) throw new Error("Asset source checksum must be a SHA-256 hex digest.");
+      if (source.timebase != null && (!isRecord(source.timebase) || !isRecord(source.timebase.frameRate) || !Number.isSafeInteger(source.timebase.frameRate.numerator) || !Number.isSafeInteger(source.timebase.frameRate.denominator) || source.timebase.frameRate.numerator <= 0 || source.timebase.frameRate.denominator <= 0)) throw new Error("Asset source timebase must use a positive rational frame rate.");
+    }
     if (asset.intrinsic == null) continue;
     const dimensions = asset.intrinsic;
     if (

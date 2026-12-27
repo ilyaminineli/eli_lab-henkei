@@ -17,6 +17,25 @@ function normalizeTimeline(timeline) {
   return timeline;
 }
 
+function normalizeAssets(assets = []) {
+  return assets.map((asset) => {
+    const embedded = typeof asset.data === "string" && asset.data.startsWith("data:");
+    return {
+      ...asset,
+      kind: asset.kind ?? (asset.mimeType?.includes("svg") ? "vector" : "image"),
+      ...(asset.source ? {} : { source: {
+        id: "source:" + asset.id,
+        kind: embedded ? "embedded" : "external",
+        availability: embedded ? "available" : "missing",
+        locator: embedded ? { type: "embedded" } : { type: "unresolved" },
+        mimeType: asset.mimeType ?? null,
+        ...(Number.isSafeInteger(asset.size) && asset.size >= 0 ? { size: asset.size } : {}),
+        provenance: { originalName: asset.sourceName ?? asset.name ?? null, importedAt: asset.createdAt ?? null, migratedFromLegacyAsset: true, revision: 0 },
+      } }),
+    };
+  });
+}
+
 export function migrateProject(project) {
   if (!project || typeof project !== "object" || Array.isArray(project))
     throw new TypeError("Project must be an object.");
@@ -27,6 +46,7 @@ export function migrateProject(project) {
       format: project.format ?? "ELIHK",
       formatVersion: 2,
       timeline: normalizeTimeline(project.timeline),
+      assets: normalizeAssets(project.assets),
     };
   }
 
@@ -56,11 +76,7 @@ export function migrateProject(project) {
     settings,
     outputProfiles: project.outputProfiles ?? [],
     timeline: normalizeTimeline(project.timeline),
-    assets: (project.assets ?? []).map((asset) => ({
-      ...asset,
-      kind:
-        asset.kind ?? (asset.mimeType?.includes("svg") ? "vector" : "image"),
-    })),
+    assets: normalizeAssets(project.assets),
     scenes: (project.scenes ?? []).map((scene) => ({
       ...scene,
       layers: (scene.layers ?? []).map((layer) => ({

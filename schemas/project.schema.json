@@ -95,7 +95,27 @@
     "assets": {
       "type": "array",
       "items": {
-        "type": "object"
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "source": {
+            "type": "object",
+            "required": ["id", "kind", "availability", "locator", "provenance"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "kind": { "enum": ["embedded", "external", "generated"] },
+              "availability": { "enum": ["available", "missing", "unresolved"] },
+              "locator": { "type": "object", "required": ["type"], "properties": { "type": { "type": "string", "minLength": 1 } }, "additionalProperties": true },
+              "mimeType": { "type": ["string", "null"] },
+              "size": { "type": "integer", "minimum": 0 },
+              "checksum": { "type": "string", "pattern": "^[a-fA-F0-9]{64}$" },
+              "provenance": { "type": "object" },
+              "timebase": { "type": "object", "required": ["frameRate"], "properties": { "frameRate": { "type": "object", "required": ["numerator", "denominator"], "properties": { "numerator": { "type": "integer", "minimum": 1 }, "denominator": { "type": "integer", "minimum": 1 } }, "additionalProperties": false }, "duration": { "type": "object", "required": ["numerator", "denominator"], "properties": { "numerator": { "type": "integer", "minimum": 0 }, "denominator": { "type": "integer", "minimum": 1 } }, "additionalProperties": false } }, "additionalProperties": true }
+            },
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": true
       }
     },
     "scenes": {

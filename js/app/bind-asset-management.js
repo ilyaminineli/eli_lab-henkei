@@ -17,6 +17,8 @@ function formatBytes(value) {
 const ISSUE_LABELS = {
   "duplicate-id": "DUPLICATE ID",
   "invalid-data-url": "SOURCE DATA MISSING / INVALID",
+  "source-missing": "SOURCE UNAVAILABLE",
+  "source-unresolved": "SOURCE LOCATION UNRESOLVED",
   "asset-too-large": "SOURCE EXCEEDS SIZE LIMIT",
   "size-mismatch": "RECORDED SIZE DIFFERS FROM EMBEDDED DATA",
   "duplicate-content": "IDENTICAL EMBEDDED SOURCE",
@@ -102,6 +104,8 @@ export function bindAssetManagement({ getProject, setProject }) {
       detail.textContent =
         (asset.mimeType ?? "UNKNOWN TYPE") + " / " +
         formatBytes(asset.bytes) + " / " +
+        (asset.sourceKind ?? "unknown").toUpperCase() + " / " +
+        (asset.availability ?? "unresolved").toUpperCase() + " / " +
         asset.referenceCount + " PLACEMENT" +
         (asset.referenceCount === 1 ? "" : "S");
       const identity = document.createElement("p");

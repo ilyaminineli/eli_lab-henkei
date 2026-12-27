@@ -1,3 +1,4 @@
+import { relinkAssetSource, resolveAssetSource } from "./create-asset-source.js";
 import { validateProject } from "../project/validate-project.js";
 
 const MAX_SAFE_BYTES = 64 * 1024 * 1024;
@@ -70,6 +71,8 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
   const warnings = [];
   for (const asset of project.assets ?? []) {
     const issues = [];
+    const source = resolveAssetSource(asset);
+    if (source.availability !== "available") issues.push({ code: "source-" + source.availability, severity: source.availability === "missing" ? "error" : "warning" });
     if ((idCounts.get(asset.id) ?? 0) > 1)
       issues.push({ code: "duplicate-id", severity: "error" });
     const bytes = estimateDataUrlBytes(asset.data);
@@ -115,6 +118,10 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
 
     const record = {
       id: asset.id,
+      sourceId: source.id,
+      sourceKind: source.kind,
+      availability: source.availability,
+      locator: source.locator,
       name: asset.name,
       mimeType: asset.mimeType,
       kind: asset.kind,
@@ -237,6 +244,7 @@ export function restoreMissingProjectAssetSource(project, assetId, source) {
     createdAt: now,
     recoveredAt: now,
   };
+  asset.source = { id: "source:" + assetId, kind: "embedded", availability: "available", locator: { type: "embedded" }, mimeType: source.mimeType, size: source.size, provenance: { originalName: asset.sourceName, importedAt: now, revision: 1 } };
   return { ...project, assets: [...(project.assets ?? []), asset] };
 }
 
@@ -254,15 +262,6 @@ export function replaceProjectAssetSource(project, assetId, source) {
   )
     throw new TypeError("Replacement must be a valid image source no larger than 64 MiB.");
   const assets = [...project.assets];
-  assets[index] = {
-    ...assets[index],
-    sourceName: source.sourceName ?? source.name ?? assets[index].sourceName ?? assets[index].name,
-    mimeType: source.mimeType,
-    kind: source.mimeType === "image/svg+xml" ? "vector" : "image",
-    size: source.size,
-    data: source.data,
-    intrinsic: source.intrinsic ? { ...source.intrinsic } : undefined,
-    recoveredAt: new Date().toISOString(),
-  };
+  assets[index] = relinkAssetSource(assets[index], { ...source, kind: source.mimeType === "image/svg+xml" ? "vector" : "image" });
   return { ...project, assets };
 }

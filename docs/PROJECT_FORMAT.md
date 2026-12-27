@@ -9,7 +9,7 @@ The root identifies the native envelope with `format: "ELIHK"` and `formatVersio
 The root model includes:
 
 - `settings`: document dimensions, aspect ratio, frame rate and color space.
-- `assets`: preserved source records. Embedded image/vector sources use data URLs so a single `.elihk` file can remain portable. The existing source identity fields include `id`, `name`, `sourceName`, `mimeType`, `kind`, `size`, `data`, optional `intrinsic` dimensions and `createdAt`. Relinking an existing image source preserves `id` and placement references while replacing source payload metadata; restoring an orphaned `assetId` creates the missing source record under that same ID so all existing placements reconnect. An optional `recoveredAt` timestamp records either recovery operation.
+- `assets`: preserved source records. Embedded image/vector sources use data URLs so a single `.elihk` file can remain portable. Asset identity (`asset.id`) is stable across relinking and is the value stored by placements. New assets also carry a nested `source` lifecycle record with its own stable `id`, `kind` (`embedded`, `external`, `generated`), `availability` (`available`, `missing`, `unresolved`), typed `locator`, MIME/size metadata, provenance and optional rational media `timebase`. Legacy records are normalized in memory with a deterministic `source:<assetId>` identity. The source record is metadata, not a second asset registry; placements continue to reference only `assetId`. Relinking preserves both identities and records a provenance revision. Runtime handles, decoded frames and object URLs are never persisted.
 - `scenes`: ordered layer entries, including native groups with ordered nested `children`.
 - `smartObjects`: existing project-persistent editable source definitions. The persisted name is retained for compatibility; the domain-level term is editable definition.
 - `timeline`: project duration in frames, ordered tracks and an optional persisted work range.
@@ -17,6 +17,15 @@ The root model includes:
 - `extensions`: namespaced forward-compatible data.
 
 Source assets and placed instances remain distinct. A layer may refer to an asset using `assetId`, or to a project-persistent editable definition using `smartObjectId`. The source record retains definition defaults and renderer/source identity; the instance retains transform, timing and local overrides.
+
+
+### Media source lifecycle
+
+The assets[].source field is the source-lifecycle contract. It separates the durable project asset identity from the current representation or locator. locator.type identifies how a source is resolved (currently embedded; external locator types are reserved for subsequent resolver/import stages). Availability is explicit and diagnostic: available, missing or unresolved. A source record may retain its intended MIME type and provenance even when bytes are unavailable.
+
+Video and audio source timebases use rational values rather than floating-point FPS. timebase.frameRate is { numerator, denominator }; source duration, when known, is represented as rational time. The pure mapProjectFrameToSourceFrame helper maps project frames to rational source-frame positions using rational project/source rates, source in-point and playback speed. It deliberately does not decode media, clamp to duration, round to an integer frame or create clip/timeline state.
+
+The first lifecycle slice supports embedded imports, legacy normalization, source availability reporting and in-place image relinking. External path/URL resolution, sequence manifests, decoders, audio waveform generation and font activation are intentionally not claimed as implemented.
 
 ### Timeline work range and transient transport
 
