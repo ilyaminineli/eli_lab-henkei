@@ -451,6 +451,53 @@ def main() -> None:
                     f'[data-layer-id="{object_id}"]'
                 ).count() == 1, object_id
             assert page.locator("#scene-svg circle").count() >= 190
+
+            # The root is now a real, versioned Master Layer with high-level
+            # properties and deterministic, independently lockable variation slots.
+            page.locator(
+                '#layer-list .layer-row[data-layer-id="master-paths-crossing-station"]'
+            ).click()
+            master_properties = page.locator(
+                '#preset-parameters [data-master-layer-properties="master-paths-crossing-station"]'
+            )
+            assert master_properties.count() == 1
+            seed_input = page.locator(
+                '#preset-parameters [data-master-variation-seed="true"]'
+            )
+            assert seed_input.input_value() == "240713"
+            paper_grain = page.locator(
+                '#scene-svg [data-layer-id="paper-grain"] circle'
+            )
+            paper_first_before = paper_grain.first.get_attribute("cx")
+            page.locator(
+                '#preset-parameters [data-master-action="reroll"]'
+            ).click()
+            assert seed_input.input_value() == "240714"
+            paper_first_after = page.locator(
+                '#scene-svg [data-layer-id="paper-grain"] circle'
+            ).first.get_attribute("cx")
+            assert paper_first_after != paper_first_before
+            paper_lock = page.locator(
+                '#preset-parameters [data-master-variation-lock="paper-speckle"]'
+            )
+            paper_lock.check()
+            locked_paper_x = page.locator(
+                '#scene-svg [data-layer-id="paper-grain"] circle'
+            ).first.get_attribute("cx")
+            sleeper_before = page.locator(
+                '#scene-svg [data-layer-id="rail-sleepers"] line'
+            ).first.get_attribute("x1")
+            page.locator(
+                '#preset-parameters [data-master-action="reroll"]'
+            ).click()
+            assert seed_input.input_value() == "240715"
+            assert page.locator(
+                '#scene-svg [data-layer-id="paper-grain"] circle'
+            ).first.get_attribute("cx") == locked_paper_x
+            assert page.locator(
+                '#scene-svg [data-layer-id="rail-sleepers"] line'
+            ).first.get_attribute("x1") != sleeper_before
+
             assert page.locator(
                 '#layer-list .layer-row[data-layer-id="waiting-person"]'
             ).count() == 1
