@@ -218,9 +218,14 @@ def main() -> None:
             assert instance_color.input_value() == "#aabbcc"
 
             # Verify vector-preset OPEN ORIGINAL / BACK TO INSTANCE in a real browser.
-            page.locator(
+            all_category = page.locator(
                 '#asset-browser-categories button[data-category="ALL"]'
-            ).click()
+            )
+            all_category.evaluate("node => node.click()")
+            assert all_category.get_attribute("aria-pressed") == "true", (
+                "ALL category did not become active; "
+                + repr(page.locator("#asset-browser-categories button").evaluate_all("(nodes) => nodes.map(node => ({name:node.dataset.category,pressed:node.getAttribute('aria-pressed')}))"))
+            )
             search.fill("")
             vector_entry = page.locator(
                 '#asset-browser-items button[data-asset-value="registration-frame"]'
@@ -264,9 +269,11 @@ def main() -> None:
 
             # Verify native composition OPEN ORIGINAL / BACK TO INSTANCE and
             # that a source-level timing edit propagates to the placed instance.
-            page.locator(
+            all_category = page.locator(
                 '#asset-browser-categories button[data-category="ALL"]'
-            ).click()
+            )
+            all_category.evaluate("node => node.click()")
+            assert all_category.get_attribute("aria-pressed") == "true"
             search.fill("")
             logo_entry = page.locator(
                 '#asset-browser-items button[data-asset-value="composition:logo"]'
