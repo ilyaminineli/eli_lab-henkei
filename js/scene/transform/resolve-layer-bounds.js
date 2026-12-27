@@ -285,30 +285,28 @@ export function resolveLayerBounds(
   } else if (["scene-plate", "rect", "ellipse"].includes(layer.type)) {
     localVisual = rect(0, 0, layer.width, layer.height);
     measurementVisualComplete = true;
-  } else if (layer.type === "composition") {
-    const supplied = getVisualBounds?.(layer);
-    if (isBounds(supplied)) {
-      localVisual = rect(
-        supplied.x,
-        supplied.y,
-        supplied.width,
-        supplied.height,
-      );
-      measurementVisualComplete = true;
-      measurementApproximate = false;
-    }
   }
 
+  const suppliedVisualBounds = getVisualBounds?.(layer);
+  if (isBounds(suppliedVisualBounds)) {
+    localVisual = rect(
+      suppliedVisualBounds.x,
+      suppliedVisualBounds.y,
+      suppliedVisualBounds.width,
+      suppliedVisualBounds.height,
+    );
+    measurementVisualComplete = true;
+    measurementApproximate = false;
+  }
   const suppliedEffectBounds = getEffectBounds?.(layer),
-    mappedEffectBounds =
-      layer.type === "composition" && isBounds(suppliedEffectBounds)
-        ? rect(
-            suppliedEffectBounds.x,
-            suppliedEffectBounds.y,
-            suppliedEffectBounds.width,
-            suppliedEffectBounds.height,
-          )
-        : mapSourceBounds(measurement?.effectBounds, source, sourceDisplay),
+    mappedEffectBounds = isBounds(suppliedEffectBounds)
+      ? rect(
+          suppliedEffectBounds.x,
+          suppliedEffectBounds.y,
+          suppliedEffectBounds.width,
+          suppliedEffectBounds.height,
+        )
+      : mapSourceBounds(measurement?.effectBounds, source, sourceDisplay),
     measuredEffect = mappedEffectBounds ?? localVisual;
   const effects = effectReach(layer.effects);
   let localEffect = expand(measuredEffect, effects.reach + effectExpansion);
