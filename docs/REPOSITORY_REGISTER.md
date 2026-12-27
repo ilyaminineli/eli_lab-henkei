@@ -4,6 +4,11 @@ This is the working register of repositories and creative tools mentioned across
 
 ## Web and creative tools — port candidates
 
+
+| [eli_lab-video_editor](https://github.com/ilyaminineli/eli_lab-video_editor) | Selective reference for shared immutable sources, independent realisations/A-B comparison, command transactions, typed processing graph, multitrack authoring and timeline interaction. Integrate only through HENKEI's ELIHK model and after the native sequencer/frame engine is ready. | Workflow/model reference; inspect for selective integration |
+| [PhotoCraft](https://github.com/storytold/photocraft) | Engine-first pure-data document, typed command/transaction/history model, backend-neutral render plan, CPU reference composition, backend parity, immutable snapshots and bounded tile/cache strategies. | Architecture reference; no direct runtime/code port |
+
+
 | Repository                                                                                     | Intended HENKEI relationship                                                                                                                                                                                                      | Status                                            |
 | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
 | [eli_lab-test-hub](https://github.com/ilyaminineli/eli_lab-test-hub)                           | Scene visual language, independent creative studios, deterministic frame evaluation, clean text-free plates, analogue film transport, gate weave, grain, dust, scratches, registration drift and shared preview/export rendering. | Reference inspected; rendering architecture study |
