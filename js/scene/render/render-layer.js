@@ -9,7 +9,7 @@ function svgDefinitionId(kind, layerId) {
   return "henkei-group-" + kind + "-" + encoded;
 }
 function groupShapeNode(shape, { mask = false } = {}) {
-  const opacity = shape.opacity ?? 1, fill = mask ? (shape.fill ?? "#ffffff") : "none";
+  const opacity = shape.opacity ?? 1, fill = mask ? (shape.fill ?? "#ffffff") : "#ffffff";
   if (shape.type === "rect") return createSvgNode("rect", {
     x: shape.x, y: shape.y, width: shape.width, height: shape.height, rx: shape.rx, fill, opacity,
   });
@@ -86,7 +86,7 @@ export function renderLayer(layer, selected = false, assets = [], renderOptions 
     appendGroupClip(defs, layer, compositing);
     appendGroupMask(defs, layer, compositing);
     appendGroupEffects(defs, layer, compositing);
-    if (defs.childNodes.length) compositing.append(defs);
+    compositing.append(defs);
     for (const child of layer.children ?? []) {
       const childNode = renderLayer(child, child.id === renderOptions.selectedLayerId, assets, renderOptions);
       if (childNode) compositing.append(childNode);
