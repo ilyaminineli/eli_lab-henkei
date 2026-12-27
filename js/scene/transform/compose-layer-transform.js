@@ -73,3 +73,80 @@ export function transformPoint(matrix, point) {
 export function resolveLayerTransform(layer, parentTransform = [1, 0, 0, 1, 0, 0]) {
   return multiplyTransforms(parentTransform, createLayerTransform(layer));
 }
+
+
+export function invertTransform(matrix) {
+  if (
+    !Array.isArray(matrix) ||
+    matrix.length !== 6 ||
+    !matrix.every(Number.isFinite)
+  ) {
+    throw new TypeError("Transform matrix must contain six finite values.");
+  }
+  const [a, b, c, d, e, f] = matrix;
+  const determinant = a * d - b * c;
+  if (!Number.isFinite(determinant) || Math.abs(determinant) < 1e-12)
+    throw new RangeError("Transform matrix is not invertible.");
+  const inverse = 1 / determinant;
+  const ia = d * inverse;
+  const ib = -b * inverse;
+  const ic = -c * inverse;
+  const id = a * inverse;
+  return [
+    ia,
+    ib,
+    ic,
+    id,
+    -(ia * e + ic * f),
+    -(ib * e + id * f),
+  ];
+}
+
+export function transformVector(matrix, vector) {
+  if (
+    !Array.isArray(matrix) ||
+    matrix.length !== 6 ||
+    !matrix.every(Number.isFinite) ||
+    ![vector?.x, vector?.y].every(Number.isFinite)
+  ) {
+    throw new TypeError("Vector transform inputs must be finite.");
+  }
+  const [a, b, c, d] = matrix;
+  return {
+    x: a * vector.x + c * vector.y,
+    y: b * vector.x + d * vector.y,
+  };
+}
+
+export function transformBounds(matrix, bounds) {
+  if (
+    !bounds ||
+    ![bounds.x, bounds.y, bounds.width, bounds.height].every(Number.isFinite) ||
+    bounds.width < 0 ||
+    bounds.height < 0
+  ) {
+    throw new TypeError("Bounds require finite position and non-negative size.");
+  }
+  const corners = [
+    { x: bounds.x, y: bounds.y },
+    { x: bounds.x + bounds.width, y: bounds.y },
+    { x: bounds.x + bounds.width, y: bounds.y + bounds.height },
+    { x: bounds.x, y: bounds.y + bounds.height },
+  ].map((point) => transformPoint(matrix, point));
+  const xs = corners.map((point) => point.x);
+  const ys = corners.map((point) => point.y);
+  const left = Math.min(...xs);
+  const top = Math.min(...ys);
+  const right = Math.max(...xs);
+  const bottom = Math.max(...ys);
+  return {
+    x: Math.abs(left - Math.round(left)) < 1e-9 ? Math.round(left) : left,
+    y: Math.abs(top - Math.round(top)) < 1e-9 ? Math.round(top) : top,
+    width: Math.abs(right - left - Math.round(right - left)) < 1e-9
+      ? Math.round(right - left)
+      : right - left,
+    height: Math.abs(bottom - top - Math.round(bottom - top)) < 1e-9
+      ? Math.round(bottom - top)
+      : bottom - top,
+  };
+}
