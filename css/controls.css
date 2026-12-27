@@ -1003,3 +1003,276 @@
     align-items: center;
   }
 }
+
+
+/* Application preferences — stored separately from ELIHK projects. */
+.preferences-dialog {
+  width: min(700px, calc(100vw - 28px));
+  max-width: 700px;
+  max-height: min(88dvh, 850px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--text);
+}
+.preferences-dialog::backdrop {
+  background: rgb(0 0 0 / 62%);
+  backdrop-filter: blur(2px);
+}
+.preferences-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.preferences-header .property-section-title {
+  margin: 0 0 5px;
+}
+.preferences-header h2 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+}
+.preferences-body {
+  max-height: calc(88dvh - 68px);
+  padding: 8px 18px 18px;
+  overflow-y: auto;
+}
+.preferences-section {
+  display: grid;
+  gap: 10px;
+  margin-top: 17px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.preferences-section h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+}
+.preferences-field {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+}
+.preferences-field .text-field {
+  width: 100%;
+  margin: 0;
+}
+.preferences-project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 12px;
+}
+.preferences-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+}
+.preferences-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--text);
+  font-size: 10px;
+}
+.preferences-checkbox input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--accent);
+}
+.preferences-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+}
+.preferences-status {
+  min-height: 14px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.5;
+  letter-spacing: 0.07em;
+}
+
+/* MOTION transport foundation. */
+.motion-workspace {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+  min-height: 0;
+  overflow: auto;
+  padding: 18px;
+}
+.motion-panel {
+  width: min(100%, 900px);
+  padding: 16px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.motion-panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 15px;
+}
+.motion-panel-heading h2,
+.motion-range-heading h3 {
+  margin: 0;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+}
+.motion-panel-heading p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.09em;
+}
+.motion-timecode {
+  color: var(--text);
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+.motion-transport-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.motion-frame-field {
+  display: grid;
+  gap: 5px;
+  width: 120px;
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.motion-frame-field .text-field {
+  width: 100%;
+  margin: 0;
+}
+.motion-scrubber-field {
+  display: grid;
+  gap: 7px;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.motion-scrubber-field input {
+  width: 100%;
+  accent-color: var(--accent);
+}
+.motion-range-section {
+  margin-top: 17px;
+  padding-top: 13px;
+  border-top: 1px solid var(--line);
+}
+.motion-range-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.motion-range-heading span {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+.motion-range-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.motion-range-fields label {
+  display: grid;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.motion-range-fields .text-field {
+  width: 100%;
+  margin: 0;
+}
+.motion-range-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+.motion-status {
+  min-height: 14px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.motion-status[data-state="error"] {
+  color: var(--danger);
+}
+.motion-authoring-placeholder h2 {
+  margin: 0;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+}
+.motion-authoring-placeholder p {
+  max-width: 720px;
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.7;
+}
+@media (max-width: 640px) {
+  .preferences-dialog {
+    width: calc(100vw - 14px);
+    max-height: 90dvh;
+  }
+  .preferences-body {
+    max-height: calc(90dvh - 68px);
+    padding: 8px 11px 12px;
+  }
+  .preferences-header {
+    padding: 11px;
+  }
+  .motion-workspace {
+    padding: 10px;
+  }
+  .motion-panel {
+    padding: 11px;
+  }
+  .motion-frame-field {
+    width: 100%;
+    margin-left: 0;
+  }
+  .motion-range-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .motion-range-actions button {
+    flex: 1 1 140px;
+  }
+  .preferences-project-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
