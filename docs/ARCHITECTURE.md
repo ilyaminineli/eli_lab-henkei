@@ -25,9 +25,11 @@ Domain modules must not depend on workspace UI. Rendering consumes project data 
 
 ## Native project
 
-ELIHK v1 is versioned UTF-8 JSON with a dedicated file extension. Asset source data is embedded as data URLs for portability. Runtime resources (decoded images, DOM nodes, object URLs, workers and GPU handles) are reconstructed and never serialized.
+ELIHK v2 is versioned UTF-8 JSON with a dedicated file extension. The native envelope uses `formatVersion: 2`; the project model uses `schemaVersion: 2`. Asset source data is embedded as data URLs for portability. Runtime resources (decoded images, DOM nodes, object URLs, workers and GPU handles) are reconstructed and never serialized.
 
-Legacy .henkei.json files remain importable. Migration is explicit and separate from validation.
+ELIHK v1 (`formatVersion: 1`, `schemaVersion: 1`) and legacy .henkei.json files remain importable through explicit in-memory migration. Migration is separate from validation. New exports use v2; the original source file is not rewritten by import. See [Native Project Format](PROJECT_FORMAT.md) for the persisted hierarchy and migration rules.
+
+The v2 scene layer list remains an ordered root array. A `group` record stores `groupVersion: 1` and ordered nested `children`. The schema validates stable IDs, children arrays, JSON compatibility, blend/isolation fields and bounded nesting. This is currently a persistence contract only: recursive render, transform, hit-test, snapping and hierarchical UI support are C1.3/C1.4 work.
 
 ## Transform and snapping
 
