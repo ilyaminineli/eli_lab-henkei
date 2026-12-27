@@ -108,6 +108,61 @@
   background: var(--panel-raised);
   color: var(--text);
 }
+.layer-tree-row {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 3px;
+  padding-left: calc(var(--layer-depth, 0) * 13px);
+  border: 1px solid transparent;
+}
+.layer-tree-row.is-drop-target {
+  border-color: var(--accent);
+  background: var(--panel-raised);
+}
+.layer-tree-toggle,
+.layer-tree-toggle-spacer {
+  width: 18px;
+  height: 25px;
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  cursor: pointer;
+}
+.layer-tree-toggle:hover {
+  color: var(--text);
+  background: var(--panel-raised);
+}
+.layer-tree-row .layer-row {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding: 6px 7px;
+}
+.layer-tree-row .layer-row.is-group {
+  letter-spacing: 0.035em;
+}
+.layer-tree-kind {
+  padding: 0 5px;
+  color: var(--muted);
+  font-size: 7px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.layer-structure-actions {
+  padding-top: 2px;
+  padding-bottom: 2px;
+}
+.layer-structure-actions button:disabled,
+.layer-order button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
 .empty-state {
   margin: 10px 11px;
   color: var(--muted);
