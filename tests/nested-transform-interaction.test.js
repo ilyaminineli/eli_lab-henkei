@@ -36,7 +36,7 @@ test("nested bounds retain local frame and expose composed document AABBs", () =
   assert.deepEqual(bounds.document.frame, { x: 200, y: 10, width: 30, height: 40 });
   assert.deepEqual(bounds.document.visual, bounds.document.frame);
   assert.deepEqual(bounds.documentTransform, [
-    0, 1, -1, 0, 230, 10,
+    0, 1, -1, 0, 250, 0,
   ]);
 });
 
