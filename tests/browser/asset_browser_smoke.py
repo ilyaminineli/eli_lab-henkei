@@ -443,6 +443,7 @@ def main() -> None:
                 "station-building",
                 "rail-sleepers",
                 "rails",
+                "train-car",
                 "signal-pole",
                 "waiting-person",
                 "title-type",
