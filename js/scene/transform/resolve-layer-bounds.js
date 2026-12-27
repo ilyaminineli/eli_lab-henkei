@@ -1,4 +1,5 @@
 import { measureVectorElements } from "../geometry/measure-vector-elements.js";
+import { resolveLayerTransform, transformBounds } from "./compose-layer-transform.js";
 
 function finite(value, fallback = 0) {
   return Number.isFinite(Number(value)) ? Number(value) : fallback;
@@ -49,33 +50,6 @@ function mapSourceBounds(bounds, source, destination) {
     destination.y + (bounds.y - source.y) * scaleY,
     bounds.width * scaleX,
     bounds.height * scaleY,
-  );
-}
-function rotatedBounds(bounds, rotation = 0, center = null) {
-  const angle = (finite(rotation) * Math.PI) / 180;
-  if (!angle) return { ...bounds };
-  const cx = center?.x ?? bounds.x + bounds.width / 2,
-    cy = center?.y ?? bounds.y + bounds.height / 2;
-  const corners = [
-    [bounds.x, bounds.y],
-    [bounds.x + bounds.width, bounds.y],
-    [bounds.x + bounds.width, bounds.y + bounds.height],
-    [bounds.x, bounds.y + bounds.height],
-  ].map(([x, y]) => {
-    const dx = x - cx,
-      dy = y - cy;
-    return [
-      cx + dx * Math.cos(angle) - dy * Math.sin(angle),
-      cy + dx * Math.sin(angle) + dy * Math.cos(angle),
-    ];
-  });
-  const xs = corners.map((p) => p[0]),
-    ys = corners.map((p) => p[1]);
-  return rect(
-    Math.min(...xs),
-    Math.min(...ys),
-    Math.max(...xs) - Math.min(...xs),
-    Math.max(...ys) - Math.min(...ys),
   );
 }
 function effectReach(effects = []) {
@@ -153,6 +127,7 @@ export function resolveLayerBounds(
     getEffectBounds,
     geometryMeasurement = asset?.geometry ?? null,
     effectExpansion = 0,
+    parentTransform = [1, 0, 0, 1, 0, 0],
   } = {},
 ) {
   if (
@@ -304,12 +279,8 @@ export function resolveLayerBounds(
     x: layer.x + layer.width / 2,
     y: layer.y + layer.height / 2,
   };
-  const toDocument = (bounds) =>
-    rotatedBounds(
-      rect(layer.x + bounds.x, layer.y + bounds.y, bounds.width, bounds.height),
-      layer.rotation,
-      center,
-    );
+  const documentTransform = resolveLayerTransform(layer, parentTransform);
+  const toDocument = (bounds) => transformBounds(documentTransform, bounds);
 
   return {
     source,
@@ -318,12 +289,14 @@ export function resolveLayerBounds(
     effect: localEffect,
     document: {
       source: toDocument(sourceDisplay),
-      frame: rotatedBounds(frame, layer.rotation),
+      frame: toDocument(rect(0, 0, layer.width, layer.height)),
       visual: toDocument(localVisual),
       effect: toDocument(localEffect),
     },
     rotation: Number(layer.rotation ?? 0),
     center,
+    parentTransform: [...parentTransform],
+    documentTransform,
     completeness: {
       visual: measurementVisualComplete,
       effects: effects.complete && measurement?.effectComplete !== false,
