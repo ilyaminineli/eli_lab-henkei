@@ -594,6 +594,23 @@ export function validateProject(project) {
   }
   if (!project.timeline || !Array.isArray(project.timeline.tracks))
     throw new Error("Project timeline.tracks must be an array.");
+  if (
+    !Number.isSafeInteger(project.timeline.durationFrames) ||
+    project.timeline.durationFrames < 1
+  )
+    throw new Error("Project timeline.durationFrames must be a positive safe integer.");
+  if (project.timeline.workRange != null) {
+    const range = project.timeline.workRange;
+    if (
+      !isRecord(range) ||
+      !Number.isSafeInteger(range.startFrame) ||
+      !Number.isSafeInteger(range.endFrameExclusive) ||
+      range.startFrame < 0 ||
+      range.endFrameExclusive <= range.startFrame ||
+      range.endFrameExclusive > project.timeline.durationFrames
+    )
+      throw new Error("Project timeline.workRange must be a valid half-open interval inside durationFrames.");
+  }
   const profileIds = new Set();
   for (const profile of project.outputProfiles ?? []) {
     validateOutputProfile(profile, project);
