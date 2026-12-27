@@ -218,3 +218,18 @@ test("browser SVG rasterizer enforces safe dimensions and scale", async () => {
     /safe raster limit/,
   );
 });
+
+test("PNG frame exporter can return a blob without triggering a download", async () => {
+  const state = setup();
+  try {
+    const result = await state.exporter({
+      project: state.project,
+      frame: 7,
+      deliver: false,
+    });
+    assert.equal(result.blob.type, "image/png");
+    assert.equal(state.getDelivered(), undefined);
+  } finally {
+    state.restore();
+  }
+});

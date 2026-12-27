@@ -520,6 +520,7 @@
                   </label>
                   <button id="edit-preview-source" class="quiet-button" type="button">PREVIEW SOURCE</button>
                   <button id="edit-preview-mode" class="quiet-button" type="button">PROGRAM MONITOR</button>
+                  <button id="edit-preview-mode" class="quiet-button" type="button">PROGRAM MONITOR</button>
                 </div>
                 <div class="edit-preview-stage">
                   <canvas id="edit-preview-canvas" width="640" height="360"></canvas>
@@ -782,12 +783,17 @@
                 excluded.
               </p>
             </section>
-            <section class="output-note">
-              <h2>SEQUENCE / VIDEO</h2>
-              <p>
-                Not available yet. Frame sequences and video delivery will use
-                this same project-frame renderer.
-              </p>
+            <section class="output-note output-render-queue" aria-labelledby="output-render-title">
+              <h2 id="output-render-title">SEQUENCE / VIDEO DELIVERY</h2>
+              <p>PNG sequences use IndexedDB-backed per-frame checkpoints where available, with a session-only fallback. WebM uses the browser's native MediaRecorder and the same composed project-frame renderer.</p>
+              <div class="output-render-actions">
+                <button id="output-render-start" class="primary-button" type="button" disabled>RENDER SELECTED PROFILE</button>
+                <button id="output-render-cancel" type="button" disabled>CANCEL / PAUSE</button>
+                <button id="output-render-resume" type="button" disabled>RESUME CHECKPOINT</button>
+                <button id="output-render-clear" type="button" disabled>DELETE CHECKPOINT</button>
+              </div>
+              <progress id="output-render-progress" max="1" value="0"></progress>
+              <p id="output-render-status" role="status" aria-live="polite">SELECT A PNG SEQUENCE OR WEBM PROFILE.</p>
             </section>
           </div>
         </section>

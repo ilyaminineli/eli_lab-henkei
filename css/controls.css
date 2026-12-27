@@ -1668,3 +1668,20 @@
   text-align: center;
   letter-spacing: 0.08em;
 }
+
+
+.output-render-queue { display: grid; gap: 10px; }
+.output-render-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.output-render-actions button {
+  min-height: 30px; padding: 0 9px; border: 1px solid var(--line);
+  background: var(--panel-floating); color: var(--text);
+  font-size: 8px; letter-spacing: 0.06em;
+}
+.output-render-actions .primary-button { border-color: var(--accent); }
+#output-render-progress { width: 100%; height: 5px; accent-color: var(--accent); }
+#output-render-status {
+  min-height: 18px; margin: 0; color: var(--muted); font-size: 8px;
+  line-height: 1.5; overflow-wrap: anywhere;
+}
+#output-render-status[data-state="error"] { color: var(--danger); }
+#output-render-status[data-state="success"] { color: var(--accent); }

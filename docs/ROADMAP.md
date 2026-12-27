@@ -1,6 +1,6 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.10 — Timeline Playback and Track Evaluation (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.12 — Render Queue Recovery and Delivery Hardening (2026-12-27).
 
 H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
 
@@ -154,13 +154,24 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.11 — Output Sequence and Video Delivery
 
+**Status:** PNG sequence and browser-native WebM delivery implemented; acceptance and browser-specific performance tuning remain deferred.
+
+- [x] Add deterministic frame-sequence rendering through the canonical composed project-frame renderer (scene plus topmost active timeline video clip).
+- [x] Apply output-profile frame range, resolution and frame rate to sequence/video delivery.
+- [x] Add a render queue with progress, cancellation and per-frame IndexedDB checkpoints; resume skips completed frames and verifies a project/profile fingerprint.
+- [x] Add browser-native WebM encoding with mixed timeline audio when MediaRecorder/Canvas capture are supported; PNG sequence ZIP remains the fallback.
+- [x] Keep output artifacts separate from project source assets and preserve local-first operation.
+
+## M1.12 — Render Queue Recovery and Delivery Hardening
+
 **Status:** Planned implementation milestone.
 
-- [ ] Add deterministic frame-sequence rendering through the canonical project-frame renderer.
-- [ ] Add output-range, resolution and frame-rate controls from output profiles.
-- [ ] Add a render queue with progress, cancellation and resumable frame checkpoints.
-- [ ] Add browser-native video encoding where supported and a documented image-sequence fallback.
-- [ ] Keep output artifacts separate from project source assets and preserve local-first operation.
+- [ ] Add persistent queue history, storage quota diagnostics and safe checkpoint cleanup policies.
+- [ ] Add a portable render manifest to sequence archives (project identity, scene, frame range, resolution, frame rate and profile).
+- [ ] Add browser capability diagnostics for WebM codecs, audio capture, canvas capture and IndexedDB availability.
+- [ ] Add output naming templates and explicit recovery for interrupted WebM recordings.
+- [ ] Add delivery-level color-space/background controls and verify alpha handling across PNG/WebM.
+
 
 
 

@@ -30,7 +30,7 @@ test("creates still, PNG sequence and WebM profiles with exact frame/FPS/duratio
   const png = createOutputProfile(p, { format: "png-sequence" });
   assert.equal(png.frameCount, 240);
   assert.equal(png.durationSeconds, 10);
-  assert.equal(png.encoder.status, "planned");
+  assert.equal(png.encoder.status, "available");
   const video = createOutputProfile(p, { format: "webm-video", audio: true });
   assert.equal(video.frameCount, 240);
   assert.equal(video.fps, 24);

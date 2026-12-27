@@ -37,6 +37,9 @@ export function bindOutputWorkspace({
   setProject,
   exportSvgFrame,
   exportPngFrame,
+  renderQueue = null,
+  exportWebMVideo = null,
+  checkpointPersistent = false,
 }) {
   if (
     typeof getProject !== "function" ||
@@ -60,6 +63,16 @@ export function bindOutputWorkspace({
   const profileDelete = query("#output-profile-delete");
   const profileSave = query("#output-profile-save");
   const profileNote = query("#output-profile-note");
+  const renderStart = query("#output-render-start");
+  const renderCancel = query("#output-render-cancel");
+  const renderResume = query("#output-render-resume");
+  const renderClear = query("#output-render-clear");
+  const renderProgress = query("#output-render-progress");
+  const renderStatus = query("#output-render-status");
+  let renderController = null;
+  let renderBusy = false;
+  let lastRenderJobId = null;
+  let lastRenderJobStatus = null;
   const field = Object.fromEntries(
     PROFILE_FIELDS.map((name) => [
       name,
@@ -118,12 +131,19 @@ export function bindOutputWorkspace({
       .toFixed(6)
       .replace(/0+$/, "")
       .replace(/\.$/, "");
-    profileNote.textContent =
-      profile.encoder.status === "available"
-        ? "SVG still export is available separately. The profile records its target metadata; the current export button still uses project settings and the frame input."
-        : "PLANNED ENCODER — this profile preserves delivery metadata; PNG sequence and WebM exporters are not implemented yet.";
-    query("#output-profile-encoder-status").textContent =
-      profile.encoder.status.toUpperCase();
+    if (profile.format === "png-sequence") {
+      profileNote.textContent = "AVAILABLE — PNG sequence rendering uses the composed project-frame renderer and resumable frame checkpoints.";
+      query("#output-profile-encoder-status").textContent = "AVAILABLE";
+    } else if (profile.format === "webm-video") {
+      const available = Boolean(exportWebMVideo?.supported);
+      profileNote.textContent = available
+        ? "BROWSER ENCODER AVAILABLE — WebM records composed video frames and optional mixed timeline audio."
+        : "WEBM UNAVAILABLE — this browser does not expose MediaRecorder.";
+      query("#output-profile-encoder-status").textContent = available ? "AVAILABLE" : "PLANNED";
+    } else {
+      profileNote.textContent = "AVAILABLE — SVG still export uses the canonical scene-frame renderer.";
+      query("#output-profile-encoder-status").textContent = "AVAILABLE";
+    }
   }
 
   function renderProfiles(project = getProject()) {
@@ -175,6 +195,121 @@ export function bindOutputWorkspace({
     if (scenes.length === 0)
       status.textContent = "Add a scene before exporting.";
     renderProfiles(project);
+    updateRenderControls();
+    void refreshRenderJobs();
+  }
+
+  function updateRenderControls() {
+    const profile = selectedProfile();
+    const supportedFormat = (profile?.format === "png-sequence" && Boolean(renderQueue)) ||
+      (profile?.format === "webm-video" && Boolean(exportWebMVideo?.supported));
+    renderStart.disabled = renderBusy || !supportedFormat;
+    renderCancel.disabled = !renderBusy;
+    renderResume.disabled = renderBusy || !lastRenderJobId ||
+      !["paused", "failed", "rendering"].includes(lastRenderJobStatus) ||
+      profile?.format !== "png-sequence";
+    renderClear.disabled = renderBusy || !lastRenderJobId;
+  }
+
+  async function refreshRenderJobs() {
+    if (!renderQueue) {
+      updateRenderControls();
+      return;
+    }
+    try {
+      const jobs = await renderQueue.listJobs();
+      const matching = jobs
+        .filter((job) => job.type === "png-sequence" &&
+          job.profileSnapshot?.id === selectedProfileId)
+        .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+      if (matching.length) {
+        lastRenderJobId = matching[0].id;
+        lastRenderJobStatus = matching[0].status;
+      } else {
+        lastRenderJobId = null;
+        lastRenderJobStatus = null;
+      }
+    } catch (error) {
+      renderStatus.textContent = "CHECKPOINT LOOKUP FAILED / " + error.message;
+      renderStatus.dataset.state = "error";
+    }
+    updateRenderControls();
+  }
+
+  function reportRenderProgress(progress) {
+    const total = progress.total ?? 1;
+    renderProgress.max = total;
+    renderProgress.value = progress.completed ?? 0;
+    if (progress.jobId) lastRenderJobId = progress.jobId;
+    if (progress.status) lastRenderJobStatus = progress.status;
+    if (progress.status === "rendering")
+      renderStatus.textContent = "RENDERING FRAME " + progress.frame +
+        " / " + progress.completed + " OF " + total;
+    else if (progress.status === "paused")
+      renderStatus.textContent = "PAUSED / " + progress.completed + " OF " + total +
+        " FRAMES CHECKPOINTED";
+    else if (progress.status === "completed")
+      renderStatus.textContent = "EXPORTED " + progress.filename;
+    else if (progress.status === "cancelled")
+      renderStatus.textContent = "VIDEO EXPORT CANCELLED";
+    else if (progress.status === "failed")
+      renderStatus.textContent = "RENDER FAILED / " + progress.error;
+    renderStatus.dataset.state = ["failed", "cancelled"].includes(progress.status)
+      ? "error" : progress.status === "completed" ? "success" : "working";
+    updateRenderControls();
+  }
+
+  async function startRender({ resume = false } = {}) {
+    const project = getProject();
+    const profile = selectedProfile(project);
+    if (!profile || renderBusy) return;
+    renderController = new AbortController();
+    renderBusy = true;
+    renderStatus.dataset.state = "working";
+    renderStatus.textContent = (resume ? "RESUMING FRAME CHECKPOINTS…" : "PREPARING RENDER…") +
+      (checkpointPersistent ? " / INDEXEDDB CHECKPOINTS" : " / SESSION-ONLY CHECKPOINTS");
+    renderProgress.value = 0;
+    updateRenderControls();
+    try {
+      const options = {
+        project,
+        profile,
+        sceneId: sceneSelect.value,
+        signal: renderController.signal,
+        onProgress: reportRenderProgress,
+      };
+      if (profile.format === "png-sequence") {
+        if (!renderQueue) throw new Error("PNG sequence render queue is unavailable.");
+        const result = resume
+          ? await renderQueue.resumePngSequence({ ...options, jobId: lastRenderJobId })
+          : await renderQueue.renderPngSequence(options);
+        lastRenderJobId = result.jobId;
+        lastRenderJobStatus = result.status;
+        if (result.status === "paused") {
+          renderStatus.textContent = "PAUSED / " + result.completed + " OF " + result.total +
+            " FRAMES CHECKPOINTED";
+          renderStatus.dataset.state = "idle";
+        }
+      } else if (profile.format === "webm-video") {
+        if (!exportWebMVideo?.supported)
+          throw new Error("WebM MediaRecorder is unavailable in this browser.");
+        const result = await exportWebMVideo(options);
+        renderStatus.textContent = "EXPORTED " + result.filename + " / " +
+          result.frameCount + " FRAMES";
+        renderStatus.dataset.state = "success";
+      } else {
+        throw new Error("Select a PNG sequence or WebM video profile.");
+      }
+    } catch (error) {
+      renderStatus.textContent = error.name === "AbortError"
+        ? "VIDEO EXPORT CANCELLED" : "RENDER FAILED / " + error.message;
+      renderStatus.dataset.state = error.name === "AbortError" ? "idle" : "error";
+    } finally {
+      renderBusy = false;
+      renderController = null;
+      updateRenderControls();
+      void refreshRenderJobs();
+    }
   }
 
   function readPatch() {
@@ -220,10 +355,19 @@ export function bindOutputWorkspace({
         .replace(/\.$/, "");
       query("#output-profile-encoder-status").textContent =
         updated.encoder.status.toUpperCase();
-      profileNote.textContent =
-        updated.encoder.status === "available"
-          ? "SVG and PNG still frames are available; output-profile overrides are not yet applied by the export buttons."
-          : "PLANNED ENCODER — profile metadata only; exporter not implemented.";
+      if (updated.format === "png-sequence") {
+        profileNote.textContent = "AVAILABLE — PNG sequence rendering uses the composed project-frame renderer and resumable frame checkpoints.";
+        query("#output-profile-encoder-status").textContent = "AVAILABLE";
+      } else if (updated.format === "webm-video") {
+        const available = Boolean(exportWebMVideo?.supported);
+        profileNote.textContent = available
+          ? "BROWSER ENCODER AVAILABLE — WebM records composed video frames and optional mixed timeline audio."
+          : "WEBM UNAVAILABLE — this browser does not expose MediaRecorder.";
+        query("#output-profile-encoder-status").textContent = available ? "AVAILABLE" : "PLANNED";
+      } else {
+        profileNote.textContent = "AVAILABLE — SVG still export uses the canonical scene-frame renderer.";
+        query("#output-profile-encoder-status").textContent = "AVAILABLE";
+      }
       status.dataset.state = "idle";
     } catch (error) {
       status.dataset.state = "error";
@@ -245,7 +389,10 @@ export function bindOutputWorkspace({
 
   profileSelect.addEventListener("change", () => {
     selectedProfileId = profileSelect.value;
+    lastRenderJobId = null;
+    lastRenderJobStatus = null;
     renderProfileFields(selectedProfile());
+    void refreshRenderJobs();
   });
 
   profileNew.addEventListener("click", () => {
@@ -308,6 +455,7 @@ export function bindOutputWorkspace({
         getProject(),
       );
       renderProfileFields(draftProfile);
+      void refreshRenderJobs();
     } catch (error) {
       status.dataset.state = "error";
       status.textContent = error.message;
@@ -345,6 +493,23 @@ export function bindOutputWorkspace({
     field[name].addEventListener("input", previewDraft);
     field[name].addEventListener("change", previewDraft);
   }
+
+  renderStart.addEventListener("click", () => startRender());
+  renderCancel.addEventListener("click", () => {
+    renderController?.abort();
+    renderStatus.textContent = "CANCELLING AFTER CURRENT FRAME…";
+  });
+  renderResume.addEventListener("click", () => startRender({ resume: true }));
+  renderClear.addEventListener("click", async () => {
+    if (!lastRenderJobId || !renderQueue) return;
+    await renderQueue.deleteJob(lastRenderJobId);
+    lastRenderJobId = null;
+    lastRenderJobStatus = null;
+    renderProgress.value = 0;
+    renderStatus.textContent = "FRAME CHECKPOINT DELETED";
+    renderStatus.dataset.state = "idle";
+    updateRenderControls();
+  });
 
   exportPngButton.addEventListener("click", async () => {
     const project = getProject();

@@ -128,6 +128,7 @@ export function createPngFrameExporter({
     frame = 0,
     scale = 1,
     background = null,
+    deliver = true,
   }) {
     const svg = createSvg();
     if (!svg || typeof svg.setAttribute !== "function")
@@ -167,7 +168,7 @@ export function createPngFrameExporter({
       String(frameContext.frame).padStart(6, "0") +
       (scale === 1 ? "" : "-" + String(scale).replace(".", "p") + "x") +
       ".png";
-    download(raster.blob, filename, "image/png");
+    if (deliver) download(raster.blob, filename, "image/png");
     return Object.freeze({
       filename,
       scene,

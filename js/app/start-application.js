@@ -31,6 +31,11 @@ import {
   createBrowserSvgRasterizer,
   createPngFrameExporter,
 } from "../output/create-png-frame-exporter.js";
+import { createProjectFrameComposer } from "../output/create-project-frame-composer.js";
+import { createPngSequenceArchive } from "../output/create-png-sequence-archive.js";
+import { createRenderQueueStore } from "../output/create-render-queue-store.js";
+import { createPngSequenceRenderQueue } from "../output/create-png-sequence-render-queue.js";
+import { createWebMVideoExporter } from "../output/create-webm-video-exporter.js";
 import { createPathsCrossingStationProject } from "../scene/samples/create-paths-crossing-station.js";
 
 function createProjectFromPreferences(preferences) {
@@ -254,11 +259,70 @@ export function startApplication() {
       setTimeout(() => URL.revokeObjectURL(url), 0);
     },
   });
+  const downloadBlob = (blob, filename) => {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  };
+  const decodeImageBitmap = async (blob) => {
+    if (typeof globalThis.createImageBitmap === "function")
+      return globalThis.createImageBitmap(blob);
+    const url = URL.createObjectURL(blob);
+    try {
+      const image = new Image();
+      await new Promise((resolve, reject) => {
+        image.onload = resolve;
+        image.onerror = () => reject(new Error("Browser could not decode a rendered PNG frame."));
+        image.src = url;
+      });
+      return image;
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  };
+  const renderProjectPngFrame = createProjectFrameComposer({
+    exportScenePngFrame: exportPngFrame,
+    mediaRuntime,
+    createCanvas,
+    createImageBitmap: decodeImageBitmap,
+    download: downloadBlob,
+    onDiagnostic: (message) => {
+      query("#output-render-status").textContent = message;
+    },
+  });
+  const renderQueueStore = createRenderQueueStore();
+  const renderQueue = createPngSequenceRenderQueue({
+    renderFrame: renderProjectPngFrame,
+    createArchive: createPngSequenceArchive,
+    download: downloadBlob,
+    store: renderQueueStore,
+  });
+  const exportWebMVideo = createWebMVideoExporter({
+    renderFrame: renderProjectPngFrame,
+    mediaRuntime,
+    createCanvas,
+    createImageBitmap: (blob) => globalThis.createImageBitmap(blob),
+    createMediaRecorder: typeof globalThis.MediaRecorder === "function"
+      ? (stream, options) => new globalThis.MediaRecorder(stream, options)
+      : null,
+    createAudioContext: () => {
+      const AudioContextConstructor = globalThis.AudioContext ?? globalThis.webkitAudioContext;
+      if (!AudioContextConstructor) throw new Error("Web Audio is unavailable in this browser.");
+      return new AudioContextConstructor();
+    },
+    download: downloadBlob,
+  });
   outputWorkspace = bindOutputWorkspace({
     getProject: session.getProject,
     setProject: session.commitProject,
     exportSvgFrame,
-    exportPngFrame,
+    exportPngFrame: renderProjectPngFrame,
+    renderQueue,
+    exportWebMVideo,
+    checkpointPersistent: renderQueueStore.supported,
   });
 
   async function restore() {
@@ -286,11 +350,13 @@ export function startApplication() {
     fileHandleStore,
     editWorkspace,
     timelinePlayback,
+    renderQueueStore,
     async dispose() {
       timelinePlayback.dispose();
       editWorkspace.dispose();
       mediaRuntime.dispose();
       await fileHandleStore.close();
+      await renderQueueStore.close();
     },
   });
 }

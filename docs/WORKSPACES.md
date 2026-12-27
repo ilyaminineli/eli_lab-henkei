@@ -39,7 +39,7 @@ SCENE's object library creates native Test Hub Logo, Title, Text Insert and Coun
 
 ## OUTPUT profiles
 
-OUTPUT stores named delivery profiles in the canonical project session. Profiles preserve frame range, FPS, exact frame count/duration, dimensions, color space and encoder metadata. The editor distinguishes the available SVG still serializer from planned PNG-sequence and WebM encoders. The existing SVG still button remains a direct single-frame export using project settings; it does not yet apply profile overrides.
+OUTPUT stores named delivery profiles in the canonical project session. Profiles preserve frame range, FPS, exact frame count/duration, dimensions, color space and encoder metadata. It exports SVG stills, composed PNG stills, PNG sequence ZIPs and browser-native WebM. Sequence/video exports apply profile range, dimensions and FPS; the frame composer layers the canonical scene over the topmost active timeline video clip. WebM optionally mixes active audio tracks. PNG sequence rendering uses per-frame IndexedDB checkpoints with cancellation and resume; session-memory fallback is used when IndexedDB is unavailable.
 
 ## Geometry contract
 

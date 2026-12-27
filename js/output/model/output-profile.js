@@ -25,7 +25,7 @@ function defaultEncoder(format, audio = false) {
     return {
       id: "canvas-png",
       version: "1",
-      status: "planned",
+      status: "available",
       container: "png-sequence",
       mimeType: "image/png",
       videoCodec: null,
