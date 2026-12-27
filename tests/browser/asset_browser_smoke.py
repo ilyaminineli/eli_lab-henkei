@@ -354,7 +354,7 @@ def main() -> None:
             assert asset_dialog.evaluate("(node) => node.open")
             asset_rows = page.locator("#asset-report-list .asset-report-row")
             assert asset_rows.count() == 2
-            assert "DUPLICATE-CONTENT" in page.locator("#asset-report-issues").inner_text()
+            assert "DUPLICATE CONTENT" in page.locator("#asset-report-issues").inner_text()
             first_asset_row = asset_rows.nth(0)
             first_asset_id = first_asset_row.get_attribute("data-asset-id")
             assert first_asset_id
