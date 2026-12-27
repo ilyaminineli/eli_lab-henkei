@@ -358,3 +358,18 @@ Research basis:
 - HENKEI Visual Language production bible, Chapters 01–10.
 - HENKEI `ARCHITECTURE.md`, `VISUAL_LANGUAGE.md`, `DESIGN_PHILOSOPHY.md`, `WORKSPACES.md`, `PROJECT_FORMAT.md`, `OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md`, `TEST_HUB_PORT_PLAN.md` and `TEST_HUB_COVERAGE_MATRIX.md`.
 - Source repositories cited in §6.
+
+
+
+## 11. Research-to-implementation checkpoint (2026-12-27)
+
+The first research-derived foundation task is implemented on `main`:
+
+- The production `js/scene/transform/resolve-layer-bounds.js` remains the sole authority for the bounds used by transforms, hit-testing and snapping.
+- `js/scene/geometry/resolve-layer-bounds.js` delegates through that authority as a compatibility facade; it no longer maintains parallel rotation/frame calculations.
+- Native vector measurements from `measureVectorElements` are consumed by the production resolver. Supported path commands and stroke extents participate in visible geometry; conservative control-point hulls are marked approximate; unsupported geometry remains incomplete and uses the stable frame fallback.
+- Precomputed plain-data geometry measurements can be supplied for raster alpha, SVG DOM and renderer content. This keeps decoding/DOM measurement outside pointer-move/hit-test hot paths.
+- Typography fallback metrics now report approximate quality unless all required glyph metrics are supplied.
+- Regression tests exercise vector/stroke/path, raster-alpha, SVG source mapping, unknown-geometry fallback and the single-authority compatibility boundary.
+
+GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905) passed the full test suite, syntax checks and the then-current Chromium smoke test on `17a848634bb952a3d8c09fe53075422b6bc26f39`. The next browser verification extends that smoke test to vector-preset and native-composition OPEN ORIGINAL / BACK TO INSTANCE workflows.
