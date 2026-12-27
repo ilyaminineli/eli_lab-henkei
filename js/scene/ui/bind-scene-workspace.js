@@ -39,6 +39,10 @@ import {
   resolveLayerNode,
 } from "../model/layer-tree.js";
 import {
+  updatePathsCrossingStationVariation,
+  setPathsCrossingStationVariationLock,
+} from "../samples/create-paths-crossing-station.js";
+import {
   invertTransform,
   transformPoint,
 } from "../transform/compose-layer-transform.js";
@@ -464,10 +468,83 @@ export function bindSceneWorkspace({
     document.documentElement.dataset.smartObjectLastCallback = actionName;
     render();
   };
+  query("#preset-parameters").addEventListener("click", (event) => {
+    const action = event.target.closest("[data-master-action]")?.dataset.masterAction;
+    if (!action) return;
+    const project = getProject();
+    const layer = layerFor(project, selectedLayerId);
+    if (!layer || layer.type !== "group") return;
+    try {
+      if (action === "promote") {
+        setProject(
+          updateActiveScene(
+            project,
+            updateLayer(sceneFor(project), layer.id, {
+              masterLayer: {
+                version: 1,
+                role: "scene-master",
+                variation: {
+                  version: 1,
+                  seed: 0,
+                  slots: [],
+                },
+              },
+            }),
+          ),
+        );
+      } else if (action === "demote") {
+        setProject(
+          updateActiveScene(
+            project,
+            updateLayer(sceneFor(project), layer.id, { masterLayer: null }),
+          ),
+        );
+      } else if (action === "reroll" || action === "apply-seed") {
+        const input = query(
+          '#preset-parameters [data-master-variation-seed="true"]',
+        );
+        const currentSeed = Number(layer.masterLayer?.variation?.seed ?? 0);
+        const seed =
+          action === "reroll"
+            ? (currentSeed + 1) >>> 0
+            : Number(input.value);
+        if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
+          throw new RangeError("Variation seed must be an unsigned 32-bit integer.");
+        setProject(
+          action === "reroll" || project.extensions?.["henkei.sample"]?.id === "paths-crossing-station"
+            ? updatePathsCrossingStationVariation(project, { seed })
+            : updateActiveScene(
+                project,
+                updateLayer(sceneFor(project), layer.id, {
+                  masterLayer: {
+                    ...layer.masterLayer,
+                    variation: {
+                      ...layer.masterLayer.variation,
+                      seed,
+                    },
+                  },
+                }),
+              ),
+        );
+      }
+    } catch (error) {
+      alert(error.message);
+    }
+  });
   query("#preset-parameters").addEventListener("change", (event) => {
     if (handlingInspectorChange) return;
     handlingInspectorChange = true;
     try {
+      const variationLock = event.target.closest("[data-master-variation-lock]");
+      if (variationLock && selectedLayerId) {
+        const next = setPathsCrossingStationVariationLock(
+          getProject(),
+          variationLock.dataset.masterVariationLock,
+          variationLock.checked,
+        );
+        setProject(next);
+        return;
+      }
       const smartObjectInput = event.target.closest("[data-smart-object-key]");
       if (smartObjectInput && editingSmartObjectId) {
         const value =
