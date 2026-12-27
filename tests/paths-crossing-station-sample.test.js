@@ -4,7 +4,11 @@ import { validateProject } from "../js/core/project/validate-project.js";
 import { parseNativeProject } from "../js/core/project/parse-native-project.js";
 import { serializeNativeProject } from "../js/core/project/serialize-native-project.js";
 import { renderLayer } from "../js/scene/render/render-layer.js";
-import { createPathsCrossingStationProject } from "../js/scene/samples/create-paths-crossing-station.js";
+import {
+  createPathsCrossingStationProject,
+  setPathsCrossingStationVariationLock,
+  updatePathsCrossingStationVariation,
+} from "../js/scene/samples/create-paths-crossing-station.js";
 
 const supportedVectorElements = new Set([
   "rect", "line", "polygon", "circle", "ellipse", "path", "text",
@@ -47,6 +51,32 @@ test("creates a valid ELIHK v2 Paths Crossing / Station project", () => {
     "MASTER / PATHS CROSSING — STATION",
   );
   assert.equal(project.assets.length, 0);
+  assert.deepEqual(project.scenes[0].layers[0].masterLayer, {
+    version: 1,
+    role: "scene-master",
+    variation: {
+      version: 1,
+      seed: 240713,
+      slots: [
+        {
+          id: "paper-speckle",
+          generator: "sample.paper-speckle",
+          label: "PAPER / GRAIN",
+          targetLayerId: "paper-grain",
+          enabled: true,
+          locked: false,
+        },
+        {
+          id: "rail-sleepers",
+          generator: "sample.rail-sleepers",
+          label: "TRACK / SLEEPERS",
+          targetLayerId: "rail-sleepers",
+          enabled: true,
+          locked: false,
+        },
+      ],
+    },
+  });
   assert.deepEqual(project.extensions["henkei.sample"], {
     id: "paths-crossing-station",
     version: 1,
@@ -55,7 +85,7 @@ test("creates a valid ELIHK v2 Paths Crossing / Station project", () => {
     variations: {
       paperSpeckle: "seeded",
       railSleepers: "seeded",
-      editableSeedControl: false,
+      editableSeedControl: true,
     },
     purpose: "C1 nested composition debug and Eikyotan object-coverage study",
   });
@@ -130,4 +160,46 @@ test("recursive renderer produces the nested sample tree without unsupported nod
   } finally {
     delete globalThis.document;
   }
+});
+
+
+test("Master Layer variation rerolls deterministic slots without replacing the scene tree", () => {
+  const first = createPathsCrossingStationProject({ seed: 240713 });
+  const rerolled = updatePathsCrossingStationVariation(first, { seed: 240714 });
+  const repeated = updatePathsCrossingStationVariation(first, { seed: 240714 });
+  const get = (project, id) =>
+    walk(project.scenes[0].layers).find((layer) => layer.id === id);
+  assert.deepEqual(get(rerolled, "paper-grain").elements, get(repeated, "paper-grain").elements);
+  assert.deepEqual(get(rerolled, "rail-sleepers").elements, get(repeated, "rail-sleepers").elements);
+  assert.notDeepEqual(get(first, "paper-grain").elements, get(rerolled, "paper-grain").elements);
+  assert.notDeepEqual(get(first, "rail-sleepers").elements, get(rerolled, "rail-sleepers").elements);
+  assert.equal(get(rerolled, "waiting-person").id, "waiting-person");
+  assert.equal(rerolled.scenes[0].layers[0].masterLayer.variation.seed, 240714);
+  assert.equal(rerolled.extensions["henkei.sample"].variationSeed, 240714);
+});
+
+test("locked Master Layer variation slots remain unchanged while unlocked slots reroll", () => {
+  const first = createPathsCrossingStationProject({ seed: 240713 });
+  const locked = setPathsCrossingStationVariationLock(first, "paper-speckle", true);
+  const rerolled = updatePathsCrossingStationVariation(locked, { seed: 240715 });
+  const get = (project, id) =>
+    walk(project.scenes[0].layers).find((layer) => layer.id === id);
+  assert.deepEqual(get(locked, "paper-grain").elements, get(rerolled, "paper-grain").elements);
+  assert.notDeepEqual(get(locked, "rail-sleepers").elements, get(rerolled, "rail-sleepers").elements);
+  const paperSlot = rerolled.scenes[0].layers[0].masterLayer.variation.slots.find(
+    (slot) => slot.id === "paper-speckle",
+  );
+  assert.equal(paperSlot.locked, true);
+});
+
+test("Master Layer variation rejects invalid seeds and unknown slot locks", () => {
+  const project = createPathsCrossingStationProject();
+  assert.throws(
+    () => updatePathsCrossingStationVariation(project, { seed: -1 }),
+    /unsigned 32-bit/,
+  );
+  assert.throws(
+    () => setPathsCrossingStationVariationLock(project, "unknown-slot", true),
+    /Unknown master variation slot/,
+  );
 });
