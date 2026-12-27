@@ -1,7 +1,19 @@
+export const CURRENT_PROJECT_SCHEMA_VERSION = 2;
+
 export function migrateProject(project) {
   if (!project || typeof project !== "object" || Array.isArray(project))
     throw new TypeError("Project must be an object.");
+
+  if (project.schemaVersion === CURRENT_PROJECT_SCHEMA_VERSION) {
+    return {
+      ...project,
+      format: project.format ?? "ELIHK",
+      formatVersion: 2,
+    };
+  }
+
   if (project.schemaVersion !== 1) return project;
+
   const settings = { ...project.settings };
   if (!settings.aspectRatio) {
     const ratio = settings.width / settings.height;
@@ -14,10 +26,15 @@ export function migrateProject(project) {
             ? "1:1"
             : "custom";
   }
+
+  // ELIHK v1 stores every layer in a flat, ordered scene.layers array.
+  // The v2 migration deliberately keeps that root order and identity intact.
+  // A group is introduced only when a v2 document explicitly contains one.
   return {
     ...project,
+    schemaVersion: CURRENT_PROJECT_SCHEMA_VERSION,
     format: "ELIHK",
-    formatVersion: 1,
+    formatVersion: 2,
     settings,
     outputProfiles: project.outputProfiles ?? [],
     assets: (project.assets ?? []).map((asset) => ({
