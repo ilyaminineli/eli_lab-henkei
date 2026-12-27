@@ -156,6 +156,7 @@ test("recursive renderer produces the nested sample tree without unsupported nod
     }
     assert.ok(ids.includes("waiting-person"));
     assert.ok(ids.includes("rails"));
+    assert.ok(ids.includes("train-car"));
     assert.ok(ids.includes("signal-pole"));
   } finally {
     delete globalThis.document;
