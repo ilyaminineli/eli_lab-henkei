@@ -1,4 +1,9 @@
 import { resolveLayerBounds } from "./resolve-layer-bounds.js";
+import {
+  invertTransform,
+  resolveLayerTransform,
+  transformPoint,
+} from "./compose-layer-transform.js";
 function contains(b, p, slop) {
   return (
     p.x >= b.x - slop &&
@@ -11,7 +16,7 @@ function contains(b, p, slop) {
 export function hitTestLayer(
   layer,
   point,
-  { asset = null, measureText, slop = 0 } = {},
+  { asset = null, measureText, slop = 0, parentTransform } = {},
 ) {
   if (
     !layer ||
@@ -21,15 +26,14 @@ export function hitTestLayer(
     layer.visible === false
   )
     return false;
-  const bounds = resolveLayerBounds(layer, { asset, measureText }),
-    center = { x: layer.x + layer.width / 2, y: layer.y + layer.height / 2 };
-  const angle = (-(Number(layer.rotation) || 0) * Math.PI) / 180,
-    dx = point.x - center.x,
-    dy = point.y - center.y;
-  const local = {
-    x: center.x + dx * Math.cos(angle) - dy * Math.sin(angle) - layer.x,
-    y: center.y + dx * Math.sin(angle) + dy * Math.cos(angle) - layer.y,
-  };
+  const bounds = resolveLayerBounds(layer, {
+    asset,
+    measureText,
+    parentTransform,
+  });
+  const documentTransform =
+    bounds.documentTransform ?? resolveLayerTransform(layer, parentTransform);
+  const local = transformPoint(invertTransform(documentTransform), point);
   const target = bounds.completeness.visual
     ? bounds.visual
     : { x: 0, y: 0, width: layer.width, height: layer.height };
