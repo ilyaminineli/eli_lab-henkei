@@ -348,6 +348,41 @@ function validateGroupLayer(layer) {
     throw new Error("Group isolation must be isolated or pass-through.");
   if (!Array.isArray(layer.children))
     throw new Error("Group children must be an ordered array.");
+  if (layer.masterLayer !== undefined && layer.masterLayer !== null) {
+    const master = layer.masterLayer;
+    if (
+      !isRecord(master) ||
+      master.version !== 1 ||
+      master.role !== "scene-master" ||
+      !isRecord(master.variation) ||
+      master.variation.version !== 1 ||
+      !Number.isInteger(master.variation.seed) ||
+      master.variation.seed < 0 ||
+      master.variation.seed > 0xffffffff ||
+      !Array.isArray(master.variation.slots)
+    ) {
+      throw new Error("Master Layer descriptor must use the version 1 scene-master contract.");
+    }
+    const slotIds = new Set();
+    for (const slot of master.variation.slots) {
+      if (
+        !isRecord(slot) ||
+        typeof slot.id !== "string" ||
+        !slot.id.trim() ||
+        slotIds.has(slot.id) ||
+        typeof slot.generator !== "string" ||
+        !slot.generator.trim() ||
+        typeof slot.targetLayerId !== "string" ||
+        !slot.targetLayerId.trim() ||
+        typeof slot.label !== "string" ||
+        typeof slot.enabled !== "boolean" ||
+        typeof slot.locked !== "boolean"
+      ) {
+        throw new Error("Master Layer variation slots require unique IDs and valid typed targets.");
+      }
+      slotIds.add(slot.id);
+    }
+  }
   if (!isJsonCompatible(layer))
     throw new Error("Group data must be JSON-compatible.");
 }
