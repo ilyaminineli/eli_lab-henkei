@@ -48,6 +48,17 @@ test("nested hit testing inverse maps document points through all ancestors", ()
   ];
   const inside = transformPoint(matrix, { x: 20, y: 15 });
   const outside = transformPoint(matrix, { x: 60, y: 15 });
+  const resolved = resolveLayerBounds(child, { parentTransform: parent });
+  assert.deepEqual(resolved.visual, { x: 0, y: 0, width: 40, height: 30 });
+  assert.deepEqual(resolved.documentTransform, [
+    ...parent.slice(0, 4),
+    parent[4] - 20,
+    parent[5] + 10,
+  ]);
+  assert.deepEqual(
+    transformPoint(invertTransform(resolved.documentTransform), inside),
+    { x: 20, y: 15 },
+  );
   assert.equal(
     hitTestLayer(child, inside, { parentTransform: parent }),
     true,
