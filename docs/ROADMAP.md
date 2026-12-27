@@ -243,3 +243,40 @@ The provider-based geometry package is an opt-in measurement layer. Reconcile it
 - [ ] Add browser coverage for vector-preset and composition OPEN ORIGINAL / BACK TO INSTANCE flows. Current browser smoke covers the Test Hub scene-plate source editor; model/source tests cover vector and composition behaviour.
 - [ ] Decide whether project readiness/media diagnostics should remain callable audit APIs or gain a project-open UI. Do not imply a repair workflow exists.
 - [ ] Reconcile the generic effect-stack, renderer/media registries and rational-time helpers with existing production contracts before adopting them in render/timeline paths.
+
+
+## HENKEI product direction — Eikyotan composition and post-production
+
+The governing product goal is a local-first environment for constructing and post-producing Eikyotan from editable vector/typographic structures, external moving-image and image-sequence sources, and non-destructive treatments. It is not a generic Photoshop clone or a conventional NLE clone. The central abstraction is a reusable editable definition instantiated into compositions; “Smart Object” remains a provisional label, not the schema name.
+
+### Core domain model (architecture prerequisite)
+
+1. **Source asset** — preserved raster/SVG/video/image-sequence/audio/font source with identity, provenance and relinking metadata.
+2. **Editable definition** — versioned reusable vector object, composition recipe, typography, generator or material definition.
+3. **Instance** — placement of a source/definition with independent transform, timing, visibility and property overrides.
+4. **Composition/group** — ordered nested hierarchy with parent-child transforms, masks/clipping, isolation, opacity and blending.
+5. **Realisation** — independent editable interpretation sharing source assets but owning its composition/timeline/graph/provenance state.
+6. **Material/effect/application** — reusable material definitions, processing operations and their target/coordinate-space-specific applications remain separate.
+
+ELIHK remains the only persistent source of truth. All operations are validated commands/atomic transactions with undo/redo and provenance. Preview/playback/export lower the same project snapshot into a backend-neutral render plan and evaluate an explicit rational frame/time. Runtime browser handles and decoded resources are never serialized.
+
+### Updated execution sequence
+
+- **RF5 / foundation convergence:** RF5 source-to-native coverage audit is complete per the continuation record. Before new creative features, verify the coverage matrix and license/provenance caveats, then reconcile the opt-in geometry provider layer behind the production bounds resolver. Preserve one authoritative source/frame/visual/effect bounds contract and finish browser-level vector/composition Open Original acceptance.
+- **C1 — Native object and composition core:** generalize the existing source-definition/instance workflow; define schema and migration; add nested groups/compositions; parent-child transforms; inheritance/override/reset semantics; command/transaction history; and one compositing render-plan contract. Keep this incremental and ELIHK-compatible.
+- **C2 — Vector and editorial construction:** grow the path/shape model beyond fixed preset SVG; add semantic Eikyotan objects (ArchiveFrame, PrintedPage, IllustrationFrame, RegistrationMark, CalibrationMarks, AnnotationText, EditorialCard, SignalVisualizer, FrameMask, HatchingPattern, PrintedBorder); keep guides separate from visible artwork; establish editable text before full MV Titler Japanese typography integration.
+- **C3 — External moving image and image sequences:** add external source descriptors, metadata and relinking; implement frame-accurate decode and rational time mapping; support numbered/manifest sequences and gap detection; keep sources external and runtime resources transient.
+- **C4 — Materials, masks and post-production:** define reusable PaperSurface/FilmTexture/Ink and effect/application models; declare coordinate-space ownership (object, group, composition, source, output); implement mask/clipping semantics; add non-destructive per-layer/group/composition/final-output stacks; reproduce reference material treatments as independent deterministic passes.
+- **C5 — Motion and nested time:** build the canonical frame engine and keyframes/interpolation/easing; animate transforms, text, masks, material parameters and procedural controls; define nested composition time domains.
+- **C6 — Multitrack editing and audio:** port selected video_editor timeline interaction/model ideas only after C5; tracks/clips/source monitor/program monitor, trim/split/move, audio lanes, synchronization, waveforms and mixing all use the HENKEI project and renderer.
+- **C7 — Rendering, export and integrity:** prove preview/export equivalence; PNG stills/sequences first, then capability-checked WebCodecs video and audio mux; render queue/cancel/recovery; project package, checksums, relinking and backward-compatible migrations.
+- **C8 — Eikyotan acceptance and performance:** maintain representative printed, technical, illustration/typography, moving-image/postproduction and hybrid projects; pixel/visual regression, memory/cache/frame profiling and workflow-level browser tests.
+
+### Reference-project adaptation policy
+
+- `eli_lab-video_editor`: selectively reuse realisation branching/A-B comparison, stable shared source records, timeline authoring behaviour, typed graph concepts, command transactions and provenance. Do not fork its app, copy its project schema or treat it as a replacement for HENKEI. Timeline concepts are future-facing; current mainline execution order remains governed by this HENKEI roadmap and continuation protocol.
+- PhotoCraft: study pure-data document/command engine, atomic transactions/history, render-plan lowering, reference CPU compositor, backend parity, immutable snapshots and bounded tile/cache strategies. Do not import Rust/egui, Photoshop tool parity, PSD compatibility obligations or general pixel-painting scope. Adapt only what supports vector/footage composition and Eikyotan post-production in HENKEI's local browser runtime.
+
+### Definition of completion
+
+A capability is not complete because a registry, schema or draft UI exists. It must be connected to the canonical project/session, survive ELIHK save/load, keep source/instance semantics intact, have deterministic render/evaluation tests, pass relevant browser workflow acceptance, and be documented with real limitations. Every milestone must include an Eikyotan example proving its creative usefulness.
