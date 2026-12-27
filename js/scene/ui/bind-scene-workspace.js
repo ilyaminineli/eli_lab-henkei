@@ -562,31 +562,42 @@ export function bindSceneWorkspace({
       }),
     );
   });
+  const gestureContext = (project, id) => {
+    const context = contextFor(project, id);
+    if (!context || !context.editable) return null;
+    return context;
+  };
+  const transformContextForPeers = (scene) => ({
+    parentTransformForLayer: (layer) =>
+      resolveLayerNode(scene, layer.id)?.parentTransform ?? [1, 0, 0, 1, 0, 0],
+  });
   svg.addEventListener("pointerdown", (event) => {
     if (event.button !== 0) return;
     const handle = event.target.closest("[data-transform-handle]");
     const target = event.target.closest("[data-layer-id]");
     const id = handle ? selectedLayerId : target?.dataset.layerId;
     if (!id) return;
-    const project = getProject(),
-      scene = sceneFor(project),
-      layer = layerFor(project, id),
-      location = point(event);
-    if (!layer || layer.locked) return;
+    const project = getProject();
+    const scene = sceneFor(project);
+    const context = gestureContext(project, id);
+    const layer = context?.layer;
+    const location = point(event);
+    if (!layer) return;
     if (
       !handle &&
       !hitTestLayer(layer, location, {
         asset:
           project.assets?.find((asset) => asset.id === layer.assetId) ?? null,
+        parentTransform: context.parentTransform,
       })
     )
       return;
-    if (selectedLayerId !== id) {
-      selectedLayerId = id;
-      render();
-    }
+    if (selectedLayerId !== id || selectedLayerIds.size !== 1) selectLayer(id);
+    const parentInverse = invertTransform(context.parentTransform);
     gesture = {
       id,
+      parentTransform: context.parentTransform,
+      parentInverse,
       kind:
         handle?.dataset.transformHandle === "rotate"
           ? "rotate"
@@ -594,8 +605,10 @@ export function bindSceneWorkspace({
             ? "resize"
             : "move",
       handle: handle?.dataset.transformHandle ?? null,
-      start: point(event),
+      start: location,
+      startParent: transformPoint(parentInverse, location),
       origin: { ...layer },
+      siblings: context.siblings,
       project,
       moved: false,
     };
@@ -617,7 +630,9 @@ export function bindSceneWorkspace({
       guides = [];
     if (gesture.kind === "move") {
       const snapped = dragLayer(gesture.origin, delta, {
-        layers: scene.layers,
+        layers: gesture.siblings,
+        parentTransform: gesture.parentTransform,
+        ...transformContextForPeers(scene),
         documentWidth: scene.width,
         documentHeight: scene.height,
         assets: gesture.project.assets,
@@ -625,13 +640,19 @@ export function bindSceneWorkspace({
       });
       layer = snapped.transform;
       guides = snapped.guides;
-    } else if (gesture.kind === "resize")
+    } else if (gesture.kind === "resize") {
       layer = resizeLayer(gesture.origin, gesture.handle, delta, {
         minimum: 1,
         aspectLock: event.shiftKey,
+        parentTransform: gesture.parentTransform,
       });
-    else {
-      layer = rotateLayer(gesture.origin, gesture.start, current);
+    } else {
+      const currentParent = transformPoint(gesture.parentInverse, current);
+      layer = rotateLayer(
+        gesture.origin,
+        gesture.startParent,
+        currentParent,
+      );
       if (!event.altKey && rotationSnapStep > 0)
         layer.rotation = snapAngle(layer.rotation, rotationSnapStep);
     }
@@ -654,19 +675,27 @@ export function bindSceneWorkspace({
       const matrix = svg.getScreenCTM(),
         screenScale = Math.max(0.0001, Math.hypot(matrix.a, matrix.b));
       layer = dragLayer(state.origin, delta, {
-        layers: scene.layers,
+        layers: state.siblings,
+        parentTransform: state.parentTransform,
+        ...transformContextForPeers(scene),
         documentWidth: scene.width,
         documentHeight: scene.height,
         assets: state.project.assets,
         threshold: 8 / screenScale,
       }).transform;
-    } else if (state.kind === "resize")
+    } else if (state.kind === "resize") {
       layer = resizeLayer(state.origin, state.handle, delta, {
         minimum: 1,
         aspectLock: event.shiftKey,
+        parentTransform: state.parentTransform,
       });
-    else {
-      layer = rotateLayer(state.origin, state.start, current);
+    } else {
+      const currentParent = transformPoint(state.parentInverse, current);
+      layer = rotateLayer(
+        state.origin,
+        state.startParent,
+        currentParent,
+      );
       if (!event.altKey && rotationSnapStep > 0)
         layer.rotation = snapAngle(layer.rotation, rotationSnapStep);
     }
@@ -681,15 +710,16 @@ export function bindSceneWorkspace({
     const target = event.target.closest("[data-layer-id]");
     if (!target) return;
     const project = getProject();
-    const layer = layerFor(project, target.dataset.layerId);
+    const context = gestureContext(project, target.dataset.layerId);
     if (
-      layer &&
-      hitTestLayer(layer, point(event), {
+      context &&
+      hitTestLayer(context.layer, point(event), {
         asset:
-          project.assets?.find((asset) => asset.id === layer.assetId) ?? null,
+          project.assets?.find((asset) => asset.id === context.layer.assetId) ?? null,
+        parentTransform: context.parentTransform,
       })
     )
-      selectLayer(layer.id);
+      selectLayer(context.layer.id);
   });
   render();
   return Object.freeze({
