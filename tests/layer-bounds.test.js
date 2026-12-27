@@ -53,7 +53,7 @@ test("resolves vector primitive geometry and stroke expansion in source coordina
   assert.deepEqual(result.visual, { x: 9, y: 4, width: 71, height: 26 });
   assert.equal(result.completeness.vectorGeometry, true);
 });
-test("uses artboard fallback and marks unsupported vector geometry incomplete", () => {
+test("uses artboard fallback and marks unsupported SVG arc geometry incomplete", () => {
   const result = resolveLayerBounds(
     base({ type: "vector", elements: [{ type: "path", d: "M0 0L10 10" }] }),
   );
@@ -66,7 +66,7 @@ test("does not under-report mixed vector content when one element type is unsupp
       type: "vector",
       elements: [
         { type: "rect", x: 10, y: 10, width: 20, height: 20 },
-        { type: "path", d: "M0 0L100 100" },
+        { type: "path", d: "M0 0 A20 20 0 0 1 100 100" },
       ],
     }),
   );
