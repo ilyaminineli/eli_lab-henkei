@@ -1,5 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { createProject } from "../js/core/project/create-project.js";
+import { createScene } from "../js/scene/model/create-scene.js";
+import { createLayer } from "../js/scene/model/create-layer.js";
 import {
   inspectProjectAssets,
   MAX_IMAGE_ASSET_BYTES,
@@ -9,8 +12,20 @@ import {
 import { readImageAssetFile } from "../js/scene/ui/read-image-asset-file.js";
 
 const data = "data:image/png;base64,AQIDBA==";
+function imageLayer(id, assetId) {
+  return {
+    id, type: "image", assetId, name: id, x: 0, y: 0,
+    width: 10, height: 10, opacity: 1, rotation: 0,
+    visible: true, locked: false,
+  };
+}
 function project(assets = [], layers = []) {
-  return { assets, scenes: [{ layers }] };
+  const result = createProject();
+  result.assets = assets;
+  const scene = createScene();
+  scene.layers = layers;
+  result.scenes = [scene];
+  return result;
 }
 function asset(id, overrides = {}) {
   return {
@@ -18,18 +33,17 @@ function asset(id, overrides = {}) {
     size: 4, data, intrinsic: { width: 1, height: 1 }, ...overrides,
   };
 }
+function group(id, children) {
+  return { ...createLayer("group", { name: id }), id, children };
+}
 
 test("asset inspection counts references recursively through nested groups", () => {
   const report = inspectProjectAssets(project(
     [asset("used"), asset("unused")],
-    [{
-      id: "outer", type: "group", children: [{
-        id: "inner", type: "group", children: [
-          { id: "image-a", type: "image", assetId: "used" },
-          { id: "image-b", type: "image", assetId: "used" },
-        ],
-      }],
-    }],
+    [group("outer", [group("inner", [
+      imageLayer("image-a", "used"),
+      imageLayer("image-b", "used"),
+    ])])],
   ));
   assert.equal(report.assets[0].uses, 2);
   assert.equal(report.assets[0].status, "healthy");
@@ -45,8 +59,8 @@ test("asset inspection detects missing data, size violations and duplicate paylo
     asset("duplicate-a"),
     asset("duplicate-b"),
   ]));
-  assert.ok(report.assets[0].issues.some((issue) => issue.code === "missing-source"));
-  assert.ok(report.assets[1].issues.some((issue) => issue.code === "oversized"));
+  assert.ok(report.assets[0].issues.some((issue) => issue.code === "invalid-data-url"));
+  assert.ok(report.assets[1].issues.some((issue) => issue.code === "asset-too-large"));
   assert.ok(report.assets[2].duplicateIds.includes("duplicate-b"));
   assert.ok(report.assets[3].duplicateIds.includes("duplicate-a"));
   assert.equal(report.summary.missingSources, 1);
@@ -57,7 +71,7 @@ test("asset inspection detects missing data, size violations and duplicate paylo
 test("asset inspection reports duplicate IDs and layer references without a source record", () => {
   const report = inspectProjectAssets(project(
     [asset("same"), asset("same", { data: "data:image/png;base64,BQYH" })],
-    [{ id: "broken-layer", type: "image", assetId: "missing-ref" }],
+    [imageLayer("broken-layer", "missing-ref")],
   ));
   assert.ok(report.assets.every((row) => row.issues.some((issue) => issue.code === "duplicate-id")));
   assert.deepEqual(report.missingReferences, [{
@@ -70,7 +84,7 @@ test("asset inspection reports duplicate IDs and layer references without a sour
 test("unused cleanup preserves referenced sources and reports removed IDs", () => {
   const input = project(
     [asset("used"), asset("unused")],
-    [{ id: "image-layer", type: "image", assetId: "used" }],
+    [imageLayer("image-layer", "used")],
   );
   const result = removeUnusedProjectAssets(input);
   assert.deepEqual(result.removedIds, ["unused"]);
@@ -81,7 +95,7 @@ test("unused cleanup preserves referenced sources and reports removed IDs", () =
 test("source recovery preserves the asset ID and every existing layer reference", () => {
   const input = project(
     [asset("source", { data: null })],
-    [{ id: "placed-image", type: "image", assetId: "source" }],
+    [imageLayer("placed-image", "source")],
   );
   const recovered = replaceProjectAssetSource(input, "source", {
     name: "replacement.png", sourceName: "replacement.png",
@@ -101,6 +115,6 @@ test("image source reader rejects over-limit files before decoding", async () =>
       size: MAX_IMAGE_ASSET_BYTES + 1,
       name: "oversized.png",
     }),
-    /limited to 25 MiB/,
+    /limited to 64 MiB/,
   );
 });
