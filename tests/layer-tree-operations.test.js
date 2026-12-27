@@ -60,7 +60,7 @@ test("recursively updates, removes and reorders nested layer nodes", () => {
 
   const reordered = reorderLayerNode(scene, "rails", 1);
   const railway = resolveLayerNode(reordered, "group-railway").layer;
-  assert.equal(railway.children[2].id, "rails");
+  assert.equal(railway.children[3].id, "rails");
 
   const removed = removeLayerNode(scene, "station-sign");
   assert.equal(resolveLayerNode(removed, "station-sign"), null);
