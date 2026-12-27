@@ -63,6 +63,7 @@ test("WebM exporter records canonical project frames and delivers a browser-nati
     createCanvas: () => canvas.canvas,
     createImageBitmap: async () => ({ close() {} }),
     createMediaRecorder: recorder.create,
+    store: { async putJob() {}, async putRecordingChunk() {}, async deleteRecordingChunks() {}, async getRecordingChunks() { return []; } },
     isTypeSupported: () => true,
     download: (blob, filename, type) => downloads.push({ blob, filename, type }),
     now: () => time,
@@ -141,4 +142,36 @@ test("WebM exporter mixes active audio clips into the recorder stream", async ()
   assert.equal(canvas.state.addedAudio, 1);
   assert.equal(starts.length, 1);
   assert.equal(downloads.length, 1);
+});
+
+test("WebM exporter stores interrupted recorder chunks and offers explicit partial recovery", async () => {
+  const recorder = recorderFactory(), canvas = canvasFactory(), jobs = new Map(), chunks = new Map(), downloads = [];
+  let time = 0;
+  const store = {
+    async putJob(job) { jobs.set(job.id, structuredClone(job)); },
+    async getJob(id) { return jobs.get(id) ?? null; },
+    async putRecordingChunk(id, index, blob) { chunks.set(id + ":" + index, { jobId: id, index, blob }); },
+    async getRecordingChunks(id) { return [...chunks.values()].filter((item) => item.jobId === id).sort((a,b) => a.index - b.index); },
+    async deleteRecordingChunks(id) { for (const key of chunks.keys()) if (key.startsWith(id + ":")) chunks.delete(key); },
+  };
+  const exporter = createWebMVideoExporter({
+    renderFrame: async () => ({ blob: new Blob(["frame"]) }),
+    mediaRuntime: {}, createCanvas: () => canvas.canvas,
+    createImageBitmap: async () => ({ close() {} }),
+    createMediaRecorder: recorder.create, store,
+    isTypeSupported: () => true,
+    download: (blob, filename, type) => downloads.push({ blob, filename, type }),
+    now: () => time,
+    waitFrame: async (ms) => { time += ms; throw new Error("simulated interruption"); },
+  });
+  await assert.rejects(exporter({ project: project(), profile: profile() }), /simulated interruption/);
+  const job = [...jobs.values()][0];
+  assert.equal(job.status, "interrupted");
+  assert.equal(job.recoverable, true);
+  const recovered = await exporter.recover(job.id);
+  assert.equal(recovered.partial, true);
+  assert.equal(downloads.length, 1);
+  assert.equal(downloads[0].type, "video/webm");
+  assert.equal((await store.getJob(job.id)).status, "recovered");
+  assert.equal((await store.getRecordingChunks(job.id)).length, 0);
 });
