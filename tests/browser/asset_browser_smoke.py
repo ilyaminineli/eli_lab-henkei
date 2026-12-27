@@ -331,6 +331,82 @@ def main() -> None:
             imported_entry.click()
             assert page.locator("#layer-list .layer-row").count() == 5
 
+            # Verify nested SVG transforms against the canonical parent matrix
+            # using the browser's real SVG getCTM() implementation.
+            nested_geometry = page.evaluate(
+                """async () => {
+                  const [{ renderLayer }, geometry, transforms] = await Promise.all([
+                    import("/js/scene/render/render-layer.js"),
+                    import("/js/scene/transform/resolve-layer-bounds.js"),
+                    import("/js/scene/transform/compose-layer-transform.js"),
+                  ]);
+                  const leaf = {
+                    id: "browser-nested-leaf", type: "rect", name: "Leaf",
+                    x: 5, y: 7, width: 20, height: 10, rotation: 0,
+                    fill: "#fff", opacity: 1, visible: true,
+                  };
+                  const inner = {
+                    id: "browser-nested-inner", type: "group", name: "Inner",
+                    x: 10, y: 20, width: 80, height: 60, rotation: -15,
+                    opacity: 1, visible: true, locked: false,
+                    groupVersion: 1, blendMode: "source-over",
+                    isolation: "isolated", children: [leaf],
+                  };
+                  const outer = {
+                    id: "browser-nested-outer", type: "group", name: "Outer",
+                    x: 100, y: 50, width: 200, height: 100, rotation: 90,
+                    opacity: 0.8, visible: true, locked: false,
+                    groupVersion: 1, blendMode: "source-over",
+                    isolation: "isolated", children: [inner],
+                  };
+                  const scene = { layers: [outer] };
+                  const context = transforms.resolveLayerContext(
+                    scene, "browser-nested-leaf"
+                  );
+                  const bounds = geometry.resolveLayerBounds(leaf, {
+                    parentTransform: context.parentTransform,
+                  });
+                  const svg = document.createElementNS(
+                    "http://www.w3.org/2000/svg", "svg"
+                  );
+                  svg.setAttribute("viewBox", "0 0 800 600");
+                  svg.setAttribute("width", "800");
+                  svg.setAttribute("height", "600");
+                  svg.style.position = "absolute";
+                  svg.style.left = "-10000px";
+                  document.body.append(svg);
+                  svg.append(renderLayer(outer));
+                  const renderedLeaf = svg.querySelector(
+                    '[data-layer-id="browser-nested-leaf"]'
+                  );
+                  const rendered = new DOMPoint(10, 5).matrixTransform(
+                    renderedLeaf.getCTM()
+                  );
+                  const calculated = transforms.transformPoint(
+                    bounds.documentTransform, { x: 10, y: 5 }
+                  );
+                  const result = {
+                    rendered: { x: rendered.x, y: rendered.y },
+                    calculated,
+                    difference: {
+                      x: Math.abs(rendered.x - calculated.x),
+                      y: Math.abs(rendered.y - calculated.y),
+                    },
+                    hierarchyDepth: context.ancestors.length,
+                    localFrame: bounds.frame,
+                    documentFrame: bounds.document.frame,
+                  };
+                  svg.remove();
+                  return result;
+                }"""
+            )
+            assert nested_geometry["hierarchyDepth"] == 2, nested_geometry
+            assert nested_geometry["difference"]["x"] < 1e-7, nested_geometry
+            assert nested_geometry["difference"]["y"] < 1e-7, nested_geometry
+            assert nested_geometry["localFrame"] == {
+                "x": 5, "y": 7, "width": 20, "height": 10
+            }, nested_geometry
+
             # Verify the compact/mobile layout stays within the viewport.
             page.set_viewport_size({"width": 390, "height": 844})
             search.fill("")
