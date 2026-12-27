@@ -30,7 +30,9 @@ ELIHK v2 introduces a native structural group layer. Its current persisted contr
 
 The nested array is the parent/child ownership model: a child belongs to exactly the group array in which it is stored. Layer IDs must be unique within a scene hierarchy, group children must be arrays, group data must be JSON-compatible, and nesting is bounded to 32 levels. Existing layer-specific fields and source links are preserved when a leaf layer is placed under a group.
 
-**Implementation boundary:** C1.2 establishes persistence, migration and validation only. The current SCENE renderer, transforms, hit testing, snapping and layer-list UI still operate on the existing flat layer workflow; they do not yet recursively render or edit nested groups. Parent-local transforms, recursive rendering and hierarchical editing are C1.3/C1.4 work. A group record is therefore a schema capability, not yet a complete interactive group feature.
+An optional `masterLayer` object can designate a group as a local Master Layer. Version 1 stores `version: 1`, `role: "scene-master"` and a versioned `variation` record containing a uint32 `seed` and typed slot descriptors (`id`, `generator`, `label`, `targetLayerId`, `enabled`, `locked`). The sample uses this descriptor for paper-grain and sleeper variation. It remains local group state: it is not yet a separate project-level Smart Scene definition or linked instance.
+
+**Implementation boundary:** C1.2 established persistence, migration and validation; C1.3 added recursive rendering and parent-aware geometry/manipulation; C1.4 added the recursive layer tree and structural editing operations. Nested children are selectable, movable, resizable, reorderable and reparentable while preserving document-space transforms. Full group blend/isolation, clipping, masks and effect boundaries remain C1.5.
 
 ## v1 and legacy migration
 
