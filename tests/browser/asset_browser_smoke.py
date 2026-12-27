@@ -774,6 +774,61 @@ def main() -> None:
             if not details.evaluate("(node) => node.open"):
                 summary.click()
 
+            # Preferences are application-local, do not enter ELIHK, and remain
+            # accessible from the compact top bar.
+            page.locator("#open-preferences").click()
+            preferences = page.locator("#preferences-dialog")
+            assert preferences.evaluate("(node) => node.open")
+            page.locator("#preference-theme").select_option("light")
+            assert page.locator("html").get_attribute("data-theme") == "light"
+            page.locator("#preference-startup-workspace").select_option("motion")
+            page.locator("#preference-project-width").fill("1080")
+            page.locator("#preference-project-height").fill("1920")
+            page.locator("#preference-project-fps").fill("24")
+            page.locator("#preference-project-duration").fill("8")
+            page.locator("#preference-confirm-replace").uncheck()
+            stored_preferences = page.evaluate(
+                "() => JSON.parse(localStorage.getItem('henkei:preferences:v1'))"
+            )
+            assert stored_preferences["theme"] == "light"
+            assert stored_preferences["startupWorkspace"] == "motion"
+            assert stored_preferences["newProject"] == {
+                "width": 1080, "height": 1920, "fps": 24, "durationSeconds": 8
+            }
+            assert stored_preferences["confirmBeforeReplace"] is False
+            page.locator("#preferences-reset").click()
+            assert page.locator("html").get_attribute("data-theme") == "dark"
+            assert page.locator("#preference-confirm-replace").is_checked()
+            page.locator("#preferences-close").click()
+            assert not preferences.evaluate("(node) => node.open")
+
+            # MOTION drives explicit canonical frames and persists a half-open
+            # work range; playback state itself remains transient.
+            page.locator('[data-workspace="motion"]').click()
+            page.locator("#motion-step-forward").click()
+            assert page.locator("#motion-frame").input_value() == "1"
+            page.locator("#motion-scrubber").evaluate(
+                """node => {
+                  node.value = "8";
+                  node.dispatchEvent(new Event("input", { bubbles: true }));
+                }"""
+            )
+            assert page.locator("#motion-frame").input_value() == "8"
+            page.locator("#motion-set-in").click()
+            page.locator("#motion-frame").fill("14")
+            page.locator("#motion-frame").dispatch_event("change")
+            page.locator("#motion-set-out").click()
+            assert page.locator("#motion-range-start").input_value() == "8"
+            assert page.locator("#motion-range-end").input_value() == "15"
+            page.locator("#motion-apply-range").click()
+            page.locator("#motion-play").click()
+            page.wait_for_timeout(180)
+            page.locator("#motion-pause").click()
+            current_frame = int(page.locator("#motion-frame").input_value())
+            assert 8 <= current_frame < 15
+            assert "PAUSED" in page.locator("#motion-status").inner_text()
+            page.locator('[data-workspace="scene"]').click()
+
             # Verify the compact/mobile layout stays within the viewport.
             page.set_viewport_size({"width": 390, "height": 844})
             search.fill("")
