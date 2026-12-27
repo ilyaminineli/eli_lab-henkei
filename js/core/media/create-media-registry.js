@@ -1,6 +1,7 @@
 const MEDIA_KINDS = new Set([
   "image",
   "vector",
+  "image-sequence",
   "video",
   "audio",
   "font",
@@ -79,6 +80,14 @@ export function createMediaRegistry({ includeBuiltins = true } = {}) {
       mimeTypes: ["image/svg+xml"],
       extensions: ["svg"],
       capabilities: ["preview", "transform", "source-edit"],
+    },
+    {
+      id: "image-sequence",
+      kind: "image-sequence",
+      label: "Image sequence",
+      mimeTypes: ["application/x-image-sequence"],
+      extensions: ["sequence"],
+      capabilities: ["time-based", "numbered-frames", "gaps"],
     },
     {
       id: "video",

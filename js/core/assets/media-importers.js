@@ -1,40 +1,16 @@
 import { createId } from "../../shared/id/create-id.js";
 import { createAssetSource } from "./create-asset-source.js";
+import { createMediaRegistry } from "../media/create-media-registry.js";
 
-const IMPORTERS = Object.freeze([
-  Object.freeze({ id: "raster-image", kinds: ["image"], mimeTypes: ["image/png", "image/jpeg", "image/webp", "image/avif", "image/tiff"], capability: "still-image" }),
-  Object.freeze({ id: "svg-vector", kinds: ["vector"], mimeTypes: ["image/svg+xml"], capability: "vector-source" }),
-  Object.freeze({ id: "image-sequence", kinds: ["image-sequence"], mimeTypes: [], capability: "numbered-image-sequence" }),
-  Object.freeze({ id: "video", kinds: ["video"], mimeTypes: ["video/mp4", "video/webm", "video/ogg", "video/quicktime"], capability: "native-video-metadata" }),
-  Object.freeze({ id: "audio", kinds: ["audio"], mimeTypes: ["audio/mpeg", "audio/mp4", "audio/wav", "audio/ogg", "audio/webm", "audio/aac", "audio/flac"], capability: "native-audio-metadata" }),
-  Object.freeze({ id: "font", kinds: ["font"], mimeTypes: ["font/woff", "font/woff2", "font/ttf", "font/otf", "application/font-woff", "application/vnd.ms-opentype"], capability: "session-font-activation" }),
-]);
+const MEDIA_REGISTRY = createMediaRegistry();
 
-
-export function validateMediaMetadata(metadata, assetKind) {
-  if (!metadata || typeof metadata !== "object" || Array.isArray(metadata) ||
-      metadata.version !== 1 || metadata.kind !== assetKind)
-    throw new TypeError("Media metadata version or kind does not match its asset.");
-  if (metadata.duration != null &&
-      (!Number.isSafeInteger(metadata.duration.numerator) ||
-       !Number.isSafeInteger(metadata.duration.denominator) ||
-       metadata.duration.numerator < 0 || metadata.duration.denominator <= 0))
-    throw new TypeError("Media metadata duration must be a non-negative rational time.");
-  for (const key of ["width", "height", "sampleRate", "channels"]) {
-    if (metadata[key] != null && (!Number.isSafeInteger(metadata[key]) || metadata[key] <= 0))
-      throw new RangeError("Media metadata " + key + " must be a positive safe integer.");
-  }
-  if (metadata.frameRate != null &&
-      (!Number.isSafeInteger(metadata.frameRate.numerator) ||
-       !Number.isSafeInteger(metadata.frameRate.denominator) ||
-       metadata.frameRate.numerator <= 0 || metadata.frameRate.denominator <= 0))
-    throw new TypeError("Media metadata frameRate must be a positive rational value.");
-  if (assetKind === "font") {
-    for (const key of ["family", "style", "weight"])
-      if (typeof metadata[key] !== "string" || !metadata[key].trim())
-        throw new TypeError("Font media metadata requires " + key + ".");
-  }
-  return true;
+function importerDescriptor(descriptor) {
+  return descriptor ? {
+    id: descriptor.id,
+    kinds: [descriptor.kind],
+    mimeTypes: [...descriptor.mimeTypes],
+    capabilities: [...descriptor.capabilities],
+  } : null;
 }
 
 function rationalMilliseconds(milliseconds) {
@@ -67,12 +43,16 @@ function validateLocator(locator) {
 }
 
 export function listMediaImporterCapabilities() {
-  return IMPORTERS.map((item) => ({ ...item, kinds: [...item.kinds], mimeTypes: [...item.mimeTypes] }));
+  return MEDIA_REGISTRY.list().map((item) => ({
+    id: item.id, kind: item.kind, label: item.label,
+    mimeTypes: [...item.mimeTypes], extensions: [...item.extensions],
+    capabilities: [...item.capabilities],
+  }));
 }
 
 export function resolveMediaImporter(mimeType) {
   if (typeof mimeType !== "string" || !mimeType.trim()) return null;
-  return IMPORTERS.find((item) => item.mimeTypes.includes(mimeType.toLowerCase())) ?? null;
+  return importerDescriptor(MEDIA_REGISTRY.resolve({ mimeType: mimeType.toLowerCase() }));
 }
 
 export function inferMediaMimeType(file) {

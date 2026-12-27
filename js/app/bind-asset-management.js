@@ -40,7 +40,12 @@ const ISSUE_LABELS = {
   "unused-asset": "UNUSED",
 };
 
-export function bindAssetManagement({ getProject, setProject }) {
+export function bindAssetManagement({
+  getProject,
+  setProject,
+  registerRuntimeSource = () => {},
+  unregisterRuntimeSource = () => {},
+}) {
   const dialog = query("#asset-management-dialog");
   const summary = query("#asset-report-summary");
   const list = query("#asset-report-list");
@@ -73,12 +78,14 @@ export function bindAssetManagement({ getProject, setProject }) {
         sessionFontHandles.delete(sourceId);
         sessionResources.delete(sourceId);
         sessionResolutionLabels.delete(sourceId);
+        unregisterRuntimeSource(sourceId);
       }
     }
     for (const sourceId of sessionResources.keys()) {
       if (!liveSourceIds.has(sourceId)) {
         sessionResources.delete(sourceId);
         sessionResolutionLabels.delete(sourceId);
+        unregisterRuntimeSource(sourceId);
       }
     }
     const report = inspectProjectAssets(project);
@@ -298,7 +305,9 @@ export function bindAssetManagement({ getProject, setProject }) {
       };
       const project = getProject();
       setProject({ ...project, assets: [...project.assets, asset] });
-      sessionResources.set(source.id, new Map(files.map((file) => [file.name, file])));
+      const sequenceFiles = new Map(files.map((file) => [file.name, file]));
+      sessionResources.set(source.id, sequenceFiles);
+      registerRuntimeSource(source.id, sequenceFiles);
       sessionResolutionLabels.set(source.id, "SEQUENCE FILES READY THIS SESSION");
       setStatus("IMAGE SEQUENCE IMPORTED / " + manifest.presentFrameCount + " FRAMES / " + manifest.gaps.length + " GAP(S)");
       render();
@@ -348,6 +357,7 @@ export function bindAssetManagement({ getProject, setProject }) {
       });
       setProject({ ...project, assets: [...project.assets, asset] });
       sessionResources.set(asset.source.id, file);
+      registerRuntimeSource(asset.source.id, file);
       sessionResolutionLabels.set(asset.source.id, "SESSION RESOURCE READY");
       if (kind === "font" && typeof FontFace === "function" && document.fonts) {
         try {
@@ -424,6 +434,7 @@ export function bindAssetManagement({ getProject, setProject }) {
         if (resolution.status !== "available")
           throw new Error("Selected file could not be resolved: " + resolution.reason);
         sessionResources.set(updatedAsset.source.id, resolution.resource);
+        registerRuntimeSource(updatedAsset.source.id, resolution.resource);
         sessionResolutionLabels.set(updatedAsset.source.id, "SESSION RESOURCE READY");
         const diagnostics = [];
         if (updatedAsset.source.checksum && globalThis.crypto?.subtle) {

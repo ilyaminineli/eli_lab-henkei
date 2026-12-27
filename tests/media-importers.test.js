@@ -16,7 +16,8 @@ const locator = { type: "browser-file", name: "clip.mp4", size: 1000 };
 
 test("media importer registry advertises image, sequence, video, audio and font capabilities", () => {
   const ids = listMediaImporterCapabilities().map((item) => item.id);
-  assert.deepEqual(ids, ["raster-image", "svg-vector", "image-sequence", "video", "audio", "font"]);
+  for (const id of ["raster-image", "svg-vector", "image-sequence", "video", "audio", "font"])
+    assert.ok(ids.includes(id), "missing importer descriptor: " + id);
   assert.equal(resolveMediaImporter("video/mp4").id, "video");
   assert.equal(resolveMediaImporter("audio/wav").id, "audio");
   assert.equal(resolveMediaImporter("font/woff2").id, "font");

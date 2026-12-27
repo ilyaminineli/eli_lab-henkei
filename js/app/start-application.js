@@ -19,6 +19,10 @@ import { createTestHubCompositionRenderer } from "../scene/render/create-test-hu
 import { bindOutputWorkspace } from "../output/bind-output-workspace.js";
 import { bindMaterialWorkspace } from "../material/ui/bind-material-workspace.js";
 import { bindAssetManagement } from "./bind-asset-management.js";
+import {
+  createMediaRuntime,
+  createBrowserMediaRuntimeAdapters,
+} from "../core/media/create-media-runtime.js";
 import { createSvgFrameExporter } from "../output/create-svg-frame-exporter.js";
 import {
   createBrowserSvgRasterizer,
@@ -53,6 +57,7 @@ export function startApplication() {
   }
 
   let sceneWorkspace, motionWorkspace, outputWorkspace, materialWorkspace, assetManagement;
+  let mediaRuntime;
   const session = createProjectSession(
     createProjectFromPreferences(preferences),
     (project, history) => {
@@ -110,9 +115,23 @@ export function startApplication() {
     setProject: session.commitProject,
     getSelectedLayer: sceneWorkspace.getSelectedLayer,
   });
+  mediaRuntime = createMediaRuntime({
+    adapters: createBrowserMediaRuntimeAdapters({
+      resolveSource: async (asset) =>
+        assetManagement?.getResolvedExternalSource(asset.source.id) ?? null,
+      resolveFrame: async (_locator, asset, frame) => {
+        const source = assetManagement?.getResolvedExternalSource(asset.source.id);
+        return source instanceof Map ? source.get(frame.name) ?? null : null;
+      },
+    }),
+  });
   assetManagement = bindAssetManagement({
     getProject: session.getProject,
     setProject: session.commitProject,
+    registerRuntimeSource: (sourceId, resource) =>
+      mediaRuntime.registerSource(sourceId, resource),
+    unregisterRuntimeSource: (sourceId) =>
+      mediaRuntime.unregisterSource(sourceId),
   });
 
   query("#load-sample").addEventListener("click", () => {
@@ -230,5 +249,5 @@ export function startApplication() {
   }
 
   restore();
-  return session;
+  return Object.freeze({ ...session, mediaRuntime });
 }

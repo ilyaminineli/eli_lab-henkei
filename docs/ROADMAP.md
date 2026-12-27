@@ -97,13 +97,14 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.6 — Media Runtime and Decoding
 
-**Status:** Planned implementation milestone.
+**Status:** Session media runtime and browser-native decode adapters implemented; timeline UI and broad browser acceptance are deferred.
 
-- [ ] Add session-owned decoded video/image-sequence frame access behind importer adapters.
-- [ ] Add audio decode and waveform/peak analysis as a separate derived cache.
-- [ ] Define deterministic cache keys, memory budgets, eviction and resource release.
-- [ ] Connect source-time mapping to runtime frame/sample retrieval without persisting decoded objects.
-- [ ] Keep the canonical project-frame renderer as the only scene/composition render entry point.
+- [x] Add session-owned decoded video/image-sequence frame access behind importer adapters.
+- [x] Add audio decode and waveform/peak analysis as a separate derived cache.
+- [x] Define deterministic source-time cache keys, byte/entry memory budgets, LRU eviction and resource release.
+- [x] Connect clip source-time mapping to runtime frame/sample retrieval without persisting decoded objects.
+- [x] Integrate runtime source registration/unregistration with ASSET MANAGEMENT and project lifecycle changes.
+- [x] Keep the canonical project-frame renderer as the only scene/composition render entry point.
 
 ## M1.7 — Durable External Source Permissions
 
