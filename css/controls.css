@@ -803,3 +803,203 @@
   color: var(--muted);
   border-style: dashed;
 }
+
+
+.asset-management-dialog {
+  width: min(760px, calc(100vw - 32px));
+  max-width: 760px;
+  max-height: min(84vh, 820px);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--text);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 38%);
+}
+.asset-management-dialog::backdrop {
+  background: rgb(0 0 0 / 62%);
+  backdrop-filter: blur(2px);
+}
+.asset-management-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 15px 18px;
+  border-bottom: 1px solid var(--line);
+}
+.asset-management-header .property-section-title {
+  margin: 0 0 5px;
+}
+.asset-management-header h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.15em;
+}
+.asset-management-body {
+  max-height: calc(84vh - 68px);
+  padding: 14px 18px 18px;
+  overflow-y: auto;
+}
+.asset-report-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.asset-report-metric {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  background: var(--panel-raised);
+}
+.asset-report-metric strong {
+  font-size: 17px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.asset-report-metric span {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+}
+.asset-report-section {
+  margin-top: 16px;
+}
+.asset-report-section h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.13em;
+}
+.asset-report-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.asset-report-issues {
+  display: grid;
+  gap: 5px;
+  margin-top: 8px;
+}
+.asset-report-warning,
+.asset-report-clean,
+.asset-report-empty,
+.asset-management-status {
+  margin: 0;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+  letter-spacing: 0.04em;
+}
+.asset-report-warning {
+  padding: 6px 8px;
+  border-left: 2px solid var(--line-strong);
+  background: var(--panel-raised);
+}
+.asset-report-list {
+  display: grid;
+  gap: 6px;
+  max-height: 40vh;
+  margin-top: 9px;
+  overflow: auto;
+}
+.asset-report-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 14px;
+  padding: 10px 11px;
+  border: 1px solid var(--line);
+  background: var(--panel-raised);
+}
+.asset-report-main {
+  min-width: 0;
+}
+.asset-report-main > strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 10px;
+  font-weight: 500;
+}
+.asset-report-main p {
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 8px;
+  line-height: 1.5;
+}
+.asset-report-main .asset-report-id {
+  opacity: 0.7;
+  overflow-wrap: anywhere;
+}
+.asset-report-findings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+.asset-report-findings span,
+.asset-report-state {
+  color: var(--muted);
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+.asset-report-row[data-asset-status="error"] {
+  border-color: var(--line-strong);
+}
+.asset-report-state {
+  padding-top: 3px;
+  white-space: nowrap;
+}
+.asset-report-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+.asset-report-actions .quiet-button {
+  white-space: nowrap;
+}
+.asset-report-empty {
+  padding: 15px 10px;
+  border: 1px dashed var(--line);
+  text-align: center;
+}
+.asset-management-status {
+  min-height: 15px;
+  margin-top: 12px;
+}
+.asset-management-status[data-state="error"] {
+  color: var(--text);
+}
+@media (max-width: 640px) {
+  .asset-management-dialog {
+    width: calc(100vw - 14px);
+    max-height: 90dvh;
+  }
+  .asset-management-body {
+    max-height: calc(90dvh - 68px);
+    padding: 10px;
+  }
+  .asset-management-header {
+    padding: 11px;
+  }
+  .asset-report-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .asset-report-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .asset-report-actions {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
+}
