@@ -52,10 +52,10 @@ test("aspect changes update document and scene dimensions without scaling placed
   assert.deepEqual(next.scenes[0].layers[0], source.scenes[0].layers[0]);
   assert.throws(() => setAspectRatio(source, "2:1"), /unsupported/i);
 });
-test("legacy JSON migration and ELIHK v1 round trip retain project identity", () => {
+test("legacy JSON migration and ELIHK v2 round trip retain project identity", () => {
   const migrated = migrateProject(project());
   assert.equal(migrated.format, "ELIHK");
-  assert.equal(migrated.formatVersion, 1);
+  assert.equal(migrated.formatVersion, 2);
   assert.equal(migrated.settings.aspectRatio, "16:9");
   const encoded = serializeNativeProject(migrated);
   assert.match(encoded, /"format": "ELIHK"/);
