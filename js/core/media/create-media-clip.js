@@ -243,3 +243,67 @@ export function mapClipProjectFrameToSourcePosition({
     inSourceRange: compare(position, range.out) < 0,
   });
 }
+
+
+export function validateMediaTrack(track, {
+  assets,
+  timelineDurationFrames,
+  projectFrameRate,
+  trackIds = new Set(),
+  clipIds = new Set(),
+} = {}) {
+  if (!track || track.type !== "media-track" || track.version !== 1 ||
+      !["video", "audio"].includes(track.kind) ||
+      typeof track.id !== "string" || !track.id.trim() ||
+      typeof track.name !== "string" || !track.name.trim() ||
+      typeof track.muted !== "boolean" || typeof track.hidden !== "boolean" ||
+      !Array.isArray(track.clips))
+    throw new TypeError("Media track record is invalid.");
+  if (trackIds.has(track.id)) throw new TypeError("Media track IDs must be unique.");
+  trackIds.add(track.id);
+  for (const clip of track.clips) {
+    if (!clip || clip.type !== "media-clip" || clip.version !== 1 ||
+        typeof clip.id !== "string" || !clip.id.trim() ||
+        !Number.isSafeInteger(clip.startFrame) || clip.startFrame < 0 ||
+        !Number.isSafeInteger(clip.durationFrames) || clip.durationFrames < 1 ||
+        clip.startFrame + clip.durationFrames > timelineDurationFrames ||
+        typeof clip.assetId !== "string" || typeof clip.sourceId !== "string" ||
+        typeof clip.reverse !== "boolean" || clip.durationPolicy !== "clamp-to-source" ||
+        !clip.sourceRange || !["frames", "samples", "seconds"].includes(clip.sourceRange.unit))
+      throw new TypeError("Media clip record is invalid.");
+    if (clipIds.has(clip.id)) throw new TypeError("Media clip IDs must be unique.");
+    clipIds.add(clip.id);
+    const asset = assets.find((item) => item.id === clip.assetId);
+    if (!asset || asset.source?.id !== clip.sourceId)
+      throw new TypeError("Media clip source identity does not match its asset.");
+    if (track.kind === "audio" ? asset.kind !== "audio" :
+        !["video", "image-sequence"].includes(asset.kind))
+      throw new TypeError("Media clip asset kind is incompatible with its track.");
+    const sourceTimebase = getAssetSourceTimebase(asset);
+    if (clip.sourceRange.unit !== sourceTimebase.unit)
+      throw new TypeError("Media clip source unit does not match its asset source timebase.");
+    const sourceRange = {
+      in: rational(clip.sourceRange.in, "Clip source in-point", true),
+      out: rational(clip.sourceRange.out, "Clip source out-point", true),
+    };
+    if (compare(sourceRange.out, sourceRange.in) <= 0)
+      throw new TypeError("Media clip source range must have positive duration.");
+    if (compare(sourceRange.in, sourceTimebase.sourceIn) < 0 ||
+        compare(sourceRange.out, sourceTimebase.sourceOut) > 0)
+      throw new RangeError("Media clip source range exceeds its asset duration.");
+    const rate = rational(clip.sourceRange.unitsPerSecond, "Clip source units per second");
+    if (compare(rate, sourceTimebase.unitsPerSecond) !== 0)
+      throw new TypeError("Media clip source rate does not match its asset source timebase.");
+    const speed = rational(clip.playbackRate, "Clip playback rate");
+    const maximum = getMaximumClipDurationFrames({
+      sourceRange,
+      unitsPerSecond: rate,
+      projectFrameRate,
+      playbackRate: speed,
+      reverse: clip.reverse,
+    });
+    if (clip.durationFrames > maximum)
+      throw new RangeError("Media clip duration exceeds its source range.");
+  }
+  return true;
+}
