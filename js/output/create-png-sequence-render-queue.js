@@ -1,15 +1,9 @@
 import { createId } from "../shared/id/create-id.js";
+import { formatOutputFilename } from "./output-filename.js";
 
-function sequenceFilename(project, profile) {
-  const safe = (value) => String(value ?? "henkei")
-    .normalize("NFKD")
-    .replace(/[^\p{Letter}\p{Number}._-]+/gu, "-")
-    .replace(/^-+|-+$/g, "")
-    .slice(0, 80) || "henkei";
-  const range = profile.frameRange;
-  return safe(project.name) + "-" + safe(profile.name) +
-    "-f" + String(range.startFrame).padStart(6, "0") +
-    "-" + String(range.endFrameExclusive - 1).padStart(6, "0") + ".zip";
+function sequenceFilename(project, profile, sceneId) {
+  const scene = project.scenes?.find((item) => item.id === sceneId);
+  return formatOutputFilename(profile.outputNameTemplate, { project, profile, scene, sceneId }, "zip");
 }
 function projectFingerprint(project) {
   const serialized = JSON.stringify(project);
@@ -103,10 +97,29 @@ export function createPngSequenceRenderQueue({
       const frameFiles = await store.getFrames(job.id);
       if (frameFiles.length !== total)
         throw new Error("Render checkpoints are incomplete; expected " + total + " frames, found " + frameFiles.length + ".");
-      const archive = await createArchive(frameFiles.map((item) => ({
+      const manifest = {
+        manifestVersion: 1,
+        format: "henkei-render-manifest",
+        generatedAt: new Date().toISOString(),
+        project: { id: project.id, name: project.name ?? "", updatedAt: project.updatedAt ?? null },
+        scene: { id: sceneId ?? null, name: project.scenes?.find((item) => item.id === sceneId)?.name ?? "" },
+        frameRange: { startFrame: range.startFrame, endFrameExclusive: range.endFrameExclusive },
+        resolution: { width: profile.width, height: profile.height, scale },
+        frameRate: { fps: profile.fps, numerator: Math.round(profile.fps * 1000), denominator: 1000 },
+        colorSpace: profile.colorSpace ?? "srgb",
+        alpha: profile.alpha !== false,
+        backgroundColor: profile.backgroundColor ?? (profile.alpha === false ? "#000000" : "transparent"),
+        profile: structuredClone(profile),
+        frames: frameFiles.map((item) => ({ frame: item.frame, filename: item.filename })),
+      };
+      const archiveFiles = frameFiles.map((item) => ({
         filename: item.filename, blob: item.blob,
-      })));
-      const filename = sequenceFilename(project, profile);
+      })).concat({
+        filename: "render-manifest.json",
+        blob: new Blob([JSON.stringify(manifest, null, 2)], { type: "application/json;charset=utf-8" }),
+      });
+      const archive = await createArchive(archiveFiles);
+      const filename = sequenceFilename(project, profile, sceneId);
       download(archive, filename, "application/zip");
       job = {
         ...job, status: "completed", updatedAt: new Date().toISOString(),

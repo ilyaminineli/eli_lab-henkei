@@ -147,3 +147,18 @@ test("output profiles survive ELIHK v1 round-trip and participate in project val
     [p.outputProfiles[1]],
   );
 });
+
+test("output profiles preserve naming templates and alpha-safe background settings", () => {
+  const p = project();
+  const sequence = createOutputProfile(p, {
+    format: "png-sequence",
+    frameRange: { startFrame: 0, endFrameExclusive: 12 },
+    outputNameTemplate: "{project}-{scene}-{start}-{end}",
+  });
+  assert.equal(sequence.backgroundColor, "transparent");
+  assert.equal(sequence.outputNameTemplate, "{project}-{scene}-{start}-{end}");
+  const opaque = updateOutputProfile(sequence, { alpha: false }, p);
+  assert.equal(opaque.backgroundColor, "#000000");
+  const transparent = updateOutputProfile(opaque, { alpha: true }, p);
+  assert.equal(transparent.backgroundColor, "transparent");
+});

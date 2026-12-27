@@ -41,15 +41,15 @@ export function createProjectFrameComposer({
       settings: { ...project.settings, width, height },
     };
     const sceneFrame = await exportScenePngFrame({
-      project: renderProject, sceneId, frame, scale, background: null, deliver: false,
+      project: renderProject, sceneId, frame, scale, background: null, colorSpace: profile?.colorSpace ?? "srgb", deliver: false,
     });
     const canvas = createCanvas();
     canvas.width = sceneFrame.width;
     canvas.height = sceneFrame.height;
-    const context = canvas.getContext("2d", { alpha: true });
+    const context = canvas.getContext("2d", { alpha: profile?.alpha !== false, colorSpace: profile?.colorSpace ?? "srgb" });
     if (!context) throw new Error("A 2D canvas context is unavailable for project frame composition.");
-    const resolvedBackground = background ?? (profile?.alpha === false ? "#000000" : null);
-    if (resolvedBackground) {
+    const resolvedBackground = background ?? profile?.backgroundColor ?? (profile?.alpha === false ? "#000000" : "transparent");
+    if (resolvedBackground && resolvedBackground !== "transparent") {
       context.fillStyle = resolvedBackground;
       context.fillRect(0, 0, canvas.width, canvas.height);
     }

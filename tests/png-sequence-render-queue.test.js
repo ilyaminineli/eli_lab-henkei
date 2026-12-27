@@ -34,13 +34,14 @@ function fixtures() {
 test("PNG sequence queue renders, checkpoints and archives every frame", async () => {
   const { project, profile } = fixtures();
   const store = memoryStore(), rendered = [], downloads = [];
+  let archiveFiles = [];
   const queue = createPngSequenceRenderQueue({
     store,
     async renderFrame({ frame }) {
       rendered.push(frame);
       return { filename: "f" + frame + ".png", blob: new Blob(["frame" + frame]) };
     },
-    async createArchive(files) { return new Blob(files.map((file) => file.filename), { type: "application/zip" }); },
+    async createArchive(files) { archiveFiles = files; return new Blob(files.map((file) => file.filename), { type: "application/zip" }); },
     download: (blob, filename) => downloads.push({ blob, filename }),
     yieldControl: async () => {},
   });
@@ -48,6 +49,14 @@ test("PNG sequence queue renders, checkpoints and archives every frame", async (
   assert.equal(result.status, "completed");
   assert.deepEqual(rendered, [10, 11, 12]);
   assert.equal(downloads.length, 1);
+  const manifestFile = archiveFiles.find((file) => file.filename === "render-manifest.json");
+  assert.ok(manifestFile);
+  const manifest = JSON.parse(await manifestFile.blob.text());
+  assert.equal(manifest.project.id, project.id);
+  assert.equal(manifest.scene.id, "scene");
+  assert.deepEqual(manifest.frameRange, { startFrame: 10, endFrameExclusive: 13 });
+  assert.equal(manifest.resolution.width, profile.width);
+  assert.deepEqual(manifest.frames.map((frame) => frame.frame), [10, 11, 12]);
   const job = await queue.getJob(result.jobId);
   assert.equal(job.status, "completed");
   assert.equal(job.completedFrames, 3);

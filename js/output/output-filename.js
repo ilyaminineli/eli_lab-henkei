@@ -10,7 +10,7 @@ function safePart(value) {
 
 export function formatOutputFilename(template, values = {}, extension = "") {
   const source = String(template || DEFAULT_TEMPLATE).trim();
-  const range = values.frameRange ?? {};
+  const range = values.frameRange ?? values.profile?.frameRange ?? {};
   const tokens = {
     project: values.project?.name ?? values.projectName ?? "henkei",
     profile: values.profile?.name ?? values.profileName ?? "output",

@@ -31,7 +31,7 @@ export function createBrowserSvgRasterizer({
 
   return async function rasterizeSvg(
     svgContent,
-    { width, height, scale = 1, background = null } = {},
+    { width, height, scale = 1, background = null, colorSpace = "srgb" } = {},
   ) {
     if (
       typeof svgContent !== "string" ||
@@ -72,7 +72,7 @@ export function createBrowserSvgRasterizer({
       const canvas = createCanvas();
       canvas.width = outputWidth;
       canvas.height = outputHeight;
-      const context = canvas.getContext("2d", { alpha: true });
+      const context = canvas.getContext("2d", { alpha: true, colorSpace });
       if (!context) throw new Error("A 2D canvas context is unavailable for PNG export.");
       if (background) {
         context.save();
@@ -128,6 +128,7 @@ export function createPngFrameExporter({
     frame = 0,
     scale = 1,
     background = null,
+    colorSpace = "srgb",
     deliver = true,
   }) {
     const svg = createSvg();
@@ -157,6 +158,7 @@ export function createPngFrameExporter({
       height: frameContext.height,
       scale,
       background,
+      colorSpace,
     });
     if (!raster?.blob)
       throw new TypeError("PNG rasterizer returned no image blob.");

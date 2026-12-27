@@ -1,4 +1,5 @@
 import { createId } from "../../shared/id/create-id.js";
+import { DEFAULT_OUTPUT_NAMING_TEMPLATE } from "../output-filename.js";
 
 export const OUTPUT_PROFILE_FORMATS = Object.freeze([
   "svg-still",
@@ -122,6 +123,11 @@ export function validateOutputProfile(profile, project) {
   ) {
     throw new Error("Output profile alpha and audio flags must be boolean.");
   }
+  if (profile.outputNameTemplate != null && (typeof profile.outputNameTemplate !== "string" || !profile.outputNameTemplate.trim() || profile.outputNameTemplate.length > 120))
+    throw new Error("Output naming template must be a non-empty string no longer than 120 characters.");
+  const backgroundColor = profile.backgroundColor ?? (profile.alpha ? "transparent" : "#000000");
+  if (backgroundColor !== "transparent" && !/^#[0-9a-f]{6}$/i.test(backgroundColor))
+    throw new Error("Output background must be transparent or a six-digit hex color.");
   const encoder = profile.encoder;
   if (
     !encoder ||
@@ -258,6 +264,8 @@ export function createOutputProfile(
     height,
     fps,
     colorSpace,
+    backgroundColor: alpha ? "transparent" : (project.settings?.backgroundColor ?? "#000000"),
+    outputNameTemplate: DEFAULT_OUTPUT_NAMING_TEMPLATE,
     frameRange: { ...range },
     alpha,
     audio,
@@ -294,6 +302,8 @@ export function updateOutputProfile(profile, patch, project) {
   } else if (patch.encoder) {
     next.encoder = { ...profile.encoder, ...patch.encoder };
   }
+  if (patch.alpha != null && patch.alpha !== profile.alpha && patch.backgroundColor == null)
+    next.backgroundColor = patch.alpha ? "transparent" : "#000000";
   if (patch.audio != null && next.format === "webm-video") {
     next.encoder = {
       ...next.encoder,
