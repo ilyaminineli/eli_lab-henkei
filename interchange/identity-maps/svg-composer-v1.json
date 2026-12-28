@@ -261,5 +261,11 @@
   "notes": [
     "This mapping describes the pinned I1.1 fixture, not a production SVG import.",
     "All tree/definition payload remains opaque and editable in its source vocabulary until I2 defines the native representation."
-  ]
+  ],
+  "provenance": {
+    "mappingMethod": "fixture-authored",
+    "sourceRevision": "7fc2ddf2e399351ce9baeeac3605e9934e1be7f7",
+    "sourceProjectId": "svg-project-fixture-001",
+    "fixtureId": "svg-composer.vector-tree.v1"
+  }
 }
