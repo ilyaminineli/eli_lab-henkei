@@ -448,6 +448,276 @@
         "sourceKind": "time-remap-point",
         "sourceId": "ve-remap-a"
       }
+    },
+    {
+      "entryId": "automation-point-ve-auto-point-a",
+      "source": {
+        "kind": "automation-point",
+        "id": "ve-auto-point-a",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "automation-point",
+        "id": "henkei-automation-point-ve-auto-point-a",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-automation-main"
+    },
+    {
+      "entryId": "automation-point-ve-auto-point-b",
+      "source": {
+        "kind": "automation-point",
+        "id": "ve-auto-point-b",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "automation-point",
+        "id": "henkei-automation-point-ve-auto-point-b",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-automation-main"
+    },
+    {
+      "entryId": "motion-path-point-ve-motion-point-b",
+      "source": {
+        "kind": "motion-path-point",
+        "id": "ve-motion-point-b",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "motion-path-point",
+        "id": "henkei-motion-path-point-ve-motion-point-b",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-motion-main"
+    },
+    {
+      "entryId": "time-remap-point-ve-remap-mid",
+      "source": {
+        "kind": "time-remap-point",
+        "id": "ve-remap-mid",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "time-remap-point",
+        "id": "henkei-time-remap-point-ve-remap-mid",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-main"
+    },
+    {
+      "entryId": "time-remap-point-ve-remap-b",
+      "source": {
+        "kind": "time-remap-point",
+        "id": "ve-remap-b",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "time-remap-point",
+        "id": "henkei-time-remap-point-ve-remap-b",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-main"
+    },
+    {
+      "entryId": "automation-point-ve-auto-point-a-alt",
+      "source": {
+        "kind": "automation-point",
+        "id": "ve-auto-point-a-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "automation-point",
+        "id": "henkei-automation-point-ve-auto-point-a-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-automation-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "automation-point",
+        "sourceId": "ve-auto-point-a"
+      }
+    },
+    {
+      "entryId": "automation-point-ve-auto-point-b-alt",
+      "source": {
+        "kind": "automation-point",
+        "id": "ve-auto-point-b-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "automation-point",
+        "id": "henkei-automation-point-ve-auto-point-b-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-automation-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "automation-point",
+        "sourceId": "ve-auto-point-b"
+      }
+    },
+    {
+      "entryId": "motion-path-point-ve-motion-point-b-alt",
+      "source": {
+        "kind": "motion-path-point",
+        "id": "ve-motion-point-b-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "motion-path-point",
+        "id": "henkei-motion-path-point-ve-motion-point-b-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-motion-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "motion-path-point",
+        "sourceId": "ve-motion-point-b"
+      }
+    },
+    {
+      "entryId": "time-remap-point-ve-remap-mid-alt",
+      "source": {
+        "kind": "time-remap-point",
+        "id": "ve-remap-mid-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "time-remap-point",
+        "id": "henkei-time-remap-point-ve-remap-mid-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "time-remap-point",
+        "sourceId": "ve-remap-mid"
+      }
+    },
+    {
+      "entryId": "time-remap-point-ve-remap-b-alt",
+      "source": {
+        "kind": "time-remap-point",
+        "id": "ve-remap-b-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "time-remap-point",
+        "id": "henkei-time-remap-point-ve-remap-b-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "time-remap-point",
+        "sourceId": "ve-remap-b"
+      }
+    },
+    {
+      "entryId": "graph-node-ve-source-node-alt",
+      "source": {
+        "kind": "graph-node",
+        "id": "ve-source-node-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "graph-node",
+        "id": "henkei-graph-node-ve-source-node-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-composition-alt"
+    },
+    {
+      "entryId": "graph-node-ve-output-node-alt",
+      "source": {
+        "kind": "graph-node",
+        "id": "ve-output-node-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "graph-node",
+        "id": "henkei-graph-node-ve-output-node-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-composition-alt"
     }
   ],
   "notes": [
