@@ -46,7 +46,7 @@ The source repositories may keep their own project formats, UI state, local pers
 **Exit achieved:** the capability matrix records source modules, ownership, reuse decisions, exact commits, CI evidence, limitations and open blockers. No source code was copied. The SVG CI issue recorded at the audit snapshot has since been corrected in the source repository and its full CI sequence is green; the missing license declarations remain a code/asset reuse gate.
 
 ### I1 — Shared adapter and interchange contract
-**Status: I1.2 implementation complete; CI verification pending. I1.3 is next after the gate passes.**
+**Status: I1.2 complete; I1.3 rational time conversion is next.**
 **Depends on:** I0
 
 - [x] Define versioned capability manifests for both source editors: contract version, stable feature IDs, schema versions and declared limitations.
