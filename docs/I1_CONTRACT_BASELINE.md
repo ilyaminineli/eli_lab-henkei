@@ -23,7 +23,7 @@ These fixtures are source-contract samples, not proof of an HENKEI import adapte
 
 ## Verification evidence
 
-- **SVG Composer:** [CI run #52402839719](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52402839719) passed the unit suite (64/64), syntax checks and Chromium browser acceptance. Browser acceptance corrections cover stroke-expanded nested arc bounds and reacquiring a node after the canvas rerenders.
+- **SVG Composer:** [CI run #52403409720](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52403409720) passed the unit suite (71/71), syntax checks and Chromium browser acceptance. Browser acceptance corrections cover stroke-expanded nested arc bounds and reacquiring a node after the canvas rerenders.
 - **Video Editor:** [CI run #52402804002](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52402804002) passed 68/68 model/runtime tests and script checks; M2.5 Chromium acceptance passed. M3.1 Bézier browser acceptance exposed hidden/collapsed Inspector panel interactions. Its test setup is being corrected incrementally: [rerun #52403320641](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52403320641) still failed because the VIEWER panel control was not visible to Playwright. A second correction uses the same programmatic panel activation as the Inspector; [rerun #52403594351](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52403594351) is pending. Do not treat M3.1 browser acceptance as passed until it completes successfully.
 - **HENKEI:** I1.1 schema and documentation commits passed HENKEI checks; the latest handoff-only documentation update is a separate subsequent run.
 
