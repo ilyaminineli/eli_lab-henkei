@@ -2,7 +2,7 @@
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
 **Working branch:** `main` only
-**Current track:** M1.12 Render Queue Recovery and Delivery Hardening; M1.3–M1.11 source lifecycle, import, clip-time, runtime decoding, persistent permissions, EDIT source monitor, canonical timeline editing, transport-driven track evaluation and sequence/video delivery are implemented. A user-directed product/interaction pass has now added SCENE layer visibility/locking and direct EDIT clip movement on `main`; M1.12 browser acceptance remains open and is not claimed complete. See `docs/ROADMAP.md` for exact boundaries.  
+**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -930,3 +930,14 @@ Next exact implementation task remains: converge geometry providers behind the p
 - GitHub Actions run [#1085](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52389886137) completed successfully. It passed Node unit tests, JavaScript syntax checks, the existing Chromium asset-browser smoke and the new OUTPUT IndexedDB rollback/history browser acceptance.
 - M1.12 is **not complete**. The remaining gate is focused browser acceptance of PNG/WebM alpha and color-space behavior using actual pixels/recorded output, covering transparent and opaque backgrounds and documenting browser/codec limitations.
 - After M1.12 closes, return to the planned native object-centric animation timeline: SCENE object keyframe tracks, direct keyframe manipulation, interpolation/easing, and transport integration through the same ELIHK project/session and canonical frame renderer. Do not create a parallel timeline store.
+
+
+## Session handoff — 2026-12-29 (M1.12 complete: browser delivery acceptance)
+
+- M1.12 is complete. The verification work stayed inside the existing OUTPUT queue store and browser-native exporters; no parallel store, encoder or renderer was introduced.
+- Added `tests/browser/output_queue_storage_smoke.py` and wired it into `.github/workflows/ci.yml`. It uses real Chromium IndexedDB, seeds a job plus PNG/WebM payloads, aborts the native three-store delete transaction at the recording-chunk cursor boundary, and confirms the job, both frame records and both chunk records survive rollback with their original payloads.
+- The same browser test exercises OUTPUT history DELETE and CLEAN. DELETE removes the selected job and associated frames/chunks; cleanup removes an expired terminal PNG job while retaining an interrupted/recoverable WebM job and its recorder chunk.
+- Added `tests/browser/output_color_acceptance.py` and wired it into CI. It rasterizes a semi-transparent SVG and inspects real PNG pixels, verifies opaque PNG background output, records and decodes actual WebM video through Chromium MediaRecorder, checks requested/actual Canvas color-space settings, and probes transparent WebM alpha rather than assuming codec support.
+- Measured with Playwright Chromium 141 and `video/webm;codecs=vp8`: transparent PNG shape alpha 128 and outside alpha 0; opaque PNG background `(16, 32, 48, 255)`; PNG and WebM contexts actually report `display-p3` when requested; opaque WebM decoded background `(19, 33, 46, 255)` within lossy tolerance; transparent WebM outside sample `(0, 0, 0, 0)`. The transparent WebM result is evidence for this tested browser/codec, not a cross-browser promise.
+- CI run [#1088](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52390426815) on `0b8aeeb197450a06ff348e3103405c0f6f7f5c8d` completed successfully: Node unit tests, JavaScript syntax, existing asset-browser smoke, IndexedDB rollback/history acceptance, and PNG/WebM pixel/recorder acceptance all passed.
+- The current product track is now H2 Motion. The next implementation must add native object-centric keyframes and deterministic property evaluation to the same `timeline`/ELIHK model and `renderProjectFrame` path. It must not add a parallel timeline store or renderer. See H2 in `docs/ROADMAP.md` and the workspace/project-format contracts before implementation.

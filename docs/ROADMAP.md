@@ -1,8 +1,8 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** M1.12 — Render Queue Recovery and Delivery Hardening (2026-12-27).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** H2 — Motion / native object-centric keyframe authoring (after M1.12 closure, 2026-12-29).
 
-H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. C1.1–C1.4 are complete; C1.5 has a first integrated group compositing/mask/effect-boundary slice but remains partial. The current cross-project scope correction pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. HENKEI's next independent implementation track is M1.1 media/source lifecycle; it must not be inferred from older unchecked C1.5 items.
+H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. The M1 media/source, timeline editing/playback and OUTPUT delivery track is implemented through M1.12; M1.12's transaction recovery and pixel-level delivery acceptance passed in CI on 2026-12-29. C1.1–C1.4 are complete; C1.5 remains partial. The cross-project scope correction still pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. The next independent product track is H2 Motion: native object-centric animation on the shared ELIHK timeline and canonical frame renderer.
 
 See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md) for the ten-chapter compliance assessment, source/module mapping, companion-repository ownership, cross-cutting gaps, acceptance suite and longer-term sequence.
 
@@ -166,18 +166,20 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.12 — Render Queue Recovery and Delivery Hardening
 
-**Status:** Native IndexedDB rollback and OUTPUT history acceptance passed in Chromium on 2026-12-28. Focused PNG/WebM pixel and color-space acceptance remains open.
+**Status:** Complete on 2026-12-29. Native IndexedDB rollback, OUTPUT history behavior, PNG pixels and browser-native WebM alpha/color-space acceptance passed in Chromium.
 
 - [x] Add persistent queue history, storage quota diagnostics and safe checkpoint cleanup policies.
 - [x] Add a portable render manifest to sequence archives (project identity, scene, frame range, resolution, frame rate and profile).
 - [x] Add browser capability diagnostics for WebM codecs, audio capture, canvas capture and IndexedDB availability.
 - [x] Add output naming templates and explicit recovery for interrupted WebM recordings.
-- [x] Add delivery-level color-space/background controls; exporter profile plumbing and canvas configuration are covered by the current implementation tests.
+- [x] Add delivery-level color-space/background controls and verify the actual canvas context options.
 - [x] Make render-job deletion atomic across IndexedDB jobs, PNG frame checkpoints and WebM recorder chunks; keep session-only fallback deletion consistent.
 - [x] Add regression tests for cross-payload deletion and terminal-history cleanup preserving recoverable WebM chunks.
-- [x] Add a real IndexedDB transaction/rollback test across all three object stores and exercise OUTPUT history DELETE/CLEAN in Chromium. The abort is injected at the native cursor boundary; the test confirms the job, PNG frames and WebM chunks all survive rollback, and that UI deletion/cleanup removes only eligible records.
-- [ ] Complete focused PNG/WebM alpha and color-space browser acceptance, including transparent and opaque backgrounds and browser codec capability reporting.
-- CI [#1085](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52389886137) on `9035a3d838a3d9c986a8663b6cdc2a61fe1b2411`: Node tests, JavaScript syntax, the existing asset-browser smoke and the new OUTPUT IndexedDB rollback/history browser acceptance all passed.
+- [x] Verify a native IndexedDB transaction abort rolls back changes across all three object stores; confirm the job, PNG frames and WebM chunks remain intact.
+- [x] Exercise OUTPUT history DELETE and CLEAN in Chromium; verify all payload stores are deleted together and interrupted/recoverable WebM data is retained.
+- [x] Verify PNG alpha/background pixels and real MediaRecorder WebM output, including transparent and opaque backgrounds and requested/actual color-space behaviour.
+- CI [#1088](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52390426815) on `0b8aeeb197450a06ff348e3103405c0f6f7f5c8d`: Node tests, JavaScript syntax, existing asset-browser smoke, IndexedDB rollback/history and PNG/WebM alpha/color-space browser acceptance all passed.
+- Browser result (Playwright Chromium 141, VP8): transparent PNG outside pixel alpha 0 and 50%-opacity shape alpha 128; opaque PNG background `(16, 32, 48, 255)`; actual PNG/WebM Canvas context reported `display-p3` when requested; opaque WebM decoded background `(19, 33, 46, 255)` within VP8 lossy tolerance; transparent WebM decoded outside pixel `(0, 0, 0, 0)`. This records the tested Chromium/VP8 capability, not a universal guarantee for every browser/codec.
 
 ## RF — Test Hub Renderer Foundation Port (temporary enabling track)
 
