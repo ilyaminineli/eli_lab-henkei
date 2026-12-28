@@ -49,15 +49,15 @@ The source repositories may keep their own project formats, UI state, local pers
 **Status: next active integration milestone**
 **Depends on:** I0
 
-- [ ] Define a versioned capability manifest for each source editor: contract version, supported feature IDs, schema versions and declared limitations.
+- [x] Define versioned capability manifests for both source editors: contract version, stable feature IDs, schema versions and declared limitations.
 - [ ] Define stable identity/provenance mapping for source assets, editable definitions, instances, clips, tracks, automation lanes and nested objects.
 - [ ] Define command/transaction boundaries: preview, validate, commit, undo/redo and cancellation behavior.
 - [ ] Define explicit handling for unknown fields, unsupported operators, missing assets, fonts and external references.
 - [ ] Specify exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
-- [ ] Add portable fixture documents and contract tests in the source repositories; HENKEI owns its import/adapter tests.
+- [x] Define the shared v1 fixture envelope and JSON Schema in HENKEI; add pinned source fixtures and standalone contract tests in both source repositories. HENKEI import/adapter tests remain future work.
 - [ ] Keep adapters pure and headless where possible; UI integration is a later consumer of the contract.
 
-**Exit:** versioned fixtures round-trip without identity loss; unsupported data is surfaced; no companion dependency is required to open an ordinary HENKEI project.
+**I1.1 exit achieved:** both source manifests and deterministic fixtures validate against the shared envelope contract and their source-native validators/evaluators. The fixtures pin source revisions, expose unsupported-data buckets and use symbolic asset references. This establishes the interchange envelope, not yet a HENKEI import/round-trip adapter.\n\n**Next atomic task:** I1.2 — define stable source-to-native identity mapping for SVG trees/definitions/instances and Video Editor assets/tracks/clips/automation/path points/realisations.
 
 ### I2 — SVG Composer → HENKEI VECTOR bridge
 **Depends on:** I1 and HENKEI native object/definition contracts
