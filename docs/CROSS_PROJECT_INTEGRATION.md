@@ -3,7 +3,7 @@
 **Destination:** HENKEI / ELIHK  
 **Source projects:** [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) and [Video Editor](https://github.com/ilyaminineli/eli_lab-video_editor)  
 **Policy:** selective capability integration; no repository or application-shell merge.  
-**Status:** I0 is the next active integration milestone. This plan is additive to HENKEI's native H2 Motion work and does not freeze either source project.
+**Status:** I0 audit complete; I1 shared adapter/interchange contract is next. See [I0 Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md). This plan is additive to HENKEI's native H2 Motion work and does not freeze either source project.
 
 ## 1. Product ownership
 
@@ -34,18 +34,19 @@ The source repositories may keep their own project formats, UI state, local pers
 ## 3. Integration milestones
 
 ### I0 — Capability and dependency audit
-**Status: next / not started**
+**Status: complete — source and test audit committed in [INTEGRATION_CAPABILITY_MATRIX.md](INTEGRATION_CAPABILITY_MATRIX.md)**
 
-- [ ] Inspect current main source, tests and runtime behavior in both companion repositories.
-- [ ] Inventory reusable capabilities by module, dependency, license, maturity, test coverage and current limitations.
-- [ ] Map each capability to HENKEI ownership and an existing ELIHK/session/render/history contract.
-- [ ] Classify each item: adopt as-is, adapt, reimplement from tested behavior, interchange only, defer, or reject.
-- [ ] Record exact source commit SHAs and the test commands/results used for the audit.
-- [ ] Identify overlap with HENKEI's M1.1–M1.12 and H2 work so completed functionality is not rebuilt.
+- [x] Inspect current main source, tests and runtime behavior in both companion repositories.
+- [x] Inventory reusable capabilities by module, dependency, license status, maturity, test coverage and current limitations.
+- [x] Map each capability to HENKEI ownership and an existing ELIHK/session/render/history contract.
+- [x] Classify each item: adopt as-is, adapt, reimplement from tested behavior, interchange only, defer, or reject.
+- [x] Record exact source commit SHAs and the test commands/results used for the audit.
+- [x] Identify overlap with HENKEI's M1.1–M1.12 and H2 work so completed functionality is not rebuilt.
 
-**Exit:** a reviewed capability matrix with no unexplained ownership conflicts, duplicated subsystems or unverified claims of readiness.
+**Exit achieved:** the capability matrix records source modules, ownership, reuse decisions, exact commits, CI evidence, limitations and open blockers. No source code was copied. SVG Composer's red CI assertion and the missing license declarations are explicitly recorded as follow-up risks.
 
 ### I1 — Shared adapter and interchange contract
+**Status: next active integration milestone**
 **Depends on:** I0
 
 - [ ] Define a versioned capability manifest for each source editor: contract version, supported feature IDs, schema versions and declared limitations.
