@@ -136,11 +136,17 @@ def main() -> None:
                                 const value = Reflect.get(tx, key, tx);
                                 return typeof value === "function" ? value.bind(tx) : value;
                               },
+                              set(tx, key, value) {
+                                return Reflect.set(tx, key, value, tx);
+                              },
                             });
                           };
                         }
                         const value = Reflect.get(target, property, target);
                         return typeof value === "function" ? value.bind(target) : value;
+                      },
+                      set(target, property, value) {
+                        return Reflect.set(target, property, value, target);
                       },
                     });
                   }
