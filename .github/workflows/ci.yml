@@ -32,3 +32,5 @@ jobs:
         run: python tests/browser/asset_browser_smoke.py
       - name: Run OUTPUT IndexedDB rollback and history browser acceptance
         run: python tests/browser/output_queue_storage_smoke.py
+      - name: Run OUTPUT PNG/WebM alpha and color-space browser acceptance
+        run: python tests/browser/output_color_acceptance.py
