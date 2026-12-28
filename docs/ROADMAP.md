@@ -166,30 +166,18 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.12 — Render Queue Recovery and Delivery Hardening
 
-**Status:** Implementation is present; queue deletion atomicity hardened on 2026-12-28. Browser acceptance remains in progress.
+**Status:** Native IndexedDB rollback and OUTPUT history acceptance passed in Chromium on 2026-12-28. Focused PNG/WebM pixel and color-space acceptance remains open.
 
 - [x] Add persistent queue history, storage quota diagnostics and safe checkpoint cleanup policies.
 - [x] Add a portable render manifest to sequence archives (project identity, scene, frame range, resolution, frame rate and profile).
 - [x] Add browser capability diagnostics for WebM codecs, audio capture, canvas capture and IndexedDB availability.
 - [x] Add output naming templates and explicit recovery for interrupted WebM recordings.
-- [x] Add delivery-level color-space/background controls; WebM Canvas configuration and PNG export profile plumbing are covered by the current implementation tests.
+- [x] Add delivery-level color-space/background controls; exporter profile plumbing and canvas configuration are covered by the current implementation tests.
 - [x] Make render-job deletion atomic across IndexedDB jobs, PNG frame checkpoints and WebM recorder chunks; keep session-only fallback deletion consistent.
 - [x] Add regression tests for cross-payload deletion and terminal-history cleanup preserving recoverable WebM chunks.
-- [ ] Add an IndexedDB-backed transaction/rollback test across all three object stores and verify OUTPUT history deletion/cleanup in Chromium.
-- [ ] Complete focused PNG/WebM alpha and color-space browser acceptance, including transparent and opaque backgrounds.
-- CI [#52281643332](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52281643332): Node unit tests and JavaScript syntax checks passed on `1f3f04dd68e8bad7229f74134cdf41611e23b19e`; Chromium browser runtime installation / browser smoke remained pending at the time of this handoff update.
-
-**Status:** Implementation complete; focused browser and alpha/color-space acceptance remains part of final verification.
-
-- [x] Add persistent queue history, storage quota diagnostics and safe checkpoint cleanup policies.
-- [x] Add a portable render manifest to sequence archives (project identity, scene, frame range, resolution, frame rate and profile).
-- [x] Add browser capability diagnostics for WebM codecs, audio capture, canvas capture and IndexedDB availability.
-- [x] Add output naming templates and explicit recovery for interrupted WebM recordings.
-- [x] Add delivery-level color-space/background controls and verify alpha handling across PNG/WebM.
-
-
-
-
+- [x] Add a real IndexedDB transaction/rollback test across all three object stores and exercise OUTPUT history DELETE/CLEAN in Chromium. The abort is injected at the native cursor boundary; the test confirms the job, PNG frames and WebM chunks all survive rollback, and that UI deletion/cleanup removes only eligible records.
+- [ ] Complete focused PNG/WebM alpha and color-space browser acceptance, including transparent and opaque backgrounds and browser codec capability reporting.
+- CI [#1085](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52389886137) on `9035a3d838a3d9c986a8663b6cdc2a61fe1b2411`: Node tests, JavaScript syntax, the existing asset-browser smoke and the new OUTPUT IndexedDB rollback/history browser acceptance all passed.
 
 ## RF — Test Hub Renderer Foundation Port (temporary enabling track)
 
