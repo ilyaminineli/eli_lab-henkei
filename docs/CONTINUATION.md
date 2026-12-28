@@ -9,7 +9,7 @@
 
 Before changing code, an assistant continuing this project must:
 
-1. Read this file, `docs/ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md`, `docs/ROADMAP.md`, `docs/REPOSITORY_REGISTER.md`, `docs/WORKSPACES.md`, `docs/FOUNDATION_STATUS.md`, and the relevant port plan.
+1. Read this file, `docs/CROSS_PROJECT_INTEGRATION.md` when working on I0–I5, `docs/ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md`, `docs/ROADMAP.md`, `docs/REPOSITORY_REGISTER.md`, `docs/WORKSPACES.md`, `docs/FOUNDATION_STATUS.md`, and the relevant port plan.
 2. Inspect the current `main` HEAD and working tree state. Never assume the SHA in an old chat is current.
 3. Inspect the actual source repository files for the milestone being worked on. Do not reconstruct source functionality from summaries or names.
 4. Check existing implementations and tests before adding modules. Extend HENKEI's shared project model; do not create a second app or private state model.
