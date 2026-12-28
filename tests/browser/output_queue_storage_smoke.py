@@ -259,7 +259,7 @@ def main() -> None:
             # The application owns its own queue-store instance. Reload after
             # seeding so its startup read sees the persisted test records.
             page.reload(wait_until="networkidle")
-            page.locator("#output-render-history").wait_for()
+            page.locator("#output-render-history").wait_for(state="attached")
             page.locator('[data-workspace="output"]').click()
             delete_row = page.locator(".output-history-item").filter(
                 has_text="UI DELETE TRANSACTION"
