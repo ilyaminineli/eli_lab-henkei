@@ -1,0 +1,242 @@
+{
+  "format": "ELI-LAB-CROSS-PROJECT-FIXTURE",
+  "formatVersion": 1,
+  "fixtureId": "svg-composer.vector-tree.v1",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-svg-composer",
+    "revision": "7fc2ddf2e399351ce9baeeac3605e9934e1be7f7",
+    "projectFormat": "ELI-LAB-SVG-COMPOSER",
+    "projectSchemaVersion": 1,
+    "adapterContractVersion": "1.1.0"
+  },
+  "capabilities": [
+    {
+      "id": "svg.editable-tree",
+      "version": 1
+    },
+    {
+      "id": "svg.layers",
+      "version": 1
+    },
+    {
+      "id": "svg.definitions-references",
+      "version": 1
+    },
+    {
+      "id": "svg.path-editing",
+      "version": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "project",
+      "sourceId": "svg-project-fixture-001"
+    },
+    {
+      "kind": "layer",
+      "sourceId": "svg-layer-main",
+      "ownerSourceId": "svg-project-fixture-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-node-root",
+      "ownerSourceId": "svg-layer-main"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-node-path",
+      "ownerSourceId": "svg-node-root"
+    },
+    {
+      "kind": "svg-definition",
+      "sourceId": "svg-def-gradient",
+      "ownerSourceId": "svg-project-fixture-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-node-use",
+      "ownerSourceId": "svg-node-root"
+    },
+    {
+      "kind": "svg-definition",
+      "sourceId": "svg-def-symbol",
+      "ownerSourceId": "svg-project-fixture-001"
+    },
+    {
+      "kind": "svg-definition-node",
+      "sourceId": "svg-node-symbol-path",
+      "ownerSourceId": "svg-def-symbol"
+    }
+  ],
+  "assets": [],
+  "unsupported": {
+    "preserved": [
+      {
+        "featureId": "svg.editor-selection",
+        "reason": "Selection is editor session state, not document content."
+      }
+    ],
+    "lossy": [],
+    "rejected": []
+  },
+  "payload": {
+    "format": "ELI-LAB-SVG-COMPOSER",
+    "formatVersion": 1,
+    "schemaVersion": 1,
+    "id": "svg-project-fixture-001",
+    "name": "Vector Tree Fixture",
+    "document": {
+      "width": 640,
+      "height": 360,
+      "background": "#101010",
+      "transparent": false,
+      "viewBox": [
+        0,
+        0,
+        640,
+        360
+      ]
+    },
+    "seed": 17,
+    "palette": "mono",
+    "generatorSettings": {
+      "density": 5,
+      "complexity": 6
+    },
+    "layers": [
+      {
+        "id": "svg-layer-main",
+        "name": "Main Vector",
+        "kind": "vector",
+        "visible": true,
+        "locked": false,
+        "opacity": 1,
+        "transform": {
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "bounds": {
+          "x": 80,
+          "y": 80,
+          "width": 480,
+          "height": 200
+        },
+        "tree": {
+          "tag": "g",
+          "nodeId": "svg-node-root",
+          "attrs": {},
+          "children": [
+            {
+              "tag": "path",
+              "nodeId": "svg-node-path",
+              "attrs": {
+                "d": "M 80 180 C 180 20 460 340 560 180",
+                "fill": "none",
+                "stroke": "url(#svg-def-gradient)",
+                "stroke-width": 8,
+                "stroke-linecap": "round"
+              },
+              "children": []
+            },
+            {
+              "tag": "use",
+              "nodeId": "svg-node-use",
+              "attrs": {
+                "href": "#svg-def-symbol",
+                "transform": "translate(24 12)"
+              },
+              "children": []
+            }
+          ]
+        }
+      }
+    ],
+    "pipeline": [],
+    "definitions": [
+      {
+        "tag": "linearGradient",
+        "id": "svg-def-gradient",
+        "attrs": {
+          "x1": "0%",
+          "y1": "0%",
+          "x2": "100%",
+          "y2": "0%"
+        },
+        "children": [
+          {
+            "tag": "stop",
+            "attrs": {
+              "offset": "0%",
+              "stop-color": "#b5ce82"
+            },
+            "children": []
+          },
+          {
+            "tag": "stop",
+            "attrs": {
+              "offset": "100%",
+              "stop-color": "#d0a46d"
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "tag": "symbol",
+        "id": "svg-def-symbol",
+        "attrs": {
+          "viewBox": "0 0 32 32"
+        },
+        "children": [
+          {
+            "tag": "path",
+            "nodeId": "svg-node-symbol-path",
+            "attrs": {
+              "d": "M 0 0 L 32 16 L 0 32 Z",
+              "fill": "#d0a46d"
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "createdAt": "2026-01-01T00:00:00.000Z",
+      "modifiedAt": "2026-01-01T00:00:00.000Z",
+      "provenance": "I1.1 deterministic fixture"
+    }
+  },
+  "expected": {
+    "identityPreserved": [
+      "svg-project-fixture-001",
+      "svg-layer-main",
+      "svg-node-root",
+      "svg-node-path",
+      "svg-def-gradient",
+      "svg-node-use",
+      "svg-def-symbol",
+      "svg-node-symbol-path"
+    ],
+    "definitionReference": "url(#svg-def-gradient)",
+    "render": {
+      "documentWidth": 640,
+      "documentHeight": 360,
+      "visibleLayerCount": 1
+    },
+    "references": [
+      {
+        "fromSourceId": "svg-node-use",
+        "relation": "href-fragment",
+        "toSourceId": "svg-def-symbol"
+      },
+      {
+        "fromSourceId": "svg-node-path",
+        "relation": "svg-url-fragment:stroke",
+        "toSourceId": "svg-def-gradient"
+      }
+    ]
+  }
+}
