@@ -4,7 +4,7 @@
   "mapVersion": "1.0.0",
   "source": {
     "repository": "https://github.com/ilyaminineli/eli_lab-svg-composer",
-    "revision": "a9434861698f02246ffe352c1573f7634b7a37a3",
+    "revision": "7fc2ddf2e399351ce9baeeac3605e9934e1be7f7",
     "projectFormat": "ELI-LAB-SVG-COMPOSER",
     "projectSchemaVersion": 1,
     "projectId": "svg-project-fixture-001"
@@ -190,6 +190,72 @@
       "notes": [
         "No source nodeId exists. Keep this child inside the definition payload; locator is valid only for this pinned source revision."
       ]
+    },
+    {
+      "entryId": "svg-node-use",
+      "source": {
+        "kind": "svg-node",
+        "id": "svg-node-use",
+        "scopeKind": "layer",
+        "scopeId": "svg-layer-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "extension-entity",
+        "id": "henkei-svg-node-use",
+        "scopeKind": "extension",
+        "scopeId": "svg-layer-main"
+      },
+      "disposition": "extension",
+      "identityPolicy": "allocate",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "svg-node-root",
+      "references": [
+        {
+          "relation": "href-fragment",
+          "targetEntryId": "svg-def-symbol"
+        }
+      ]
+    },
+    {
+      "entryId": "svg-def-symbol",
+      "source": {
+        "kind": "svg-definition",
+        "id": "svg-def-symbol",
+        "scopeKind": "project",
+        "scopeId": "svg-project-fixture-001",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "extension-entity",
+        "id": "henkei-svg-def-symbol",
+        "scopeKind": "extension",
+        "scopeId": "svg-project-fixture-001"
+      },
+      "disposition": "extension",
+      "identityPolicy": "allocate",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "svg-project"
+    },
+    {
+      "entryId": "svg-node-symbol-path",
+      "source": {
+        "kind": "svg-definition-node",
+        "id": "svg-node-symbol-path",
+        "scopeKind": "definition",
+        "scopeId": "svg-def-symbol",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "extension-entity",
+        "id": "henkei-svg-node-symbol-path",
+        "scopeKind": "extension",
+        "scopeId": "svg-def-symbol"
+      },
+      "disposition": "extension",
+      "identityPolicy": "allocate",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "svg-def-symbol"
     }
   ],
   "notes": [
