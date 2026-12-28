@@ -17,6 +17,6 @@ Manifests use stable feature IDs and independent feature versions. A feature can
 
 SVG generator algorithms are seeded but generated IDs are not deterministic across runs. The fixture uses pinned IDs and does not claim deterministic generator identity. SVG optical/print stages remain outside I0-I4 due FILTERS ownership.
 
-Video Editor uses 141,120,000 ticks/second. At 30000/1001 fps the exact frame duration is 4,704,704 ticks; this does not imply every rational frame rate is exactly representable. HENKEI conversion must use rational arithmetic and explicitly reject or preserve unrepresentable boundaries.
+Video Editor uses 141,120,000 ticks/second. At 30000/1001 fps the exact frame duration is 4,708,704 ticks; this does not imply every rational frame rate is exactly representable. HENKEI conversion must use rational arithmetic and explicitly reject or preserve unrepresentable boundaries.
 
 These fixtures are source-contract samples, not proof of an HENKEI import adapter. HENKEI mapping/round-trip tests remain later I1 work.
