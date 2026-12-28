@@ -206,7 +206,7 @@ def main() -> None:
 
             # Seed records in the application's real queue database. The app's
             # OUTPUT workspace must see them on refresh and delete through its UI.
-            await page.evaluate(
+            page.evaluate(
                 """async () => {
                   const { createRenderQueueStore } =
                     await import("./js/output/create-render-queue-store.js");
@@ -252,7 +252,7 @@ def main() -> None:
 
             # The application owns its own queue-store instance. Reload after
             # seeding so its startup read sees the persisted test records.
-            await page.reload(wait_until="networkidle")
+            page.reload(wait_until="networkidle")
             page.locator("#output-render-history").wait_for()
             page.locator('[data-workspace="output"]').click()
             delete_row = page.locator(".output-history-item").filter(
