@@ -1,0 +1,738 @@
+{
+  "format": "ELI-LAB-CROSS-PROJECT-FIXTURE",
+  "formatVersion": 1,
+  "fixtureId": "video-editor.temporal-remap.v1",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-video_editor",
+    "revision": "ef9c87c8bac7df971129c3375e88d75060854e16",
+    "projectFormat": "ELI-LAB-VIDEO-EDITOR",
+    "projectSchemaVersion": 2
+  },
+  "capabilities": [
+    {
+      "id": "video.timeline.tracks-clips",
+      "version": 2
+    },
+    {
+      "id": "video.automation.clip-visual",
+      "version": 1
+    },
+    {
+      "id": "video.motion-path.cubic",
+      "version": 1
+    },
+    {
+      "id": "video.time-remap.piecewise",
+      "version": 1
+    },
+    {
+      "id": "video.timebase.rational-ticks",
+      "version": 1
+    },
+    {
+      "id": "video.realisations.snapshot",
+      "version": 2
+    }
+  ],
+  "entities": [
+    {
+      "kind": "project",
+      "sourceId": "ve-project-fixture-001"
+    },
+    {
+      "kind": "composition",
+      "sourceId": "ve-composition-main",
+      "ownerSourceId": "ve-project-fixture-001"
+    },
+    {
+      "kind": "track",
+      "sourceId": "ve-track-video",
+      "ownerSourceId": "ve-composition-main"
+    },
+    {
+      "kind": "clip",
+      "sourceId": "ve-clip-main",
+      "ownerSourceId": "ve-track-video"
+    },
+    {
+      "kind": "automation-lane",
+      "sourceId": "ve-automation-x",
+      "ownerSourceId": "ve-clip-main"
+    },
+    {
+      "kind": "motion-path",
+      "sourceId": "ve-motion-main",
+      "ownerSourceId": "ve-clip-main"
+    },
+    {
+      "kind": "realisation",
+      "sourceId": "ve-realisation-main",
+      "ownerSourceId": "ve-project-fixture-001"
+    },
+    {
+      "kind": "realisation",
+      "sourceId": "ve-realisation-alt",
+      "ownerSourceId": "ve-project-fixture-001"
+    },
+    {
+      "kind": "automation-point",
+      "sourceId": "ve-auto-point-a",
+      "ownerSourceId": "ve-automation-x"
+    },
+    {
+      "kind": "automation-point",
+      "sourceId": "ve-auto-point-b",
+      "ownerSourceId": "ve-automation-x"
+    },
+    {
+      "kind": "motion-path-point",
+      "sourceId": "ve-motion-point-a",
+      "ownerSourceId": "ve-motion-main"
+    },
+    {
+      "kind": "motion-path-point",
+      "sourceId": "ve-motion-point-b",
+      "ownerSourceId": "ve-motion-main"
+    },
+    {
+      "kind": "time-remap-point",
+      "sourceId": "ve-remap-a",
+      "ownerSourceId": "ve-clip-main"
+    },
+    {
+      "kind": "time-remap-point",
+      "sourceId": "ve-remap-mid",
+      "ownerSourceId": "ve-clip-main"
+    },
+    {
+      "kind": "time-remap-point",
+      "sourceId": "ve-remap-b",
+      "ownerSourceId": "ve-clip-main"
+    },
+    {
+      "kind": "composition",
+      "sourceId": "ve-composition-alt",
+      "ownerSourceId": "ve-project-fixture-001"
+    },
+    {
+      "kind": "track",
+      "sourceId": "ve-track-video-alt",
+      "ownerSourceId": "ve-composition-alt"
+    },
+    {
+      "kind": "clip",
+      "sourceId": "ve-clip-main-alt",
+      "ownerSourceId": "ve-track-video-alt"
+    },
+    {
+      "kind": "automation-lane",
+      "sourceId": "ve-automation-x-alt",
+      "ownerSourceId": "ve-clip-main-alt"
+    },
+    {
+      "kind": "automation-point",
+      "sourceId": "ve-auto-point-a-alt",
+      "ownerSourceId": "ve-automation-x-alt"
+    },
+    {
+      "kind": "automation-point",
+      "sourceId": "ve-auto-point-b-alt",
+      "ownerSourceId": "ve-automation-x-alt"
+    },
+    {
+      "kind": "motion-path",
+      "sourceId": "ve-motion-main-alt",
+      "ownerSourceId": "ve-clip-main-alt"
+    },
+    {
+      "kind": "motion-path-point",
+      "sourceId": "ve-motion-point-a-alt",
+      "ownerSourceId": "ve-motion-main-alt"
+    },
+    {
+      "kind": "motion-path-point",
+      "sourceId": "ve-motion-point-b-alt",
+      "ownerSourceId": "ve-motion-main-alt"
+    },
+    {
+      "kind": "time-remap-point",
+      "sourceId": "ve-remap-a-alt",
+      "ownerSourceId": "ve-clip-main-alt"
+    },
+    {
+      "kind": "time-remap-point",
+      "sourceId": "ve-remap-mid-alt",
+      "ownerSourceId": "ve-clip-main-alt"
+    },
+    {
+      "kind": "time-remap-point",
+      "sourceId": "ve-remap-b-alt",
+      "ownerSourceId": "ve-clip-main-alt"
+    },
+    {
+      "kind": "graph-node",
+      "sourceId": "ve-source-node-alt",
+      "ownerSourceId": "ve-composition-alt"
+    },
+    {
+      "kind": "graph-node",
+      "sourceId": "ve-output-node-alt",
+      "ownerSourceId": "ve-composition-alt"
+    }
+  ],
+  "assets": [
+    {
+      "sourceId": "ve-asset-symbolic-001",
+      "availability": "external",
+      "locator": {
+        "kind": "symbolic-fixture-reference",
+        "value": "fixture://video/source-001"
+      },
+      "provenance": {
+        "kind": "fixture",
+        "note": "No local file or browser handle required."
+      }
+    }
+  ],
+  "unsupported": {
+    "preserved": [
+      {
+        "featureId": "video.editorState",
+        "reason": "Transient playhead and panel state are excluded."
+      }
+    ],
+    "lossy": [],
+    "rejected": []
+  },
+  "payload": {
+    "project": {
+      "id": "ve-project-fixture-001",
+      "schemaVersion": 2,
+      "settings": {
+        "canvas": {
+          "width": 1920,
+          "height": 1080
+        },
+        "frameRate": {
+          "numerator": 30000,
+          "denominator": 1001
+        },
+        "timebase": 141120000
+      },
+      "assets": [
+        {
+          "id": "ve-asset-symbolic-001",
+          "kind": "video",
+          "displayName": "Fixture Source",
+          "sourceReference": {
+            "kind": "symbolic-fixture-reference",
+            "value": "fixture://video/source-001"
+          },
+          "availability": "available"
+        }
+      ],
+      "composition": {
+        "id": "ve-composition-main",
+        "name": "Main",
+        "automationLanes": [
+          {
+            "id": "ve-automation-x",
+            "schemaVersion": 1,
+            "ownerId": "ve-clip-main",
+            "ownerType": "clip",
+            "targetId": "clip.visual.x",
+            "targetVersion": 1,
+            "timeDomain": "project",
+            "points": [
+              {
+                "id": "ve-auto-point-a",
+                "time": 0,
+                "value": 0,
+                "interpolation": "linear"
+              },
+              {
+                "id": "ve-auto-point-b",
+                "time": 565044480,
+                "value": 640,
+                "interpolation": "linear"
+              }
+            ]
+          }
+        ],
+        "motionPaths": [
+          {
+            "id": "ve-motion-main",
+            "schemaVersion": 1,
+            "ownerId": "ve-clip-main",
+            "timeDomain": "clip",
+            "points": [
+              {
+                "id": "ve-motion-point-a",
+                "time": 0,
+                "x": 0,
+                "y": 540,
+                "controlOut": {
+                  "x": 160,
+                  "y": 0
+                },
+                "interpolation": "cubic"
+              },
+              {
+                "id": "ve-motion-point-b",
+                "time": 565044480,
+                "x": 1920,
+                "y": 540,
+                "controlIn": {
+                  "x": -160,
+                  "y": 0
+                },
+                "interpolation": "cubic"
+              }
+            ]
+          }
+        ],
+        "graph": {
+          "nodes": [
+            {
+              "id": "ve-source-node",
+              "type": "source",
+              "version": 1,
+              "assetId": "ve-asset-symbolic-001"
+            },
+            {
+              "id": "ve-output-node",
+              "type": "output",
+              "version": 1,
+              "position": {
+                "x": 590,
+                "y": 180
+              }
+            }
+          ],
+          "connections": [],
+          "outputNodeId": "ve-output-node"
+        },
+        "timeline": {
+          "tracks": [
+            {
+              "id": "ve-track-video",
+              "name": "Video 01",
+              "kind": "video",
+              "clips": [
+                {
+                  "id": "ve-clip-main",
+                  "assetId": "ve-asset-symbolic-001",
+                  "sourceNodeId": "ve-source-node",
+                  "startTicks": 0,
+                  "durationTicks": 565044480,
+                  "sourceInTicks": 0,
+                  "sourceOutTicks": 565044480,
+                  "playbackRate": {
+                    "numerator": 1,
+                    "denominator": 1
+                  },
+                  "timeRemap": {
+                    "schemaVersion": 1,
+                    "points": [
+                      {
+                        "id": "ve-remap-a",
+                        "localTicks": 0,
+                        "sourceTicks": 565044479,
+                        "interpolation": "linear"
+                      },
+                      {
+                        "id": "ve-remap-mid",
+                        "localTicks": 282522240,
+                        "sourceTicks": 282522239,
+                        "interpolation": "linear"
+                      },
+                      {
+                        "id": "ve-remap-b",
+                        "localTicks": 565044480,
+                        "sourceTicks": 0,
+                        "interpolation": "linear"
+                      }
+                    ]
+                  },
+                  "visual": {
+                    "x": 0,
+                    "y": 0,
+                    "scaleX": 1,
+                    "scaleY": 1,
+                    "rotation": 0,
+                    "opacity": 1
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "realisations": [
+        {
+          "id": "ve-realisation-main",
+          "name": "Main",
+          "composition": {
+            "id": "ve-composition-main",
+            "name": "Main",
+            "automationLanes": [
+              {
+                "id": "ve-automation-x",
+                "schemaVersion": 1,
+                "ownerId": "ve-clip-main",
+                "ownerType": "clip",
+                "targetId": "clip.visual.x",
+                "targetVersion": 1,
+                "timeDomain": "project",
+                "points": [
+                  {
+                    "id": "ve-auto-point-a",
+                    "time": 0,
+                    "value": 0,
+                    "interpolation": "linear"
+                  },
+                  {
+                    "id": "ve-auto-point-b",
+                    "time": 565044480,
+                    "value": 640,
+                    "interpolation": "linear"
+                  }
+                ]
+              }
+            ],
+            "motionPaths": [
+              {
+                "id": "ve-motion-main",
+                "schemaVersion": 1,
+                "ownerId": "ve-clip-main",
+                "timeDomain": "clip",
+                "points": [
+                  {
+                    "id": "ve-motion-point-a",
+                    "time": 0,
+                    "x": 0,
+                    "y": 540,
+                    "controlOut": {
+                      "x": 160,
+                      "y": 0
+                    },
+                    "interpolation": "cubic"
+                  },
+                  {
+                    "id": "ve-motion-point-b",
+                    "time": 565044480,
+                    "x": 1920,
+                    "y": 540,
+                    "controlIn": {
+                      "x": -160,
+                      "y": 0
+                    },
+                    "interpolation": "cubic"
+                  }
+                ]
+              }
+            ],
+            "graph": {
+              "nodes": [
+                {
+                  "id": "ve-source-node",
+                  "type": "source",
+                  "version": 1,
+                  "assetId": "ve-asset-symbolic-001"
+                },
+                {
+                  "id": "ve-output-node",
+                  "type": "output",
+                  "version": 1,
+                  "position": {
+                    "x": 590,
+                    "y": 180
+                  }
+                }
+              ],
+              "connections": [],
+              "outputNodeId": "ve-output-node"
+            },
+            "timeline": {
+              "tracks": [
+                {
+                  "id": "ve-track-video",
+                  "name": "Video 01",
+                  "kind": "video",
+                  "clips": [
+                    {
+                      "id": "ve-clip-main",
+                      "assetId": "ve-asset-symbolic-001",
+                      "sourceNodeId": "ve-source-node",
+                      "startTicks": 0,
+                      "durationTicks": 565044480,
+                      "sourceInTicks": 0,
+                      "sourceOutTicks": 565044480,
+                      "playbackRate": {
+                        "numerator": 1,
+                        "denominator": 1
+                      },
+                      "timeRemap": {
+                        "schemaVersion": 1,
+                        "points": [
+                          {
+                            "id": "ve-remap-a",
+                            "localTicks": 0,
+                            "sourceTicks": 565044479,
+                            "interpolation": "linear"
+                          },
+                          {
+                            "id": "ve-remap-mid",
+                            "localTicks": 282522240,
+                            "sourceTicks": 282522239,
+                            "interpolation": "linear"
+                          },
+                          {
+                            "id": "ve-remap-b",
+                            "localTicks": 565044480,
+                            "sourceTicks": 0,
+                            "interpolation": "linear"
+                          }
+                        ]
+                      },
+                      "visual": {
+                        "x": 0,
+                        "y": 0,
+                        "scaleX": 1,
+                        "scaleY": 1,
+                        "rotation": 0,
+                        "opacity": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "id": "ve-realisation-alt",
+          "name": "Alt",
+          "composition": {
+            "id": "ve-composition-alt",
+            "name": "Main",
+            "automationLanes": [
+              {
+                "id": "ve-automation-x-alt",
+                "schemaVersion": 1,
+                "ownerId": "ve-clip-main-alt",
+                "ownerType": "clip",
+                "targetId": "clip.visual.x",
+                "targetVersion": 1,
+                "timeDomain": "project",
+                "points": [
+                  {
+                    "id": "ve-auto-point-a-alt",
+                    "time": 0,
+                    "value": 0,
+                    "interpolation": "linear"
+                  },
+                  {
+                    "id": "ve-auto-point-b-alt",
+                    "time": 565044480,
+                    "value": 640,
+                    "interpolation": "linear"
+                  }
+                ]
+              }
+            ],
+            "motionPaths": [
+              {
+                "id": "ve-motion-main-alt",
+                "schemaVersion": 1,
+                "ownerId": "ve-clip-main-alt",
+                "timeDomain": "clip",
+                "points": [
+                  {
+                    "id": "ve-motion-point-a-alt",
+                    "time": 0,
+                    "x": 0,
+                    "y": 540,
+                    "controlOut": {
+                      "x": 160,
+                      "y": 0
+                    },
+                    "interpolation": "cubic"
+                  },
+                  {
+                    "id": "ve-motion-point-b-alt",
+                    "time": 565044480,
+                    "x": 1920,
+                    "y": 540,
+                    "controlIn": {
+                      "x": -160,
+                      "y": 0
+                    },
+                    "interpolation": "cubic"
+                  }
+                ]
+              }
+            ],
+            "graph": {
+              "nodes": [
+                {
+                  "id": "ve-source-node-alt",
+                  "type": "source",
+                  "version": 1,
+                  "assetId": "ve-asset-symbolic-001"
+                },
+                {
+                  "id": "ve-output-node-alt",
+                  "type": "output",
+                  "version": 1,
+                  "position": {
+                    "x": 590,
+                    "y": 180
+                  }
+                }
+              ],
+              "connections": [],
+              "outputNodeId": "ve-output-node-alt"
+            },
+            "timeline": {
+              "tracks": [
+                {
+                  "id": "ve-track-video-alt",
+                  "name": "Video 01",
+                  "kind": "video",
+                  "clips": [
+                    {
+                      "id": "ve-clip-main-alt",
+                      "assetId": "ve-asset-symbolic-001",
+                      "sourceNodeId": "ve-source-node-alt",
+                      "startTicks": 0,
+                      "durationTicks": 565044480,
+                      "sourceInTicks": 0,
+                      "sourceOutTicks": 565044480,
+                      "playbackRate": {
+                        "numerator": 1,
+                        "denominator": 1
+                      },
+                      "timeRemap": {
+                        "schemaVersion": 1,
+                        "points": [
+                          {
+                            "id": "ve-remap-a-alt",
+                            "localTicks": 0,
+                            "sourceTicks": 565044479,
+                            "interpolation": "linear"
+                          },
+                          {
+                            "id": "ve-remap-mid-alt",
+                            "localTicks": 282522240,
+                            "sourceTicks": 282522239,
+                            "interpolation": "linear"
+                          },
+                          {
+                            "id": "ve-remap-b-alt",
+                            "localTicks": 565044480,
+                            "sourceTicks": 0,
+                            "interpolation": "linear"
+                          }
+                        ]
+                      },
+                      "visual": {
+                        "x": 0,
+                        "y": 0,
+                        "scaleX": 1,
+                        "scaleY": 1,
+                        "rotation": 0,
+                        "opacity": 1
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "activeRealisationId": "ve-realisation-main",
+      "provenance": []
+    }
+  },
+  "expected": {
+    "time": {
+      "ticksPerSecond": 141120000,
+      "frameRate": {
+        "numerator": 30000,
+        "denominator": 1001
+      },
+      "frameDurationTicks": 4708704,
+      "frameCount": 120,
+      "durationTicks": 565044480,
+      "exactBoundary": true
+    },
+    "timeRemap": {
+      "direction": "reverse",
+      "midpointSourceTicks": 282522239,
+      "endSourceTicks": 0
+    },
+    "identityPreserved": [
+      "ve-project-fixture-001",
+      "ve-composition-main",
+      "ve-track-video",
+      "ve-clip-main",
+      "ve-automation-x",
+      "ve-motion-main",
+      "ve-remap-a",
+      "ve-remap-mid",
+      "ve-remap-b",
+      "ve-auto-point-a",
+      "ve-auto-point-b",
+      "ve-motion-point-a",
+      "ve-motion-point-b",
+      "ve-composition-alt",
+      "ve-track-video-alt",
+      "ve-clip-main-alt",
+      "ve-automation-x-alt",
+      "ve-auto-point-a-alt",
+      "ve-auto-point-b-alt",
+      "ve-motion-main-alt",
+      "ve-motion-point-a-alt",
+      "ve-motion-point-b-alt",
+      "ve-remap-a-alt",
+      "ve-remap-mid-alt",
+      "ve-remap-b-alt",
+      "ve-source-node-alt",
+      "ve-output-node-alt"
+    ],
+    "assetPolicy": "retain project-level source identity; never serialize machine-specific path",
+    "realisationClone": {
+      "sharedAssetId": "ve-asset-symbolic-001",
+      "pairs": [
+        {
+          "kind": "composition",
+          "sourceId": "ve-composition-main",
+          "cloneId": "ve-composition-alt"
+        },
+        {
+          "kind": "track",
+          "sourceId": "ve-track-video",
+          "cloneId": "ve-track-video-alt"
+        },
+        {
+          "kind": "clip",
+          "sourceId": "ve-clip-main",
+          "cloneId": "ve-clip-main-alt"
+        },
+        {
+          "kind": "automationLane",
+          "sourceId": "ve-automation-x",
+          "cloneId": "ve-automation-x-alt"
+        },
+        {
+          "kind": "motionPath",
+          "sourceId": "ve-motion-main",
+          "cloneId": "ve-motion-main-alt"
+        }
+      ],
+      "policy": "clone composition and editable entity/point identities; preserve shared project asset identity"
+    }
+  }
+}
