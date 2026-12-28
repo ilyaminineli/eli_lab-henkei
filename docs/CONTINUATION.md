@@ -2,7 +2,7 @@
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
 **Working branch:** `main` only
-**Current track:** M1.12 Render Queue Recovery and Delivery Hardening; M1.3–M1.11 source lifecycle, import, clip-time, runtime decoding, persistent permissions, EDIT source monitor, canonical timeline editing, transport-driven track evaluation and sequence/video delivery are implemented. See `docs/ROADMAP.md` for exact boundaries.  
+**Current track:** M1.12 Render Queue Recovery and Delivery Hardening; M1.3–M1.11 source lifecycle, import, clip-time, runtime decoding, persistent permissions, EDIT source monitor, canonical timeline editing, transport-driven track evaluation and sequence/video delivery are implemented. A user-directed product/interaction pass has now added SCENE layer visibility/locking and direct EDIT clip movement on `main`; M1.12 browser acceptance remains open and is not claimed complete. See `docs/ROADMAP.md` for exact boundaries.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -880,3 +880,19 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Implementation commit on `main`: `1f3f04dd68e8bad7229f74134cdf41611e23b19e` — [Make render job payload cleanup atomic](https://github.com/ilyaminineli/eli_lab-henkei/commit/1f3f04dd68e8bad7229f74134cdf41611e23b19e).
 - CI run [#52281643332](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52281643332) for this commit: Node unit tests passed; JavaScript syntax checks passed. Chromium browser smoke was still pending while the browser runtime was installing at handoff. No browser verification is claimed here.
 - Next atomic task: add a deterministic IndexedDB-backed store test (using a fake IndexedDB implementation or the browser harness) that proves transaction rollback/atomicity across all three object stores, then exercise OUTPUT history deletion and cleanup from the UI. Follow with alpha/color-space browser acceptance for PNG and WebM.
+
+
+## Session handoff — 2026-12-28 (product interaction follow-up)
+
+- User priority: assess HENKEI as a production creative studio against browser-based motion/video editors and Photoshop-like tools. Testing and CI are supporting evidence, not the primary product objective.
+- Inspected the authenticated `main` source after the previous external research report could not access it. The report's assumption that the project lacked a layer tree or timeline was incorrect: HENKEI already has a recursive SCENE layer tree and EDIT media lanes. The significant gaps are the depth and continuity of those interactions, and the still-missing native object animation/keyframe workflow.
+- Implemented in commit [`c29d4519ea7c3a6e3c685038772ebfc2cae7032e`](https://github.com/ilyaminineli/eli_lab-henkei/commit/c29d4519ea7c3a6e3c685038772ebfc2cae7032e):
+  - SCENE layer-tree visibility and local lock controls, backed by the existing `visible`/`locked` flags and immutable layer-tree update path. The tree reflects inherited group state; transform handles are suppressed when selected ancestry is hidden or locked.
+  - EDIT direct clip movement by pointer drag, including multi-selection, three-frame peer-edge snapping, project-range clamping and one shared-session commit on release. Only project start frames change; rational source ranges, playback rate and reverse semantics remain untouched.
+  - Removed a duplicate `edit-preview-mode` element ID and corrected the mobile workspace rail to lay out all six workspaces.
+  - Added `tests/media-timeline-move.test.js` for source-interpretation preservation, edge snapping, multi-clip clamping and locked-track rejection.
+- A follow-up source correction resolves the primary clip from the dragged track rather than whichever track had been active before the gesture.
+- These changes were reviewed against the current source and domain contracts. No local Chromium/browser session was available in this pass, so visual pointer/drag acceptance is not claimed. The focused Node test file has been added but was not executed in this environment.
+- Highest-impact remaining product gap: MOTION is transport/work-range only. Native SCENE objects still have no user-facing keyframe tracks, editable easing/interpolation or transform animation curves. This must become a unified object-centric timeline using the same ELIHK project/session and canonical frame renderer—not a second timeline or a parallel project model.
+- Other high-value workflow gaps remain: canvas zoom/pan/fit, editable layer hierarchy affordances at scale (search/filter and per-row controls need polish), clip edge trimming/roll/ripple operations, asset thumbnails/batch workflows and a responsive desktop panel system. Avoid treating feature count as the goal; prioritize end-to-end artist tasks.
+- The previously recorded M1.12 IndexedDB transaction/rollback browser acceptance and PNG/WebM alpha/color-space acceptance remain pending. They are not represented as complete by this UX follow-up.

@@ -750,9 +750,9 @@ export function bindEditWorkspace({
       selectedClipIds.clear();
       for (const id of state.clipIds) selectedClipIds.add(id);
       selectedClipId = state.primaryClipId;
-      const primaryClip = selectedTrack(state.project)?.clips.find(
-        (clip) => clip.id === state.primaryClipId,
-      );
+      const primaryClip = mediaTracks(state.project)
+        .find((track) => track.id === state.trackId)
+        ?.clips.find((clip) => clip.id === state.primaryClipId);
       if (primaryClip) selectedAssetId = primaryClip.assetId;
       setStatus(result.appliedDelta === 0
         ? "CLIP POSITION UNCHANGED"

@@ -131,9 +131,10 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.9 — Timeline Editing Operations
 
-**Status:** Canonical timeline editing operations implemented; acceptance and interaction refinement remain deferred.
+**Status:** Canonical timeline editing operations implemented, including direct clip movement; broader acceptance and interaction refinement remain deferred.
 
 - [x] Add visible project-frame ruler, clip blocks and track lanes without creating a second timeline model.
+- [x] Drag selected clips within EDIT track lanes; preserve source-time ranges and playback interpretation, snap to peer clip edges, clamp multi-selection to project bounds and commit through the shared project session.
 - [x] Add clip split-at-playhead, adjacent duplicate, delete and precise source/project trim operations.
 - [x] Add track reorder, mute/visibility, lock and naming controls.
 - [x] Add snapping to integer project frames and nearby clip edges.
@@ -256,7 +257,7 @@ RF0–RF5 are complete. This track documents the completed reusable Test Hub ren
 - [ ] Canvas zoom, pan and fit-to-document.
 - [x] Visible document frame-range ruler with start, end, total frames and project FPS.
 - [ ] Editable work range, in/out points and current-frame playhead.
-- [ ] Layer visibility and lock controls.
+- [x] Layer visibility and lock controls in the recursive SCENE layer tree, including inherited group state and non-editable transform handles for hidden/locked ancestry.
 - [ ] Object metadata, lock/visibility and guide semantics.
 - [x] SVG still-frame export through the canonical project-frame renderer, excluding editor-only guides and placeholders.
 - [x] PNG still-frame export through the canonical frame renderer (SVG still export remains available).

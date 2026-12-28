@@ -99,8 +99,10 @@ function appendLayerRows({
         layer,
         action: "visibility",
         active: localVisible,
-        label: (localVisible ? "Hide " : "Show ") + layer.name,
-        text: localVisible ? "ON" : "OFF",
+        label: !inheritedVisible
+          ? "Parent group hides " + layer.name
+          : (localVisible ? "Hide " : "Show ") + layer.name,
+        text: !inheritedVisible ? "GRP" : localVisible ? "ON" : "OFF",
         inheritedState: !inheritedVisible,
         onClick: onToggleVisibility,
       }),
@@ -108,8 +110,10 @@ function appendLayerRows({
         layer,
         action: "lock",
         active: localLocked,
-        label: (localLocked ? "Unlock " : "Lock ") + layer.name,
-        text: localLocked ? "LOCK" : "FREE",
+        label: inheritedLocked
+          ? "Parent group locks " + layer.name
+          : (localLocked ? "Unlock " : "Lock ") + layer.name,
+        text: inheritedLocked && !localLocked ? "GRP" : localLocked ? "LOCK" : "FREE",
         inheritedState: inheritedLocked,
         onClick: onToggleLock,
       }),
