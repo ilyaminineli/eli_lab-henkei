@@ -2,7 +2,7 @@
 
 **Status:** identity contract and two source-pinned mapping fixtures defined.  
 **Owner:** HENKEI.  
-**Storage reservation:** `ELIHK.extensions["org.eli-lab.interchange.identity.v1"]`.  
+**Storage contract:** `ELIHK.extensions["org.eli-lab.interchange.identity.v1"] = { format: "ELI-LAB-IDENTITY-REGISTRY", version: 1, maps: [...] }`.  
 **Schema:** [source-identity-map.v1.schema.json](../schemas/source-identity-map.v1.schema.json).
 
 This is an identity ledger, not a second document model and not an import implementation. It records the relationship between a source entity and the HENKEI identity allocated or selected for it. ELIHK remains the only persistent HENKEI document. The ledger is namespaced extension metadata and must be saved in the same atomic project command as imported content.
@@ -32,7 +32,7 @@ The map pins the exact source repository revision and native project schema. Reo
 | `deferred` | Identity is reserved for a later bridge, but current HENKEI has no matching native entity or complete semantic contract. |
 | `rejected` | The source entity is unsafe or cannot be represented/preserved; rejection must be explicit. |
 
-`materialization` distinguishes an existing native entity, a future native identity reservation, a namespaced extension record and a not-yet-materialized target. The map alone never creates a scene, layer, track, clip, graph or animation.
+`materialization` distinguishes an existing native entity, a future native identity reservation, a namespaced extension record and a not-yet-materialized target. The registry is persisted alongside the imported content in the same ELIHK document. Multiple source projects may have separate maps under one namespace. The map alone never creates a scene, layer, track, clip, graph or animation.
 
 ## Ownership and references
 
@@ -77,8 +77,8 @@ The identity map and imported entities must be committed atomically through HENK
 ## I1.2 exit criteria
 
 - [x] One versioned source identity map schema with explicit source/target scopes, owners, references, disposition and clone lineage.
-- [x] SVG fixture covers nested nodes, a definition, a reference and structural-locator handling for anonymous definition children.
+- [x] SVG fixture covers nested nodes, gradients, a reusable `symbol`/`use` instance, definition references and structural-locator handling for anonymous definition children.
 - [x] Video fixture covers shared asset identity, distinct realisation snapshots, cloned composition-owned IDs and owner/reference remapping.
-- [x] Tests prove source-to-target and target-to-source lookup, uniqueness, clone separation, shared-asset reuse and stable IDs across JSON round-trip.
+- [x] Tests prove source-to-target and target-to-source lookup, uniqueness, clone separation, shared-asset reuse and stable IDs across JSON round-trip, including persistence inside the canonical ELIHK extension.
 - [ ] HENKEI import command materializes these mappings. This is intentionally outside I1.2; I2/I3 bridge implementation follows I1.4.
 
