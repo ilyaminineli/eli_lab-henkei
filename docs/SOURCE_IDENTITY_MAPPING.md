@@ -43,7 +43,7 @@ The map pins the exact source repository revision and native project schema. Reo
 
 ## SVG Composer rules
 
-- Source project ID maps to the destination HENKEI project ID; each SVG layer maps to a HENKEI scene/layer identity reservation.
+- Source project ID maps to the destination HENKEI project ID. Each SVG layer currently maps to a namespaced extension identity; I2 may promote it to a native scene/layer only after the SVG transform and ownership semantics are proven representable.
 - Nodes with persisted `nodeId` map individually and preserve the full nested tree and parent relationship. `g` does not automatically become a HENKEI group: SVG transforms/attributes may exceed the current group transform contract.
 - Definitions retain their SVG `id`; references are links to definition entries, never rewritten by string substitution alone.
 - `use` instances remain distinct node identities and reference their source definition. Never duplicate the definition merely because it is instantiated more than once.
