@@ -69,121 +69,32 @@ def main() -> None:
 
                   let armed = true;
                   let abortTriggered = false;
-                  const debug = {
-                    transactionCalls: [],
-                    intercepted: false,
-                    objectStores: [],
-                    cursorOpens: 0,
-                    successHandlers: 0,
-                    cursorSuccesses: 0,
-                  };
-                  function wrapDatabase(database) {
-                    return new Proxy(database, {
-                      get(target, property) {
-                        if (property === "transaction") {
-                          return (...args) => {
-                            const transaction = Reflect.apply(target.transaction, target, args);
-                            const names = Array.isArray(args[0]) ? args[0] : [args[0]];
-                            debug.transactionCalls.push({ mode: args[1], names: Array.from(names, String) });
-                            const shouldIntercept =
-                              armed &&
-                              args[1] === "readwrite" &&
-                              ["jobs", "frames", "recordingChunks"].every(name => names.includes(name));
-                            if (!shouldIntercept) return transaction;
-                            debug.intercepted = true;
-                            return new Proxy(transaction, {
-                              get(tx, key) {
-                                if (key === "objectStore") {
-                                  return name => {
-                                    debug.objectStores.push(name);
-                                    const objectStore = tx.objectStore(name);
-                                    if (name !== "recordingChunks") return objectStore;
-                                    return new Proxy(objectStore, {
-                                      get(source, sourceKey) {
-                                        if (sourceKey === "index") {
-                                          return indexName => {
-                                            const index = source.index(indexName);
-                                            if (indexName !== "jobId") return index;
-                                            return new Proxy(index, {
-                                              get(indexSource, indexKey) {
-                                                if (indexKey === "openCursor") {
-                                                  return (...cursorArgs) => {
-                                                    debug.cursorOpens += 1;
-                                                    const request = indexSource.openCursor(...cursorArgs);
-                                                    return new Proxy(request, {
-                                                      get(req, reqKey) {
-                                                        const value = Reflect.get(req, reqKey, req);
-                                                        return typeof value === "function"
-                                                          ? value.bind(req) : value;
-                                                      },
-                                                      set(req, reqKey, value) {
-                                                        if (reqKey !== "onsuccess")
-                                                          return Reflect.set(req, reqKey, value, req);
-                                                        debug.successHandlers += 1;
-                                                        return Reflect.set(req, reqKey, function(event) {
-                                                          debug.cursorSuccesses += 1;
-                                                          value.call(req, event);
-                                                          if (event.target.result && armed) {
-                                                            armed = false;
-                                                            abortTriggered = true;
-                                                            tx.abort();
-                                                          }
-                                                        }, req);
-                                                      },
-                                                    });
-                                                  };
-                                                }
-                                                const value = Reflect.get(indexSource, indexKey, indexSource);
-                                                return typeof value === "function"
-                                                  ? value.bind(indexSource) : value;
-                                              },
-                                            });
-                                          };
-                                        }
-                                        const value = Reflect.get(source, sourceKey, source);
-                                        return typeof value === "function"
-                                          ? value.bind(source) : value;
-                                      },
-                                    });
-                                  };
-                                }
-                                const value = Reflect.get(tx, key, tx);
-                                return typeof value === "function" ? value.bind(tx) : value;
-                              },
-                              set(tx, key, value) {
-                                return Reflect.set(tx, key, value, tx);
-                              },
-                            });
-                          };
-                        }
-                        const value = Reflect.get(target, property, target);
-                        return typeof value === "function" ? value.bind(target) : value;
-                      },
-                      set(target, property, value) {
-                        return Reflect.set(target, property, value, target);
-                      },
-                    });
-                  }
-                  function wrapOpenRequest(request) {
-                    return new Proxy(request, {
-                      get(target, property) {
-                        if (property === "result" && target.result)
-                          return wrapDatabase(target.result);
-                        const value = Reflect.get(target, property, target);
-                        return typeof value === "function" ? value.bind(target) : value;
-                      },
-                      set(target, property, value) {
-                        return Reflect.set(target, property, value, target);
-                      },
-                    });
-                  }
-                  const faultInjectingIndexedDB = {
-                    open(...args) {
-                      return wrapOpenRequest(window.indexedDB.open(...args));
-                    },
+                  let abortError = null;
+                  const originalCursorContinue = IDBCursor.prototype.continue;
+                  IDBCursor.prototype.continue = function(...args) {
+                    const source = this.source;
+                    const objectStore = source.objectStore ?? source;
+                    const transaction = objectStore.transaction;
+                    const names = Array.from(transaction.objectStoreNames, String);
+                    const shouldAbort =
+                      armed &&
+                      objectStore.name === "recordingChunks" &&
+                      transaction.mode === "readwrite" &&
+                      ["jobs", "frames", "recordingChunks"].every(name => names.includes(name));
+                    const result = Reflect.apply(originalCursorContinue, this, args);
+                    if (shouldAbort) {
+                      armed = false;
+                      try {
+                        transaction.abort();
+                        abortTriggered = true;
+                      } catch (error) {
+                        abortError = { name: error.name, message: error.message };
+                      }
+                    }
+                    return result;
                   };
                   const faultStore = createRenderQueueStore({
-                    indexedDB: faultInjectingIndexedDB,
+                    indexedDB: window.indexedDB,
                     storage: null,
                   });
                   let rejection = null;
@@ -191,9 +102,11 @@ def main() -> None:
                     await faultStore.deleteJob(jobId);
                   } catch (error) {
                     rejection = { name: error.name, message: error.message };
+                  } finally {
+                    IDBCursor.prototype.continue = originalCursorContinue;
                   }
                   if (!abortTriggered || !rejection)
-                    throw new Error("The injected native IndexedDB transaction did not abort: " + JSON.stringify({ debug, abortTriggered, rejection }));
+                    throw new Error("The injected native IndexedDB transaction did not abort: " + JSON.stringify({ abortTriggered, abortError, rejection }));
 
                   const verify = createRenderQueueStore({
                     indexedDB: window.indexedDB,
