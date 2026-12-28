@@ -57,7 +57,9 @@ The source repositories may keep their own project formats, UI state, local pers
 - [x] Define the shared v1 fixture envelope and JSON Schema in HENKEI; add pinned source fixtures and standalone contract tests in both source repositories. HENKEI import/adapter tests remain future work.
 - [ ] Keep adapters pure and headless where possible; UI integration is a later consumer of the contract.
 
-**I1.1 exit achieved:** both source manifests and deterministic fixtures validate against the shared envelope contract and their source-native validators/evaluators. The fixtures pin source revisions, expose unsupported-data buckets and use symbolic asset references. This establishes the interchange envelope, not yet a HENKEI import/round-trip adapter.\n\n**Next atomic task:** I1.2 — define stable source-to-native identity mapping for SVG trees/definitions/instances and Video Editor assets/tracks/clips/automation/path points/realisations.
+**I1.1 exit achieved:** both source manifests and deterministic fixtures validate against the shared envelope contract and their source-native validators/evaluators. The fixtures pin source revisions, expose unsupported-data buckets and use symbolic asset references. This establishes the interchange envelope, not yet a HENKEI import/round-trip adapter.
+
+**Next atomic task:** I1.2 — define stable source-to-native identity mapping for SVG trees/definitions/instances and Video Editor assets/tracks/clips/automation/path points/realisations.
 
 ### I2 — SVG Composer → HENKEI VECTOR bridge
 **Depends on:** I1 and HENKEI native object/definition contracts
