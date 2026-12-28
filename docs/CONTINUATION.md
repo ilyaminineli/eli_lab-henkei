@@ -2,7 +2,7 @@
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
 **Working branch:** `main` only
-**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration begins in parallel at I0. Read docs/CROSS_PROJECT_INTEGRATION.md for the integration sequence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
+**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration is at I1 (I0 source audit complete). Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -40,7 +40,7 @@ The current system-wide compliance and ownership baseline is [ARCHITECTURE_PRODU
 - Do not continue HENKEI's physical-process/effect foundation while ELI LAB FILTERS owns that foundation. Keep FILTERS development isolated until it is coherent and validated; HENKEI integration is a final-stage adapter task.
 - Do not create a competing vector/geometry-authoring foundation while SVG Composer / VECTOR owns that workflow. Begin only the scheduled I0/I1 audit and adapter-contract work; native VECTOR adoption is governed by I2 in docs/CROSS_PROJECT_INTEGRATION.md.
 - Preserve existing HENKEI implementation as the integration baseline. Do not create parallel renderers, registries, project stores, scene graphs, timelines or application shells. SVG Composer and Video Editor remain independently developed source projects; integration is selective and must not stall their main roadmaps.
-- Cross-project integration is now an explicit parallel track: I0 is next, then I1, I2 (SVG Composer), I3 (Video Editor temporal), I4 (Video Editor editorial) and I5 (unified acceptance). See docs/CROSS_PROJECT_INTEGRATION.md. H2 continues independently. FILTERS remains isolated until its final-stage adapter gate.
+- Cross-project integration is now an explicit parallel track: I0 source audit is complete; I1 is next, followed by I2 (SVG Composer), I3 (Video Editor temporal), I4 (Video Editor editorial) and I5 (unified acceptance). See docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md. H2 continues independently. FILTERS remains isolated until its final-stage adapter gate.
 - T0 — temporal transport and application Preferences — now provides frame stepping, scrubbing, pause/playback, a persisted half-open timeline.workRange and application-local settings separate from ELIHK. The playhead remains transient and canvas refreshes use the canonical frame renderer. Keyframes, source-time mapping and clip editing remain incomplete.
 - M1.1 media/source lifecycle now defines a nested assets[].source contract while preserving asset.id as the only placement reference. New embedded assets have durable source identity, kind, availability, typed locator, provenance and optional rational timebase. Legacy assets are normalized in ELIHK v1/v2 migration. In-place image relinking preserves both asset and source IDs. A pure rational project-frame/source-frame mapper exists; it does not yet create clip instances or decode media.
 - Latest M1.1 implementation checkpoint `ec7b04f68b7ee25e00aa47472be898675849ed0d` passed CI run #1041 (364/364 unit tests, JavaScript syntax, Chromium smoke).
@@ -952,3 +952,10 @@ Next exact implementation task remains: converge geometry providers behind the p
 - MOTION now provides object/property selection, add/update/delete keyframe controls and outgoing linear/hold/eased interpolation.
 - Browser smoke now creates two keys for the nested sample `train-car` X position and checks the canonical SVG transform at the interpolated midpoint.
 - Remaining: visible dope-sheet lanes, drag/multi-key selection, direct canvas auto-key, editable Bezier curves, procedural behaviours and MV Titler cue/ruby integration. No parallel timeline store or renderer is introduced.
+
+
+## I0 audit handoff — 2026-12-29
+
+I0 is complete. The source-level capability, dependency, ownership and test audit is recorded in `docs/INTEGRATION_CAPABILITY_MATRIX.md`. The exact audited companion commits and CI evidence are embedded there. Known open risks: SVG Composer's latest CI has one strict floating-point assertion failure (56/57 tests); its syntax/browser steps were skipped. Video Editor's latest CI passes 64 model/runtime tests and its existing M2.5 browser acceptance, but newly added M3 path-handle interactions do not yet have dedicated browser acceptance. None of the three audited repositories has a root LICENSE/COPYING file; record intended reuse terms and audit bundled resources before copying code/assets.
+
+**Next atomic task:** I1.1 — define the versioned capability-manifest and fixture envelope for SVG Composer and Video Editor. Do not begin by importing app UI or project models.
