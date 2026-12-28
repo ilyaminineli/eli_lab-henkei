@@ -183,7 +183,55 @@
                   }
                 }
               }
-            }
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "identityStrength": {
+                      "const": "stable-id"
+                    }
+                  },
+                  "required": [
+                    "identityStrength"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "id"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "identityStrength": {
+                      "const": "structural-locator"
+                    }
+                  },
+                  "required": [
+                    "identityStrength"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "id",
+                    "locator"
+                  ],
+                  "properties": {
+                    "id": {
+                      "const": null
+                    }
+                  }
+                }
+              }
+            ]
           },
           "target": {
             "type": "object",
@@ -314,7 +362,81 @@
               "type": "string"
             }
           }
-        }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "identityPolicy": {
+                  "const": "clone"
+                }
+              },
+              "required": [
+                "identityPolicy"
+              ]
+            },
+            "then": {
+              "required": [
+                "cloneOf"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "identityPolicy": {
+                  "const": "shared"
+                }
+              },
+              "required": [
+                "identityPolicy"
+              ]
+            },
+            "then": {
+              "required": [
+                "sharedGroupId"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "extension"
+                }
+              },
+              "required": [
+                "disposition"
+              ]
+            },
+            "then": {
+              "properties": {
+                "materialization": {
+                  "const": "namespaced-extension"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "disposition": {
+                  "const": "deferred"
+                }
+              },
+              "required": [
+                "disposition"
+              ]
+            },
+            "then": {
+              "properties": {
+                "materialization": {
+                  "const": "namespaced-extension"
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "notes": {
