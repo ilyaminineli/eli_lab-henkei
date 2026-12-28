@@ -20,3 +20,11 @@ SVG generator algorithms are seeded but generated IDs are not deterministic acro
 Video Editor uses 141,120,000 ticks/second. At 30000/1001 fps the exact frame duration is 4,708,704 ticks; this does not imply every rational frame rate is exactly representable. HENKEI conversion must use rational arithmetic and explicitly reject or preserve unrepresentable boundaries.
 
 These fixtures are source-contract samples, not proof of an HENKEI import adapter. HENKEI mapping/round-trip tests remain later I1 work.
+
+## Verification evidence
+
+- **SVG Composer:** [CI run #52402839719](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52402839719) passed the unit suite (64/64), syntax checks and Chromium browser acceptance. Browser acceptance corrections cover stroke-expanded nested arc bounds and reacquiring a node after the canvas rerenders.
+- **Video Editor:** [CI run #52402804002](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52402804002) passed 68/68 model/runtime tests and script checks; M2.5 Chromium acceptance passed. M3.1 Bézier browser acceptance exposed hidden/collapsed Inspector panel interactions. Its test setup has been corrected on main; [rerun #52403320641](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52403320641) was still running at this handoff. Do not treat M3.1 browser acceptance as passed until that run completes.
+- **HENKEI:** I1.1 schema and documentation commits passed HENKEI checks; the latest handoff-only documentation update is a separate subsequent run.
+
+The I1.1 contract tests are source-native and do not depend on browser UI. The outstanding Video Editor M3.1 browser acceptance is recorded as a companion product-quality issue, not as a failure of the manifest/envelope model tests.
