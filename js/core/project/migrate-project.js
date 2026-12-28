@@ -13,10 +13,12 @@ function normalizeTimeline(timeline) {
     tracks.some((track, index) => track !== timeline.tracks[index]);
   const needsWorkRange = timeline.workRange == null &&
     Number.isSafeInteger(durationFrames) && durationFrames > 0;
-  if (needsWorkRange || normalizedTracks) {
+  const needsAnimationTracks = timeline.animationTracks == null;
+  if (needsWorkRange || normalizedTracks || needsAnimationTracks) {
     return {
       ...timeline,
       tracks,
+      ...(needsAnimationTracks ? { animationTracks: [] } : {}),
       ...(needsWorkRange
         ? { workRange: { startFrame: 0, endFrameExclusive: durationFrames } }
         : {}),

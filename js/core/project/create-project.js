@@ -50,6 +50,7 @@ export function createProject(options = {}) {
         endFrameExclusive: durationFrames,
       },
       tracks: requestedTimeline.tracks ?? [],
+      animationTracks: requestedTimeline.animationTracks ?? [],
     },
     extensions: {},
   };

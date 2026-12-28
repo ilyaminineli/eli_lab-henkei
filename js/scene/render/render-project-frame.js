@@ -1,6 +1,7 @@
 import { evaluateProjectFrame } from "../../core/timeline/evaluate-project-frame.js";
 import { renderScene } from "./render-scene.js";
 import { createRenderContext } from "../../render/core/create-render-context.js";
+import { applyAnimationToScene } from "../../core/timeline/apply-animation-to-scene.js";
 
 /**
  * Canonical project-to-frame rendering entry point.
@@ -22,6 +23,7 @@ export function renderProjectFrame({
   }
   const frameContext = evaluateProjectFrame(project, { frame, sceneId });
   const scene = project.scenes.find((item) => item.id === frameContext.sceneId);
+  const evaluatedScene = applyAnimationToScene(scene, frameContext.animatedLayers);
   const renderContext = createRenderContext(frameContext, {
     backend: renderOptions.backend ?? "svg",
     seed: renderOptions.seed ?? 0,
@@ -29,7 +31,7 @@ export function renderProjectFrame({
     outputScale: renderOptions.outputScale ?? 1,
     sourceId: renderOptions.sourceId ?? null,
   });
-  renderScene(svg, scene, selectedLayerId, project.assets ?? [], {
+  renderScene(svg, evaluatedScene, selectedLayerId, project.assets ?? [], {
     ...renderOptions,
     project,
     frameContext,
@@ -37,5 +39,5 @@ export function renderProjectFrame({
     frame: frameContext.frame,
     fps: frameContext.fps,
   });
-  return Object.freeze({ scene, frameContext, renderContext });
+  return Object.freeze({ scene, evaluatedScene, frameContext, renderContext });
 }

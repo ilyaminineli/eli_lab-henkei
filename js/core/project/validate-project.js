@@ -15,6 +15,7 @@ import { resolveCompositionSmartObject } from "../../scene/model/create-composit
 import { validateImageSequenceManifest } from "../assets/create-image-sequence-manifest.js";
 import { validateMediaMetadata } from "../assets/media-importers.js";
 import { validateMediaTrack } from "../media/create-media-clip.js";
+import { ANIMATABLE_LAYER_PROPERTIES, KEYFRAME_INTERPOLATIONS } from "../timeline/evaluate-animation-tracks.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -643,6 +644,8 @@ export function validateProject(project) {
       }
     }
   }
+  if (project.timeline.animationTracks != null && !Array.isArray(project.timeline.animationTracks))
+    throw new Error("Project timeline.animationTracks must be an array.");
   if (project.timeline.workRange != null) {
     const range = project.timeline.workRange;
     if (
@@ -743,6 +746,65 @@ export function validateProject(project) {
       }
     }
   }
+  const sceneLayerMaps = new Map();
+  for (const scene of project.scenes) {
+    if (!Array.isArray(scene?.layers)) continue;
+    const collect = (layers, map) => {
+      for (const layer of layers) {
+        map.set(layer.id, layer);
+        if (layer.type === "group" && Array.isArray(layer.children)) collect(layer.children, map);
+      }
+    };
+    const map = new Map();
+    collect(scene.layers, map);
+    sceneLayerMaps.set(scene.id, map);
+  }
+  const animationTrackIds = new Set();
+  const animationTargets = new Set();
+  const animationKeyframeIds = new Set();
+  for (const track of project.timeline.animationTracks ?? []) {
+    if (!isRecord(track) || track.version !== 1 ||
+        typeof track.id !== "string" || !track.id.trim() ||
+        typeof track.sceneId !== "string" || !track.sceneId.trim() ||
+        typeof track.layerId !== "string" || !track.layerId.trim() ||
+        !ANIMATABLE_LAYER_PROPERTIES.includes(track.property) ||
+        !Array.isArray(track.keyframes) || track.keyframes.length < 1 ||
+        !isJsonCompatible(track))
+      throw new Error("Project animation track must use the version 1 object-property contract.");
+    if (animationTrackIds.has(track.id)) throw new Error("Animation track IDs must be unique: " + track.id);
+    animationTrackIds.add(track.id);
+    const identity = [track.sceneId, track.layerId, track.property].join("\u0000");
+    if (animationTargets.has(identity))
+      throw new Error("Only one animation track is allowed per scene/layer/property target.");
+    animationTargets.add(identity);
+    const layer = sceneLayerMaps.get(track.sceneId)?.get(track.layerId);
+    if (!layer) throw new Error("Animation track target layer was not found in its scene: " + track.layerId);
+    const baseValue = layer[track.property] ??
+      (track.property === "rotation" ? 0 : track.property === "opacity" ? 1 : null);
+    if (!Number.isFinite(baseValue))
+      throw new Error("Animation track target property must have a finite base value: " + track.property);
+    let previousFrame = -1;
+    const seenFrames = new Set();
+    for (const keyframe of track.keyframes) {
+      if (!isRecord(keyframe) || typeof keyframe.id !== "string" || !keyframe.id.trim() ||
+          !Number.isSafeInteger(keyframe.frame) || keyframe.frame < 0 ||
+          keyframe.frame >= project.timeline.durationFrames || !Number.isFinite(keyframe.value) ||
+          !KEYFRAME_INTERPOLATIONS.includes(keyframe.interpolation))
+        throw new Error("Animation keyframes require stable IDs, in-range integer frames, finite values and supported interpolation.");
+      if (animationKeyframeIds.has(keyframe.id))
+        throw new Error("Animation keyframe IDs must be unique: " + keyframe.id);
+      animationKeyframeIds.add(keyframe.id);
+      if (seenFrames.has(keyframe.frame) || keyframe.frame <= previousFrame)
+        throw new Error("Animation keyframes must have unique, ascending frame positions.");
+      seenFrames.add(keyframe.frame);
+      previousFrame = keyframe.frame;
+      if ((track.property === "width" || track.property === "height") && keyframe.value <= 0)
+        throw new Error(track.property + " keyframe values must be positive.");
+      if (track.property === "opacity" && (keyframe.value < 0 || keyframe.value > 1))
+        throw new Error("Opacity keyframe values must be between 0 and 1.");
+    }
+  }
+
   const s = project.settings;
   if (
     !s ||

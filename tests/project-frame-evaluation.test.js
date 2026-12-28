@@ -29,6 +29,7 @@ test("evaluates one immutable frame from project timebase and scene dimensions",
     width: 1280,
     height: 720,
     aspectRatio: 1280 / 720,
+    animatedLayers: [],
   });
   assert.equal(Object.isFrozen(frame), true);
   assert.equal(project.timeline.currentFrame, 48);
@@ -141,6 +142,50 @@ test("canonical project-frame renderer passes the same explicit context to scene
     assert.equal(receivedRenderContext.backend, "svg");
     assert.equal(receivedRenderContext.seed, 0);
     assert.equal(svg.attributes.viewBox, "0 0 1280 720");
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+});
+
+test("canonical renderer applies evaluated keyframes without mutating source layers", () => {
+  const project = projectFixture();
+  project.scenes[0].layers.push({
+    id: "animated-rect", type: "rect", x: 10, y: 20,
+    width: 100, height: 80, fill: "#fff", opacity: 1, rotation: 0,
+  });
+  project.timeline.animationTracks = [{
+    id: "track-x", version: 1, sceneId: project.scenes[0].id,
+    layerId: "animated-rect", property: "x",
+    keyframes: [
+      { id: "key-a", frame: 0, value: 10, interpolation: "linear" },
+      { id: "key-b", frame: 20, value: 50, interpolation: "linear" },
+    ],
+  }];
+  const previousDocument = globalThis.document;
+  globalThis.document = {
+    createElementNS(_namespace, tag) {
+      return {
+        tag, attributes: {}, children: [], dataset: {},
+        setAttribute(key, value) { this.attributes[key] = String(value); },
+        append(child) { this.children.push(child); },
+        replaceChildren(...children) { this.children = children; },
+      };
+    },
+  };
+  const svg = {
+    children: [], attributes: {},
+    replaceChildren(...children) { this.children = children; },
+    setAttribute(key, value) { this.attributes[key] = String(value); },
+    append(child) { this.children.push(child); },
+  };
+  try {
+    const result = renderProjectFrame({ svg, project, frame: 10 });
+    assert.equal(result.frameContext.animatedLayers[0].properties.x, 30);
+    assert.equal(result.evaluatedScene.layers[0].x, 30);
+    assert.equal(result.scene.layers[0].x, 10);
+    assert.equal(svg.children[0].attributes.x, "30");
+    assert.equal(project.scenes[0].layers[0].x, 10);
   } finally {
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;

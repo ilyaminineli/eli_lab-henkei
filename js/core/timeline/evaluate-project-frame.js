@@ -1,3 +1,5 @@
+import { evaluateAnimationTracks } from "./evaluate-animation-tracks.js";
+
 /**
  * Resolve one immutable project frame from canonical project state.
  * Callers choose the frame explicitly for rendering; this function never reads
@@ -42,6 +44,9 @@ export function evaluateProjectFrame(
       "Project frame scene dimensions must be positive integers",
     );
   }
+  const animatedLayers = evaluateAnimationTracks(project.timeline?.animationTracks ?? [], {
+    sceneId: scene.id, frame,
+  });
   return Object.freeze({
     projectId: project.id,
     sceneId: scene.id,
@@ -53,5 +58,6 @@ export function evaluateProjectFrame(
     width,
     height,
     aspectRatio: width / height,
+    animatedLayers,
   });
 }
