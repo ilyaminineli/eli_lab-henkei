@@ -202,8 +202,9 @@ def main() -> None:
                       sceneId: "scene-color-test",
                     });
                     if (!exported.blob || exported.blob.size === 0 ||
-                        exported.blob.type !== "video/webm" ||
-                        !delivered || delivered.blob.size === 0)
+                        !exported.blob.type.startsWith("video/webm") ||
+                        !delivered || delivered.blob.size === 0 ||
+                        !delivered.blob.type.startsWith("video/webm"))
                       throw new Error("WebM exporter did not deliver a non-empty video/webm blob.");
 
                     const url = URL.createObjectURL(exported.blob);
