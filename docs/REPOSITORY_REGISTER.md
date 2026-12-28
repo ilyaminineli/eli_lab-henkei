@@ -5,7 +5,7 @@ This is the working register of repositories and creative tools mentioned across
 ## Web and creative tools — port candidates
 
 
-| [eli_lab-video_editor](https://github.com/ilyaminineli/eli_lab-video_editor) | Selective reference for shared immutable sources, independent realisations/A-B comparison, command transactions, typed processing graph, multitrack authoring and timeline interaction. Integrate only through HENKEI's ELIHK model and after the native sequencer/frame engine is ready. | Workflow/model reference; inspect for selective integration |
+| [eli_lab-video_editor](https://github.com/ilyaminineli/eli_lab-video_editor) | Selective reference for shared immutable sources, independent realisations/A-B comparison, command transactions, typed processing graph, multitrack authoring and timeline interaction. Integrate selectively through HENKEI's ELIHK model under I3/I4 after H2 temporal contracts are ready; Video Editor continues its own M3+ roadmap. | Active companion development; I0 audit / I3–I4 adoption |
 | [PhotoCraft](https://github.com/storytold/photocraft) | Engine-first pure-data document, typed command/transaction/history model, backend-neutral render plan, CPU reference composition, backend parity, immutable snapshots and bounded tile/cache strategies. | Architecture reference; no direct runtime/code port |
 
 
@@ -102,4 +102,4 @@ The register is a capability map, not a promise to copy whole applications. Ever
 - `eli_lab-kanji-animator` is excluded as an implementation reference because its final implementation did not work. Do not port its glyph pipeline.
 
 
-| [eli_lab-svg-composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | Active implementation home for the browser-native SVG Composer / VECTOR workflow. Develop and test the workflow in this repository; later adapt its reusable engine into HENKEI's ELIHK, scene graph, command/history and canonical renderer contracts. Do not import a competing project model or standalone product shell into HENKEI. | SCENE / VECTOR workflow | Active development / integrate later |
+| [eli_lab-svg-composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | Active implementation home for the browser-native SVG Composer / VECTOR workflow. Develop and test the workflow in this repository; adapt its reusable engine into HENKEI's ELIHK, scene graph, command/history and canonical renderer contracts under I2. Do not import a competing project model or standalone product shell. SVG Composer continues its own vector-editor roadmap in parallel. | SCENE / VECTOR workflow | Active companion development; I0 audit / I2 adoption |
