@@ -12,7 +12,8 @@ const sceneId = "scene-main", layerId = "layer-rect";
 function fixture() {
   const project = createProject({ id: "project-animation", durationFrames: 60 });
   project.scenes = [{
-    ...createScene({ id: sceneId, name: "Main" }),
+    ...createScene({ name: "Main" }),
+    id: sceneId,
     layers: [{
       id: layerId, type: "rect", x: 10, y: 20, width: 100, height: 50,
       rotation: 0, opacity: 1, fill: "#fff",
