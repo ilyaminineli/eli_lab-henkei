@@ -256,8 +256,17 @@ RF0–RF5 are complete. This track documents the completed reusable Test Hub ren
 
 ## H2 — Motion
 
-- [ ] Frame model, keyframes, interpolation, easing, procedural transforms and deterministic playback.
-- [ ] Port MV Titler's editable subtitle/cue model, Japanese ruby/furigana, responsive text layout, deterministic seeded Canvas motion and preview/export architecture as native text layers and MOTION behaviours.
+**Status:** First native object-property keyframe slice implemented; dope-sheet, canvas auto-key and curve authoring remain active.
+
+- [x] Add version-1 `timeline.animationTracks` to ELIHK v2 without overloading media `timeline.tracks`; older projects normalize to an empty animation-track list.
+- [x] Add stable object/property targets and frame-ordered keyframes for X/Y, width/height, rotation and opacity.
+- [x] Evaluate linear, hold, ease-in, ease-out and ease-in-out interpolation from an explicit integer frame.
+- [x] Feed evaluated properties into the canonical `renderProjectFrame` scene snapshot without mutating authored layer transforms.
+- [x] Add MOTION object/property selection, keyframe creation, value/interpolation editing, deletion and frame navigation through the shared project session.
+- [ ] Add visible object tracks/dope-sheet lanes, direct keyframe dragging, multi-selection and keyboard editing.
+- [ ] Connect SCENE direct transforms to auto-key/armed animation tracks.
+- [ ] Add editable Bezier/easing curves and per-segment interpolation controls.
+- [ ] Port MV Titler's editable subtitle/cue model, Japanese ruby/furigana, responsive text layout and deterministic seeded Canvas motion as native text layers and MOTION behaviours.
 - [x] Port Test Hub title composition recipes, logo motion studies and countdown timing as presets on the same frame engine.
 - [ ] Introduce reusable workspace panels and tool contexts, not standalone copies of source app shells.
 

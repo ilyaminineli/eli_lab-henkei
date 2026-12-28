@@ -827,6 +827,36 @@ def main() -> None:
             current_frame = int(page.locator("#motion-frame").input_value())
             assert 8 <= current_frame < 15
             assert "PAUSED" in page.locator("#motion-status").inner_text()
+
+            # H2: animate a nested native object's X property and inspect
+            # canonical SVG output at an interpolated project frame.
+            page.locator("#motion-full-range").click()
+            page.locator("#motion-frame").fill("0")
+            page.locator("#motion-frame").dispatch_event("change")
+            page.locator("#motion-layer-select").select_option("train-car")
+            page.locator("#motion-property-select").select_option("x")
+            train = page.locator('#scene-svg [data-layer-id="train-car"]')
+            train.wait_for()
+            source_transform = train.get_attribute("transform")
+            source_x = float(source_transform.split("(")[1].split()[0])
+            page.locator("#motion-add-keyframe").click()
+            assert page.locator(".motion-keyframe-item").count() == 1
+            page.locator("#motion-frame").fill("30")
+            page.locator("#motion-frame").dispatch_event("change")
+            page.locator("#motion-add-keyframe").click()
+            assert page.locator(".motion-keyframe-item").count() == 2
+            target_x = source_x + 300
+            page.locator("#motion-keyframe-value").fill(str(target_x))
+            page.locator("#motion-keyframe-interpolation").select_option("linear")
+            page.locator("#motion-update-keyframe").click()
+            page.locator("#motion-frame").fill("15")
+            page.locator("#motion-frame").dispatch_event("change")
+            interpolated_transform = train.get_attribute("transform")
+            interpolated_x = float(interpolated_transform.split("(")[1].split()[0])
+            assert abs(interpolated_x - (source_x + 150)) < 0.01, {
+                "source": source_x, "target": target_x, "actual": interpolated_x,
+            }
+            assert page.locator(".motion-keyframe-item").count() == 2
             page.locator('[data-workspace="scene"]').click()
 
             # EDIT uses a monitor/inspector work row and a full-width timeline row.

@@ -2,7 +2,7 @@
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
 **Working branch:** `main` only
-**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
+**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -941,3 +941,13 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Measured with Playwright Chromium 141 and `video/webm;codecs=vp8`: transparent PNG shape alpha 128 and outside alpha 0; opaque PNG background `(16, 32, 48, 255)`; PNG and WebM contexts actually report `display-p3` when requested; opaque WebM decoded background `(19, 33, 46, 255)` within lossy tolerance; transparent WebM outside sample `(0, 0, 0, 0)`. The transparent WebM result is evidence for this tested browser/codec, not a cross-browser promise.
 - CI run [#1088](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52390426815) on `0b8aeeb197450a06ff348e3103405c0f6f7f5c8d` completed successfully: Node unit tests, JavaScript syntax, existing asset-browser smoke, IndexedDB rollback/history acceptance, and PNG/WebM pixel/recorder acceptance all passed.
 - The current product track is now H2 Motion. The next implementation must add native object-centric keyframes and deterministic property evaluation to the same `timeline`/ELIHK model and `renderProjectFrame` path. It must not add a parallel timeline store or renderer. See H2 in `docs/ROADMAP.md` and the workspace/project-format contracts before implementation.
+
+
+## H2 implementation handoff — 2026-12-29 (native object keyframe foundation)
+
+- Added version-1 object-property tracks under `project.timeline.animationTracks`, separate from `project.timeline.tracks` (EDIT media). ELIHK remains v2; projects without the optional field normalize to an empty array.
+- Added pure interpolation, immutable track mutation and render-snapshot modules: `evaluate-animation-tracks.js`, `create-animation-track.js`, `apply-animation-to-scene.js`.
+- `evaluateProjectFrame` now returns frame-specific immutable layer-property patches. `renderProjectFrame` applies them to an ephemeral scene snapshot and invokes the existing renderer; authored source-layer values remain unchanged.
+- MOTION now provides object/property selection, add/update/delete keyframe controls and outgoing linear/hold/eased interpolation.
+- Browser smoke now creates two keys for the nested sample `train-car` X position and checks the canonical SVG transform at the interpolated midpoint.
+- Remaining: visible dope-sheet lanes, drag/multi-key selection, direct canvas auto-key, editable Bezier curves, procedural behaviours and MV Titler cue/ruby integration. No parallel timeline store or renderer is introduced.

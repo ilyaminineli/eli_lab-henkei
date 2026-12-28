@@ -479,9 +479,51 @@
               </section>
               <p id="motion-status" class="motion-status" role="status" aria-live="polite">PAUSED</p>
             </section>
-            <section class="motion-panel motion-authoring-placeholder">
-              <h2>ANIMATION CURVES / KEYFRAMES</h2>
-              <p>Transport and work-range control are active. Keyframe authoring, interpolation and editable animation tracks remain a separate next implementation slice.</p>
+            <section class="motion-panel motion-animation-panel">
+              <header class="motion-panel-heading">
+                <div>
+                  <h2>OBJECT ANIMATION</h2>
+                  <p>PROJECT-NATIVE PROPERTY TRACKS / INTEGER FRAME KEYFRAMES</p>
+                </div>
+                <output id="motion-animation-status" class="motion-animation-status" role="status" aria-live="polite">SELECT AN OBJECT PROPERTY</output>
+              </header>
+              <div class="motion-animation-targets">
+                <label>OBJECT
+                  <select id="motion-layer-select" class="text-field"></select>
+                </label>
+                <label>PROPERTY
+                  <select id="motion-property-select" class="text-field">
+                    <option value="x">POSITION X</option>
+                    <option value="y">POSITION Y</option>
+                    <option value="width">WIDTH</option>
+                    <option value="height">HEIGHT</option>
+                    <option value="rotation">ROTATION</option>
+                    <option value="opacity">OPACITY</option>
+                  </select>
+                </label>
+                <button id="motion-add-keyframe" class="primary-button" type="button">ADD KEY AT PLAYHEAD</button>
+              </div>
+              <div id="motion-keyframe-list" class="motion-keyframe-list">
+                <p class="motion-keyframe-empty">NO KEYFRAMES / ADD A KEY AT THE CURRENT PLAYHEAD</p>
+              </div>
+              <div class="motion-keyframe-editor">
+                <label>KEYFRAME VALUE
+                  <input id="motion-keyframe-value" class="text-field" type="number" step="0.01" disabled />
+                </label>
+                <label>INTERPOLATION TO NEXT KEY
+                  <select id="motion-keyframe-interpolation" class="text-field" disabled>
+                    <option value="linear">LINEAR</option>
+                    <option value="hold">HOLD</option>
+                    <option value="ease-in">EASE IN</option>
+                    <option value="ease-out">EASE OUT</option>
+                    <option value="ease-in-out">EASE IN / OUT</option>
+                  </select>
+                </label>
+                <div class="motion-keyframe-actions">
+                  <button id="motion-update-keyframe" class="quiet-button" type="button" disabled>UPDATE KEY</button>
+                  <button id="motion-delete-keyframe" class="text-button" type="button" disabled>DELETE KEY</button>
+                </div>
+              </div>
             </section>
           </div>
           <div

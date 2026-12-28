@@ -1801,3 +1801,45 @@
 .output-capability-panel p { margin:0; color:var(--muted); overflow-wrap:anywhere; font:7px/1.6 var(--mono); }
 .output-capability-panel p[data-state="error"] { color:var(--danger); }
 .output-capability-panel .text-field { min-width:0; }
+
+
+/* H2 Motion — native object keyframe authoring. */
+.motion-animation-panel { width: min(100%, 1100px); }
+.motion-animation-status {
+  color: var(--muted); font-size: 8px; letter-spacing: 0.08em; text-align: right;
+}
+.motion-animation-status[data-state="error"] { color: var(--danger); }
+.motion-animation-targets {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(170px, 220px) auto;
+  align-items: end; gap: 9px;
+}
+.motion-animation-targets label,
+.motion-keyframe-editor label {
+  display: grid; min-width: 0; gap: 5px; color: var(--muted);
+  font-size: 8px; letter-spacing: 0.09em;
+}
+.motion-animation-targets .text-field,
+.motion-keyframe-editor .text-field { width: 100%; min-width: 0; margin: 0; }
+.motion-keyframe-list {
+  display: flex; flex-wrap: wrap; align-items: stretch; gap: 6px;
+  min-height: 48px; max-height: 190px; margin-top: 12px; padding: 8px;
+  overflow: auto; border: 1px solid var(--line); background: var(--panel-floating);
+}
+.motion-keyframe-item {
+  display: grid; grid-template-columns: auto auto; gap: 5px 10px;
+  min-width: 118px; padding: 7px 9px; border: 1px solid var(--line);
+  background: var(--panel); color: var(--text); text-align: left; cursor: pointer;
+}
+.motion-keyframe-item.is-selected { border-color: var(--accent); background: var(--panel-raised); }
+.motion-keyframe-item.is-at-playhead { box-shadow: inset 0 -2px 0 var(--accent); }
+.motion-keyframe-frame { color: var(--muted); font-size: 8px; font-variant-numeric: tabular-nums; }
+.motion-keyframe-number { font-size: 10px; font-variant-numeric: tabular-nums; text-align: right; }
+.motion-keyframe-mode { grid-column: 1 / -1; color: var(--muted); font-size: 7px; letter-spacing: 0.08em; }
+.motion-keyframe-empty { align-self: center; margin: 0; padding: 8px; color: var(--muted); font-size: 8px; letter-spacing: 0.08em; }
+.motion-keyframe-editor {
+  display: grid; grid-template-columns: minmax(120px, 180px) minmax(190px, 240px) auto;
+  align-items: end; gap: 9px; margin-top: 11px; padding-top: 11px;
+  border-top: 1px solid var(--line);
+}
+.motion-keyframe-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.motion-keyframe-actions button { min-height: 31px; }

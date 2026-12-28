@@ -108,3 +108,12 @@ Projects may contain an `outputProfiles` array. Each profile is versioned and st
 ## Intrinsic image geometry
 
 Image and vector asset records may include an optional `intrinsic` object containing positive finite `width` and `height` values in source display units. Sanitized SVG assets additionally retain their parsed `viewBox` as four finite values `[minX, minY, width, height]`. Raster dimensions are decoded from the imported source. These values are canonical source metadata, not runtime decoder objects, and are embedded with the asset through ELIHK v2 export/import. Legacy assets without `intrinsic` remain valid and use the conservative 640×360 placement fallback. New image instances fit within 80% of the active document bounds, never upscale beyond their intrinsic size, preserve aspect ratio and start centered.
+
+
+## Native object animation tracks (H2)
+
+ELIHK v2 stores authored object-property animation under `timeline.animationTracks`, separate from `timeline.tracks` (reserved for EDIT media tracks). Existing projects without this optional field normalize to an empty array; the schema version remains 2.
+
+A version-1 track contains stable `id`, `sceneId`, `layerId`, a property (`x`, `y`, `width`, `height`, `rotation` or `opacity`) and ordered `keyframes`. Each keyframe stores a stable ID, integer project frame, finite numeric value and outgoing interpolation (`linear`, `hold`, `ease-in`, `ease-out`, `ease-in-out`). One track is allowed per scene/layer/property. Frames must be unique, ascending and inside project duration. Width/height values are positive; opacity is in [0, 1].
+
+Keyframes are persistent creative state. Current frame, selected object/property/keyframe and playback state remain transient workspace state. Evaluation is deterministic from an explicit project frame and timebase; it creates an ephemeral evaluated scene snapshot for canonical `renderProjectFrame`. Stored layer transforms are not overwritten during playback or export.
