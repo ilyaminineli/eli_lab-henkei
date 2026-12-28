@@ -1,0 +1,124 @@
+# HENKEI — Cross-Project Integration Roadmap
+
+**Destination:** HENKEI / ELIHK  
+**Source projects:** [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) and [Video Editor](https://github.com/ilyaminineli/eli_lab-video_editor)  
+**Policy:** selective capability integration; no repository or application-shell merge.  
+**Status:** I0 is the next active integration milestone. This plan is additive to HENKEI's native H2 Motion work and does not freeze either source project.
+
+## 1. Product ownership
+
+HENKEI is the destination workstation and owns the canonical project, scene graph, timeline, command/history system, render evaluation and OUTPUT delivery. The companion repositories remain independent creative tools and are the primary development homes for their respective specialist workflows.
+
+| Area | Primary development home | HENKEI destination |
+|---|---|---|
+| Editable vector construction, paths, SVG hierarchy, procedural vector generators and vector presets | SVG Composer | SCENE / internal VECTOR workflow, represented as native editable definitions and instances |
+| Timeline, multitrack editorial interaction, realisations, typed graph workflows, automation, motion paths and source-time remapping | Video Editor | EDIT / MOTION, translated into ELIHK's canonical timeline and evaluation model |
+| Media/source lifecycle, shared project persistence, canonical scene graph, frame renderer and delivery | HENKEI | HENKEI only |
+| Physical material processes, field operators and print/optical process foundation | ELI LAB FILTERS | FILTERS remains isolated; HENKEI adapter is a final-stage task after that foundation is coherent and validated |
+
+The source repositories may keep their own project formats, UI state, local persistence and application shells. Those are legitimate standalone-product concerns, not things to transplant into HENKEI.
+
+## 2. Non-negotiable integration rules
+
+1. **No Git merge of the applications.** Reuse algorithms, model concepts, interaction patterns and tested modules selectively. Keep each repository independently runnable.
+2. **ELIHK is the only persistent source of truth inside HENKEI.** An adapter may translate/import/export; it must not establish a second long-lived HENKEI document store.
+3. **HENKEI owns rendering and delivery.** Imported/translated content must use the canonical HENKEI render-plan/frame-renderer/OUTPUT path. No parallel renderer in HENKEI.
+4. **Preserve editability and identity.** Keep source assets, definitions, instances, nested relationships, IDs, provenance and unsupported extension data. Never silently flatten vector content or bake editable automation.
+5. **All mutations use HENKEI commands and history.** No direct writes into ELIHK state from companion UI or adapters.
+6. **Time domains remain explicit.** HENKEI's frame-oriented project timeline and Video Editor's rational tick domains must be mapped with exact rational conversion; never round source time through floating-point seconds.
+7. **Version and capability negotiation precede conversion.** Unsupported features must be reported as preserved extensions, skipped with explicit loss warnings, or rejected—not silently approximated.
+8. **Respect licenses and runtime constraints.** Port only audited code/assets; HENKEI remains local-first browser-native HTML/CSS/JS without requiring Node/npm at runtime.
+9. **FILTERS is excluded from early integration.** Do not port its process engine, fields, operators or presets during I0–I4. Its HENKEI adapter is a separate final-stage gate after standalone validation.
+10. **Companion development continues.** HENKEI integration must consume stable contracts and release snapshots; it must not dictate or stall each source repository's main product roadmap.
+
+## 3. Integration milestones
+
+### I0 — Capability and dependency audit
+**Status: next / not started**
+
+- [ ] Inspect current main source, tests and runtime behavior in both companion repositories.
+- [ ] Inventory reusable capabilities by module, dependency, license, maturity, test coverage and current limitations.
+- [ ] Map each capability to HENKEI ownership and an existing ELIHK/session/render/history contract.
+- [ ] Classify each item: adopt as-is, adapt, reimplement from tested behavior, interchange only, defer, or reject.
+- [ ] Record exact source commit SHAs and the test commands/results used for the audit.
+- [ ] Identify overlap with HENKEI's M1.1–M1.12 and H2 work so completed functionality is not rebuilt.
+
+**Exit:** a reviewed capability matrix with no unexplained ownership conflicts, duplicated subsystems or unverified claims of readiness.
+
+### I1 — Shared adapter and interchange contract
+**Depends on:** I0
+
+- [ ] Define a versioned capability manifest for each source editor: contract version, supported feature IDs, schema versions and declared limitations.
+- [ ] Define stable identity/provenance mapping for source assets, editable definitions, instances, clips, tracks, automation lanes and nested objects.
+- [ ] Define command/transaction boundaries: preview, validate, commit, undo/redo and cancellation behavior.
+- [ ] Define explicit handling for unknown fields, unsupported operators, missing assets, fonts and external references.
+- [ ] Specify exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
+- [ ] Add portable fixture documents and contract tests in the source repositories; HENKEI owns its import/adapter tests.
+- [ ] Keep adapters pure and headless where possible; UI integration is a later consumer of the contract.
+
+**Exit:** versioned fixtures round-trip without identity loss; unsupported data is surfaced; no companion dependency is required to open an ordinary HENKEI project.
+
+### I2 — SVG Composer → HENKEI VECTOR bridge
+**Depends on:** I1 and HENKEI native object/definition contracts
+
+- [ ] Map supported SVG tree nodes, nested groups, transforms, definitions and references into HENKEI's native editable object/definition/instance model.
+- [ ] Adapt procedural generator outputs into editable native objects or versioned definitions—not opaque SVG strings or flattened images.
+- [ ] Map selection, grouping, ordering, visibility, lock and transform operations through HENKEI commands/history.
+- [ ] Map supported vector preset stages only where an existing HENKEI operator contract owns the behavior; keep unsupported stages explicitly SVG-specific.
+- [ ] Open-original / return-to-instance must preserve source identity and instance overrides.
+- [ ] Render through HENKEI's canonical renderer and export through OUTPUT; SVG remains explicit interchange.
+- [ ] Add representative fixtures for primitive/path/group/defs/mask/clip/use, seeded generator output and nested transformed groups.
+
+**Exit:** a real SVG Composer composition can be inserted, edited natively, saved/reopened as ELIHK and rendered/exported deterministically without the SVG Composer shell.
+
+### I3 — Video Editor → HENKEI temporal bridge
+**Depends on:** I1 and HENKEI H2 frame/keyframe foundation
+
+- [ ] Reconcile automation target/value contracts with HENKEI's object/property animation tracks.
+- [ ] Adopt motion-path, interpolation/easing and time-remap behavior selectively, preserving explicit project/clip/source time domains.
+- [ ] Convert exact rational time using integer/rational arithmetic; prove boundary behavior at non-integer frame rates and reverse/variable speed.
+- [ ] Map automation and path identities, owner references, provenance and undo/redo into ELIHK.
+- [ ] Preserve Video Editor's richer data as versioned extensions when HENKEI has no equivalent; do not discard it.
+- [ ] Add deterministic evaluator tests comparing representative source fixtures with HENKEI evaluation.
+
+**Exit:** representative automation, motion-path and time-remap fixtures evaluate identically within declared supported semantics after import/save/reopen.
+
+### I4 — Video Editor → HENKEI editorial workflow bridge
+**Depends on:** I1, I3 and HENKEI M1 EDIT foundation
+
+- [ ] Compare source/clip/track/realisation contracts against HENKEI M1.1–M1.12 before adopting anything.
+- [ ] Integrate only missing, proven capabilities: selective realisation adoption/diff, advanced graph authoring patterns, timeline gestures or editorial planning.
+- [ ] Reuse HENKEI media assets, track/clip records, source-time mapper, session/history and program monitor; do not introduce a second timeline.
+- [ ] Keep source analysis local and optional; generated montage plans remain editable, deterministic and provenance-bearing.
+- [ ] Add end-to-end ELIHK tests for overlapping video/audio, automation, source relinking, save/reopen and OUTPUT.
+
+**Exit:** one HENKEI project supports the selected editorial workflow from source import through edit and deterministic output, with no duplicated media/timeline model.
+
+### I5 — Unified workflow acceptance and release
+**Depends on:** I2–I4
+
+- [ ] Run representative vector-only, motion-only, editorial and hybrid Eikyotan projects through the unified HENKEI workflow.
+- [ ] Verify ELIHK migration/round-trip, deterministic frame evaluation, preview/export parity, provenance and missing-source recovery.
+- [ ] Verify both companion repositories still run and pass their own test suites independently.
+- [ ] Profile large nested SVG documents, long timelines, keyframe-heavy scenes and repeated render/export.
+- [ ] Publish adapter compatibility versions and a source-to-HENKEI capability matrix.
+- [ ] Only after FILTERS standalone foundation validation, schedule its separate final-stage adapter milestone; do not fold it into I5 by assumption.
+
+**Exit:** the integrated capabilities are native HENKEI workflows, while both source editors remain independently useful and independently releasable.
+
+## 4. Parallel development lanes
+
+These are not integration gates and must continue according to each repository's own priorities:
+
+- **SVG Composer:** continue its vector-editor roadmap—geometry accuracy, object authoring, generator/preset quality, document workflow and browser acceptance. Keep SVGComposerAdapter stable and add compatibility fixtures when its public capability surface changes.
+- **Video Editor:** continue M3 advanced temporal authoring, variation tooling and later audio/editorial milestones. Keep the rational timebase and versioned automation contracts explicit; publish fixture updates when those contracts change.
+- **HENKEI:** continue H2 native motion authoring and independent ELIHK/render/output work while I0/I1 establish integration boundaries. Do not pause HENKEI product development waiting for companion milestones.
+- **FILTERS:** continue independently. No intermediate HENKEI integration, imports or shared runtime dependency.
+
+## 5. Definition of a valid integration
+
+A feature is integrated only when it is represented in HENKEI's canonical project/session, editable through HENKEI commands, persisted in ELIHK with backward-compatible migration, evaluated by the canonical renderer, covered by deterministic tests and exercised in a browser workflow. A copied UI, SVG export, screenshot, or schema-only adapter does not satisfy this definition.
+
+## 6. Session handoff
+
+At the start of an integration session: read this file, fetch current main SHAs for all repositories, inspect the actual source modules and tests, and resume the first incomplete item in the active I milestone. Never assume a source capability is ready based only on its README or an earlier conversation.
