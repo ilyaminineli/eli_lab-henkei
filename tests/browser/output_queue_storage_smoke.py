@@ -69,6 +69,14 @@ def main() -> None:
 
                   let armed = true;
                   let abortTriggered = false;
+                  const debug = {
+                    transactionCalls: [],
+                    intercepted: false,
+                    objectStores: [],
+                    cursorOpens: 0,
+                    successHandlers: 0,
+                    cursorSuccesses: 0,
+                  };
                   function wrapDatabase(database) {
                     return new Proxy(database, {
                       get(target, property) {
@@ -76,15 +84,18 @@ def main() -> None:
                           return (...args) => {
                             const transaction = Reflect.apply(target.transaction, target, args);
                             const names = Array.isArray(args[0]) ? args[0] : [args[0]];
+                            debug.transactionCalls.push({ mode: args[1], names: Array.from(names, String) });
                             const shouldIntercept =
                               armed &&
                               args[1] === "readwrite" &&
                               ["jobs", "frames", "recordingChunks"].every(name => names.includes(name));
                             if (!shouldIntercept) return transaction;
+                            debug.intercepted = true;
                             return new Proxy(transaction, {
                               get(tx, key) {
                                 if (key === "objectStore") {
                                   return name => {
+                                    debug.objectStores.push(name);
                                     const objectStore = tx.objectStore(name);
                                     if (name !== "recordingChunks") return objectStore;
                                     return new Proxy(objectStore, {
@@ -97,6 +108,7 @@ def main() -> None:
                                               get(indexSource, indexKey) {
                                                 if (indexKey === "openCursor") {
                                                   return (...cursorArgs) => {
+                                                    debug.cursorOpens += 1;
                                                     const request = indexSource.openCursor(...cursorArgs);
                                                     return new Proxy(request, {
                                                       get(req, reqKey) {
@@ -107,7 +119,9 @@ def main() -> None:
                                                       set(req, reqKey, value) {
                                                         if (reqKey !== "onsuccess")
                                                           return Reflect.set(req, reqKey, value, req);
+                                                        debug.successHandlers += 1;
                                                         return Reflect.set(req, reqKey, function(event) {
+                                                          debug.cursorSuccesses += 1;
                                                           value.call(req, event);
                                                           if (event.target.result && armed) {
                                                             armed = false;
@@ -179,7 +193,7 @@ def main() -> None:
                     rejection = { name: error.name, message: error.message };
                   }
                   if (!abortTriggered || !rejection)
-                    throw new Error("The injected native IndexedDB transaction did not abort.");
+                    throw new Error("The injected native IndexedDB transaction did not abort: " + JSON.stringify({ debug, abortTriggered, rejection }));
 
                   const verify = createRenderQueueStore({
                     indexedDB: window.indexedDB,
