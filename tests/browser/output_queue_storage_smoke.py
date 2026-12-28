@@ -287,7 +287,7 @@ def main() -> None:
             assert preserved_row.count() == 1
             assert "CLEANUP REMOVED 1 TERMINAL JOBS" in page.locator("#output-render-status").inner_text()
 
-            stored = await page.evaluate(
+            stored = page.evaluate(
                 """async () => {
                   const { createRenderQueueStore } =
                     await import("./js/output/create-render-queue-store.js");
