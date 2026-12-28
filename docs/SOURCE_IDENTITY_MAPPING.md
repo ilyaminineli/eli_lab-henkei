@@ -32,7 +32,7 @@ The map pins the exact source repository revision and native project schema. Reo
 | `deferred` | Identity is reserved for a later bridge, but current HENKEI has no matching native entity or complete semantic contract. |
 | `rejected` | The source entity is unsafe or cannot be represented/preserved; rejection must be explicit. |
 
-`materialization` distinguishes an existing native entity, a future native identity reservation, a namespaced extension record and a not-yet-materialized target. The registry is persisted alongside the imported content in the same ELIHK document. Multiple source projects may have separate maps under one namespace. The map alone never creates a scene, layer, track, clip, graph or animation.
+`identityPolicy: preserve` is used only when the target ID is byte-for-byte the source ID; `allocate` means a new target ID is assigned once and recorded; `shared` means one target identity is reused across source branches; `clone` means a distinct target identity with explicit `cloneOf` lineage; `structural` means the source has no stable ID and is addressed only by a revision-pinned locator. `materialization` distinguishes an existing native entity, a future native identity reservation, a namespaced extension record and a not-yet-materialized target. The registry is persisted alongside the imported content in the same ELIHK document. Multiple source projects may have separate maps under one namespace. The map alone never creates a scene, layer, track, clip, graph or animation.
 
 ## Ownership and references
 
