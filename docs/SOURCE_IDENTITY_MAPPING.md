@@ -70,7 +70,7 @@ The map pins the exact source repository revision and native project schema. Reo
 
 ## Provenance and lifecycle
 
-Each map entry pins its source revision. The enclosing import operation must also create one HENKEI provenance record containing the map ID/version, source repository/project/revision, import command ID, timestamp, source-to-target mapping digest and explicit loss/rejection summary. Entity-level provenance references that operation/map entry. Editing or relinking the native target does not rewrite source IDs; re-import is a new reconciliation operation.
+Each map carries fixture provenance (`mappingMethod`, exact source revision, source project ID and fixture ID); each entry is scoped to that pinned source snapshot. At real import time, the enclosing import operation must also create one HENKEI provenance record containing the map ID/version, source repository/project/revision, import command ID, timestamp, source-to-target mapping digest and explicit loss/rejection summary. Entity-level provenance references that operation/map entry. Editing or relinking the native target does not rewrite source IDs; re-import is a new reconciliation operation.
 
 The identity map and imported entities must be committed atomically through HENKEI command/history. Undo removes the import and its map as one operation; redo restores the same IDs. Cancellation before commit leaves no project mutation. These transaction details are specified in I1.4, but the atomicity requirement is already binding.
 
