@@ -1,0 +1,327 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://elilab.art/schemas/source-identity-map.v1.schema.json",
+  "title": "ELI LAB Source Identity Map v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "formatVersion",
+    "mapVersion",
+    "source",
+    "target",
+    "identityPolicy",
+    "entries"
+  ],
+  "properties": {
+    "format": {
+      "const": "ELI-LAB-SOURCE-IDENTITY-MAP"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "mapVersion": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "revision",
+        "projectFormat",
+        "projectSchemaVersion",
+        "projectId"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "projectFormat": {
+          "type": "string",
+          "minLength": 1
+        },
+        "projectSchemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "formatVersion",
+        "schemaVersion",
+        "projectId",
+        "extensionNamespace"
+      ],
+      "properties": {
+        "format": {
+          "const": "ELIHK"
+        },
+        "formatVersion": {
+          "const": 2
+        },
+        "schemaVersion": {
+          "const": 2
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "extensionNamespace": {
+          "const": "org.eli-lab.interchange.identity.v1"
+        }
+      }
+    },
+    "identityPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceKey",
+        "targetKey",
+        "reverseLookup",
+        "idGeneration"
+      ],
+      "properties": {
+        "sourceKey": {
+          "const": "repository+projectId+scopeKind+scopeId+entityKind+sourceId-or-locator"
+        },
+        "targetKey": {
+          "const": "targetProjectId+scopeKind+scopeId+entityKind+targetId"
+        },
+        "reverseLookup": {
+          "const": "one-to-one-per-target-identity"
+        },
+        "idGeneration": {
+          "const": "allocate-once-and-persist-in-map; never-regenerate-on-reopen"
+        }
+      }
+    },
+    "entries": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "entryId",
+          "source",
+          "target",
+          "disposition",
+          "identityPolicy",
+          "materialization"
+        ],
+        "properties": {
+          "entryId": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9._-]+$"
+          },
+          "source": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "scopeKind",
+              "scopeId",
+              "identityStrength"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "scopeKind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scopeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "identityStrength": {
+                "enum": [
+                  "stable-id",
+                  "structural-locator"
+                ]
+              },
+              "locator": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "type",
+                  "value"
+                ],
+                "properties": {
+                  "type": {
+                    "enum": [
+                      "json-pointer",
+                      "source-path"
+                    ]
+                  },
+                  "value": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            }
+          },
+          "target": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "id",
+              "scopeKind",
+              "scopeId"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scopeKind": {
+                "type": "string",
+                "minLength": 1
+              },
+              "scopeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "relatedIdentities": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "id"
+                  ],
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "disposition": {
+            "enum": [
+              "native",
+              "extension",
+              "deferred",
+              "rejected"
+            ]
+          },
+          "identityPolicy": {
+            "enum": [
+              "preserve",
+              "allocate",
+              "shared",
+              "clone",
+              "structural"
+            ]
+          },
+          "materialization": {
+            "enum": [
+              "existing-native",
+              "reserved-native",
+              "namespaced-extension",
+              "not-materialized"
+            ]
+          },
+          "ownerEntryId": {
+            "type": "string"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relation",
+                "targetEntryId"
+              ],
+              "properties": {
+                "relation": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "targetEntryId": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "cloneOf": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sourceScopeKind",
+              "sourceScopeId",
+              "sourceKind",
+              "sourceId"
+            ],
+            "properties": {
+              "sourceScopeKind": {
+                "type": "string"
+              },
+              "sourceScopeId": {
+                "type": "string"
+              },
+              "sourceKind": {
+                "type": "string"
+              },
+              "sourceId": {
+                "type": "string"
+              }
+            }
+          },
+          "sharedGroupId": {
+            "type": "string"
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
