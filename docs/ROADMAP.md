@@ -1,8 +1,8 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current track:** H2 — Motion / native object-centric keyframe authoring (after M1.12 closure, 2026-12-29).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current product track:** H2 — Motion / native object-centric keyframe authoring. **Parallel integration track:** I0 — cross-project capability and dependency audit. See [Cross-Project Integration Roadmap](CROSS_PROJECT_INTEGRATION.md).
 
-H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. The M1 media/source, timeline editing/playback and OUTPUT delivery track is implemented through M1.12; M1.12's transaction recovery and pixel-level delivery acceptance passed in CI on 2026-12-29. C1.1–C1.4 are complete; C1.5 remains partial. The cross-project scope correction still pauses further HENKEI effect/geometry foundation work while FILTERS and SVG Composer own those foundations. The next independent product track is H2 Motion: native object-centric animation on the shared ELIHK timeline and canonical frame renderer.
+H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. The M1 media/source, timeline editing/playback and OUTPUT delivery track is implemented through M1.12; M1.12's transaction recovery and pixel-level delivery acceptance passed in CI on 2026-12-29. C1.1–C1.4 are complete; C1.5 remains partial. The cross-project scope correction still prevents duplicate HENKEI effect/geometry foundations while FILTERS and SVG Composer own those foundations. Integration now starts through a staged adapter plan, without freezing either companion project. H2 Motion continues as the independent native product track: native object-centric animation on the shared ELIHK timeline and canonical frame renderer.
 
 See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md) for the ten-chapter compliance assessment, source/module mapping, companion-repository ownership, cross-cutting gaps, acceptance suite and longer-term sequence.
 
@@ -483,7 +483,7 @@ A capability is not complete because a registry, schema or draft UI exists. It m
 
 ## VECTOR / UNFIXED — proposed workflow integration
 
-**Status:** The workflow is actively implemented in the dedicated [eli_lab-svg-composer repository](https://github.com/ilyaminineli/eli_lab-svg-composer), on that repository's main branch. HENKEI-side integration remains deferred until the active C1.5/C2 roadmap permits the adapter work; this does not block continued development in the composer repository.
+**Status:** The workflow is actively implemented in the dedicated [eli_lab-svg-composer repository](https://github.com/ilyaminineli/eli_lab-svg-composer), on that repository's main branch. HENKEI-side integration now starts with I0/I1 in [Cross-Project Integration Roadmap](CROSS_PROJECT_INTEGRATION.md); native VECTOR adoption is scheduled under I2 and remains bounded by the existing C1 object/definition architecture. This does not block continued development in the composer repository.
 
 The proposed SVG Composer is a workflow within HENKEI, not a standalone editor or a second project. Its initial entry point should be an internal VECTOR / UNFIXED mode within SCENE (not a new top-level workspace). It may use a focused/full-screen editing surface, but remains connected to the selected HENKEI project, definition, instance and command history.
 
@@ -515,7 +515,7 @@ A browser-native procedural vector composition environment for Eikyotan assets, 
 6. **Typography and assets:** native text layouts, font references, SVG/raster asset inputs, reusable symbol/definition slots and later Japanese typography integration through the shared typography/cue model.
 7. **Workflow and interchange:** open selected editable source/instance in VECTOR; generate new construction; commit result into the active scene; preserve source link and instance overrides; serialize through ELIHK; hand off to OUTPUT for SVG/PNG. SVG import/export remains explicit interchange.
 
-### Proposed acceptance slices (not yet scheduled ahead of current roadmap)
+### Proposed acceptance slices (now scheduled under HENKEI I2; see Cross-Project Integration Roadmap)
 
 - **V0 — Domain contracts:** generator definition, preset recipe, operation descriptor, deterministic evaluation context and provenance model. Audit existing registries and generic effect-stack infrastructure first; avoid duplicate registries/geometry/effect systems.
 - **V1 — Native SVG primitive bridge:** create/edit representative native vector nodes and round-trip to ELIHK without flattening.
@@ -525,3 +525,8 @@ A browser-native procedural vector composition environment for Eikyotan assets, 
 - **V5 — Full acceptance:** open-original / back-to-instance, insert generated nested group into SCENE, save/reopen ELIHK, rerender deterministically and export through OUTPUT.
 
 The first future atomic task, after roadmap priority permits, is a code/test audit of existing vector preset definitions, composition source records, renderer adapters, generic registry/effect-stack contracts and SCENE command APIs; only then define the minimal VECTOR generator/preset schema. Do not start a duplicate app or replace the C1.5 active track.
+
+
+## Cross-project integration execution
+
+The former deferred-integration boundary is replaced by the staged I0–I5 plan in [docs/CROSS_PROJECT_INTEGRATION.md](CROSS_PROJECT_INTEGRATION.md). I0 is the next integration milestone and runs in parallel with H2. I1 defines shared contracts; I2 adopts SVG Composer's vector capabilities; I3 adopts Video Editor temporal capabilities; I4 selectively adopts missing editorial workflows; I5 validates the unified experience. The source repositories continue their own core milestones throughout. FILTERS remains excluded from I0–I4 and receives a separate final-stage adapter gate only after its standalone foundation is validated.
