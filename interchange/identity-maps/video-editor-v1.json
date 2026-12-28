@@ -723,5 +723,11 @@
   "notes": [
     "Fixture maps only representative members of the source fixture's complete entity inventory; I1.2 tests exercise clone/share/reference invariants.",
     "Composition/realisation snapshots and temporal automation remain extension data until I3/I4 semantics are accepted."
-  ]
+  ],
+  "provenance": {
+    "mappingMethod": "fixture-authored",
+    "sourceRevision": "ef9c87c8bac7df971129c3375e88d75060854e16",
+    "sourceProjectId": "ve-project-fixture-001",
+    "fixtureId": "video-editor.temporal-remap.v1"
+  }
 }
