@@ -94,6 +94,16 @@ function appendLayerRows({
     kind.textContent = layer.type === "group" ? "GROUP" : layer.type.toUpperCase();
     row.append(kind);
 
+    // Treat the full row body as a selection target. The explicit buttons above
+    // keep their own actions; clicks on the label/type/unused row area select
+    // the layer just as they did before the visibility and lock columns existed.
+    row.addEventListener("click", (event) => {
+      if (event.target.closest?.("button")) return;
+      onSelect(layer.id, {
+        multi: event.ctrlKey || event.metaKey || event.shiftKey,
+      });
+    });
+
     row.append(
       createLayerAction({
         layer,
