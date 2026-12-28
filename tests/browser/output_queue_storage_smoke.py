@@ -40,7 +40,7 @@ def main() -> None:
             errors: list[str] = []
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(BASE_URL, wait_until="networkidle")
-            page.locator("#output-render-history").wait_for()
+            page.locator("#output-render-history").wait_for(state="attached")
 
             # Exercise a real IndexedDB transaction over all three queue stores.
             rollback = page.evaluate(
