@@ -120,8 +120,9 @@ test("Video Editor identity map shares assets and separates cloned realisation i
   assert.equal(asset.target.relatedIdentities[0].kind, "asset-source");
 
   for (const pair of fixture.expected.realisationClone.pairs) {
-    const original = map.entries.find((entry) => entry.source.kind === pair.kind.toLowerCase() && entry.source.id === pair.sourceId);
-    const clone = map.entries.find((entry) => entry.source.kind === pair.kind.toLowerCase() && entry.source.id === pair.cloneId);
+    const kind = ({ automationLane: "automation-lane", motionPath: "motion-path" })[pair.kind] ?? pair.kind.toLowerCase();
+    const original = map.entries.find((entry) => entry.source.kind === kind && entry.source.id === pair.sourceId);
+    const clone = map.entries.find((entry) => entry.source.kind === kind && entry.source.id === pair.cloneId);
     assert.ok(original, "missing original " + pair.sourceId);
     assert.ok(clone, "missing clone " + pair.cloneId);
     assert.notEqual(original.target.id, clone.target.id);
