@@ -36,6 +36,10 @@ function assertMap(map, fixture) {
   assert.equal(map.formatVersion, 1);
   assert.equal(map.source.revision, fixture.source.revision);
   assert.equal(map.source.projectId, fixture.payload.id ?? fixture.payload.project.id);
+  assert.equal(map.provenance.mappingMethod, "fixture-authored");
+  assert.equal(map.provenance.sourceRevision, map.source.revision);
+  assert.equal(map.provenance.sourceProjectId, map.source.projectId);
+  assert.equal(map.provenance.fixtureId, fixture.fixtureId);
   assert.equal(map.target.format, "ELIHK");
   assert.equal(map.target.schemaVersion, 2);
 
