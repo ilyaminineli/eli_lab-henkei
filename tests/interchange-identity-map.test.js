@@ -48,6 +48,7 @@ function assertMap(map, fixture) {
   for (const entry of map.entries) {
     const sk = sourceKey(entry.source);
     const tk = targetKey(entry.target);
+    if (entry.identityPolicy === "preserve") assert.equal(entry.source.id, entry.target.id, "preserved identity must retain the exact ID");
     assert.ok(!sources.has(sk), "duplicate source identity: " + sk);
     assert.ok(!targets.has(tk), "duplicate target identity: " + tk);
     sources.add(sk);
