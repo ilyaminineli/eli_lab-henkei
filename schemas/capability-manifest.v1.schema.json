@@ -1,0 +1,152 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://elilab.art/schemas/capability-manifest.v1.schema.json",
+  "title": "ELI LAB Capability Manifest v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "format",
+    "formatVersion",
+    "manifestVersion",
+    "source",
+    "envelope",
+    "features",
+    "unsupportedSemantics",
+    "identity",
+    "fixtureSet"
+  ],
+  "properties": {
+    "format": {
+      "const": "ELI-LAB-CAPABILITY-MANIFEST"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "manifestVersion": {
+      "type": "string"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "revision",
+        "ref",
+        "projectFormat",
+        "projectSchemaVersion"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "ref": {
+          "type": "string"
+        },
+        "projectFormat": {
+          "type": "string"
+        },
+        "projectSchemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "adapterContractVersion": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "envelope": {
+      "type": "object",
+      "required": [
+        "format",
+        "minimumVersion",
+        "maximumVersion"
+      ],
+      "properties": {
+        "format": {
+          "const": "ELI-LAB-CROSS-PROJECT-FIXTURE"
+        },
+        "minimumVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maximumVersion": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "additionalProperties": true
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version",
+          "status",
+          "scope"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.-]+$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "unsupportedSemantics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "handling",
+          "reason"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "handling": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "identity": {
+      "type": "object"
+    },
+    "fixtureSet": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}
