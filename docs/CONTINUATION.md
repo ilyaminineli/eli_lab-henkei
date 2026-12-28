@@ -196,6 +196,21 @@ A task is not complete until:
 - Relevant docs, roadmap and this handoff are updated.
 - The exact commit SHA and verification evidence are recorded.
 
+
+## I1.2 identity mapping handoff — 2026-12-29
+
+I1.2 is complete. Read `docs/SOURCE_IDENTITY_MAPPING.md` and `docs/I1_CONTRACT_BASELINE.md` before proceeding.
+
+- Shared schema: `schemas/source-identity-map.v1.schema.json`.
+- SVG map: `interchange/identity-maps/svg-composer-v1.json`; pinned fixture includes nested nodes, gradient references, a reusable `symbol`/`use` instance and structural locators for anonymous gradient stops.
+- Video map: `interchange/identity-maps/video-editor-v1.json`; covers project assets shared across realisations, composition-owned cloned identities, tracks/clips, automation/motion/time-remap points and ownership links.
+- Registry storage: `ELIHK.extensions["org.eli-lab.interchange.identity.v1"]` with `{ format: "ELI-LAB-IDENTITY-REGISTRY", version: 1, maps: [...] }`.
+- Identity rules: scoped source keys; one-to-one target identities; reversible lookup; explicit owner/reference links; clone lineage; shared project assets; allocate IDs once and persist them. Anonymous source children remain structural locators, not fake stable IDs.
+- HENKEI CI #52408873325 passed 459/459 tests, syntax checks and all browser acceptance jobs. SVG Composer CI #52408912357 passed 77/77 tests, syntax checks and browser acceptance.
+- No source-to-native import command was added. Materialization remains I2/I3 after I1.4. Keep all unknown or not-yet-equivalent semantics in the namespaced extension.
+
+**Next atomic task:** I1.3 — define and test exact rational conversion from Video Editor's 141,120,000 ticks/second to HENKEI project frames and source-local units. Start by auditing HENKEI's existing rational source-time mapper and Video Editor's frame/tick conversion; reject non-integral frame boundaries rather than rounding through floating-point seconds.
+
 ## Session handoff record
 
 At the end of every session, append a concise entry:
@@ -954,7 +969,7 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Remaining: visible dope-sheet lanes, drag/multi-key selection, direct canvas auto-key, editable Bezier curves, procedural behaviours and MV Titler cue/ruby integration. No parallel timeline store or renderer is introduced.
 
 
-## I0 audit handoff — 2026-12-29
+## I0 audit handoff — historical snapshot (superseded by I1.1/I1.2)
 
 I0 is complete. The source-level capability, dependency, ownership and test audit is recorded in `docs/INTEGRATION_CAPABILITY_MATRIX.md`. The exact audited companion commits and CI evidence are embedded there. Known open risks: SVG Composer's latest CI has one strict floating-point assertion failure (56/57 tests); its syntax/browser steps were skipped. Video Editor's latest CI passes 64 model/runtime tests and its existing M2.5 browser acceptance, but newly added M3 path-handle interactions do not yet have dedicated browser acceptance. None of the three audited repositories has a root LICENSE/COPYING file; record intended reuse terms and audit bundled resources before copying code/assets.
 
