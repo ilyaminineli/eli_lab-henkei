@@ -131,9 +131,10 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 
 ## M1.9 — Timeline Editing Operations
 
-**Status:** Canonical timeline editing operations implemented, including direct clip movement; broader acceptance and interaction refinement remain deferred.
+**Status:** Canonical timeline editing operations implemented, including direct clip movement and a full-width timeline workstation; broader acceptance and interaction refinement remain deferred.
 
 - [x] Add visible project-frame ruler, clip blocks and track lanes without creating a second timeline model.
+- [x] Give EDIT a dedicated source/program monitor and clip inspector above a full-width timeline; stack monitor, timeline and inspector at narrow widths without changing the canonical project/session model.
 - [x] Drag selected clips within EDIT track lanes; preserve source-time ranges and playback interpretation, snap to peer clip edges, clamp multi-selection to project bounds and commit through the shared project session.
 - [x] Add clip split-at-playhead, adjacent duplicate, delete and precise source/project trim operations.
 - [x] Add track reorder, mute/visibility, lock and naming controls.
