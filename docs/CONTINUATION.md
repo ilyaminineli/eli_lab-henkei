@@ -869,3 +869,14 @@ Next exact implementation task remains: converge geometry providers behind the p
 
 
 - Final verification for this handoff: GitHub Actions run #1035 on commit e2d22f2b2a14c5ad7edbd8c7be477b0ba9ef5794 succeeded. It passed 355/355 Node tests, JavaScript syntax checks and Chromium browser smoke coverage for Preferences, MOTION transport and the existing asset/source workflows.
+
+
+## Session handoff — 2026-12-28 (M1.12 queue cleanup hardening)
+
+- Starting `main` HEAD inspected: `1f1141bcf072e67f5c02a8465b99d47f04ce468b`. Latest change before this session was the OUTPUT history refresh/interrupted-WebM status fix.
+- Continued the first M1.12 implementation-hardening item by making explicit render-job deletion atomic across the persistent `jobs`, `frames` and `recordingChunks` IndexedDB stores. A single read/write transaction now removes the parent job and all indexed payload rows; it no longer commits WebM chunk deletion separately from job/frame deletion.
+- The no-IndexedDB session fallback mirrors the same three-store deletion semantics. The dedicated `deleteRecordingChunks` operation remains available for successful partial-WebM recovery and is not used by history retention cleanup.
+- Added regression tests proving complete job/payload deletion and ensuring cleanup removes expired terminal PNG jobs while retaining interrupted/recoverable WebM recorder chunks.
+- Implementation commit on `main`: `1f3f04dd68e8bad7229f74134cdf41611e23b19e` — [Make render job payload cleanup atomic](https://github.com/ilyaminineli/eli_lab-henkei/commit/1f3f04dd68e8bad7229f74134cdf41611e23b19e).
+- CI run [#52281643332](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52281643332) for this commit: Node unit tests passed; JavaScript syntax checks passed. Chromium browser smoke was still pending while the browser runtime was installing at handoff. No browser verification is claimed here.
+- Next atomic task: add a deterministic IndexedDB-backed store test (using a fake IndexedDB implementation or the browser harness) that proves transaction rollback/atomicity across all three object stores, then exercise OUTPUT history deletion and cleanup from the UI. Follow with alpha/color-space browser acceptance for PNG and WebM.
