@@ -1,0 +1,199 @@
+{
+  "format": "ELI-LAB-SOURCE-IDENTITY-MAP",
+  "formatVersion": 1,
+  "mapVersion": "1.0.0",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-svg-composer",
+    "revision": "a9434861698f02246ffe352c1573f7634b7a37a3",
+    "projectFormat": "ELI-LAB-SVG-COMPOSER",
+    "projectSchemaVersion": 1,
+    "projectId": "svg-project-fixture-001"
+  },
+  "target": {
+    "format": "ELIHK",
+    "formatVersion": 2,
+    "schemaVersion": 2,
+    "projectId": "henkei-project-svg-fixture-001",
+    "extensionNamespace": "org.eli-lab.interchange.identity.v1"
+  },
+  "identityPolicy": {
+    "sourceKey": "repository+projectId+scopeKind+scopeId+entityKind+sourceId-or-locator",
+    "targetKey": "targetProjectId+scopeKind+scopeId+entityKind+targetId",
+    "reverseLookup": "one-to-one-per-target-identity",
+    "idGeneration": "allocate-once-and-persist-in-map; never-regenerate-on-reopen"
+  },
+  "entries": [
+    {
+      "entryId": "svg-project",
+      "source": {
+        "kind": "project",
+        "id": "svg-project-fixture-001",
+        "scopeKind": "project",
+        "scopeId": "svg-project-fixture-001",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "project",
+        "id": "henkei-project-svg-fixture-001",
+        "scopeKind": "project",
+        "scopeId": "henkei-project-svg-fixture-001"
+      },
+      "disposition": "native",
+      "identityPolicy": "preserve",
+      "materialization": "existing-native",
+      "notes": [
+        "Import targets an existing HENKEI project; never replace its project ID."
+      ]
+    },
+    {
+      "entryId": "svg-layer-main",
+      "source": {
+        "kind": "layer",
+        "id": "svg-layer-main",
+        "scopeKind": "project",
+        "scopeId": "svg-project-fixture-001",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "extension-entity",
+        "id": "henkei-svg-layer-main",
+        "scopeKind": "extension",
+        "scopeId": "svg-project-fixture-001"
+      },
+      "disposition": "extension",
+      "identityPolicy": "allocate",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "svg-project",
+      "notes": [
+        "I2 must decide whether this layer can become a native scene/layer without losing SVG transform semantics."
+      ]
+    },
+    {
+      "entryId": "svg-node-root",
+      "source": {
+        "kind": "svg-node",
+        "id": "svg-node-root",
+        "scopeKind": "layer",
+        "scopeId": "svg-layer-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "extension-entity",
+        "id": "henkei-svg-node-root",
+        "scopeKind": "extension",
+        "scopeId": "svg-layer-main"
+      },
+      "disposition": "extension",
+      "identityPolicy": "allocate",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "svg-layer-main"
+    },
+    {
+      "entryId": "svg-node-path",
+      "source": {
+        "kind": "svg-node",
+        "id": "svg-node-path",
+        "scopeKind": "layer",
+        "scopeId": "svg-layer-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "extension-entity",
+        "id": "henkei-svg-node-path",
+        "scopeKind": "extension",
+        "scopeId": "svg-layer-main"
+      },
+      "disposition": "extension",
+      "identityPolicy": "allocate",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "svg-node-root",
+      "references": [
+        {
+          "relation": "svg-url-fragment:stroke",
+          "targetEntryId": "svg-def-gradient"
+        }
+      ]
+    },
+    {
+      "entryId": "svg-def-gradient",
+      "source": {
+        "kind": "svg-definition",
+        "id": "svg-def-gradient",
+        "scopeKind": "project",
+        "scopeId": "svg-project-fixture-001",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "extension-entity",
+        "id": "henkei-svg-def-gradient",
+        "scopeKind": "extension",
+        "scopeId": "svg-project-fixture-001"
+      },
+      "disposition": "extension",
+      "identityPolicy": "allocate",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "svg-project",
+      "notes": [
+        "The definition ID remains the source of truth for resolving all local fragment references."
+      ]
+    },
+    {
+      "entryId": "svg-gradient-stop-0",
+      "source": {
+        "kind": "svg-definition-child",
+        "id": null,
+        "scopeKind": "definition",
+        "scopeId": "svg-def-gradient",
+        "identityStrength": "structural-locator",
+        "locator": {
+          "type": "json-pointer",
+          "value": "/definitions/0/children/0"
+        }
+      },
+      "target": {
+        "kind": "extension-entity",
+        "id": "henkei-svg-gradient-stop-0",
+        "scopeKind": "extension",
+        "scopeId": "henkei-svg-def-gradient"
+      },
+      "disposition": "extension",
+      "identityPolicy": "structural",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "svg-def-gradient",
+      "notes": [
+        "No source nodeId exists. Keep this child inside the definition payload; locator is valid only for this pinned source revision."
+      ]
+    },
+    {
+      "entryId": "svg-gradient-stop-1",
+      "source": {
+        "kind": "svg-definition-child",
+        "id": null,
+        "scopeKind": "definition",
+        "scopeId": "svg-def-gradient",
+        "identityStrength": "structural-locator",
+        "locator": {
+          "type": "json-pointer",
+          "value": "/definitions/0/children/1"
+        }
+      },
+      "target": {
+        "kind": "extension-entity",
+        "id": "henkei-svg-gradient-stop-1",
+        "scopeKind": "extension",
+        "scopeId": "henkei-svg-def-gradient"
+      },
+      "disposition": "extension",
+      "identityPolicy": "structural",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "svg-def-gradient",
+      "notes": [
+        "No source nodeId exists. Keep this child inside the definition payload; locator is valid only for this pinned source revision."
+      ]
+    }
+  ],
+  "notes": [
+    "This mapping describes the pinned I1.1 fixture, not a production SVG import.",
+    "All tree/definition payload remains opaque and editable in its source vocabulary until I2 defines the native representation."
+  ]
+}
