@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
+import { createProject } from "../js/core/project/create-project.js";
+import { parseNativeProject } from "../js/core/project/parse-native-project.js";
+import { serializeNativeProject } from "../js/core/project/serialize-native-project.js";
 import { fileURLToPath } from "node:url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
@@ -134,4 +137,20 @@ test("Video Editor identity map shares assets and separates cloned realisation i
   assert.equal(entries.get("ve-automation-main").disposition, "deferred");
   assert.equal(entries.get("ve-motion-main").disposition, "deferred");
   assert.equal(entries.get("ve-remap-point-main").disposition, "deferred");
+});
+
+test("identity maps persist inside the canonical ELIHK extension without regenerating IDs", () => {
+  for (const { map } of cases) {
+    const project = createProject({ id: map.target.projectId, name: "Identity Map Round Trip" });
+    project.extensions[map.target.extensionNamespace] = {
+      format: "ELI-LAB-IDENTITY-REGISTRY",
+      version: 1,
+      maps: [map],
+    };
+    const serialized = serializeNativeProject(project);
+    const restored = parseNativeProject(serialized);
+    const restoredMap = restored.extensions[map.target.extensionNamespace].maps[0];
+    assert.deepEqual(restoredMap, map);
+    assert.equal(restoredMap.entries[0].target.id, map.entries[0].target.id);
+  }
 });
