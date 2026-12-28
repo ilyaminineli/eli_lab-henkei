@@ -1,8 +1,8 @@
 # HENKEI — Development Roadmap
 
-**Project:** HENKEI / 変形 · **Status:** Active development · **Current product track:** H2 — Motion / native object-centric keyframe authoring. **Parallel integration track:** I0 — cross-project capability and dependency audit. See [Cross-Project Integration Roadmap](CROSS_PROJECT_INTEGRATION.md).
+**Project:** HENKEI / 変形 · **Status:** Active development · **Current product track:** H2 — Motion / native object-centric keyframe authoring. **Parallel integration track:** I1 — shared adapter/interchange contract (I0 audit complete). See [Cross-Project Integration Roadmap](CROSS_PROJECT_INTEGRATION.md).
 
-H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. The M1 media/source, timeline editing/playback and OUTPUT delivery track is implemented through M1.12; M1.12's transaction recovery and pixel-level delivery acceptance passed in CI on 2026-12-29. C1.1–C1.4 are complete; C1.5 remains partial. The cross-project scope correction still prevents duplicate HENKEI effect/geometry foundations while FILTERS and SVG Composer own those foundations. Integration now starts through a staged adapter plan, without freezing either companion project. H2 Motion continues as the independent native product track: native object-centric animation on the shared ELIHK timeline and canonical frame renderer.
+H0 is treated as a usable baseline for parallel development, not a release-complete milestone. RF0–RF5 are complete. The M1 media/source, timeline editing/playback and OUTPUT delivery track is implemented through M1.12; M1.12's transaction recovery and pixel-level delivery acceptance passed in CI on 2026-12-29. C1.1–C1.4 are complete; C1.5 remains partial. The cross-project scope correction still prevents duplicate HENKEI effect/geometry foundations while FILTERS and SVG Composer own those foundations. Integration proceeds through the staged adapter plan; I0 is complete and I1 is next, without freezing either companion project. H2 Motion continues as the independent native product track: native object-centric animation on the shared ELIHK timeline and canonical frame renderer.
 
 See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md) for the ten-chapter compliance assessment, source/module mapping, companion-repository ownership, cross-cutting gaps, acceptance suite and longer-term sequence.
 
@@ -530,3 +530,8 @@ The first future atomic task, after roadmap priority permits, is a code/test aud
 ## Cross-project integration execution
 
 The former deferred-integration boundary is replaced by the staged I0–I5 plan in [docs/CROSS_PROJECT_INTEGRATION.md](CROSS_PROJECT_INTEGRATION.md). I0 is the next integration milestone and runs in parallel with H2. I1 defines shared contracts; I2 adopts SVG Composer's vector capabilities; I3 adopts Video Editor temporal capabilities; I4 selectively adopts missing editorial workflows; I5 validates the unified experience. The source repositories continue their own core milestones throughout. FILTERS remains excluded from I0–I4 and receives a separate final-stage adapter gate only after its standalone foundation is validated.
+
+
+## I0 audit result and I1 next step
+
+I0 is complete. The code-level capability matrix, exact companion source revisions, module mapping, test coverage, CI results, ownership decisions and blockers are recorded in [docs/INTEGRATION_CAPABILITY_MATRIX.md](INTEGRATION_CAPABILITY_MATRIX.md). The next integration work is I1.1: define versioned capability manifests and portable fixture envelopes for SVG Composer and Video Editor. H2 remains a parallel product track; companion roadmaps continue independently; FILTERS remains isolated.
