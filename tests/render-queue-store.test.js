@@ -65,3 +65,36 @@ test("render queue storage diagnostics report quota and persistence capability",
   assert.equal(diagnostics.persistenceGranted, true);
   assert.equal(await store.requestPersistentStorage(), true);
 });
+
+test("render queue job deletion removes jobs, frame checkpoints and WebM chunks together", async () => {
+  const store = createRenderQueueStore({ indexedDB: null });
+  await store.putJob({ id: "mixed-job", type: "webm-video", status: "interrupted", recoverable: true });
+  await store.putFrame("mixed-job", 4, "frame-4.png", new Blob(["frame"]));
+  await store.putRecordingChunk("mixed-job", 0, new Blob(["chunk"]));
+  assert.ok(await store.getJob("mixed-job"));
+  assert.equal((await store.getFrames("mixed-job")).length, 1);
+  assert.equal((await store.getRecordingChunks("mixed-job")).length, 1);
+
+  await store.deleteJob("mixed-job");
+
+  assert.equal(await store.getJob("mixed-job"), null);
+  assert.equal((await store.getFrames("mixed-job")).length, 0);
+  assert.equal((await store.getRecordingChunks("mixed-job")).length, 0);
+});
+
+test("render queue cleanup only removes terminal jobs and their associated payloads", async () => {
+  let now = Date.parse("2026-12-01T00:00:00.000Z");
+  const store = createRenderQueueStore({ indexedDB: null, now: () => now });
+  await store.putJob({ id: "old-complete", type: "png-sequence", status: "completed", updatedAt: "2026-10-01T00:00:00.000Z" });
+  await store.putFrame("old-complete", 1, "old.png", new Blob(["old"]));
+  await store.putJob({ id: "interrupted", type: "webm-video", status: "interrupted", recoverable: true, updatedAt: "2026-10-01T00:00:00.000Z" });
+  await store.putRecordingChunk("interrupted", 0, new Blob(["recover-me"]));
+
+  const result = await store.cleanup({ retentionMs: 7 * 24 * 60 * 60 * 1000, at: now });
+
+  assert.deepEqual(result.deleted, ["old-complete"]);
+  assert.equal(await store.getJob("old-complete"), null);
+  assert.equal((await store.getFrames("old-complete")).length, 0);
+  assert.ok(await store.getJob("interrupted"));
+  assert.equal((await store.getRecordingChunks("interrupted")).length, 1);
+});

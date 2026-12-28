@@ -136,41 +136,49 @@ export function createRenderQueueStore({
     return mergeByKey(persisted, memory, "key").sort((a, b) => a.index - b.index);
   }
 
+  function deleteRecordsByJobId(transaction, storeName, jobId) {
+    const cursor = transaction.objectStore(storeName).index("jobId").openCursor(jobId);
+    cursor.onsuccess = () => {
+      if (cursor.result) {
+        cursor.result.delete();
+        cursor.result.continue();
+      }
+    };
+  }
+
   async function deleteRecordingChunks(jobId) {
+    const db = await openDatabase();
+    if (db) {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction("recordingChunks", "readwrite");
+        deleteRecordsByJobId(transaction, "recordingChunks", jobId);
+        transaction.oncomplete = () => { rememberSuccess(); resolve(); };
+        transaction.onerror = () => reject(transaction.error ?? new Error("Recording chunk cleanup failed."));
+        transaction.onabort = () => reject(transaction.error ?? new Error("Recording chunk cleanup aborted."));
+      }).catch((error) => { rememberError(error); throw error; });
+    }
     for (const [key, record] of recordingChunks)
       if (record.jobId === jobId) recordingChunks.delete(key);
-    const db = await openDatabase();
-    if (!db) return;
-    await new Promise((resolve, reject) => {
-      const transaction = db.transaction("recordingChunks", "readwrite");
-      const cursor = transaction.objectStore("recordingChunks").index("jobId").openCursor(jobId);
-      cursor.onsuccess = () => {
-        if (cursor.result) { cursor.result.delete(); cursor.result.continue(); }
-      };
-      transaction.oncomplete = () => { rememberSuccess(); resolve(); };
-      transaction.onerror = () => reject(transaction.error ?? new Error("Recording chunk cleanup failed."));
-      transaction.onabort = () => reject(transaction.error ?? new Error("Recording chunk cleanup aborted."));
-    }).catch((error) => { rememberError(error); throw error; });
   }
 
   async function deleteJob(jobId) {
+    const db = await openDatabase();
+    if (db) {
+      await new Promise((resolve, reject) => {
+        const transaction = db.transaction(["jobs", "frames", "recordingChunks"], "readwrite");
+        transaction.objectStore("jobs").delete(jobId);
+        deleteRecordsByJobId(transaction, "frames", jobId);
+        deleteRecordsByJobId(transaction, "recordingChunks", jobId);
+        transaction.oncomplete = () => { rememberSuccess(); resolve(); };
+        transaction.onerror = () => reject(transaction.error ?? new Error("Render job deletion failed."));
+        transaction.onabort = () => reject(transaction.error ?? new Error("Render job deletion aborted."));
+      }).catch((error) => { rememberError(error); throw error; });
+    }
     jobs.delete(jobId);
     for (const [key, record] of frames)
       if (record.jobId === jobId) frames.delete(key);
-    await deleteRecordingChunks(jobId);
-    const db = await openDatabase();
-    if (!db) return;
-    await new Promise((resolve, reject) => {
-      const transaction = db.transaction(["jobs", "frames"], "readwrite");
-      transaction.objectStore("jobs").delete(jobId);
-      const cursor = transaction.objectStore("frames").index("jobId").openCursor(jobId);
-      cursor.onsuccess = () => {
-        if (cursor.result) { cursor.result.delete(); cursor.result.continue(); }
-      };
-      transaction.oncomplete = () => { rememberSuccess(); resolve(); };
-      transaction.onerror = () => reject(transaction.error ?? new Error("Render queue checkpoint deletion failed."));
-      transaction.onabort = () => reject(transaction.error ?? new Error("Render queue checkpoint deletion aborted."));
-    }).catch((error) => { rememberError(error); throw error; });
+    for (const [key, record] of recordingChunks)
+      if (record.jobId === jobId) recordingChunks.delete(key);
   }
 
   return Object.freeze({
