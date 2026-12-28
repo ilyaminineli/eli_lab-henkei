@@ -28,3 +28,23 @@ These fixtures are source-contract samples, not proof of an HENKEI import adapte
 - **HENKEI:** I1.1 schema and documentation commits passed HENKEI checks; the latest handoff-only documentation update is a separate subsequent run.
 
 The I1.1 contract tests are source-native and do not depend on browser UI. The outstanding Video Editor M3.1 browser acceptance is recorded as a companion product-quality issue, not as a failure of the manifest/envelope model tests.
+
+## I1.2 — Reversible source identity mapping
+
+**Status:** complete.  
+**Contract:** [SOURCE_IDENTITY_MAPPING.md](SOURCE_IDENTITY_MAPPING.md)  
+**Schema:** `schemas/source-identity-map.v1.schema.json`  
+**Fixtures:** `interchange/identity-maps/svg-composer-v1.json`, `interchange/identity-maps/video-editor-v1.json`  
+**Tests:** `tests/interchange-identity-map.test.js`
+
+The mapping ledger uses scoped source and target identity tuples, owner links, semantic references, explicit mapping dispositions, stable/structural identity strength, shared asset groups and clone lineage. Anonymous SVG definition children are retained with revision-pinned structural locators and are not misrepresented as stable IDs. SVG `symbol`/ `use` relationships are represented as definition and instance identities. Video realisation clones receive distinct target identities for composition-owned entities and points, while both branches reference one project-level asset mapping.
+
+The registry is stored as `ELIHK.extensions["org.eli-lab.interchange.identity.v1"] = { format: "ELI-LAB-IDENTITY-REGISTRY", version: 1, maps: [...] }`. The test serializes and reopens this extension through the canonical ELIHK serializer/parser and verifies IDs remain unchanged. This is a mapping contract, not an import command; source-to-native materialization remains in I2/I3 after I1.4.
+
+### Verification
+
+- **HENKEI:** [CI #52408873325](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52408873325) passed 459/459 unit tests, JavaScript syntax checks, object-library browser smoke and both OUTPUT browser acceptance suites.
+- **SVG Composer:** [CI #52408912357](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52408912357) passed 77/77 tests, syntax checks and Chromium browser acceptance with the symbol/use fixture.
+- **Video Editor source:** no source code was changed for I1.2. Its I1.1 pinned temporal fixture is consumed by HENKEI's map tests. The separate M3.1 direct Bézier browser acceptance issue remains tracked in the companion project and is not an I1.2 identity-contract failure.
+
+**Next:** I1.3 — exact rational conversion among Video Editor ticks, HENKEI project frames and source-local media time.
