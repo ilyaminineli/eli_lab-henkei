@@ -1,3 +1,27 @@
+function createLayerAction({
+  layer,
+  action,
+  active,
+  label,
+  text,
+  inheritedState = false,
+  onClick,
+}) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "layer-tree-action layer-tree-action-" + action;
+  button.dataset.layerAction = action;
+  button.textContent = text;
+  button.title = label + (inheritedState ? " · constrained by parent group" : "");
+  button.setAttribute("aria-label", label + (inheritedState ? " (parent group also applies)" : ""));
+  button.setAttribute("aria-pressed", String(active));
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    onClick(layer.id);
+  });
+  return button;
+}
+
 function appendLayerRows({
   parent,
   layers,
@@ -8,13 +32,23 @@ function appendLayerRows({
   onToggleGroup,
   onReparent,
   onReorder,
+  onToggleVisibility,
+  onToggleLock,
+  inheritedVisible = true,
+  inheritedLocked = false,
 }) {
   for (const layer of [...layers].reverse()) {
+    const localVisible = layer.visible !== false;
+    const localLocked = layer.locked === true;
+    const effectiveVisible = inheritedVisible && localVisible;
+    const effectiveLocked = inheritedLocked || localLocked;
     const row = document.createElement("div");
     row.className = "layer-tree-row";
     row.dataset.layerId = layer.id;
     row.dataset.layerType = layer.type;
     row.dataset.layerDepth = String(depth);
+    row.dataset.effectiveVisible = String(effectiveVisible);
+    row.dataset.effectiveLocked = String(effectiveLocked);
     row.setAttribute("role", "treeitem");
     row.setAttribute("aria-level", String(depth + 1));
     row.style.setProperty("--layer-depth", String(depth));
@@ -60,6 +94,27 @@ function appendLayerRows({
     kind.textContent = layer.type === "group" ? "GROUP" : layer.type.toUpperCase();
     row.append(kind);
 
+    row.append(
+      createLayerAction({
+        layer,
+        action: "visibility",
+        active: localVisible,
+        label: (localVisible ? "Hide " : "Show ") + layer.name,
+        text: localVisible ? "ON" : "OFF",
+        inheritedState: !inheritedVisible,
+        onClick: onToggleVisibility,
+      }),
+      createLayerAction({
+        layer,
+        action: "lock",
+        active: localLocked,
+        label: (localLocked ? "Unlock " : "Lock ") + layer.name,
+        text: localLocked ? "LOCK" : "FREE",
+        inheritedState: inheritedLocked,
+        onClick: onToggleLock,
+      }),
+    );
+
     row.draggable = true;
     row.addEventListener("dragstart", (event) => {
       event.dataTransfer?.setData("text/henkei-layer-id", layer.id);
@@ -104,6 +159,10 @@ function appendLayerRows({
         onToggleGroup,
         onReparent,
         onReorder,
+        onToggleVisibility,
+        onToggleLock,
+        inheritedVisible: effectiveVisible,
+        inheritedLocked: effectiveLocked,
       });
     }
   }
@@ -121,6 +180,8 @@ export function renderLayerList({
   onReparent = () => {},
   onReorder = () => {},
   onReparentRoot = () => {},
+  onToggleVisibility = () => {},
+  onToggleLock = () => {},
 }) {
   list.replaceChildren();
   list.setAttribute("role", "tree");
@@ -135,6 +196,8 @@ export function renderLayerList({
     onToggleGroup,
     onReparent,
     onReorder,
+    onToggleVisibility,
+    onToggleLock,
   });
   list.ondragover = (event) => {
     if (event.target !== list) return;

@@ -9,6 +9,7 @@ import {
   splitClipAtProjectFrame,
   duplicateMediaClip,
   snapProjectFrameToClipEdges,
+  moveMediaClips,
   reorderMediaTrack,
   updateMediaTrack,
 } from "../core/media/edit-media-timeline.js";
@@ -119,6 +120,8 @@ export function bindEditWorkspace({
   let previewMode = "program";
   let activeAudioHandle = null;
   let previewObjectUrl = null;
+  let clipGesture = null;
+  let suppressNextClipClick = false;
 
   function projectAssets(project = getProject()) {
     return project.assets ?? [];
@@ -651,6 +654,128 @@ export function bindEditWorkspace({
     }
   }
 
+  function moveClipGestureDelta(state, clientX) {
+    return Math.round(
+      ((clientX - state.startClientX) / state.laneWidth) * state.durationFrames,
+    );
+  }
+
+  function previewClipGesture(state, deltaFrames) {
+    const result = moveMediaClips({
+      project: state.project,
+      trackId: state.trackId,
+      clipIds: state.clipIds,
+      deltaFrames,
+      snapThreshold: snapToggle.checked ? 3 : 0,
+    });
+    state.appliedDelta = result.appliedDelta;
+    const sourceTrack = mediaTracks(state.project).find((track) => track.id === state.trackId);
+    for (const id of state.clipIds) {
+      const sourceClip = sourceTrack?.clips.find((clip) => clip.id === id);
+      const block = [...clipList.querySelectorAll("[data-clip-id]")].find(
+        (item) => item.dataset.clipId === id,
+      );
+      if (!sourceClip || !block) continue;
+      block.style.left =
+        ((sourceClip.startFrame + result.appliedDelta) / state.durationFrames * 100) + "%";
+      block.classList.toggle("is-dragging", result.appliedDelta !== 0);
+    }
+  }
+
+  function beginClipGesture(event) {
+    if (event.button !== 0) return;
+    const button = event.target.closest("[data-clip-id]");
+    if (!button) return;
+    const project = getProject();
+    const trackId = button.dataset.trackId;
+    const track = mediaTracks(project).find((item) => item.id === trackId);
+    const clip = track?.clips.find((item) => item.id === button.dataset.clipId);
+    const lane = button.closest(".edit-track-lane-canvas");
+    const laneBounds = lane?.getBoundingClientRect();
+    if (!track || track.locked || !clip || !laneBounds?.width) return;
+
+    let ids;
+    if (selectedTrackId === trackId && selectedClipIds.has(clip.id)) {
+      ids = [...selectedClipIds];
+    } else if (event.shiftKey && selectedTrackId === trackId) {
+      ids = [...new Set([...selectedClipIds, clip.id])];
+    } else {
+      ids = [clip.id];
+    }
+    clipGesture = {
+      pointerId: event.pointerId,
+      button,
+      project,
+      trackId,
+      primaryClipId: clip.id,
+      clipIds: ids,
+      startClientX: event.clientX,
+      laneWidth: laneBounds.width,
+      durationFrames: project.timeline.durationFrames,
+      active: false,
+      appliedDelta: 0,
+    };
+    button.setPointerCapture?.(event.pointerId);
+  }
+
+  function updateClipGesture(event) {
+    const state = clipGesture;
+    if (!state || state.pointerId !== event.pointerId) return;
+    const distance = Math.abs(event.clientX - state.startClientX);
+    if (!state.active && distance < 3) return;
+    state.active = true;
+    try {
+      previewClipGesture(state, moveClipGestureDelta(state, event.clientX));
+    } catch (error) {
+      setStatus("CLIP MOVE FAILED / " + error.message, true);
+    }
+  }
+
+  function finishClipGesture(event) {
+    const state = clipGesture;
+    if (!state || state.pointerId !== event.pointerId) return;
+    clipGesture = null;
+    if (!state.active) return;
+
+    try {
+      const result = moveMediaClips({
+        project: state.project,
+        trackId: state.trackId,
+        clipIds: state.clipIds,
+        deltaFrames: moveClipGestureDelta(state, event.clientX),
+        snapThreshold: snapToggle.checked ? 3 : 0,
+      });
+      if (result.appliedDelta !== 0) setProject(result.project);
+      selectedTrackId = state.trackId;
+      selectedClipIds.clear();
+      for (const id of state.clipIds) selectedClipIds.add(id);
+      selectedClipId = state.primaryClipId;
+      const primaryClip = selectedTrack(state.project)?.clips.find(
+        (clip) => clip.id === state.primaryClipId,
+      );
+      if (primaryClip) selectedAssetId = primaryClip.assetId;
+      setStatus(result.appliedDelta === 0
+        ? "CLIP POSITION UNCHANGED"
+        : "MOVED " + state.clipIds.length + " CLIP(S) / " +
+          (result.appliedDelta > 0 ? "+" : "") + result.appliedDelta + " FRAMES");
+      suppressNextClipClick = true;
+      setTimeout(() => { suppressNextClipClick = false; }, 0);
+      render();
+    } catch (error) {
+      setStatus("CLIP MOVE FAILED / " + error.message, true);
+      render();
+    }
+  }
+
+  clipList.addEventListener("pointerdown", beginClipGesture);
+  clipList.addEventListener("pointermove", updateClipGesture);
+  clipList.addEventListener("pointerup", finishClipGesture);
+  clipList.addEventListener("pointercancel", () => {
+    if (!clipGesture) return;
+    clipGesture = null;
+    render();
+  });
+
   sourceSelect.addEventListener("change", () => {
     mediaRuntime.stopAudioPlayback(activeAudioHandle);
     activeAudioHandle = null;
@@ -679,6 +804,10 @@ export function bindEditWorkspace({
   addAudioTrack.addEventListener("click", () => addTrack("audio"));
   addClipButton.addEventListener("click", addClip);
   clipList.addEventListener("click", (event) => {
+    if (suppressNextClipClick) {
+      suppressNextClipClick = false;
+      return;
+    }
     const button = event.target.closest("[data-clip-id]");
     if (!button) return;
     const trackId = button.dataset.trackId;

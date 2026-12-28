@@ -33,6 +33,8 @@ export function renderSceneWorkspace({
   onReparent,
   onReorder,
   onReparentRoot,
+  onToggleVisibility,
+  onToggleLock,
   scenePlateRenderer,
   compositionRenderer,
   frame = 0,
@@ -56,6 +58,8 @@ export function renderSceneWorkspace({
     onReparent,
     onReorder,
     onReparentRoot,
+    onToggleVisibility,
+    onToggleLock,
   });
   const instanceCount = countLinkedInstances(
     project.scenes,

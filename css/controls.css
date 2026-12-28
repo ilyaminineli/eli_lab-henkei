@@ -111,7 +111,7 @@
 .layer-tree-row {
   min-width: 0;
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr) auto;
+  grid-template-columns: 18px minmax(0, 1fr) auto 30px 36px;
   align-items: center;
   gap: 3px;
   padding-left: calc(var(--layer-depth, 0) * 13px);
@@ -153,6 +153,34 @@
   font-size: 7px;
   letter-spacing: 0.08em;
   white-space: nowrap;
+}
+.layer-tree-action {
+  width: 100%;
+  height: 24px;
+  padding: 0 2px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: transparent;
+  color: var(--muted);
+  font-size: 7px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.layer-tree-action:hover,
+.layer-tree-action:focus-visible {
+  border-color: var(--line-strong);
+  background: var(--panel-raised);
+  color: var(--text);
+}
+.layer-tree-action[aria-pressed="true"] {
+  color: var(--text);
+}
+.layer-tree-row[data-effective-visible="false"] .layer-row {
+  color: var(--muted);
+  opacity: 0.65;
+}
+.layer-tree-row[data-effective-locked="true"] .layer-tree-action-lock {
+  color: var(--accent);
 }
 .layer-structure-actions {
   padding-top: 2px;
@@ -1637,6 +1665,8 @@
 }
 .edit-clip-block {
   position: absolute;
+  cursor: grab;
+  touch-action: none;
   top: 6px;
   height: 29px;
   min-width: 2px;
@@ -1660,6 +1690,10 @@
 .edit-clip-block.is-multi-selected {
   border-style: double;
   border-width: 2px;
+}
+.edit-clip-block.is-dragging,
+.edit-clip-block:active {
+  cursor: grabbing;
 }
 .edit-track-empty {
   padding: 11px;

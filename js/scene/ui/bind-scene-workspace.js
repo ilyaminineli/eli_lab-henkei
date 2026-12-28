@@ -99,6 +99,18 @@ export function bindSceneWorkspace({
   const layerFor = (project, id) => findLayer(sceneFor(project), id);
   const contextFor = (project, id) =>
     resolveLayerNode(sceneFor(project), id);
+  const toggleLayerFlag = (layerId, property) => {
+    const project = getProject();
+    const layer = layerFor(project, layerId);
+    if (!layer || !["visible", "locked"].includes(property)) return;
+    const nextScene = updateLayer(sceneFor(project), layerId, {
+      [property]: !Boolean(layer[property]),
+    });
+    setProject(updateActiveScene(project, nextScene));
+    render();
+  };
+  const onToggleVisibility = (layerId) => toggleLayerFlag(layerId, "visible");
+  const onToggleLock = (layerId) => toggleLayerFlag(layerId, "locked");
   const render = () => {
     // Replacing a focused inspector control can synchronously dispatch blur/change.
     // Coalesce that re-entrant render instead of mutating the same subtree twice.
@@ -125,6 +137,8 @@ export function bindSceneWorkspace({
         onReparent: reparentIntoGroup,
         onReorder: reorderRelative,
         onReparentRoot: reparentToRoot,
+        onToggleVisibility,
+        onToggleLock,
         scenePlateRenderer,
         compositionRenderer,
         frame: getFrame(),
@@ -143,7 +157,7 @@ export function bindSceneWorkspace({
       const context = contextFor(project, selectedLayerId);
       renderTransformControls(
         svg,
-        selected,
+        context?.editable ? selected : null,
         [],
         context?.parentTransform,
       );
@@ -171,11 +185,12 @@ export function bindSceneWorkspace({
       document.documentElement.dataset.sceneWorkspaceFrameStatus = "rendered";
       document.documentElement.dataset.sceneWorkspaceFrameError = "";
       const selected = layerFor(project, selectedLayerId);
+      const context = contextFor(project, selectedLayerId);
       renderTransformControls(
         svg,
-        selected,
+        context?.editable ? selected : null,
         [],
-        contextFor(project, selectedLayerId)?.parentTransform,
+        context?.parentTransform,
       );
       return result;
     } catch (error) {
@@ -273,6 +288,8 @@ export function bindSceneWorkspace({
       onReparent: reparentIntoGroup,
       onReorder: reorderRelative,
       onReparentRoot: reparentToRoot,
+      onToggleVisibility,
+      onToggleLock,
       scenePlateRenderer,
       compositionRenderer,
       frame: getFrame(),
