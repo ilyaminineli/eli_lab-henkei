@@ -836,7 +836,7 @@ def main() -> None:
             page.locator("#motion-layer-select").select_option("train-car")
             page.locator("#motion-property-select").select_option("x")
             train = page.locator('#scene-svg [data-layer-id="train-car"]')
-            train.wait_for()
+            train.wait_for(state="attached")
             source_transform = train.get_attribute("transform")
             source_x = float(source_transform.split("(")[1].split()[0])
             page.locator("#motion-add-keyframe").click()
