@@ -1,0 +1,457 @@
+{
+  "format": "ELI-LAB-SOURCE-IDENTITY-MAP",
+  "formatVersion": 1,
+  "mapVersion": "1.0.0",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-video_editor",
+    "revision": "ef9c87c8bac7df971129c3375e88d75060854e16",
+    "projectFormat": "ELI-LAB-VIDEO-EDITOR",
+    "projectSchemaVersion": 2,
+    "projectId": "ve-project-fixture-001"
+  },
+  "target": {
+    "format": "ELIHK",
+    "formatVersion": 2,
+    "schemaVersion": 2,
+    "projectId": "henkei-project-video-fixture-001",
+    "extensionNamespace": "org.eli-lab.interchange.identity.v1"
+  },
+  "identityPolicy": {
+    "sourceKey": "repository+projectId+scopeKind+scopeId+entityKind+sourceId-or-locator",
+    "targetKey": "targetProjectId+scopeKind+scopeId+entityKind+targetId",
+    "reverseLookup": "one-to-one-per-target-identity",
+    "idGeneration": "allocate-once-and-persist-in-map; never-regenerate-on-reopen"
+  },
+  "entries": [
+    {
+      "entryId": "ve-project",
+      "source": {
+        "kind": "project",
+        "id": "ve-project-fixture-001",
+        "scopeKind": "project",
+        "scopeId": "ve-project-fixture-001",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "project",
+        "id": "henkei-project-video-fixture-001",
+        "scopeKind": "project",
+        "scopeId": "henkei-project-video-fixture-001"
+      },
+      "disposition": "native",
+      "identityPolicy": "preserve",
+      "materialization": "existing-native"
+    },
+    {
+      "entryId": "ve-asset",
+      "source": {
+        "kind": "asset",
+        "id": "ve-asset-symbolic-001",
+        "scopeKind": "project",
+        "scopeId": "ve-project-fixture-001",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "asset",
+        "id": "henkei-asset-ve-001",
+        "scopeKind": "project",
+        "scopeId": "henkei-project-video-fixture-001",
+        "relatedIdentities": [
+          {
+            "kind": "asset-source",
+            "id": "henkei-source-ve-001"
+          }
+        ]
+      },
+      "disposition": "native",
+      "identityPolicy": "shared",
+      "materialization": "reserved-native",
+      "ownerEntryId": "ve-project",
+      "sharedGroupId": "ve-project-assets",
+      "notes": [
+        "All realisations refer to this one asset mapping. The target asset source ID is separately allocated once because the source editor has no nested source ID."
+      ]
+    },
+    {
+      "entryId": "ve-realisation-main",
+      "source": {
+        "kind": "realisation",
+        "id": "ve-realisation-main",
+        "scopeKind": "project",
+        "scopeId": "ve-project-fixture-001",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "realisation",
+        "id": "henkei-ve-realisation-main",
+        "scopeKind": "extension",
+        "scopeId": "ve-project-fixture-001"
+      },
+      "disposition": "extension",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-project"
+    },
+    {
+      "entryId": "ve-realisation-alt",
+      "source": {
+        "kind": "realisation",
+        "id": "ve-realisation-alt",
+        "scopeKind": "project",
+        "scopeId": "ve-project-fixture-001",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "realisation",
+        "id": "henkei-ve-realisation-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-project-fixture-001"
+      },
+      "disposition": "extension",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-project"
+    },
+    {
+      "entryId": "ve-composition-main",
+      "source": {
+        "kind": "composition",
+        "id": "ve-composition-main",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "composition",
+        "id": "henkei-ve-composition-main",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "extension",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-realisation-main"
+    },
+    {
+      "entryId": "ve-composition-alt",
+      "source": {
+        "kind": "composition",
+        "id": "ve-composition-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-alt",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "composition",
+        "id": "henkei-ve-composition-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-alt"
+      },
+      "disposition": "extension",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-realisation-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "composition",
+        "sourceId": "ve-composition-main"
+      }
+    },
+    {
+      "entryId": "ve-track-main",
+      "source": {
+        "kind": "track",
+        "id": "ve-track-video",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "media-track",
+        "id": "henkei-track-video-main",
+        "scopeKind": "project",
+        "scopeId": "henkei-project-video-fixture-001"
+      },
+      "disposition": "native",
+      "identityPolicy": "preserve",
+      "materialization": "reserved-native",
+      "ownerEntryId": "ve-composition-main"
+    },
+    {
+      "entryId": "ve-track-alt",
+      "source": {
+        "kind": "track",
+        "id": "ve-track-video-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-alt",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "media-track",
+        "id": "henkei-track-video-alt",
+        "scopeKind": "project",
+        "scopeId": "henkei-project-video-fixture-001"
+      },
+      "disposition": "native",
+      "identityPolicy": "clone",
+      "materialization": "reserved-native",
+      "ownerEntryId": "ve-composition-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "track",
+        "sourceId": "ve-track-video"
+      }
+    },
+    {
+      "entryId": "ve-clip-main",
+      "source": {
+        "kind": "clip",
+        "id": "ve-clip-main",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "media-clip",
+        "id": "henkei-clip-video-main",
+        "scopeKind": "project",
+        "scopeId": "henkei-project-video-fixture-001"
+      },
+      "disposition": "native",
+      "identityPolicy": "preserve",
+      "materialization": "reserved-native",
+      "ownerEntryId": "ve-track-main",
+      "references": [
+        {
+          "relation": "assetId",
+          "targetEntryId": "ve-asset"
+        }
+      ]
+    },
+    {
+      "entryId": "ve-clip-alt",
+      "source": {
+        "kind": "clip",
+        "id": "ve-clip-main-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-alt",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "media-clip",
+        "id": "henkei-clip-video-alt",
+        "scopeKind": "project",
+        "scopeId": "henkei-project-video-fixture-001"
+      },
+      "disposition": "native",
+      "identityPolicy": "clone",
+      "materialization": "reserved-native",
+      "ownerEntryId": "ve-track-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "clip",
+        "sourceId": "ve-clip-main"
+      },
+      "references": [
+        {
+          "relation": "assetId",
+          "targetEntryId": "ve-asset"
+        }
+      ]
+    },
+    {
+      "entryId": "ve-automation-main",
+      "source": {
+        "kind": "automation-lane",
+        "id": "ve-automation-x",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "automation-lane",
+        "id": "henkei-automation-x-main",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-main",
+      "notes": [
+        "HENKEI animationTracks currently target scene layers and supported scalar properties; clip.visual.x in a media time domain is not semantically equivalent."
+      ]
+    },
+    {
+      "entryId": "ve-automation-alt",
+      "source": {
+        "kind": "automation-lane",
+        "id": "ve-automation-x-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-alt",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "automation-lane",
+        "id": "henkei-automation-x-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-alt"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "automation-lane",
+        "sourceId": "ve-automation-x"
+      }
+    },
+    {
+      "entryId": "ve-motion-main",
+      "source": {
+        "kind": "motion-path",
+        "id": "ve-motion-main",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "motion-path",
+        "id": "henkei-motion-main",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-main"
+    },
+    {
+      "entryId": "ve-motion-alt",
+      "source": {
+        "kind": "motion-path",
+        "id": "ve-motion-main-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-alt",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "motion-path",
+        "id": "henkei-motion-alt",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-alt"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "motion-path",
+        "sourceId": "ve-motion-main"
+      }
+    },
+    {
+      "entryId": "ve-point-main",
+      "source": {
+        "kind": "motion-path-point",
+        "id": "ve-motion-point-a",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "motion-path-point",
+        "id": "henkei-motion-point-main-a",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-motion-main"
+    },
+    {
+      "entryId": "ve-point-alt",
+      "source": {
+        "kind": "motion-path-point",
+        "id": "ve-motion-point-a-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-alt",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "motion-path-point",
+        "id": "henkei-motion-point-alt-a",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-alt"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-motion-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "motion-path-point",
+        "sourceId": "ve-motion-point-a"
+      }
+    },
+    {
+      "entryId": "ve-remap-point-main",
+      "source": {
+        "kind": "time-remap-point",
+        "id": "ve-remap-a",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-main",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "time-remap-point",
+        "id": "henkei-remap-point-main-a",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-main"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "preserve",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-main"
+    },
+    {
+      "entryId": "ve-remap-point-alt",
+      "source": {
+        "kind": "time-remap-point",
+        "id": "ve-remap-a-alt",
+        "scopeKind": "realisation",
+        "scopeId": "ve-realisation-alt",
+        "identityStrength": "stable-id"
+      },
+      "target": {
+        "kind": "time-remap-point",
+        "id": "henkei-remap-point-alt-a",
+        "scopeKind": "extension",
+        "scopeId": "ve-realisation-alt"
+      },
+      "disposition": "deferred",
+      "identityPolicy": "clone",
+      "materialization": "namespaced-extension",
+      "ownerEntryId": "ve-clip-alt",
+      "cloneOf": {
+        "sourceScopeKind": "realisation",
+        "sourceScopeId": "ve-realisation-main",
+        "sourceKind": "time-remap-point",
+        "sourceId": "ve-remap-a"
+      }
+    }
+  ],
+  "notes": [
+    "Fixture maps only representative members of the source fixture's complete entity inventory; I1.2 tests exercise clone/share/reference invariants.",
+    "Composition/realisation snapshots and temporal automation remain extension data until I3/I4 semantics are accepted."
+  ]
+}
