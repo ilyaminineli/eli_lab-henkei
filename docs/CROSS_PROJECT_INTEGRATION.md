@@ -43,7 +43,7 @@ The source repositories may keep their own project formats, UI state, local pers
 - [x] Record exact source commit SHAs and the test commands/results used for the audit.
 - [x] Identify overlap with HENKEI's M1.1–M1.12 and H2 work so completed functionality is not rebuilt.
 
-**Exit achieved:** the capability matrix records source modules, ownership, reuse decisions, exact commits, CI evidence, limitations and open blockers. No source code was copied. SVG Composer's red CI assertion and the missing license declarations are explicitly recorded as follow-up risks.
+**Exit achieved:** the capability matrix records source modules, ownership, reuse decisions, exact commits, CI evidence, limitations and open blockers. No source code was copied. The SVG CI issue recorded at the audit snapshot has since been corrected in the source repository and its full CI sequence is green; the missing license declarations remain a code/asset reuse gate.
 
 ### I1 — Shared adapter and interchange contract
 **Status: next active integration milestone**
