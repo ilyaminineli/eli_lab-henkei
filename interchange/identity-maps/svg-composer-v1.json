@@ -39,7 +39,7 @@
         "scopeId": "henkei-project-svg-fixture-001"
       },
       "disposition": "native",
-      "identityPolicy": "preserve",
+      "identityPolicy": "allocate",
       "materialization": "existing-native",
       "notes": [
         "Import targets an existing HENKEI project; never replace its project ID."
