@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://elilab.art/schemas/cross-project-fixture-envelope.v1.schema.json",
+  "title": "ELI LAB Cross-Project Fixture Envelope v1",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "format",
+    "formatVersion",
+    "fixtureId",
+    "source",
+    "capabilities",
+    "entities",
+    "assets",
+    "unsupported",
+    "payload"
+  ],
+  "properties": {
+    "format": {
+      "const": "ELI-LAB-CROSS-PROJECT-FIXTURE"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "fixtureId": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]+$"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "repository",
+        "revision",
+        "projectFormat",
+        "projectSchemaVersion"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "projectFormat": {
+          "type": "string"
+        },
+        "projectSchemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "adapterContractVersion": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": true
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9.-]+$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "sourceId"
+        ],
+        "properties": {
+          "kind": {
+            "type": "string"
+          },
+          "sourceId": {
+            "type": "string"
+          },
+          "ownerSourceId": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "assets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sourceId",
+          "availability"
+        ],
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "availability": {
+            "enum": [
+              "embedded",
+              "external",
+              "missing",
+              "not-required"
+            ]
+          },
+          "locator": {
+            "type": "object"
+          },
+          "provenance": {
+            "type": "object"
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "unsupported": {
+      "type": "object",
+      "required": [
+        "preserved",
+        "lossy",
+        "rejected"
+      ],
+      "properties": {
+        "preserved": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "featureId",
+              "reason"
+            ]
+          }
+        },
+        "lossy": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "featureId",
+              "reason"
+            ]
+          }
+        },
+        "rejected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "featureId",
+              "reason"
+            ]
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "payload": {
+      "type": "object"
+    },
+    "expected": {
+      "type": "object"
+    }
+  }
+}
