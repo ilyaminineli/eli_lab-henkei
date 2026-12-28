@@ -59,8 +59,11 @@ The source repositories may keep their own project formats, UI state, local pers
 
 **I1.1 exit achieved:** both source manifests and deterministic fixtures validate against the shared envelope contract and their source-native validators/evaluators. The fixtures pin source revisions, expose unsupported-data buckets and use symbolic asset references. This establishes the interchange envelope, not yet a HENKEI import/round-trip adapter.
 
-**I1.2 implementation:** see [SOURCE_IDENTITY_MAPPING.md](SOURCE_IDENTITY_MAPPING.md), the two source-pinned maps in `interchange/identity-maps/`, and `tests/interchange-identity-map.test.js`. The ledger is reserved under `ELIHK.extensions[\"org.eli-lab.interchange.identity.v1\"]`; it maps source and target scopes, owners, references, structural locators, shared assets and clone lineage. Current CI is verifying ELIHK round-trip and map invariants.\n\n**Next atomic task after CI passes:** I1.3 — exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
+**I1.2 exit achieved:** [SOURCE_IDENTITY_MAPPING.md](SOURCE_IDENTITY_MAPPING.md) defines the versioned identity ledger. Source-pinned maps cover SVG layers/nested nodes, gradients, `symbol`/`use` references, structural-locator children, Video Editor project assets, realisations, tracks, clips, automation, motion paths, remap points and cloned descendants. The registry is stored in `ELIHK.extensions["org.eli-lab.interchange.identity.v1"]`; tests verify scoped source/target uniqueness, reverse lookup, owner/reference integrity, shared asset reuse, clone lineage and canonical ELIHK serialization/reopen without ID regeneration.
 
+**Verification:** HENKEI [CI #52408873325](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52408873325) passed 459/459 tests, syntax checks and all three browser acceptance jobs. SVG Composer [CI #52408912357](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52408912357) passed 77/77 tests, syntax checks and Chromium browser acceptance. See [I1 contract baseline](I1_CONTRACT_BASELINE.md).
+
+**Next atomic task:** I1.3 — exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
 ### I2 — SVG Composer → HENKEI VECTOR bridge
 **Depends on:** I1 and HENKEI native object/definition contracts
 
