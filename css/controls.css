@@ -1308,12 +1308,13 @@
 
 /* EDIT — canonical media source monitor and timeline clip authoring. */
 .edit-workspace {
-  display: grid;
-  align-content: start;
-  gap: 14px;
+  display: flex;
+  flex: 1 1 auto;
   min-height: 0;
+  flex-direction: column;
+  gap: 10px;
   padding: 16px;
-  overflow: auto;
+  overflow: hidden;
 }
 .edit-workspace-header {
   display: flex;
@@ -1340,16 +1341,44 @@
 }
 .edit-workspace-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-  align-items: start;
-  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 310px);
+  grid-template-rows: minmax(210px, 0.85fr) minmax(245px, 1fr);
+  align-items: stretch;
+  gap: 10px;
 }
 .edit-preview-panel,
-.edit-timeline-panel {
+.edit-timeline-panel,
+.edit-clip-inspector {
   min-width: 0;
+  min-height: 0;
   padding: 12px;
   border: 1px solid var(--line);
   background: var(--panel);
+}
+.edit-preview-panel {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.edit-timeline-panel {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.edit-clip-inspector {
+  grid-column: 2;
+  grid-row: 1;
+  margin: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
 }
 .edit-source-controls,
 .edit-track-toolbar {
@@ -1365,8 +1394,8 @@
   min-width: 0;
   gap: 5px;
   color: var(--muted);
-  font-size: 8px;
-  letter-spacing: 0.1em;
+  font-size: 9px;
+  letter-spacing: 0.08em;
 }
 .edit-source-controls .text-field,
 .edit-track-toolbar .text-field {
@@ -1376,11 +1405,12 @@
 .edit-preview-stage {
   position: relative;
   display: grid;
+  flex: 1 1 auto;
   place-items: center;
   width: 100%;
+  min-height: 160px;
   margin-top: 10px;
   overflow: hidden;
-  aspect-ratio: 16 / 9;
   border: 1px solid var(--line);
   background: #101010;
 }
@@ -1452,10 +1482,11 @@
 }
 .edit-clip-list {
   display: grid;
+  flex: 1 1 auto;
   gap: 5px;
-  min-height: 68px;
-  max-height: 210px;
-  margin-top: 10px;
+  min-height: 110px;
+  max-height: none;
+  margin-top: 8px;
   padding: 7px;
   overflow: auto;
   border: 1px solid var(--line);
@@ -1485,10 +1516,19 @@
   text-align: center;
   letter-spacing: 0.09em;
 }
-.edit-clip-inspector {
-  margin-top: 12px;
-  padding-top: 11px;
-  border-top: 1px solid var(--line);
+.edit-clip-inspector .edit-clip-fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.edit-clip-inspector .edit-clip-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.edit-clip-inspector .edit-clip-actions button {
+  min-width: 0;
+  min-height: 32px;
+  padding: 4px 6px;
+  line-height: 1.35;
+  white-space: normal;
 }
 .edit-inspector-heading {
   display: flex;
@@ -1512,8 +1552,8 @@
   min-width: 0;
   gap: 5px;
   color: var(--muted);
-  font-size: 8px;
-  letter-spacing: 0.08em;
+  font-size: 9px;
+  letter-spacing: 0.06em;
 }
 .edit-clip-fields .text-field {
   width: 100%;
@@ -1540,8 +1580,29 @@
   color: var(--danger);
 }
 @media (max-width: 900px) {
+  .edit-workspace {
+    flex: 0 0 auto;
+    overflow: auto;
+  }
   .edit-workspace-grid {
+    flex: 0 0 auto;
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(240px, 340px) auto;
+  }
+  .edit-preview-panel {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 300px;
+  }
+  .edit-timeline-panel {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 240px;
+  }
+  .edit-clip-inspector {
+    grid-column: 1;
+    grid-row: 3;
+    overflow: visible;
   }
 }
 @media (max-width: 640px) {
@@ -1580,8 +1641,8 @@
   min-width: 90px;
   gap: 4px;
   color: var(--muted);
-  font-size: 8px;
-  letter-spacing: 0.08em;
+  font-size: 9px;
+  letter-spacing: 0.06em;
 }
 .edit-track-management .text-field {
   width: 100%;
@@ -1621,10 +1682,10 @@
   position: absolute;
   bottom: 0;
   height: 100%;
-  padding: 0 0 4px 3px;
+  padding: 0 0 5px 4px;
   border-left: 1px solid var(--line);
   color: var(--muted);
-  font-size: 7px;
+  font-size: 9px;
   line-height: 1;
 }
 .edit-clip-list {
@@ -1637,47 +1698,50 @@
 }
 .edit-track-lane {
   display: grid;
-  grid-template-columns: minmax(78px, 105px) minmax(0, 1fr);
+  grid-template-columns: minmax(105px, 145px) minmax(0, 1fr);
   align-items: stretch;
-  min-height: 42px;
+  min-height: 52px;
   border-bottom: 1px solid var(--line);
 }
-.edit-track-lane.is-muted { opacity: 0.55; }
+.edit-track-lane.is-muted { opacity: 0.62; }
+.edit-track-lane:hover .edit-track-lane-head { color: var(--text); }
 .edit-track-lane.is-hidden .edit-track-lane-canvas { opacity: 0.3; }
 .edit-track-lane-head {
   display: flex;
   align-items: center;
   min-width: 0;
-  padding: 5px 7px;
+  padding: 6px 8px;
   color: var(--muted);
-  font-size: 7px;
+  font-size: 9px;
   line-height: 1.4;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.045em;
   overflow-wrap: anywhere;
 }
 .edit-track-lane-canvas {
   position: relative;
   min-width: 0;
-  min-height: 42px;
+  min-height: 52px;
   border-left: 1px solid var(--line);
-  background-image: linear-gradient(to right, var(--line) 1px, transparent 1px);
-  background-size: 10% 100%;
+  background-image:
+    linear-gradient(to right, var(--line) 1px, transparent 1px),
+    linear-gradient(to right, transparent calc(50% - 1px), var(--line) 50%, transparent calc(50% + 1px));
+  background-size: 10% 100%, 100% 100%;
 }
 .edit-clip-block {
   position: absolute;
   cursor: grab;
   touch-action: none;
-  top: 6px;
-  height: 29px;
-  min-width: 2px;
-  padding: 0 5px;
+  top: 8px;
+  height: 36px;
+  min-width: 4px;
+  padding: 0 8px;
   overflow: hidden;
   border: 1px solid var(--line-strong);
   border-radius: 2px;
   background: var(--panel-raised);
   color: var(--text);
-  font-size: 7px;
-  line-height: 27px;
+  font-size: 9px;
+  line-height: 34px;
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;

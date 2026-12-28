@@ -48,3 +48,12 @@ All colors, spacing and control radii come from tokens. Future themes may replac
 - Layer list, properties, object library and future asset browser are independent panel modules.
 - MOTION, MATERIAL, EDIT and OUTPUT should reuse the same shell and project context, not mount separate applications.
 - Preview and export must continue to use the same scene/frame interpretation.
+
+
+## EDIT workstation layout
+
+- The source/program monitor and selected-clip inspector occupy the upper work area as independent panels.
+- The media timeline occupies the full workspace width below them; track lanes must not be constrained to a half-width column beside the monitor.
+- Track and clip text should remain readable at ordinary desktop viewing distance. Avoid micro-labels below 9px for primary timeline content.
+- At narrower widths, stack monitor, timeline and inspector in that order. Keep the timeline in its own scroll region and do not make clip properties determine track-lane height.
+- Monitor, timeline, clip inspector and track controls continue to read and mutate the same canonical project/session state.

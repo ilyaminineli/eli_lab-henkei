@@ -148,3 +148,43 @@
     padding-left: 3px;
   }
 }
+
+
+@media (max-width: 900px) {
+  .edit-track-lane {
+    grid-template-columns: minmax(86px, 116px) minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .edit-workspace-grid {
+    gap: 8px;
+  }
+  .edit-preview-panel {
+    min-height: 250px;
+  }
+  .edit-preview-stage {
+    min-height: 170px;
+  }
+  .edit-timeline-panel {
+    padding: 8px;
+  }
+  .edit-track-lane {
+    grid-template-columns: minmax(76px, 92px) minmax(0, 1fr);
+    min-height: 48px;
+  }
+  .edit-track-lane-canvas {
+    min-height: 48px;
+  }
+  .edit-clip-block {
+    top: 7px;
+    height: 34px;
+    padding: 0 5px;
+    line-height: 32px;
+    font-size: 8px;
+  }
+  .edit-clip-inspector .edit-clip-fields,
+  .edit-clip-inspector .edit-clip-actions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
