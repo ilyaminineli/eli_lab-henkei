@@ -3,7 +3,7 @@
 **Destination:** HENKEI / ELIHK  
 **Source projects:** [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) and [Video Editor](https://github.com/ilyaminineli/eli_lab-video_editor)  
 **Policy:** selective capability integration; no repository or application-shell merge.  
-**Status:** I0 audit complete; I1 shared adapter/interchange contract is next. See [I0 Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md). This plan is additive to HENKEI's native H2 Motion work and does not freeze either source project.
+**Status:** I0 audit and I1.1 manifest/fixture contract complete; I1.2 identity mapping is next. See [I0 Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md). This plan is additive to HENKEI's native H2 Motion work and does not freeze either source project.
 
 ## 1. Product ownership
 
