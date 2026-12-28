@@ -46,11 +46,11 @@ The source repositories may keep their own project formats, UI state, local pers
 **Exit achieved:** the capability matrix records source modules, ownership, reuse decisions, exact commits, CI evidence, limitations and open blockers. No source code was copied. The SVG CI issue recorded at the audit snapshot has since been corrected in the source repository and its full CI sequence is green; the missing license declarations remain a code/asset reuse gate.
 
 ### I1 — Shared adapter and interchange contract
-**Status: I1.1 complete; I1.2 identity and object mapping is next**
+**Status: I1.2 implementation complete; CI verification pending. I1.3 is next after the gate passes.**
 **Depends on:** I0
 
 - [x] Define versioned capability manifests for both source editors: contract version, stable feature IDs, schema versions and declared limitations.
-- [ ] Define stable identity/provenance mapping for source assets, editable definitions, instances, clips, tracks, automation lanes and nested objects.
+- [x] Define stable identity/provenance mapping for source assets, editable definitions, instances, clips, tracks, automation lanes and nested objects.
 - [ ] Define command/transaction boundaries: preview, validate, commit, undo/redo and cancellation behavior.
 - [ ] Define explicit handling for unknown fields, unsupported operators, missing assets, fonts and external references.
 - [ ] Specify exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
@@ -59,7 +59,7 @@ The source repositories may keep their own project formats, UI state, local pers
 
 **I1.1 exit achieved:** both source manifests and deterministic fixtures validate against the shared envelope contract and their source-native validators/evaluators. The fixtures pin source revisions, expose unsupported-data buckets and use symbolic asset references. This establishes the interchange envelope, not yet a HENKEI import/round-trip adapter.
 
-**Next atomic task:** I1.2 — define stable source-to-native identity mapping for SVG trees/definitions/instances and Video Editor assets/tracks/clips/automation/path points/realisations.
+**I1.2 implementation:** see [SOURCE_IDENTITY_MAPPING.md](SOURCE_IDENTITY_MAPPING.md), the two source-pinned maps in `interchange/identity-maps/`, and `tests/interchange-identity-map.test.js`. The ledger is reserved under `ELIHK.extensions[\"org.eli-lab.interchange.identity.v1\"]`; it maps source and target scopes, owners, references, structural locators, shared assets and clone lineage. Current CI is verifying ELIHK round-trip and map invariants.\n\n**Next atomic task after CI passes:** I1.3 — exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
 
 ### I2 — SVG Composer → HENKEI VECTOR bridge
 **Depends on:** I1 and HENKEI native object/definition contracts
