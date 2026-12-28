@@ -829,6 +829,56 @@ def main() -> None:
             assert "PAUSED" in page.locator("#motion-status").inner_text()
             page.locator('[data-workspace="scene"]').click()
 
+            # EDIT uses a monitor/inspector work row and a full-width timeline row.
+            page.locator('[data-workspace="edit"]').click()
+            page.wait_for_function(
+                "() => !document.querySelector('[data-workspace-panel=\"edit\"]').hidden"
+            )
+            desktop_edit_layout = page.evaluate(
+                """() => {
+                  const bounds = selector => {
+                    const r = document.querySelector(selector).getBoundingClientRect();
+                    return {left:r.left, right:r.right, top:r.top, bottom:r.bottom, width:r.width};
+                  };
+                  return {
+                    workspace: bounds(".edit-workspace-grid"),
+                    monitor: bounds(".edit-preview-panel"),
+                    inspector: bounds(".edit-clip-inspector"),
+                    timeline: bounds(".edit-timeline-panel"),
+                  };
+                }"""
+            )
+            assert abs(desktop_edit_layout["monitor"]["top"] - desktop_edit_layout["inspector"]["top"]) < 3, desktop_edit_layout
+            assert desktop_edit_layout["timeline"]["top"] >= max(
+                desktop_edit_layout["monitor"]["bottom"],
+                desktop_edit_layout["inspector"]["bottom"],
+            ), desktop_edit_layout
+            assert desktop_edit_layout["timeline"]["width"] >= desktop_edit_layout["workspace"]["width"] * 0.98, desktop_edit_layout
+
+            # The responsive editor stacks the same three panels without overflow.
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.wait_for_timeout(80)
+            mobile_edit_layout = page.evaluate(
+                """() => {
+                  const bounds = selector => {
+                    const r = document.querySelector(selector).getBoundingClientRect();
+                    return {left:r.left, right:r.right, top:r.top, bottom:r.bottom};
+                  };
+                  return {
+                    workspace: bounds(".edit-workspace-grid"),
+                    monitor: bounds(".edit-preview-panel"),
+                    timeline: bounds(".edit-timeline-panel"),
+                    inspector: bounds(".edit-clip-inspector"),
+                    viewportWidth: document.documentElement.clientWidth,
+                  };
+                }"""
+            )
+            assert mobile_edit_layout["monitor"]["top"] < mobile_edit_layout["timeline"]["top"] < mobile_edit_layout["inspector"]["top"], mobile_edit_layout
+            for panel in ("monitor", "timeline", "inspector"):
+                assert mobile_edit_layout[panel]["left"] >= -1, mobile_edit_layout
+                assert mobile_edit_layout[panel]["right"] <= mobile_edit_layout["viewportWidth"] + 1, mobile_edit_layout
+            page.locator('[data-workspace="scene"]').click()
+
             # Verify the compact/mobile layout stays within the viewport.
             page.set_viewport_size({"width": 390, "height": 844})
             search.fill("")
