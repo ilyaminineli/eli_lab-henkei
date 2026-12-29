@@ -186,7 +186,7 @@ function isIdentityTransform(transform = {}) {
     (transform.scaleY ?? 1) === 1;
 }
 
-function createIdentityMap({ fixture, project, scene, layer, definition, elements }) {
+function createIdentityMap({ fixture, project, scene, layer, definition, elements, definitions }) {
   const sourceProjectId = fixture.payload.id;
   const sourceLayer = fixture.payload.layers.find((item) => item.id === definition.sourceLayerId);
   const entries = [
@@ -401,6 +401,7 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
     layer,
     definition,
     elements,
+    definitions,
   });
   const existingRegistry = nextProject.extensions?.[IDENTITY_NAMESPACE] ?? {};
   nextProject.extensions = {
