@@ -305,7 +305,7 @@ function createIdentityMap({ fixture, project, scene, layer, definition, element
       idGeneration: "allocate-once-and-persist-in-map; never-regenerate-on-reopen",
     },
     entries,
-    notes: ["Native VECTOR v3 preserves recursive group nodes, validated transforms and namespaced local gradient definitions; the original sourceTree remains attached to the editable definition."],
+    notes: ["Native VECTOR v4 preserves recursive group nodes, validated transforms, namespaced local gradients and clipPath definitions; the original sourceTree remains attached to the editable definition."],
     provenance: {
       mappingMethod: "adapter-generated",
       sourceRevision: fixture.source.revision,
@@ -344,7 +344,7 @@ function validateFixture(fixture, { allowLossy = false } = {}) {
   const sourceDefinitions = payload.definitions ?? [];
   if (!Array.isArray(sourceDefinitions))
     fail("invalid-svg-definitions", "SVG definitions must be an array.");
-  const sourceDefinitionIds = new Set(sourceDefinitions.map((item) => item.id ?? item.attrs?.id).filter(Boolean));
+  const sourceDefinitionIds = new Set(sourceDefinitions.map((item) => item?.id ?? item?.attrs?.id).filter(Boolean));
   if (sourceDefinitionIds.size !== sourceDefinitions.length)
     fail("duplicate-svg-definition-id", "SVG definition IDs must be present and unique.");
   const definitions = sourceDefinitions.map((item) => mapNativeDefinition(item, sourceDefinitionIds));
@@ -409,7 +409,7 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
     sourceRootNodeId: sourceLayer.tree.nodeId,
     sourcePresetId,
     rendererId: "henkei-svg-composer-vector",
-    rendererVersion: 3,
+    rendererVersion: 4,
     defaults: {
       width: document.width,
       height: document.height,
