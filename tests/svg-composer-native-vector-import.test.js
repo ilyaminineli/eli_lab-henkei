@@ -523,3 +523,85 @@ test("renderer v2 recursive definitions remain readable after v3 gradient suppor
   assert.equal(resolved.effectiveLayer.elements[0].children[0].transform, "rotate(4 320 180)");
   assert.deepEqual(resolved.effectiveLayer.definitions, []);
 });
+
+test("clipPath definitions preserve child identity and namespaced local references", () => {
+  const clipFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-clip-path-v1.json"),
+    "utf8",
+  ));
+  const prepared = prepareSvgComposerVectorImport(createSession(), clipFixture);
+  const project = prepared.project;
+  const layer = project.scenes[0].layers[0];
+  const definition = project.smartObjects[0];
+  validateProject(project);
+  assert.equal(definition.rendererVersion, 4);
+  assert.equal(definition.defaults.definitions[0].type, "clipPath");
+  assert.equal(definition.defaults.definitions[0].children[0].sourceNodeId, "svg-composer-clip-circle-node");
+  assert.equal(prepared.identityMap.entries.length, 6);
+  assert.equal(prepared.identityMap.entries[5].source.id, "svg-composer-clip-circle-node");
+  assert.equal(prepared.identityMap.entries[5].target.kind, "vector-definition-element");
+
+  const rendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project }));
+  const defs = rendered.children[0];
+  const clipPath = defs.children[0];
+  const path = rendered.children[1].children[0].children[0];
+  assert.equal(clipPath.tagName, "clipPath");
+  assert.equal(clipPath.children[0].tagName, "circle");
+  assert.equal(path.attributes["clip-path"], "url(#" + clipPath.attributes.id + ")");
+
+  const secondLayer = { ...structuredClone(layer), id: "second-clip-instance" };
+  const secondRendered = withFakeSvgDocument(() =>
+    renderLayer(secondLayer, false, [], { project }),
+  );
+  const secondClipId = secondRendered.children[0].children[0].attributes.id;
+  assert.notEqual(secondClipId, clipPath.attributes.id);
+  assert.equal(
+    secondRendered.children[1].children[0].children[0].attributes["clip-path"],
+    "url(#" + secondClipId + ")",
+  );
+
+  const reopened = parseNativeProject(serializeNativeProject(project));
+  assert.equal(reopened.smartObjects[0].defaults.definitions[0].type, "clipPath");
+  assert.equal(resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).status, "resolved");
+});
+
+test("clipPath import rejects external or unresolved references and unsupported mask definitions", () => {
+  const clipFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-clip-path-v1.json"),
+    "utf8",
+  ));
+  const session = createSession();
+  const unknown = structuredClone(clipFixture);
+  unknown.payload.layers[0].tree.children[0].attrs["clip-path"] = "url(#missing-clip)";
+  assert.throws(
+    () => prepareSvgComposerVectorImport(session, unknown),
+    (error) => error.code === "external-or-unknown-reference",
+  );
+  const external = structuredClone(clipFixture);
+  external.payload.layers[0].tree.children[0].attrs["clip-path"] = "url(https://example.com/clip.svg#shape)";
+  assert.throws(
+    () => prepareSvgComposerVectorImport(session, external),
+    (error) => error.code === "external-or-unknown-reference",
+  );
+  const mask = structuredClone(clipFixture);
+  mask.payload.definitions[0].tag = "mask";
+  assert.throws(
+    () => prepareSvgComposerVectorImport(session, mask),
+    (error) => error.code === "unsupported-svg-definition",
+  );
+  assert.equal(session.getRevision(), 0);
+});
+
+test("renderer v3 gradient definitions remain readable after clipPath support", () => {
+  const gradientFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
+    "utf8",
+  ));
+  const prepared = prepareSvgComposerVectorImport(createSession(), gradientFixture);
+  const project = prepared.project;
+  project.smartObjects[0].rendererVersion = 3;
+  validateProject(project);
+  const resolved = resolveEditableDefinition(project, project.scenes[0].layers[0]);
+  assert.equal(resolved.status, "resolved");
+  assert.equal(resolved.effectiveLayer.definitions[0].type, "linearGradient");
+});
