@@ -48,3 +48,23 @@ The registry is stored as `ELIHK.extensions["org.eli-lab.interchange.identity.v1
 - **Video Editor source:** no source code was changed for I1.2. Its I1.1 pinned temporal fixture is consumed by HENKEI's map tests. The separate M3.1 direct Bézier browser acceptance issue remains tracked in the companion project and is not an I1.2 identity-contract failure.
 
 **Next:** I1.3 — exact rational conversion among Video Editor ticks, HENKEI project frames and source-local media time.
+
+## I1.3 — Exact rational time conversion
+
+**Status:** complete.  
+**Contract:** [INTERCHANGE_TIME_CONVERSION.md](INTERCHANGE_TIME_CONVERSION.md)  
+**Schema:** `schemas/rational-time-conversion.v1.schema.json`  
+**Fixture:** `interchange/fixtures/rational-time-conversion-v1.json`  
+**Implementation:** `js/core/media/rational-time-conversion.js`  
+**Tests:** `tests/rational-time-conversion.test.js`
+
+The conversion uses Video Editor's 141,120,000 ticks/second clock and BigInt intermediates. It maps tick positions to exact rational HENKEI project-frame positions and source-local frames/samples/seconds; reverse conversion accepts only integral tick boundaries. Non-integral frame durations (e.g. 29/1 fps in this tick clock) and sub-frame requests are not rounded. HENKEI v2 now accepts optional `settings.frameRate` as the authoritative rational project rate while preserving `settings.fps` for compatibility. Legacy FPS is interpreted as its exact decimal spelling rather than guessed as a broadcast rate.
+
+The exact setting now flows through media-track validation, clip creation, editing/splitting, timeline evaluation, preview, video-frame access and audio position requests. Video Editor piecewise remap point IDs/interpolation remain point data with rational target coordinates and an explicit extension-required disposition; they are not flattened into the current affine HENKEI media-clip model.
+
+### Verification
+
+- **HENKEI:** [CI #52418051440](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52418051440) passed 471/471 tests, JavaScript syntax checks, object-library browser smoke and both OUTPUT browser acceptance suites.
+- **Video Editor:** [CI #52417824516](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516) passed standalone script/model checks and viewer browser acceptance, including the new integral-frame-tick and 29 fps rejection assertions.
+
+**Next:** I1.4 — transaction/command boundaries for future adapters. I2/I3 remain blocked until the complete I1 contract is closed.
