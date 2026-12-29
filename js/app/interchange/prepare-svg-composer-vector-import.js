@@ -43,14 +43,14 @@ function parsePoints(value) {
 function validateTransform(value) {
   if (typeof value !== "string" || !value.trim())
     fail("invalid-svg-transform", "SVG transform must be a non-empty string.");
-  const pattern = /([A-Za-z]+)\\s*\\(([^()]*)\\)/g;
+  const pattern = /([A-Za-z]+)\s*\(([^()]*)\)/g;
   const matches = [...value.matchAll(pattern)];
-  if (!matches.length || value.replace(pattern, "").replace(/[\\s,]+/g, ""))
+  if (!matches.length || value.replace(pattern, "").replace(/[\s,]+/g, ""))
     fail("invalid-svg-transform", "SVG transform contains unsupported syntax.");
   for (const match of matches) {
     const name = match[1];
     const argsText = match[2].trim();
-    const args = argsText ? argsText.split(/[\\s,]+/).map(Number) : [];
+    const args = argsText ? argsText.split(/[\s,]+/).map(Number) : [];
     const validCount =
       (name === "translate" && [1, 2].includes(args.length)) ||
       (name === "scale" && [1, 2].includes(args.length)) ||
@@ -76,7 +76,7 @@ function mapElement(node, index) {
       fail("unsupported-svg-attribute", "Unsupported " + node.tag + " attribute: " + key);
     if (typeof value !== "string" && typeof value !== "number")
       fail("invalid-svg-attribute", "SVG attribute values must be strings or numbers: " + key);
-    if (typeof value === "string" && /url\\s*\\(/i.test(value))
+    if (typeof value === "string" && /url\s*\(/i.test(value))
       fail("external-or-referenced-paint", "Referenced paint and external resources are outside the native-vector bridge.");
     if (key === "transform") validateTransform(value);
   }
@@ -100,7 +100,7 @@ function mapElement(node, index) {
     }
     if (key === "d") {
       if (typeof raw !== "string" || !raw.trim() ||
-          /[^MmLlHhVvCcSsQqTtAaZz0-9eE+.,\\s-]/.test(raw))
+          /[^MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]/.test(raw))
         fail("invalid-svg-path", "Path data contains unsupported commands or characters.");
       element.d = raw;
       continue;
