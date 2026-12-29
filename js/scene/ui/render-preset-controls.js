@@ -70,7 +70,7 @@ function createDefinitionsEditor(container, definitions) {
   const note = document.createElement("p");
   note.className = "smart-object-link-note";
   note.textContent =
-    "Linear/radial gradients and clip paths. Local paint/clip references are namespaced per instance at render time.";
+    "Linear/radial gradients, clip paths and alpha/luminance masks. Local references are namespaced per instance at render time.";
   container.append(note);
 }
 
