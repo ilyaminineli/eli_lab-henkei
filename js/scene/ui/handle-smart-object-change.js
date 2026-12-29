@@ -76,17 +76,23 @@ function updateSvgComposerVectorSource(source, key, value) {
       throw new RangeError("Source name must contain 1–120 characters.");
     return { ...source, name };
   }
-  if (key !== "definition.elements")
+  const property =
+    key === "definition.elements"
+      ? "elements"
+      : key === "definition.definitions" && source.rendererVersion >= 3
+        ? "definitions"
+        : null;
+  if (!property)
     throw new RangeError("Unsupported SVG Composer vector source property: " + key);
-  let elements;
+  let parsed;
   try {
-    elements = typeof value === "string" ? JSON.parse(value) : structuredClone(value);
+    parsed = typeof value === "string" ? JSON.parse(value) : structuredClone(value);
   } catch (error) {
-    throw new SyntaxError("Source elements must be valid JSON: " + error.message);
+    throw new SyntaxError("Source " + property + " must be valid JSON: " + error.message);
   }
   const candidate = {
     ...source,
-    defaults: { ...structuredClone(source.defaults), elements },
+    defaults: { ...structuredClone(source.defaults), [property]: parsed },
   };
   validateSvgComposerVectorSmartObject(candidate);
   return candidate;
