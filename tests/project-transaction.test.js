@@ -119,3 +119,12 @@ test("observer failure after the session commit is reported as committed and rem
   assert.equal(session.getRevision(), 1);
   assert.equal(transaction.commit().replayed, true);
 });
+
+test("transactions reject a stale base revision at creation", () => {
+  const session = createSession();
+  session.commitProject({ ...session.getProject(), name: "Advanced revision" });
+  assert.throws(
+    () => session.beginTransaction({ id: "stale-base-001", expectedRevision: 0 }),
+    /TRANSACTION_BASE_STALE/,
+  );
+});
