@@ -221,7 +221,7 @@ I1.3 is complete. Read `docs/INTERCHANGE_TIME_CONVERSION.md` and its schema/fixt
 - ELIHK v2 supports optional `settings.frameRate: { numerator, denominator }` as the exact project-rate authority. `settings.fps` remains the compatibility number. Legacy numeric FPS is interpreted from its decimal spelling (e.g. 29.97 = 2997/100), not silently reinterpreted as 30000/1001.
 - The exact rational setting is used in media-track validation, clip creation, editing/splitting, timeline evaluation, preview, video-frame access and audio position requests.
 - Piecewise Video Editor time-remap point IDs, interpolation, local frame positions and rational source positions are retained; mapping is marked extension-required because the present HENKEI media-clip model is affine.
-- HENKEI CI #52418051440 passed 471/471 tests, syntax checks and all three browser acceptance jobs. Video Editor CI #52417824516 passed its model/script checks and viewer browser acceptance.
+- HENKEI CI #52418519066 passed 471/471 tests, syntax checks and all three browser acceptance jobs. Video Editor CI #52417824516 passed its model/script checks and viewer browser acceptance. Latest HENKEI `main` at handoff: `c412a02ae97ec325af6db6be5170771dd2081c4e`.
 
 **Next atomic task:** I1.4 — specify and test preview/validate/commit/cancel/undo/redo/idempotency transaction semantics. Keep adapters headless; no actual I2/I3 bridge until I1 closes.
 
