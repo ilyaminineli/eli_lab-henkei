@@ -1,0 +1,190 @@
+{
+  "format": "ELI-LAB-CROSS-PROJECT-FIXTURE",
+  "formatVersion": 1,
+  "fixtureId": "svg-composer.native-vector-gradient.v1",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-svg-composer",
+    "revision": "f6809f09fae5a09add682a7265059a28b8a84a12",
+    "projectFormat": "ELI-LAB-SVG-COMPOSER",
+    "projectSchemaVersion": 1,
+    "adapterContractVersion": "1.2.0",
+    "adapterCapabilitySchemaVersion": 1
+  },
+  "capabilities": [
+    {
+      "id": "svg.editable-tree",
+      "version": 1
+    },
+    {
+      "id": "svg.layers",
+      "version": 1
+    },
+    {
+      "id": "svg.path-editing",
+      "version": 1
+    },
+    {
+      "id": "svg.definitions-references",
+      "version": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "project",
+      "sourceId": "svg-composer-gradient-project-001"
+    },
+    {
+      "kind": "layer",
+      "sourceId": "svg-composer-gradient-layer-001",
+      "ownerSourceId": "svg-composer-gradient-project-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-gradient-root",
+      "ownerSourceId": "svg-composer-gradient-layer-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-gradient-path",
+      "ownerSourceId": "svg-composer-gradient-root"
+    },
+    {
+      "kind": "svg-definition",
+      "sourceId": "svg-composer-gradient-001",
+      "ownerSourceId": "svg-composer-gradient-project-001"
+    }
+  ],
+  "assets": [],
+  "unsupported": {
+    "preserved": [],
+    "lossy": [],
+    "rejected": []
+  },
+  "payload": {
+    "format": "ELI-LAB-SVG-COMPOSER",
+    "formatVersion": 1,
+    "schemaVersion": 1,
+    "id": "svg-composer-gradient-project-001",
+    "name": "Native Gradient Fixture",
+    "document": {
+      "width": 640,
+      "height": 360,
+      "background": "#101010",
+      "transparent": true,
+      "viewBox": [
+        0,
+        0,
+        640,
+        360
+      ]
+    },
+    "seed": 31,
+    "palette": "mono",
+    "generatorSettings": {
+      "density": 5,
+      "complexity": 6
+    },
+    "layers": [
+      {
+        "id": "svg-composer-gradient-layer-001",
+        "name": "Gradient Vector",
+        "kind": "vector",
+        "visible": true,
+        "locked": false,
+        "opacity": 1,
+        "transform": {
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 360
+        },
+        "tree": {
+          "tag": "g",
+          "nodeId": "svg-composer-gradient-root",
+          "attrs": {},
+          "children": [
+            {
+              "tag": "path",
+              "nodeId": "svg-composer-gradient-path",
+              "attrs": {
+                "d": "M 80 180 C 180 20 460 340 560 180",
+                "fill": "none",
+                "stroke": "url(#svg-composer-gradient-001)",
+                "stroke-width": 8,
+                "stroke-linecap": "round"
+              },
+              "children": []
+            }
+          ]
+        }
+      }
+    ],
+    "pipeline": [],
+    "definitions": [
+      {
+        "tag": "linearGradient",
+        "id": "svg-composer-gradient-001",
+        "attrs": {
+          "x1": "0%",
+          "y1": "0%",
+          "x2": "100%",
+          "y2": "0%",
+          "gradientUnits": "objectBoundingBox",
+          "spreadMethod": "pad"
+        },
+        "children": [
+          {
+            "tag": "stop",
+            "attrs": {
+              "offset": "0%",
+              "stop-color": "#b5ce82",
+              "stop-opacity": 1
+            },
+            "children": []
+          },
+          {
+            "tag": "stop",
+            "attrs": {
+              "offset": "100%",
+              "stop-color": "#d0a46d",
+              "stop-opacity": 1
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "createdAt": "2026-12-29T00:00:00.000Z",
+      "modifiedAt": "2026-12-29T00:00:00.000Z",
+      "provenance": "I2.3 local gradient fixture"
+    }
+  },
+  "expected": {
+    "identityPreserved": [
+      "svg-composer-gradient-root",
+      "svg-composer-gradient-path",
+      "svg-composer-gradient-001"
+    ],
+    "render": {
+      "documentWidth": 640,
+      "documentHeight": 360,
+      "gradientCount": 1,
+      "primitiveCount": 1
+    },
+    "references": [
+      {
+        "fromSourceId": "svg-composer-gradient-path",
+        "attribute": "stroke",
+        "toSourceId": "svg-composer-gradient-001"
+      }
+    ]
+  }
+}
