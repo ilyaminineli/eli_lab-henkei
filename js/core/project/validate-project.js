@@ -12,6 +12,7 @@ import { validatePreset } from "../../scene/presets/validate-preset.js";
 import { validatePresetParameters } from "../../scene/presets/validate-preset-parameters.js";
 import { createCompositionLayer } from "../../scene/model/create-composition-layer.js";
 import { resolveCompositionSmartObject } from "../../scene/model/create-composition-smart-object.js";
+import { validateSvgComposerVectorSmartObject } from "../../scene/model/create-svg-composer-vector-smart-object.js";
 import { validateImageSequenceManifest } from "../assets/create-image-sequence-manifest.js";
 import { validateMediaMetadata } from "../assets/media-importers.js";
 import { validateMediaTrack } from "../media/create-media-clip.js";
@@ -105,6 +106,10 @@ function validateSmartObject(object) {
           "Vector preset smart-object palette role is invalid: " + role,
         );
     }
+    return;
+  }
+  if (object.kind === "svg-composer-vector" && object.sourceLibrary === "svg-composer") {
+    validateSvgComposerVectorSmartObject(object);
     return;
   }
   if (
@@ -734,11 +739,12 @@ export function validateProject(project) {
         const source = (project.smartObjects ?? []).find(
           (item) => item.id === layer.smartObjectId,
         );
-        if (
-          !source ||
-          source.kind !== "vector-preset" ||
-          source.sourcePresetId !== layer.presetId
-        )
+        const compatiblePreset = source?.kind === "vector-preset" &&
+          source.sourcePresetId === layer.presetId;
+        const compatibleSvgComposer = source?.kind === "svg-composer-vector" &&
+          source.sourceLibrary === "svg-composer" &&
+          source.sourcePresetId === layer.presetId;
+        if (!compatiblePreset && !compatibleSvgComposer)
           throw new Error(
             "Vector layer references an incompatible smart object: " +
               layer.smartObjectId,
