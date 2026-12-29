@@ -13,6 +13,10 @@ import { normalizeRenderEffectStack } from "../../render/effects/normalize-rende
 import { validateProject } from "../../core/project/validate-project.js";
 import { resolveVectorPresetSmartObject } from "../model/create-vector-preset-smart-object.js";
 import { resolveCompositionSmartObject } from "../model/create-composition-smart-object.js";
+import {
+  resolveSvgComposerVectorSmartObject,
+  validateSvgComposerVectorSmartObject,
+} from "../model/create-svg-composer-vector-smart-object.js";
 
 const PASS_IDS = new Set(TEST_HUB_SCENE_PASSES.map((pass) => pass.id));
 
@@ -63,6 +67,29 @@ function updateVectorPresetSource(source, key, value) {
   validatePreset(candidate);
   validatePresetParameters(candidate, candidate.defaults);
   return { ...source, defaults };
+}
+
+function updateSvgComposerVectorSource(source, key, value) {
+  if (key === "name") {
+    const name = String(value ?? "").trim();
+    if (!name || name.length > 120)
+      throw new RangeError("Source name must contain 1–120 characters.");
+    return { ...source, name };
+  }
+  if (key !== "definition.elements")
+    throw new RangeError("Unsupported SVG Composer vector source property: " + key);
+  let elements;
+  try {
+    elements = typeof value === "string" ? JSON.parse(value) : structuredClone(value);
+  } catch (error) {
+    throw new SyntaxError("Source elements must be valid JSON: " + error.message);
+  }
+  const candidate = {
+    ...source,
+    defaults: { ...structuredClone(source.defaults), elements },
+  };
+  validateSvgComposerVectorSmartObject(candidate);
+  return candidate;
 }
 
 function updateTestHubSceneSource(source, key, value) {
@@ -259,6 +286,11 @@ export function handleSmartObjectChange({
   ) {
     nextSource = updateVectorPresetSource(source, key, value);
   } else if (
+    source.kind === "svg-composer-vector" &&
+    source.sourceLibrary === "svg-composer"
+  ) {
+    nextSource = updateSvgComposerVectorSource(source, key, value);
+  } else if (
     source.kind === "composition-preset" &&
     source.sourceLibrary === "test-hub"
   ) {
@@ -276,7 +308,9 @@ export function handleSmartObjectChange({
     layers: scene.layers.map((layer) => {
       if (layer.smartObjectId !== smartObjectId) return layer;
       if (layer.type === "vector") {
-        const resolved = resolveVectorPresetSmartObject(sourceProject, layer);
+        const resolved =
+          resolveVectorPresetSmartObject(sourceProject, layer) ??
+          resolveSvgComposerVectorSmartObject(sourceProject, layer);
         return resolved ? { ...layer, ...resolved.layer } : layer;
       }
       if (layer.type === "composition") {
