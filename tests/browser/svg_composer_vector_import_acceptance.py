@@ -1,0 +1,149 @@
+from __future__ import annotations
+
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+from playwright.sync_api import sync_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+PORT = 4175
+BASE_URL = f"http://127.0.0.1:{PORT}/"
+
+
+def wait_for_server(process: subprocess.Popen) -> None:
+    for _ in range(60):
+        if process.poll() is not None:
+            raise RuntimeError("Static server exited before becoming ready.")
+        try:
+            urllib.request.urlopen(BASE_URL, timeout=1).close()
+            return
+        except Exception:
+            time.sleep(0.25)
+    raise TimeoutError("Static server did not become ready.")
+
+
+def main() -> None:
+    server = subprocess.Popen(
+        [sys.executable, "-m", "http.server", str(PORT), "--bind", "127.0.0.1"],
+        cwd=ROOT,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        wait_for_server(server)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch()
+            page = browser.new_page(viewport={"width": 1365, "height": 900})
+            errors: list[str] = []
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            page.goto(BASE_URL, wait_until="networkidle")
+            result = page.evaluate(
+                """async () => {
+                  const fixture = await fetch(
+                    "./interchange/fixtures/svg-composer-native-vector-basic-v1.json"
+                  ).then((response) => {
+                    if (!response.ok) throw new Error("SVG fixture could not be loaded.");
+                    return response.json();
+                  });
+                  const [{ createProject }, { createProjectSession }, adapter,
+                    { renderPresetControls }, { handleSmartObjectChange },
+                    { resolveEditableDefinition }, { renderLayer },
+                    { serializeNativeProject }, { parseNativeProject }] = await Promise.all([
+                    import("./js/core/project/create-project.js"),
+                    import("./js/app/project/create-project-session.js"),
+                    import("./js/app/interchange/prepare-svg-composer-vector-import.js"),
+                    import("./js/scene/ui/render-preset-controls.js"),
+                    import("./js/scene/ui/handle-smart-object-change.js"),
+                    import("./js/scene/model/resolve-editable-definition.js"),
+                    import("./js/scene/render/render-layer.js"),
+                    import("./js/core/project/serialize-native-project.js"),
+                    import("./js/core/project/parse-native-project.js")
+                  ]);
+                  const session = createProjectSession(createProject({ name: "Browser SVG bridge acceptance" }));
+                  const prepared = adapter.prepareSvgComposerVectorImport(session, fixture);
+                  const imported = adapter.commitPreparedSvgComposerVectorImport(session, prepared, {
+                    transactionId: "browser-svg-import-001"
+                  });
+                  if (imported.status !== "committed") throw new Error("Native import did not commit.");
+                  const project = session.getProject();
+                  const layer = project.scenes[0].layers[0];
+                  const definition = project.smartObjects[0];
+                  const inspector = document.createElement("div");
+                  renderPresetControls(inspector, layer, {
+                    project,
+                    editingSmartObjectId: definition.id
+                  });
+                  const textarea = inspector.querySelector(
+                    'textarea[data-smart-object-key="definition.elements"]'
+                  );
+                  if (!textarea) throw new Error("Original-source inspector did not expose native vector elements.");
+                  const elements = JSON.parse(textarea.value);
+                  elements[0].x = 52;
+                  textarea.value = JSON.stringify(elements);
+                  const nextProject = (() => {
+                    let value = null;
+                    handleSmartObjectChange({
+                      project,
+                      setProject: (next) => { value = next; },
+                      smartObjectId: definition.id,
+                      key: textarea.dataset.smartObjectKey,
+                      value: textarea.value
+                    });
+                    return value;
+                  })();
+                  const edit = session.beginTransaction({
+                    id: "browser-svg-source-edit-001",
+                    expectedRevision: session.getRevision()
+                  });
+                  const preview = edit.preview(nextProject);
+                  if (!preview.valid) throw new Error("Edited native vector source did not validate.");
+                  const committedEdit = edit.commit();
+                  if (committedEdit.status !== "committed") throw new Error("Native source edit did not commit.");
+                  const saved = serializeNativeProject(session.getProject());
+                  const reopened = parseNativeProject(saved);
+                  const reopenedLayer = reopened.scenes[0].layers[0];
+                  const resolved = resolveEditableDefinition(reopened, reopenedLayer);
+                  if (resolved?.status !== "resolved") throw new Error("Reopened SVG source definition did not resolve.");
+                  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                  svg.append(renderLayer(reopenedLayer, false, [], { project: reopened }));
+                  const shapes = Array.from(svg.querySelectorAll("rect,ellipse,path"));
+                  if (shapes.length !== 3) throw new Error("Canonical renderer did not render all three imported primitives.");
+                  if (shapes[0].getAttribute("x") !== "52") throw new Error("Source edit did not reach the canonical renderer.");
+                  session.undo();
+                  const undoRestored = session.getProject().smartObjects[0].defaults.elements[0].x === 40;
+                  session.redo();
+                  const redoRestored = session.getProject().smartObjects[0].defaults.elements[0].x === 52;
+                  return {
+                    importStatus: imported.status,
+                    sourceInspector: Boolean(textarea),
+                    elementCount: shapes.length,
+                    editedX: shapes[0].getAttribute("x"),
+                    identityEntries: reopened.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries.length,
+                    undoRestored,
+                    redoRestored
+                  };
+                }"""
+            )
+            assert result["importStatus"] == "committed"
+            assert result["sourceInspector"] is True
+            assert result["elementCount"] == 3
+            assert result["editedX"] == "52"
+            assert result["identityEntries"] == 6
+            assert result["undoRestored"] is True
+            assert result["redoRestored"] is True
+            assert not errors, "Browser page errors: " + " | ".join(errors)
+            print("SVG Composer native VECTOR browser acceptance passed:", result)
+            browser.close()
+    finally:
+        server.terminate()
+        try:
+            server.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            server.kill()
+
+
+if __name__ == "__main__":
+    main()
