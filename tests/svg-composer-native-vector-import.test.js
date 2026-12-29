@@ -626,10 +626,14 @@ test("alpha and luminance masks preserve semantics, identities and instance-loca
     ["userSpaceOnUse", "userSpaceOnUse"],
   );
   assert.equal(prepared.identityMap.entries.length, 9);
-  assert.deepEqual(
-    prepared.identityMap.entries.slice(-2).map((entry) => entry.source.id),
-    ["svg-composer-mask-alpha-rect", "svg-composer-mask-luminance-circle"],
-  );
+  assert.ok(prepared.identityMap.entries.some((entry) =>
+    entry.source.id === "svg-composer-mask-alpha-rect" &&
+    entry.target.kind === "vector-definition-element"
+  ));
+  assert.ok(prepared.identityMap.entries.some((entry) =>
+    entry.source.id === "svg-composer-mask-luminance-circle" &&
+    entry.target.kind === "vector-definition-element"
+  ));
 
   const rendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project }));
   const defs = rendered.children[0];
