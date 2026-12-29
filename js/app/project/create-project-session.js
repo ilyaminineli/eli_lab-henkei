@@ -1,7 +1,10 @@
 import { clone } from "../../shared/clone.js";
 import { createProject } from "../../core/project/create-project.js";
+import { validateProject } from "../../core/project/validate-project.js";
 import { createHistory } from "../../core/history/create-history.js";
 import { ensureProjectScene } from "./ensure-project-scene.js";
+import { createProjectTransactionCoordinator } from "./create-project-transaction-coordinator.js";
+
 export function createProjectSession(initialProject, onChange = () => {}) {
   let project = ensureProjectScene(clone(initialProject)),
     history = createHistory(project),
@@ -38,6 +41,14 @@ export function createProjectSession(initialProject, onChange = () => {}) {
   function redo() {
     if (history.canRedo()) restoreProject(history.redo());
   }
+  const transactions = createProjectTransactionCoordinator(
+    {
+      getProject,
+      getRevision: () => revision,
+      commitProject,
+    },
+    { validate: validateProject },
+  );
   return Object.freeze({
     getProject,
     getRevision: () => revision,
@@ -47,6 +58,7 @@ export function createProjectSession(initialProject, onChange = () => {}) {
     createNewProject,
     undo,
     redo,
+    beginTransaction: transactions.beginTransaction,
     getHistory: () => history,
   });
 }
