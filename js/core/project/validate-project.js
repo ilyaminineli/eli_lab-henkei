@@ -16,7 +16,7 @@ import { validateImageSequenceManifest } from "../assets/create-image-sequence-m
 import { validateMediaMetadata } from "../assets/media-importers.js";
 import { validateMediaTrack } from "../media/create-media-clip.js";
 import { ANIMATABLE_LAYER_PROPERTIES, KEYFRAME_INTERPOLATIONS } from "../timeline/evaluate-animation-tracks.js";
-import { resolveHENKEIProjectFrameRate } from "./media/rational-time-conversion.js";
+import { resolveHENKEIProjectFrameRate } from "../media/rational-time-conversion.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
