@@ -2,7 +2,7 @@
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
 **Working branch:** `main` only
-**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration I1.4 is complete; I2.1 flat native VECTOR and I2.2 recursive groups/transforms are closed and browser-verified (CI #1216 and #1229); I2.3 local definitions/references is next. Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
+**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration I1.4 is complete; I2.1 flat primitives, I2.2 recursive groups/transforms and I2.3 local gradients/references are closed and browser-verified (CI #1216, #1229 and #1256); I2.4 clip paths/masks is next. Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -1020,4 +1020,17 @@ I0 is complete. The source-level capability, dependency, ownership and test audi
 - Tests: `tests/svg-composer-native-vector-import.test.js`, `tests/browser/svg_composer_vector_import_acceptance.py`.
 - Verification: [CI #1216](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52423954226) and [CI #1229](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52424898481) both passed. #1229 reports 491/491 unit tests and browser acceptance for both flat and nested imports.
 
-**Next:** I2.3 — gradient definitions and namespaced local references. First inspect the pinned source representation and the renderer's SVG `<defs>` ownership. Prefix definition IDs per vector instance at render time so multiple instances cannot collide. Keep clip paths, masks, patterns, symbols/use and filters rejected until implemented separately.
+**Next:** I2.4 — inspect SVG Composer's definition child-node model and HENKEI's canonical renderer semantics for clip paths. Start with `clipPath` and local `clip-path` references; do not add masks until alpha/luminance semantics are explicit. Keep patterns, markers, symbols/use and filters rejected until implemented separately.
+
+## I2.3 local gradient definitions handoff — 2026-12-29
+
+- Renderer v3 adds validated `linearGradient` and `radialGradient` definitions, with local `fill`/`stroke` URL references.
+- Gradient IDs are allocated once and recorded in the existing identity map. The canonical renderer prefixes each definition ID with the HENKEI vector instance ID and rewrites references at render time, preventing collisions when a source definition is instanced more than once.
+- The existing original-source inspector edits gradient definitions; source updates pass `validateSvgComposerVectorSmartObject` before they can be committed.
+- Validation restricts gradient attributes, units, spread method, transforms, stop offsets, stop colors/opacities and local reference targets. External/unknown references and unsupported definition families are rejected.
+- Renderer v1 flat and v2 recursive definitions remain readable. v3 stores an explicit definitions array.
+- Fixture: `interchange/fixtures/svg-composer-native-vector-gradient-v1.json`.
+- Browser/unit coverage: `tests/svg-composer-native-vector-import.test.js`, `tests/browser/svg_composer_vector_import_acceptance.py`.
+- Verification: [CI #1256](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52426213787) passed 496/496 unit tests, syntax checks and all browser acceptance jobs. Chromium verified unique namespaced gradient IDs and references for two instances of the same source-linked definition.
+
+**Next:** I2.4 — clipPath definitions and local clip-path references. Inspect the exact source child-node representation before implementing; preserve original node identity and do not flatten clip geometry. Masks, patterns, markers and symbols/use remain separate compatibility gates.
