@@ -46,14 +46,14 @@ The source repositories may keep their own project formats, UI state, local pers
 **Exit achieved:** the capability matrix records source modules, ownership, reuse decisions, exact commits, CI evidence, limitations and open blockers. No source code was copied. The SVG CI issue recorded at the audit snapshot has since been corrected in the source repository and its full CI sequence is green; the missing license declarations remain a code/asset reuse gate.
 
 ### I1 — Shared adapter and interchange contract
-**Status: I1.2 complete; I1.3 rational time conversion is next.**
+**Status: I1.3 complete; I1.4 transaction semantics is next.**
 **Depends on:** I0
 
 - [x] Define versioned capability manifests for both source editors: contract version, stable feature IDs, schema versions and declared limitations.
 - [x] Define stable identity/provenance mapping for source assets, editable definitions, instances, clips, tracks, automation lanes and nested objects.
 - [ ] Define command/transaction boundaries: preview, validate, commit, undo/redo and cancellation behavior.
 - [ ] Define explicit handling for unknown fields, unsupported operators, missing assets, fonts and external references.
-- [ ] Specify exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
+- [x] Specify exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
 - [x] Define the shared v1 fixture envelope and JSON Schema in HENKEI; add pinned source fixtures and standalone contract tests in both source repositories. HENKEI import/adapter tests remain future work.
 - [ ] Keep adapters pure and headless where possible; UI integration is a later consumer of the contract.
 
@@ -63,7 +63,11 @@ The source repositories may keep their own project formats, UI state, local pers
 
 **Verification:** HENKEI [CI #52408873325](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52408873325) passed 459/459 tests, syntax checks and all three browser acceptance jobs. SVG Composer [CI #52408912357](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52408912357) passed 77/77 tests, syntax checks and Chromium browser acceptance. See [I1 contract baseline](I1_CONTRACT_BASELINE.md).
 
-**Next atomic task:** I1.3 — exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
+**I1.3 exit achieved:** [INTERCHANGE_TIME_CONVERSION.md](INTERCHANGE_TIME_CONVERSION.md) defines exact BigInt/rational conversions from Video Editor's 141,120,000 ticks/second to HENKEI project frames and source-local frame/sample/second units. ELIHK v2 now accepts optional exact `settings.frameRate` while retaining numeric `settings.fps` for compatibility; legacy FPS is interpreted by its decimal spelling, never guessed as a broadcast ratio. Sub-frame tick positions remain rational; exact frame requests reject non-integral boundaries. Piecewise remap points remain point-based extension data because current HENKEI media clips are affine, not piecewise.
+
+**Verification:** HENKEI [CI #52418051440](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52418051440) passed 471/471 tests, syntax checks, object-library browser smoke and both OUTPUT browser acceptance suites. Video Editor [CI #52417824516](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516) passed its standalone script/model checks and viewer browser acceptance, including the additional exact frame-boundary/rejection test.
+
+**Next atomic task:** I1.4 — define transaction boundaries for future adapters: preview, validation report, one atomic command/history commit, cancellation, undo/redo and idempotent retry. No I2/I3 materialization before I1.4 closes.
 ### I2 — SVG Composer → HENKEI VECTOR bridge
 **Depends on:** I1 and HENKEI native object/definition contracts
 
