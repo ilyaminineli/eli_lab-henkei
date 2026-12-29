@@ -9,13 +9,15 @@ const SUPPORTED_CAPABILITIES = new Set([
   "svg.layers:1",
   "svg.path-editing:1",
 ]);
+const GROUP_ATTRIBUTES = new Set(["transform", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin"]);
 const TAG_ATTRIBUTES = Object.freeze({
-  rect: new Set(["x", "y", "width", "height", "rx", "fill", "stroke", "stroke-width", "opacity"]),
-  circle: new Set(["cx", "cy", "r", "fill", "stroke", "stroke-width", "opacity"]),
-  ellipse: new Set(["cx", "cy", "rx", "ry", "fill", "stroke", "stroke-width", "opacity"]),
-  line: new Set(["x1", "y1", "x2", "y2", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray"]),
-  path: new Set(["d", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray"]),
-  polygon: new Set(["points", "fill", "stroke", "stroke-width", "opacity", "stroke-linejoin", "stroke-dasharray"]),
+  g: GROUP_ATTRIBUTES,
+  rect: new Set(["x", "y", "width", "height", "rx", "fill", "stroke", "stroke-width", "opacity", "transform"]),
+  circle: new Set(["cx", "cy", "r", "fill", "stroke", "stroke-width", "opacity", "transform"]),
+  ellipse: new Set(["cx", "cy", "rx", "ry", "fill", "stroke", "stroke-width", "opacity", "transform"]),
+  line: new Set(["x1", "y1", "x2", "y2", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform"]),
+  path: new Set(["d", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform"]),
+  polygon: new Set(["points", "fill", "stroke", "stroke-width", "opacity", "stroke-linejoin", "stroke-dasharray", "transform"]),
 });
 const NUMERIC_ATTRIBUTES = new Set([
   "x", "y", "width", "height", "rx", "cx", "cy", "r", "ry",
@@ -38,13 +40,33 @@ function parsePoints(value) {
   }));
 }
 
+function validateTransform(value) {
+  if (typeof value !== "string" || !value.trim())
+    fail("invalid-svg-transform", "SVG transform must be a non-empty string.");
+  const pattern = /([A-Za-z]+)\\s*\\(([^()]*)\\)/g;
+  const matches = [...value.matchAll(pattern)];
+  if (!matches.length || value.replace(pattern, "").replace(/[\\s,]+/g, ""))
+    fail("invalid-svg-transform", "SVG transform contains unsupported syntax.");
+  for (const match of matches) {
+    const name = match[1];
+    const argsText = match[2].trim();
+    const args = argsText ? argsText.split(/[\\s,]+/).map(Number) : [];
+    const validCount =
+      (name === "translate" && [1, 2].includes(args.length)) ||
+      (name === "scale" && [1, 2].includes(args.length)) ||
+      (name === "rotate" && [1, 3].includes(args.length)) ||
+      (name === "matrix" && args.length === 6) ||
+      ((name === "skewX" || name === "skewY") && args.length === 1);
+    if (!args.length || !args.every(Number.isFinite) || !validCount)
+      fail("unsupported-svg-transform", "SVG transform operation is unsupported: " + name);
+  }
+}
+
 function mapElement(node, index) {
   if (!node || !TAG_ATTRIBUTES[node.tag])
-    fail("unsupported-svg-node", "Unsupported SVG node in the initial native-vector bridge: " + String(node?.tag));
+    fail("unsupported-svg-node", "Unsupported SVG node in the native-vector bridge: " + String(node?.tag));
   if (!node.nodeId || typeof node.nodeId !== "string")
-    fail("missing-source-node-id", "Every imported SVG primitive requires a stable nodeId.");
-  if (!Array.isArray(node.children) || node.children.length)
-    fail("nested-svg-content-unsupported", "Nested groups and child-bearing SVG primitives are not supported by this bridge slice.");
+    fail("missing-source-node-id", "Every imported SVG node requires a stable nodeId.");
   const attrs = node.attrs ?? {};
   if (!attrs || typeof attrs !== "object" || Array.isArray(attrs))
     fail("invalid-svg-attributes", "SVG node attributes must be an object.");
@@ -54,14 +76,23 @@ function mapElement(node, index) {
       fail("unsupported-svg-attribute", "Unsupported " + node.tag + " attribute: " + key);
     if (typeof value !== "string" && typeof value !== "number")
       fail("invalid-svg-attribute", "SVG attribute values must be strings or numbers: " + key);
-    if (typeof value === "string" && /url\s*\(/i.test(value))
-      fail("external-or-referenced-paint", "Referenced paint and external resources are outside the initial native-vector bridge.");
+    if (typeof value === "string" && /url\\s*\\(/i.test(value))
+      fail("external-or-referenced-paint", "Referenced paint and external resources are outside the native-vector bridge.");
+    if (key === "transform") validateTransform(value);
   }
   const element = {
-    id: createId("vector-element"),
+    id: createId(node.tag === "g" ? "vector-group" : "vector-element"),
     sourceNodeId: node.nodeId,
-    type: node.tag,
+    type: node.tag === "g" ? "group" : node.tag,
   };
+  if (node.tag === "g") {
+    if (!Array.isArray(node.children))
+      fail("invalid-svg-group", "SVG groups require a children array.");
+    element.children = node.children.map(mapElement);
+  } else {
+    if (!Array.isArray(node.children) || node.children.length)
+      fail("nested-svg-content-unsupported", "Primitive SVG nodes cannot contain child nodes.");
+  }
   for (const [key, raw] of Object.entries(attrs)) {
     if (key === "points") {
       element.points = parsePoints(raw);
@@ -69,7 +100,7 @@ function mapElement(node, index) {
     }
     if (key === "d") {
       if (typeof raw !== "string" || !raw.trim() ||
-          /[^MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]/.test(raw))
+          /[^MmLlHhVvCcSsQqTtAaZz0-9eE+.,\\s-]/.test(raw))
         fail("invalid-svg-path", "Path data contains unsupported commands or characters.");
       element.d = raw;
       continue;
@@ -87,6 +118,14 @@ function mapElement(node, index) {
   return element;
 }
 
+function collectNodeIds(node, ids) {
+  if (!node || typeof node.nodeId !== "string" || !node.nodeId.trim() || ids.has(node.nodeId))
+    fail("duplicate-source-node-id", "SVG node IDs must be present and unique throughout the imported tree.");
+  ids.add(node.nodeId);
+  if (!Array.isArray(node.children))
+    fail("invalid-svg-children", "Every SVG node must declare a children array.");
+  for (const child of node.children) collectNodeIds(child, ids);
+}
 function isIdentityTransform(transform = {}) {
   return (transform.x ?? 0) === 0 && (transform.y ?? 0) === 0 &&
     (transform.rotation ?? 0) === 0 && (transform.scaleX ?? 1) === 1 &&
@@ -115,13 +154,21 @@ function createIdentityMap({ fixture, project, scene, layer, definition, element
       target: { kind: "editable-definition", id: definition.id, scopeKind: "project", scopeId: project.id },
       disposition: "native", identityPolicy: "allocate", materialization: "existing-native", ownerEntryId: "svg-layer",
     },
-    ...elements.map((element, index) => ({
-      entryId: "svg-element-" + index,
-      source: { kind: "svg-node", id: element.sourceNodeId, scopeKind: "layer", scopeId: sourceLayer.id, identityStrength: "stable-id" },
-      target: { kind: "vector-element", id: element.id, scopeKind: "definition", scopeId: definition.id },
-      disposition: "native", identityPolicy: "allocate", materialization: "existing-native", ownerEntryId: "svg-root",
-    })),
   ];
+  function appendDescendants(parent, parentEntryId, path = []) {
+    for (let index = 0; index < (parent.children ?? []).length; index += 1) {
+      const element = parent.children[index];
+      const entryId = "svg-node-" + [...path, index].join("-");
+      entries.push({
+        entryId,
+        source: { kind: "svg-node", id: element.sourceNodeId, scopeKind: "layer", scopeId: sourceLayer.id, identityStrength: "stable-id" },
+        target: { kind: element.type === "group" ? "vector-group" : "vector-element", id: element.id, scopeKind: "definition", scopeId: definition.id },
+        disposition: "native", identityPolicy: "allocate", materialization: "existing-native", ownerEntryId: parentEntryId,
+      });
+      appendDescendants(element, entryId, [...path, index]);
+    }
+  }
+  appendDescendants(elements[0], "svg-root");
   return {
     format: "ELI-LAB-SOURCE-IDENTITY-MAP",
     formatVersion: 1,
@@ -147,7 +194,7 @@ function createIdentityMap({ fixture, project, scene, layer, definition, element
       idGeneration: "allocate-once-and-persist-in-map; never-regenerate-on-reopen",
     },
     entries,
-    notes: ["Native VECTOR v1 materializes a flat allowlisted primitive set. Original sourceTree remains attached to the editable definition."],
+    notes: ["Native VECTOR v2 preserves recursive group nodes and validated SVG transforms; the original sourceTree remains attached to the editable definition."],
     provenance: {
       mappingMethod: "adapter-generated",
       sourceRevision: fixture.source.revision,
@@ -156,7 +203,6 @@ function createIdentityMap({ fixture, project, scene, layer, definition, element
     },
   };
 }
-
 function validateFixture(fixture, { allowLossy = false } = {}) {
   if (fixture?.format !== "ELI-LAB-CROSS-PROJECT-FIXTURE" || fixture.formatVersion !== 1 ||
       fixture.source?.repository !== SOURCE_REPOSITORY ||
