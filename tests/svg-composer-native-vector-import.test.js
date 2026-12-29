@@ -56,7 +56,7 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
 
   assert.equal(prepared.report.status, "prepared");
   assert.deepEqual(prepared.report.native, [
-    "svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient", "svg.clipPath",
+    "svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient", "svg.clipPath", "svg.mask",
   ]);
   assert.equal(session.getRevision(), 0);
   assert.deepEqual(session.getProject(), before);
@@ -77,7 +77,7 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
   assert.equal(definition.sourceRevision, fixture.source.revision);
   assert.deepEqual(definition.defaults.elements.map((element) => element.type), ["group"]);
   assert.deepEqual(definition.defaults.elements[0].children.map((element) => element.type), ["rect", "ellipse", "path"]);
-  assert.equal(definition.rendererVersion, 4);
+  assert.equal(definition.rendererVersion, 5);
   assert.equal(definition.defaults.sourceTree.nodeId, "svg-composer-basic-root");
 
   const registry = imported.extensions["org.eli-lab.interchange.identity.v1"];
@@ -275,7 +275,7 @@ test("nested SVG groups and affine transforms remain recursive native elements",
   const prepared = prepareSvgComposerVectorImport(session, nestedFixture);
   const definition = prepared.project.smartObjects[0];
   const rootGroup = definition.defaults.elements[0];
-  assert.equal(definition.rendererVersion, 4);
+  assert.equal(definition.rendererVersion, 5);
   assert.equal(rootGroup.type, "group");
   assert.equal(rootGroup.transform, "translate(12 8)");
   assert.equal(rootGroup.children[0].transform, "rotate(4 320 180)");
@@ -358,7 +358,7 @@ test("local linear gradients are imported, identity-mapped and namespaced per ve
   validateProject(project);
   const definition = project.smartObjects[0];
   const layer = project.scenes[0].layers[0];
-  assert.equal(definition.rendererVersion, 4);
+  assert.equal(definition.rendererVersion, 5);
   assert.equal(definition.defaults.definitions.length, 1);
   assert.equal(definition.defaults.definitions[0].type, "linearGradient");
   assert.equal(definition.defaults.definitions[0].sourceId, "svg-composer-gradient-001");
@@ -534,7 +534,7 @@ test("clipPath definitions preserve child identity and namespaced local referenc
   const layer = project.scenes[0].layers[0];
   const definition = project.smartObjects[0];
   validateProject(project);
-  assert.equal(definition.rendererVersion, 4);
+  assert.equal(definition.rendererVersion, 5);
   assert.equal(definition.defaults.definitions[0].type, "clipPath");
   assert.equal(definition.defaults.definitions[0].children[0].sourceNodeId, "svg-composer-clip-circle-node");
   assert.equal(prepared.identityMap.entries.length, 6);
@@ -604,4 +604,115 @@ test("renderer v3 gradient definitions remain readable after clipPath support", 
   const resolved = resolveEditableDefinition(project, project.scenes[0].layers[0]);
   assert.equal(resolved.status, "resolved");
   assert.equal(resolved.effectiveLayer.definitions[0].type, "linearGradient");
+});
+
+test("alpha and luminance masks preserve semantics, identities and instance-local references", () => {
+  const maskFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-masks-v1.json"),
+    "utf8",
+  ));
+  const prepared = prepareSvgComposerVectorImport(createSession(), maskFixture);
+  const project = prepared.project;
+  const layer = project.scenes[0].layers[0];
+  const definition = project.smartObjects[0];
+  validateProject(project);
+  assert.equal(definition.rendererVersion, 5);
+  assert.deepEqual(
+    definition.defaults.definitions.map((item) => item.attrs["mask-type"]),
+    ["alpha", "luminance"],
+  );
+  assert.deepEqual(
+    definition.defaults.definitions.map((item) => item.attrs.maskUnits),
+    ["userSpaceOnUse", "userSpaceOnUse"],
+  );
+  assert.equal(prepared.identityMap.entries.length, 9);
+  assert.deepEqual(
+    prepared.identityMap.entries.slice(-2).map((entry) => entry.source.id),
+    ["svg-composer-mask-alpha-rect", "svg-composer-mask-luminance-circle"],
+  );
+
+  const rendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project }));
+  const defs = rendered.children[0];
+  const alphaMask = defs.children[0];
+  const luminanceMask = defs.children[1];
+  const inner = rendered.children[1];
+  const rootGroup = inner.children[0];
+  const alphaPath = rootGroup.children[0];
+  const luminancePath = rootGroup.children[1];
+  assert.equal(alphaMask.tagName, "mask");
+  assert.equal(luminanceMask.tagName, "mask");
+  assert.equal(alphaMask.attributes["mask-type"], "alpha");
+  assert.equal(luminanceMask.attributes["mask-type"], "luminance");
+  assert.equal(alphaMask.children[0].tagName, "rect");
+  assert.equal(luminanceMask.children[0].tagName, "circle");
+  assert.equal(alphaPath.attributes.mask, "url(#" + alphaMask.attributes.id + ")");
+  assert.equal(luminancePath.attributes.mask, "url(#" + luminanceMask.attributes.id + ")");
+
+  const secondLayer = { ...structuredClone(layer), id: "second-mask-instance" };
+  const secondRendered = withFakeSvgDocument(() =>
+    renderLayer(secondLayer, false, [], { project }),
+  );
+  const secondAlphaId = secondRendered.children[0].children[0].attributes.id;
+  const secondLuminanceId = secondRendered.children[0].children[1].attributes.id;
+  assert.notEqual(secondAlphaId, alphaMask.attributes.id);
+  assert.notEqual(secondLuminanceId, luminanceMask.attributes.id);
+  assert.equal(
+    secondRendered.children[1].children[0].children[0].attributes.mask,
+    "url(#" + secondAlphaId + ")",
+  );
+  assert.equal(
+    secondRendered.children[1].children[0].children[1].attributes.mask,
+    "url(#" + secondLuminanceId + ")",
+  );
+
+  const reopened = parseNativeProject(serializeNativeProject(project));
+  assert.deepEqual(
+    reopened.smartObjects[0].defaults.definitions.map((item) => item.attrs["mask-type"]),
+    ["alpha", "luminance"],
+  );
+  assert.equal(resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).status, "resolved");
+});
+
+test("mask defaults and invalid alpha/luminance contracts are explicit", () => {
+  const maskFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-masks-v1.json"),
+    "utf8",
+  ));
+  const defaultsFixture = structuredClone(maskFixture);
+  const attrs = defaultsFixture.payload.definitions[0].attrs;
+  for (const key of ["maskUnits", "maskContentUnits", "mask-type", "x", "y", "width", "height"])
+    delete attrs[key];
+  const prepared = prepareSvgComposerVectorImport(createSession(), defaultsFixture);
+  const defaults = prepared.project.smartObjects[0].defaults.definitions[0].attrs;
+  assert.equal(defaults.maskUnits, "objectBoundingBox");
+  assert.equal(defaults.maskContentUnits, "userSpaceOnUse");
+  assert.equal(defaults["mask-type"], "luminance");
+  assert.equal(defaults.x, "-10%");
+  assert.equal(defaults.y, "-10%");
+  assert.equal(defaults.width, "120%");
+  assert.equal(defaults.height, "120%");
+
+  const invalidType = structuredClone(maskFixture);
+  invalidType.payload.definitions[0].attrs["mask-type"] = "auto";
+  assert.throws(() => prepareSvgComposerVectorImport(createSession(), invalidType), /mask-type/);
+  const invalidUnits = structuredClone(maskFixture);
+  invalidUnits.payload.definitions[0].attrs.maskUnits = "screenSpace";
+  assert.throws(() => prepareSvgComposerVectorImport(createSession(), invalidUnits), /maskUnits/);
+  const invalidSize = structuredClone(maskFixture);
+  invalidSize.payload.definitions[0].attrs.width = "-2";
+  assert.throws(() => prepareSvgComposerVectorImport(createSession(), invalidSize), /width/);
+});
+
+test("renderer v4 clipPath definitions remain readable after mask support", () => {
+  const clipFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-clip-path-v1.json"),
+    "utf8",
+  ));
+  const prepared = prepareSvgComposerVectorImport(createSession(), clipFixture);
+  const project = prepared.project;
+  project.smartObjects[0].rendererVersion = 4;
+  validateProject(project);
+  const resolved = resolveEditableDefinition(project, project.scenes[0].layers[0]);
+  assert.equal(resolved.status, "resolved");
+  assert.equal(resolved.effectiveLayer.definitions[0].type, "clipPath");
 });
