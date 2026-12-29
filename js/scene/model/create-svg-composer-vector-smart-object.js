@@ -93,16 +93,35 @@ export function validateSvgComposerVectorSmartObject(object) {
       !isRecord(defaults.sourceTree) || !isRecord(defaults.sourceDocument) ||
       !isRecord(defaults.compatibility) || !isJsonCompatible(defaults))
     throw new Error("SVG Composer vector definition defaults are incomplete or non-JSON data.");
-  if (defaults.sourceDocument.width !== defaults.width || defaults.sourceDocument.height !== defaults.height)
-    throw new Error("SVG Composer vector source dimensions are inconsistent.");
+  if (defaults.sourceDocument.width !== defaults.width || defaults.sourceDocument.height !== defaults.height ||
+      defaults.sourceDocument.transparent !== true ||
+      !Array.isArray(defaults.sourceDocument.viewBox) ||
+      defaults.sourceDocument.viewBox.length !== 4 ||
+      defaults.sourceDocument.viewBox[0] !== 0 || defaults.sourceDocument.viewBox[1] !== 0 ||
+      defaults.sourceDocument.viewBox[2] !== defaults.width ||
+      defaults.sourceDocument.viewBox[3] !== defaults.height)
+    throw new Error("SVG Composer vector source dimensions or viewBox are inconsistent.");
+  if (defaults.sourceTree.tag !== "g" ||
+      defaults.sourceTree.nodeId !== object.sourceRootNodeId ||
+      !isRecord(defaults.sourceTree.attrs) ||
+      Object.keys(defaults.sourceTree.attrs).length ||
+      !Array.isArray(defaults.sourceTree.children) ||
+      defaults.sourceTree.children.length !== defaults.elements.length)
+    throw new Error("SVG Composer source tree and native element structure are inconsistent.");
   for (const bucket of ["preserved", "lossy", "rejected"])
     if (!Array.isArray(defaults.compatibility[bucket]))
       throw new Error("SVG Composer compatibility report requires " + bucket + " entries.");
   const ids = new Set();
   const sourceIds = new Set();
-  for (const element of defaults.elements) validateElement(element, ids, sourceIds);
-  if (!sourceIds.has(object.sourceRootNodeId) && defaults.sourceTree.nodeId !== object.sourceRootNodeId)
-    throw new Error("SVG Composer root source identity is missing from its source tree.");
+  for (let index = 0; index < defaults.elements.length; index += 1) {
+    const element = defaults.elements[index];
+    const sourceNode = defaults.sourceTree.children[index];
+    if (!isRecord(sourceNode) || sourceNode.nodeId !== element.sourceNodeId ||
+        sourceNode.tag !== element.type || !Array.isArray(sourceNode.children) ||
+        sourceNode.children.length)
+      throw new Error("SVG Composer source node identity does not match its native element.");
+    validateElement(element, ids, sourceIds);
+  }
   return true;
 }
 
