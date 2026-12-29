@@ -127,7 +127,7 @@ function validateElement(element, ids, sourceIds, rendererVersion, definitionIds
 function validateGradientDefinition(definition, ids, sourceIds) {
   if (!isRecord(definition) || !["linearGradient", "radialGradient"].includes(definition.type) ||
       typeof definition.id !== "string" || !definition.id.trim() || ids.has(definition.id) ||
-      typeof definition.sourceId !== "string" || !definition.sourceId.trim() || sourceIds.has(definition.sourceId) ||
+      typeof definition.sourceId !== "string" || !definition.sourceId.trim() || sourceDefinitionIds.has(definition.sourceId) ||
       !isRecord(definition.attrs) || !Array.isArray(definition.stops) || definition.stops.length < 2)
     throw new Error("SVG gradient definition identity or structure is invalid.");
   ids.add(definition.id);
@@ -167,7 +167,7 @@ function validateGradientDefinition(definition, ids, sourceIds) {
   }
 }
 
-function validateClipPathDefinition(definition, ids, sourceIds, rendererVersion, definitionIds) {
+function validateClipPathDefinition(definition, ids, sourceIds, sourceDefinitionIds, rendererVersion) {
   if (rendererVersion < 4)
     throw new Error("SVG clipPath definitions require renderer version 4.");
   if (!isRecord(definition) || definition.type !== "clipPath" ||
@@ -176,7 +176,7 @@ function validateClipPathDefinition(definition, ids, sourceIds, rendererVersion,
       !isRecord(definition.attrs) || !Array.isArray(definition.children) || !definition.children.length)
     throw new Error("SVG clipPath definition identity or structure is invalid.");
   ids.add(definition.id);
-  sourceIds.add(definition.sourceId);
+  sourceDefinitionIds.add(definition.sourceId);
   const allowed = new Set(["clipPathUnits", "transform"]);
   for (const [key, value] of Object.entries(definition.attrs)) {
     if (!allowed.has(key) || (typeof value !== "string" && typeof value !== "number"))
@@ -247,7 +247,7 @@ export function validateSvgComposerVectorSmartObject(object) {
       if (["linearGradient", "radialGradient"].includes(definition?.type))
         validateGradientDefinition(definition, definitionIds, sourceDefinitionIds);
       else if (definition?.type === "clipPath")
-        validateClipPathDefinition(definition, definitionIds, sourceDefinitionIds, object.rendererVersion, sourceDefinitionIds);
+        validateClipPathDefinition(definition, definitionIds, sourceIds, sourceDefinitionIds, object.rendererVersion);
       else
         throw new Error("Unsupported native SVG definition family: " + String(definition?.type));
     }
