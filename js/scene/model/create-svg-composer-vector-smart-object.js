@@ -34,14 +34,14 @@ function finite(element, keys, label) {
 function validateTransform(value) {
   if (typeof value !== "string" || !value.trim())
     throw new Error("SVG transform must be a non-empty string.");
-  const pattern = /([A-Za-z]+)\\s*\\(([^()]*)\\)/g;
+  const pattern = /([A-Za-z]+)\s*\(([^()]*)\)/g;
   const matches = [...value.matchAll(pattern)];
-  if (!matches.length || value.replace(pattern, "").replace(/[\\s,]+/g, ""))
+  if (!matches.length || value.replace(pattern, "").replace(/[\s,]+/g, ""))
     throw new Error("SVG transform contains unsupported syntax.");
   for (const match of matches) {
     const name = match[1];
     const argsText = match[2].trim();
-    const args = argsText ? argsText.split(/[\\s,]+/).map(Number) : [];
+    const args = argsText ? argsText.split(/[\s,]+/).map(Number) : [];
     if (!args.length || !args.every(Number.isFinite))
       throw new Error("SVG transform arguments must be finite numbers.");
     const validCount =
@@ -90,7 +90,7 @@ function validateElement(element, ids, sourceIds, rendererVersion) {
   } else if (element.type === "line") {
     finite(element, ["x1", "y1", "x2", "y2"], "SVG line");
   } else if (element.type === "path") {
-    if (typeof element.d !== "string" || !element.d.trim() || /[^MmLlHhVvCcSsQqTtAaZz0-9eE+.,\\s-]/.test(element.d))
+    if (typeof element.d !== "string" || !element.d.trim() || /[^MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]/.test(element.d))
       throw new Error("SVG path data contains unsupported commands or characters.");
   } else if (element.type === "polygon") {
     if (!Array.isArray(element.points) || element.points.length < 3 ||
@@ -98,7 +98,7 @@ function validateElement(element, ids, sourceIds, rendererVersion) {
       throw new Error("SVG polygon requires at least three finite points.");
   }
   for (const key of ["fill", "stroke"])
-    if (element[key] != null && (typeof element[key] !== "string" || !element[key].trim() || /url\\s*\\(/i.test(element[key])))
+    if (element[key] != null && (typeof element[key] !== "string" || !element[key].trim() || /url\s*\(/i.test(element[key])))
       throw new Error("SVG " + key + " must be a non-empty local paint value.");
   if (element.strokeWidth != null && (!Number.isFinite(element.strokeWidth) || element.strokeWidth < 0))
     throw new Error("SVG strokeWidth must be non-negative and finite.");
