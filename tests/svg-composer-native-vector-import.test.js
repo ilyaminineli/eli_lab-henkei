@@ -275,7 +275,7 @@ test("nested SVG groups and affine transforms remain recursive native elements",
   const prepared = prepareSvgComposerVectorImport(session, nestedFixture);
   const definition = prepared.project.smartObjects[0];
   const rootGroup = definition.defaults.elements[0];
-  assert.equal(definition.rendererVersion, 2);
+  assert.equal(definition.rendererVersion, 3);
   assert.equal(rootGroup.type, "group");
   assert.equal(rootGroup.transform, "translate(12 8)");
   assert.equal(rootGroup.children[0].transform, "rotate(4 320 180)");
