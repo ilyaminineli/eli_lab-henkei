@@ -58,6 +58,22 @@ function createElementsEditor(container, elements) {
   container.append(note);
 }
 
+function createDefinitionsEditor(container, definitions) {
+  container.append(createFieldLabel("Local gradient definitions / JSON"));
+  const textarea = document.createElement("textarea");
+  textarea.className = "text-field smart-object-source-json";
+  textarea.rows = 10;
+  textarea.spellcheck = false;
+  textarea.dataset.smartObjectKey = "definition.definitions";
+  textarea.value = JSON.stringify(definitions, null, 2);
+  container.append(textarea);
+  const note = document.createElement("p");
+  note.className = "smart-object-link-note";
+  note.textContent =
+    "Linear/radial gradients only. Local fill/stroke references are namespaced per instance at render time.";
+  container.append(note);
+}
+
 export function renderPresetControls(
   container,
   layer,
@@ -129,13 +145,17 @@ export function renderPresetControls(
   }
 
   if (svgComposerSource) {
-    if (sourceEditing) createElementsEditor(container, smartObject.defaults.elements);
-    else {
+    if (sourceEditing) {
+      createElementsEditor(container, smartObject.defaults.elements);
+      if (smartObject.rendererVersion >= 3)
+        createDefinitionsEditor(container, smartObject.defaults.definitions ?? []);
+    } else {
       const note = document.createElement("p");
       note.className = "smart-object-link-note";
       note.textContent =
         "NATIVE SVG VECTOR · " + smartObject.defaults.elements.length +
-        " EDITABLE PRIMITIVES · SOURCE TREE AND IDENTITY ARE RETAINED.";
+        " ROOT ELEMENT(S) · " + (smartObject.defaults.definitions ?? []).length +
+        " LOCAL GRADIENT(S) · SOURCE TREE AND IDENTITY ARE RETAINED.";
       container.append(note);
     }
     return;
