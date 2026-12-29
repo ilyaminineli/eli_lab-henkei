@@ -1,4 +1,5 @@
 import { mapClipProjectFrameToSourcePosition } from "./create-media-clip.js";
+import { resolveHENKEIProjectFrameRate } from "./rational-time-conversion.js";
 
 export function evaluateMediaTimelineAtFrame(project, frame) {
   if (!project || !Number.isSafeInteger(frame) || frame < 0)
@@ -19,7 +20,7 @@ export function evaluateMediaTimelineAtFrame(project, frame) {
     for (let clipIndex = 0; clipIndex < (track.clips ?? []).length; clipIndex += 1) {
       const clip = track.clips[clipIndex];
       const sourcePosition = mapClipProjectFrameToSourcePosition({
-        clip, projectFrame: frame, projectFrameRate: project.settings.fps,
+        clip, projectFrame: frame, projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
       });
       if (!sourcePosition) continue;
       const asset = (project.assets ?? []).find((item) =>
@@ -76,7 +77,7 @@ export function createMediaTimelinePlaybackController({
     try {
       let project = getProject();
       let position = await mediaRuntime.getClipAudioPosition({
-        asset, clip, projectFrame: frame, projectFrameRate: project.settings.fps,
+        asset, clip, projectFrame: frame, projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
       });
       if (!position || !playing || token !== generation) return;
       project = getProject();
@@ -88,7 +89,7 @@ export function createMediaTimelinePlaybackController({
           asset: currentItem.asset,
           clip: currentItem.clip,
           projectFrame: lastFrame,
-          projectFrameRate: project.settings.fps,
+          projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
         });
       }
       if (!position || !playing || token !== generation) return;
