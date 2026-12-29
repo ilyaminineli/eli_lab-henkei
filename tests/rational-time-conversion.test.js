@@ -1,4 +1,7 @@
 import test from "node:test";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import {
   VIDEO_EDITOR_TICKS_PER_SECOND,
@@ -23,6 +26,8 @@ import {
   createMediaTrack,
 } from "../js/core/media/create-media-clip.js";
 
+const root = path.dirname(fileURLToPath(import.meta.url));
+const fixture = JSON.parse(fs.readFileSync(path.join(root, "../interchange/fixtures/rational-time-conversion-v1.json"), "utf8"));
 const RATE_2997 = { numerator: 30000, denominator: 1001 };
 const RATE_23976 = { numerator: 24000, denominator: 1001 };
 const RATE_48K = { numerator: 48000, denominator: 1 };
@@ -215,4 +220,58 @@ test("HENKEI media-track validation receives the exact rational project rate", (
   }));
   project.timeline.tracks.push(track);
   assert.doesNotThrow(() => validateProject(project));
+});
+
+test("source-pinned I1.3 fixture agrees with every exact project and source vector", () => {
+  assert.equal(fixture.format, "ELI-LAB-RATIONAL-TIME-CONVERSION");
+  assert.equal(fixture.formatVersion, 1);
+  assert.equal(fixture.source.ticksPerSecond, VIDEO_EDITOR_TICKS_PER_SECOND);
+  assert.equal(fixture.target.format, "ELIHK");
+  for (const vector of fixture.projectVectors) {
+    assert.deepEqual(
+      ticksToProjectFramePosition(vector.ticks, vector.frameRate, fixture.source.ticksPerSecond),
+      vector.expectedFramePosition,
+      vector.id,
+    );
+    if (vector.exactFrame === null) {
+      assert.throws(
+        () => ticksToExactProjectFrame(vector.ticks, vector.frameRate, fixture.source.ticksPerSecond),
+        /rounding is not permitted/,
+      );
+    } else {
+      assert.equal(
+        ticksToExactProjectFrame(vector.ticks, vector.frameRate, fixture.source.ticksPerSecond),
+        vector.exactFrame,
+        vector.id,
+      );
+      assert.equal(
+        projectFrameToExactTicks(vector.exactFrame, vector.frameRate, fixture.source.ticksPerSecond),
+        vector.ticks,
+        vector.id,
+      );
+    }
+  }
+  for (const vector of fixture.sourceVectors) {
+    assert.deepEqual(
+      ticksToSourcePosition(vector.ticks, vector.unitsPerSecond, fixture.source.ticksPerSecond),
+      vector.expectedPosition,
+      vector.id,
+    );
+  }
+  const remap = mapTimeRemapPointsToHENKEI(fixture.timeRemap.points, {
+    projectFrameRate: fixture.target.projectFrameRate,
+    sourceUnitsPerSecond: fixture.timeRemap.sourceUnitsPerSecond,
+    ticksPerSecond: fixture.source.ticksPerSecond,
+  });
+  assert.deepEqual(
+    remap.points.map(({ id, localFramePosition, sourcePosition }) => ({
+      id, localFramePosition, sourcePosition,
+    })),
+    fixture.timeRemap.expected,
+  );
+  assert.equal(remap.requiresExtension, true);
+  assert.throws(
+    () => frameDurationTicksExact(fixture.nonIntegralFrameRate.frameRate, fixture.source.ticksPerSecond),
+    /no integral frame duration/,
+  );
 });
