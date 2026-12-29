@@ -1,0 +1,181 @@
+{
+  "format": "ELI-LAB-CROSS-PROJECT-FIXTURE",
+  "formatVersion": 1,
+  "fixtureId": "svg-composer.native-vector-clip-path.v1",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-svg-composer",
+    "revision": "ec622c5ef87c09a5499f3b0e4b47e633e83244ad",
+    "projectFormat": "ELI-LAB-SVG-COMPOSER",
+    "projectSchemaVersion": 1,
+    "adapterContractVersion": "1.2.0",
+    "adapterCapabilitySchemaVersion": 1
+  },
+  "capabilities": [
+    {
+      "id": "svg.editable-tree",
+      "version": 1
+    },
+    {
+      "id": "svg.layers",
+      "version": 1
+    },
+    {
+      "id": "svg.path-editing",
+      "version": 1
+    },
+    {
+      "id": "svg.definitions-references",
+      "version": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "project",
+      "sourceId": "svg-composer-clip-project-001"
+    },
+    {
+      "kind": "layer",
+      "sourceId": "svg-composer-clip-layer-001",
+      "ownerSourceId": "svg-composer-clip-project-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-clip-root",
+      "ownerSourceId": "svg-composer-clip-layer-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-clip-path",
+      "ownerSourceId": "svg-composer-clip-root"
+    },
+    {
+      "kind": "svg-definition",
+      "sourceId": "svg-composer-clip-circle-001",
+      "ownerSourceId": "svg-composer-clip-project-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-clip-circle-node",
+      "ownerSourceId": "svg-composer-clip-circle-001"
+    }
+  ],
+  "assets": [],
+  "unsupported": {
+    "preserved": [],
+    "lossy": [],
+    "rejected": []
+  },
+  "payload": {
+    "format": "ELI-LAB-SVG-COMPOSER",
+    "formatVersion": 1,
+    "schemaVersion": 1,
+    "id": "svg-composer-clip-project-001",
+    "name": "Native Clip Path Fixture",
+    "document": {
+      "width": 640,
+      "height": 360,
+      "background": "#101010",
+      "transparent": true,
+      "viewBox": [
+        0,
+        0,
+        640,
+        360
+      ]
+    },
+    "seed": 41,
+    "palette": "mono",
+    "generatorSettings": {
+      "density": 5,
+      "complexity": 6
+    },
+    "layers": [
+      {
+        "id": "svg-composer-clip-layer-001",
+        "name": "Clipped Vector",
+        "kind": "vector",
+        "visible": true,
+        "locked": false,
+        "opacity": 1,
+        "transform": {
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 360
+        },
+        "tree": {
+          "tag": "g",
+          "nodeId": "svg-composer-clip-root",
+          "attrs": {},
+          "children": [
+            {
+              "tag": "path",
+              "nodeId": "svg-composer-clip-path",
+              "attrs": {
+                "d": "M 40 40 H 600 V 320 H 40 Z",
+                "fill": "#b5ce82",
+                "clip-path": "url(#svg-composer-clip-circle-001)"
+              },
+              "children": []
+            }
+          ]
+        }
+      }
+    ],
+    "pipeline": [],
+    "definitions": [
+      {
+        "tag": "clipPath",
+        "attrs": {
+          "id": "svg-composer-clip-circle-001",
+          "clipPathUnits": "userSpaceOnUse"
+        },
+        "children": [
+          {
+            "tag": "circle",
+            "nodeId": "svg-composer-clip-circle-node",
+            "attrs": {
+              "cx": 320,
+              "cy": 180,
+              "r": 120
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "createdAt": "2026-12-29T00:00:00.000Z",
+      "modifiedAt": "2026-12-29T00:00:00.000Z",
+      "provenance": "I2.4 local clip path fixture"
+    }
+  },
+  "expected": {
+    "identityPreserved": [
+      "svg-composer-clip-root",
+      "svg-composer-clip-path",
+      "svg-composer-clip-circle-001",
+      "svg-composer-clip-circle-node"
+    ],
+    "render": {
+      "documentWidth": 640,
+      "documentHeight": 360,
+      "clipPathCount": 1,
+      "primitiveCount": 2
+    },
+    "references": [
+      {
+        "fromSourceId": "svg-composer-clip-path",
+        "attribute": "clip-path",
+        "toSourceId": "svg-composer-clip-circle-001"
+      }
+    ]
+  }
+}
