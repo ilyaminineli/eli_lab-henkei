@@ -3,7 +3,7 @@
 **Destination:** HENKEI / ELIHK  
 **Source projects:** [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) and [Video Editor](https://github.com/ilyaminineli/eli_lab-video_editor)  
 **Policy:** selective capability integration; no repository or application-shell merge.  
-**Status:** I0 and I1.1–I1.4 complete; I2 (SVG Composer → HENKEI VECTOR bridge) is now the first incomplete integration milestone. See [I0 Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md). This plan is additive to HENKEI's native H2 Motion work and does not freeze either source project.
+**Status:** I0 and I1.1–I1.4 complete; I2 (SVG Composer → HENKEI VECTOR bridge) is in progress. See [I0 Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md). This plan is additive to HENKEI's native H2 Motion work and does not freeze either source project.
 
 ## 1. Product ownership
 
@@ -69,9 +69,12 @@ The source repositories may keep their own project formats, UI state, local pers
 
 **I1.4 exit achieved:** [ADAPTER_TRANSACTION_CONTRACT.md](ADAPTER_TRANSACTION_CONTRACT.md) defines session-scoped optimistic transactions. The headless coordinator stages detached candidate ELIHK snapshots, validates them with the canonical project validator, commits once through `commitProject`, and leaves undo/redo with the existing session history. Cancellation discards staged data; stale revisions conflict without overwrite; repeated transaction IDs are idempotent within the live session and reject payload/base reuse. The shared fixture envelope and compatibility buckets remain authoritative for unknown fields, missing assets, fonts, unsupported operators and external references. No source-editor shell or parallel command/history/project system is introduced.
 
-**Verification pending:** HENKEI CI for the I1.4 implementation is running after the implementation commits. I2 and I3 remain blocked until this run passes.
+**Verification:** HENKEI [CI #1200](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52422555594) passed the complete unit, syntax and browser acceptance workflow on `848ccfcc576a637bb46fffb03639c56b2695a9a1`. I1.4 is closed; I2 may proceed. Earlier browser runs #1192/#1196 exposed unrelated OUTPUT color/asset-browser acceptance failures, but the final #1200 run is green.
 ### I2 — SVG Composer → HENKEI VECTOR bridge
+**Status:** in progress — I2.1 basic native primitive import implemented; verification pending.  
 **Depends on:** I1 and HENKEI native object/definition contracts
+
+**I2.1 — Basic native primitive import:** a headless importer now maps one transparent, full-artboard SVG Composer vector layer with flat `rect`, `circle`, `ellipse`, `line`, `path` and `polygon` primitives into a source-linked HENKEI `smartObjects[]` definition and native `vector` instance. The original source tree remains attached to the definition; source IDs receive a persisted identity map in the existing ELIHK extension registry. Preview/validation/commit uses the I1.4 transaction API and canonical renderer. This is a deliberately constrained first slice: nested groups, non-identity transforms, text, definitions/references, filters and multi-layer imports are rejected with explicit reason codes rather than flattened or silently discarded. Fixture: `interchange/fixtures/svg-composer-native-vector-basic-v1.json`; tests: `tests/svg-composer-native-vector-import.test.js`.
 
 - [ ] Map supported SVG tree nodes, nested groups, transforms, definitions and references into HENKEI's native editable object/definition/instance model.
 - [ ] Adapt procedural generator outputs into editable native objects or versioned definitions—not opaque SVG strings or flattened images.
