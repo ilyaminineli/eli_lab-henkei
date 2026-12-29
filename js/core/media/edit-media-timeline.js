@@ -1,4 +1,5 @@
 import { createMediaClip, mapClipProjectFrameToSourcePosition } from "./create-media-clip.js";
+import { rationalFromDecimal } from "./rational-time-conversion.js";
 
 function multiply(a, b) {
   const numerator = BigInt(a.numerator) * BigInt(b.numerator);
@@ -20,7 +21,7 @@ function add(a, b) {
 }
 function projectRate(value) {
   return typeof value === "number"
-    ? { numerator: Math.round(value * 1000), denominator: 1000 }
+    ? rationalFromDecimal(value, "Project frame rate")
     : value;
 }
 
