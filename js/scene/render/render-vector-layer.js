@@ -25,12 +25,13 @@ const allowedAttributes = new Set([
   "stroke-dasharray",
   "stroke-linecap",
   "stroke-linejoin",
+  "transform",
 ]);
 function renderElement(element, layer) {
-  const tag = element.type === "circle" ? "circle" : element.type,
+  const tag = element.type === "circle" ? "circle" : element.type === "group" ? "g" : element.type,
     attributes = {};
   for (const [key, value] of Object.entries(element)) {
-    if (["type", "text", "points", "role"].includes(key)) continue;
+    if (["type", "text", "points", "role", "children"].includes(key)) continue;
     const attribute = key.replace(
       /[A-Z]/g,
       (letter) => "-" + letter.toLowerCase(),
@@ -42,6 +43,10 @@ function renderElement(element, layer) {
   if (element.type === "polygon")
     attributes.points = element.points.map(({ x, y }) => x + "," + y).join(" ");
   const node = createSvgNode(tag, attributes);
+  if (element.type === "group") {
+    for (const child of element.children ?? [])
+      node.append(renderElement(child, layer));
+  }
   if (element.type === "text") node.textContent = element.text ?? "";
   return node;
 }
