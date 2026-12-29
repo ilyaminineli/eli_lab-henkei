@@ -14,6 +14,8 @@ import {
 } from "../js/app/interchange/prepare-svg-composer-vector-import.js";
 import { resolveEditableDefinition } from "../js/scene/model/resolve-editable-definition.js";
 import { renderLayer } from "../js/scene/render/render-layer.js";
+import { handleSmartObjectChange } from "../js/scene/ui/handle-smart-object-change.js";
+import { renderPresetControls } from "../js/scene/ui/render-preset-controls.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
 const fixture = JSON.parse(fs.readFileSync(
@@ -191,4 +193,72 @@ test("prepared import refuses to overwrite a project revision changed after prep
   );
   assert.equal(session.getProject().name, "Concurrent local edit");
   assert.equal(session.getProject().scenes[0].layers.length, 0);
+});
+
+test("existing smart-object inspector exposes original SVG vector elements and applies validated source edits", () => {
+  const session = createSession();
+  const prepared = prepareSvgComposerVectorImport(session, fixture);
+  const project = prepared.project;
+  const layer = project.scenes[0].layers[0];
+  const source = project.smartObjects[0];
+  const previous = globalThis.document;
+  globalThis.document = {
+    createElement(tagName) {
+      return {
+        tagName,
+        dataset: {},
+        children: [],
+        append(...children) { this.children.push(...children); },
+        addEventListener() {},
+        setAttribute() {},
+      };
+    },
+  };
+  try {
+    const container = {
+      hidden: true,
+      children: [],
+      replaceChildren() { this.children = []; },
+      append(...children) { this.children.push(...children); },
+    };
+    renderPresetControls(container, layer, {
+      project,
+      editingSmartObjectId: source.id,
+    });
+    const editor = container.children.find((child) => child.tagName === "textarea");
+    assert.ok(editor);
+    assert.equal(editor.dataset.smartObjectKey, "definition.elements");
+    assert.match(editor.value, /svg-composer-basic-path/);
+
+    let updatedProject = null;
+    const changedElements = structuredClone(source.defaults.elements);
+    changedElements[0].x = 52;
+    handleSmartObjectChange({
+      project,
+      setProject: (next) => { updatedProject = next; },
+      smartObjectId: source.id,
+      key: "definition.elements",
+      value: JSON.stringify(changedElements),
+    });
+    assert.equal(updatedProject.smartObjects[0].defaults.elements[0].x, 52);
+    assert.equal(
+      resolveEditableDefinition(updatedProject, layer).effectiveLayer.elements[0].x,
+      52,
+    );
+
+    let invalidCommitted = false;
+    const invalidElements = structuredClone(changedElements);
+    invalidElements[0].id = "";
+    assert.throws(() => handleSmartObjectChange({
+      project,
+      setProject: () => { invalidCommitted = true; },
+      smartObjectId: source.id,
+      key: "definition.elements",
+      value: JSON.stringify(invalidElements),
+    }));
+    assert.equal(invalidCommitted, false);
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
 });
