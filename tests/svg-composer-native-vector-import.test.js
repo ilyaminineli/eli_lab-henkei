@@ -508,3 +508,18 @@ test("radial gradients use the same validated local definition contract", () => 
   );
   assert.equal(rendered.children[0].children[0].tagName, "radialGradient");
 });
+
+test("renderer v2 recursive definitions remain readable after v3 gradient support", () => {
+  const nestedFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-nested-v1.json"),
+    "utf8",
+  ));
+  const prepared = prepareSvgComposerVectorImport(createSession(), nestedFixture);
+  const project = prepared.project;
+  project.smartObjects[0].rendererVersion = 2;
+  validateProject(project);
+  const resolved = resolveEditableDefinition(project, project.scenes[0].layers[0]);
+  assert.equal(resolved.status, "resolved");
+  assert.equal(resolved.effectiveLayer.elements[0].children[0].transform, "rotate(4 320 180)");
+  assert.deepEqual(resolved.effectiveLayer.definitions, []);
+});
