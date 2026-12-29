@@ -150,8 +150,13 @@ function validateGradientDefinition(definition, ids, sourceIds) {
       throw new Error("SVG gradient stop is invalid.");
     if (typeof stop.offset === "number" && (stop.offset < 0 || stop.offset > 1))
       throw new Error("Numeric SVG gradient offsets must be between 0 and 1.");
-    if (typeof stop.offset === "string" && !/^(?:\d+(?:\.\d+)?%?|\.\d+%?)$/.test(stop.offset))
-      throw new Error("SVG gradient stop offset is invalid.");
+    if (typeof stop.offset === "string") {
+      if (!/^(?:\d+(?:\.\d+)?%?|\.\d+%?)$/.test(stop.offset))
+        throw new Error("SVG gradient stop offset is invalid.");
+      const numericOffset = Number.parseFloat(stop.offset);
+      if (numericOffset < 0 || numericOffset > (stop.offset.endsWith("%") ? 100 : 1))
+        throw new Error("SVG gradient stop offset is outside its supported range.");
+    }
   }
 }
 
