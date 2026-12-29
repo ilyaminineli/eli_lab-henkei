@@ -225,7 +225,7 @@ export function validateSvgComposerVectorSmartObject(object) {
     for (let index = 0; index < defaults.elements.length; index += 1) {
       const element = defaults.elements[index];
       validateSourceTreeParity(defaults.sourceTree.children[index], element, 1);
-      validateElement(element, ids, sourceIds, 1, definitionIds);
+      validateElement(element, ids, sourceIds, 1, sourceDefinitionIds);
     }
   } else {
     if (defaults.elements.length !== 1 || defaults.elements[0].type !== "group" ||
@@ -233,7 +233,7 @@ export function validateSvgComposerVectorSmartObject(object) {
         defaults.elements[0].sourceNodeId !== object.sourceRootNodeId)
       throw new Error("SVG Composer v2/v3 requires one root group bound to the editable definition identity.");
     validateSourceTreeParity(defaults.sourceTree, defaults.elements[0], 2);
-    validateElement(defaults.elements[0], ids, sourceIds, object.rendererVersion, definitionIds);
+    validateElement(defaults.elements[0], ids, sourceIds, object.rendererVersion, sourceDefinitionIds);
   }
   return true;
 }
