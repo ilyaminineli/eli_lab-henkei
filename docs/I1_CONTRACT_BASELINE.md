@@ -68,3 +68,17 @@ The exact setting now flows through media-track validation, clip creation, editi
 - **Video Editor:** [CI #52417824516](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516) passed standalone script/model checks and viewer browser acceptance, including the new integral-frame-tick and 29 fps rejection assertions.
 
 **Next:** I1.4 — transaction/command boundaries for future adapters. I2/I3 remain blocked until the complete I1 contract is closed.
+
+## I1.4 — Adapter transaction boundaries
+
+**Status:** implementation committed; CI verification pending.  
+**Contract:** [ADAPTER_TRANSACTION_CONTRACT.md](ADAPTER_TRANSACTION_CONTRACT.md)  
+**Coordinator:** `js/app/project/create-project-transaction-coordinator.js`  
+**Session integration:** `js/app/project/create-project-session.js`  
+**Tests:** `tests/project-transaction.test.js`
+
+The project session now exposes `beginTransaction({ id, expectedRevision? })`. A transaction captures a detached base snapshot and revision, previews a detached candidate through canonical `validateProject`, then commits once through the existing `commitProject` history path. Cancellation discards the candidate. A changed session revision causes an explicit conflict rather than overwrite or implicit rebase. Committed transaction IDs are idempotent within the live session; a repeated ID with different content/base is rejected. A callback error after the project has advanced is reported as a committed operation with a notification error, preventing duplicate commits on retry.
+
+The transaction coordinator is headless and does not introduce a second project model, command bus, history stack or persistence store. Undo/redo remain owned by the session. The shared fixture envelope continues to define pass-through handling for unknown compatible fields, preserved/lossy/rejected semantics, missing assets and unsafe external content. Cross-reload exactly-once guarantees are explicitly out of scope.
+
+**Next:** I2 — inspect the current SVG Composer source snapshot and HENKEI native object/definition contracts, then implement the smallest real VECTOR bridge slice only after I1.4 CI passes.
