@@ -376,7 +376,7 @@ export function bindEditWorkspace({
           : asset.source.imageSequence.frames[0]?.frameNumber;
         const result = clip
           ? await mediaRuntime.getClipVideoFrame({
-              asset, clip, projectFrame: frame, projectFrameRate: project.settings.fps,
+              asset, clip, projectFrame: frame, projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
             })
           : await mediaRuntime.decodeSequenceFrame(asset, position);
         if (revision !== previewRevision) return;
@@ -396,7 +396,7 @@ export function bindEditWorkspace({
         let result;
         if (clip) {
           result = await mediaRuntime.getClipVideoFrame({
-            asset, clip, projectFrame: frame, projectFrameRate: project.settings.fps,
+            asset, clip, projectFrame: frame, projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
           });
         } else {
           const timebase = getAssetSourceTimebase(asset);
@@ -464,7 +464,7 @@ export function bindEditWorkspace({
         asset,
         startFrame,
         durationFrames: remainingFrames,
-        projectFrameRate: project.settings.fps,
+        projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
       });
       const tracks = mediaTracks(project).some((item) => item.id === track.id)
         ? project.timeline.tracks.map((item) => item.id === track.id
@@ -516,7 +516,7 @@ export function bindEditWorkspace({
         },
         playbackRate: parseRationalText(clipRate.value, "Playback rate"),
         reverse: clipReverse.checked,
-        projectFrameRate: project.settings.fps,
+        projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
       });
       const tracks = project.timeline.tracks.map((item) => item.id === track.id
         ? { ...item, clips: item.clips.map((entry) => entry.id === clip.id ? updated : entry) }
@@ -560,7 +560,7 @@ export function bindEditWorkspace({
         }
         const asset = findAsset(clip.assetId, project);
         const parts = splitClipAtProjectFrame({
-          clip, asset, projectFrame: playhead, projectFrameRate: project.settings.fps,
+          clip, asset, projectFrame: playhead, projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
         });
         if (!parts) {
           nextClips.push(clip);
@@ -602,7 +602,7 @@ export function bindEditWorkspace({
           clip,
           asset: findAsset(clip.assetId, project),
           startFrame,
-          projectFrameRate: project.settings.fps,
+          projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
         }));
       }
       if (!duplicates.length) return;
@@ -882,7 +882,7 @@ export function bindEditWorkspace({
       activeAudioHandle = null;
       const position = clip
         ? await mediaRuntime.getClipAudioPosition({
-            asset, clip, projectFrame: getFrame(), projectFrameRate: project.settings.fps,
+            asset, clip, projectFrame: getFrame(), projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
           })
         : {
             samplePosition: { numerator: 0, denominator: 1 },
