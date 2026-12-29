@@ -75,7 +75,9 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
   assert.equal(layer.presetId, definition.sourcePresetId);
   assert.equal(definition.kind, "svg-composer-vector");
   assert.equal(definition.sourceRevision, fixture.source.revision);
-  assert.deepEqual(definition.defaults.elements.map((element) => element.type), ["rect", "ellipse", "path"]);
+  assert.deepEqual(definition.defaults.elements.map((element) => element.type), ["group"]);
+  assert.deepEqual(definition.defaults.elements[0].children.map((element) => element.type), ["rect", "ellipse", "path"]);
+  assert.equal(definition.rendererVersion, 2);
   assert.equal(definition.defaults.sourceTree.nodeId, "svg-composer-basic-root");
 
   const registry = imported.extensions["org.eli-lab.interchange.identity.v1"];
@@ -103,9 +105,11 @@ test("native resolver and canonical vector renderer consume imported editable el
   assert.equal(rendered.tagName, "g");
   const inner = rendered.children[0];
   assert.equal(inner.tagName, "g");
-  assert.deepEqual(inner.children.map((node) => node.tagName), ["rect", "ellipse", "path"]);
-  assert.equal(inner.children[0].attributes.x, "40");
-  assert.equal(inner.children[2].attributes.d, "M 80 280 C 180 210 320 350 520 250");
+  const rootGroup = inner.children[0];
+  assert.equal(rootGroup.tagName, "g");
+  assert.deepEqual(rootGroup.children.map((node) => node.tagName), ["rect", "ellipse", "path"]);
+  assert.equal(rootGroup.children[0].attributes.x, "40");
+  assert.equal(rootGroup.children[2].attributes.d, "M 80 280 C 180 210 320 350 520 250");
 });
 
 test("native vector definition and source identity survive ELIHK save/reopen", () => {
@@ -232,7 +236,7 @@ test("existing smart-object inspector exposes original SVG vector elements and a
 
     let updatedProject = null;
     const changedElements = structuredClone(source.defaults.elements);
-    changedElements[0].x = 52;
+    changedElements[0].children[0].x = 52;
     handleSmartObjectChange({
       project,
       setProject: (next) => { updatedProject = next; },
@@ -240,15 +244,15 @@ test("existing smart-object inspector exposes original SVG vector elements and a
       key: "definition.elements",
       value: JSON.stringify(changedElements),
     });
-    assert.equal(updatedProject.smartObjects[0].defaults.elements[0].x, 52);
+    assert.equal(updatedProject.smartObjects[0].defaults.elements[0].children[0].x, 52);
     assert.equal(
-      resolveEditableDefinition(updatedProject, layer).effectiveLayer.elements[0].x,
+      resolveEditableDefinition(updatedProject, layer).effectiveLayer.elements[0].children[0].x,
       52,
     );
 
     let invalidCommitted = false;
     const invalidElements = structuredClone(changedElements);
-    invalidElements[0].id = "";
+    invalidElements[0].children[0].id = "";
     assert.throws(() => handleSmartObjectChange({
       project,
       setProject: () => { invalidCommitted = true; },
@@ -261,4 +265,70 @@ test("existing smart-object inspector exposes original SVG vector elements and a
     if (previous === undefined) delete globalThis.document;
     else globalThis.document = previous;
   }
+});
+
+test("nested SVG groups and affine transforms remain recursive native elements", () => {
+  const nestedFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-nested-v1.json"),
+    "utf8",
+  ));
+  const session = createSession();
+  const prepared = prepareSvgComposerVectorImport(session, nestedFixture);
+  const definition = prepared.project.smartObjects[0];
+  const rootGroup = definition.defaults.elements[0];
+  assert.equal(definition.rendererVersion, 2);
+  assert.equal(rootGroup.type, "group");
+  assert.equal(rootGroup.transform, "translate(12 8)");
+  assert.equal(rootGroup.children[0].transform, "rotate(4 320 180)");
+  assert.equal(rootGroup.children[0].children[0].transform, "scale(1.1 0.9)");
+  validateProject(prepared.project);
+
+  const map = prepared.identityMap;
+  assert.equal(map.entries.length, 8);
+  assert.deepEqual(
+    map.entries.slice(3).map((entry) => entry.source.id),
+    [
+      "svg-composer-nested-outer",
+      "svg-composer-nested-inner",
+      "svg-composer-nested-rect",
+      "svg-composer-nested-path",
+      "svg-composer-nested-circle",
+    ],
+  );
+  assert.equal(map.entries[3].target.kind, "vector-group");
+  assert.equal(map.entries[5].target.kind, "vector-element");
+
+  const layer = prepared.project.scenes[0].layers[0];
+  const rendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project: prepared.project }));
+  const importedRoot = rendered.children[0].children[0];
+  assert.equal(importedRoot.attributes.transform, "translate(12 8)");
+  const outer = importedRoot.children[0];
+  assert.equal(outer.attributes.transform, "rotate(4 320 180)");
+  const inner = outer.children[0];
+  assert.equal(inner.attributes.transform, "scale(1.1 0.9)");
+  assert.deepEqual(inner.children.map((node) => node.tagName), ["rect", "path"]);
+  assert.equal(outer.children[1].tagName, "circle");
+
+  const reopened = parseNativeProject(serializeNativeProject(prepared.project));
+  assert.equal(
+    resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).effectiveLayer.elements[0].children[0].children[0].transform,
+    "scale(1.1 0.9)",
+  );
+});
+
+test("transform grammar rejects unsupported operations and non-finite parameters", () => {
+  const nestedFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-nested-v1.json"),
+    "utf8",
+  ));
+  const session = createSession();
+  for (const transform of ["perspective(2)", "translate(1 NaN)", "matrix(1 0 0 1 0)", "translate(1) junk"]) {
+    const candidate = structuredClone(nestedFixture);
+    candidate.payload.layers[0].tree.attrs.transform = transform;
+    assert.throws(
+      () => prepareSvgComposerVectorImport(session, candidate),
+      (error) => ["invalid-svg-transform", "unsupported-svg-transform"].includes(error.code),
+    );
+  }
+  assert.equal(session.getRevision(), 0);
 });
