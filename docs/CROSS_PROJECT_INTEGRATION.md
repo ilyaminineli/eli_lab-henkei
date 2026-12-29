@@ -3,7 +3,7 @@
 **Destination:** HENKEI / ELIHK  
 **Source projects:** [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) and [Video Editor](https://github.com/ilyaminineli/eli_lab-video_editor)  
 **Policy:** selective capability integration; no repository or application-shell merge.  
-**Status:** I0 and I1.1–I1.3 complete; I1.4 transaction semantics is next. See [I0 Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md). This plan is additive to HENKEI's native H2 Motion work and does not freeze either source project.
+**Status:** I0 and I1.1–I1.4 complete; I2 (SVG Composer → HENKEI VECTOR bridge) is now the first incomplete integration milestone. See [I0 Capability Matrix](INTEGRATION_CAPABILITY_MATRIX.md). This plan is additive to HENKEI's native H2 Motion work and does not freeze either source project.
 
 ## 1. Product ownership
 
@@ -46,16 +46,16 @@ The source repositories may keep their own project formats, UI state, local pers
 **Exit achieved:** the capability matrix records source modules, ownership, reuse decisions, exact commits, CI evidence, limitations and open blockers. No source code was copied. The SVG CI issue recorded at the audit snapshot has since been corrected in the source repository and its full CI sequence is green; the missing license declarations remain a code/asset reuse gate.
 
 ### I1 — Shared adapter and interchange contract
-**Status: I1.3 complete; I1.4 transaction semantics is next.**
+**Status: I1.4 complete.**
 **Depends on:** I0
 
 - [x] Define versioned capability manifests for both source editors: contract version, stable feature IDs, schema versions and declared limitations.
 - [x] Define stable identity/provenance mapping for source assets, editable definitions, instances, clips, tracks, automation lanes and nested objects.
-- [ ] Define command/transaction boundaries: preview, validate, commit, undo/redo and cancellation behavior.
-- [ ] Define explicit handling for unknown fields, unsupported operators, missing assets, fonts and external references.
+- [x] Define command/transaction boundaries: preview, validate, one atomic session commit, undo/redo and cancellation behavior. Contract: [ADAPTER_TRANSACTION_CONTRACT.md](ADAPTER_TRANSACTION_CONTRACT.md).
+- [x] Define explicit handling for unknown fields, unsupported operators, missing assets, fonts and external references through the shared fixture envelope, source compatibility buckets and canonical ELIHK validation.
 - [x] Specify exact rational time conversion between Video Editor ticks, HENKEI project frames and source-local time.
 - [x] Define the shared v1 fixture envelope and JSON Schema in HENKEI; add pinned source fixtures and standalone contract tests in both source repositories. HENKEI import/adapter tests remain future work.
-- [ ] Keep adapters pure and headless where possible; UI integration is a later consumer of the contract.
+- [x] Keep the transaction coordinator pure/headless; UI integration is a later consumer of the contract.
 
 **I1.1 exit achieved:** both source manifests and deterministic fixtures validate against the shared envelope contract and their source-native validators/evaluators. The fixtures pin source revisions, expose unsupported-data buckets and use symbolic asset references. This establishes the interchange envelope, not yet a HENKEI import/round-trip adapter.
 
@@ -67,7 +67,9 @@ The source repositories may keep their own project formats, UI state, local pers
 
 **Verification:** HENKEI [CI #52418519066](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52418519066) passed 471/471 tests, syntax checks, object-library browser smoke and both OUTPUT browser acceptance suites. Video Editor [CI #52417824516](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516) passed its standalone script/model checks and viewer browser acceptance, including the additional exact frame-boundary/rejection test.
 
-**Next atomic task:** I1.4 — define transaction boundaries for future adapters: preview, validation report, one atomic command/history commit, cancellation, undo/redo and idempotent retry. No I2/I3 materialization before I1.4 closes.
+**I1.4 exit achieved:** [ADAPTER_TRANSACTION_CONTRACT.md](ADAPTER_TRANSACTION_CONTRACT.md) defines session-scoped optimistic transactions. The headless coordinator stages detached candidate ELIHK snapshots, validates them with the canonical project validator, commits once through `commitProject`, and leaves undo/redo with the existing session history. Cancellation discards staged data; stale revisions conflict without overwrite; repeated transaction IDs are idempotent within the live session and reject payload/base reuse. The shared fixture envelope and compatibility buckets remain authoritative for unknown fields, missing assets, fonts, unsupported operators and external references. No source-editor shell or parallel command/history/project system is introduced.
+
+**Verification pending:** HENKEI CI for the I1.4 implementation is running after the implementation commits. I2 and I3 remain blocked until this run passes.
 ### I2 — SVG Composer → HENKEI VECTOR bridge
 **Depends on:** I1 and HENKEI native object/definition contracts
 
