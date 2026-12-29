@@ -67,6 +67,9 @@ export function createProjectTransactionCoordinator(
       return createReplayHandle(id, record);
     }
 
+    const currentRevision = session.getRevision();
+    if (expectedRevision !== currentRevision)
+      throw new Error("TRANSACTION_BASE_STALE: expected revision does not match the current project session.");
     const baseRevision = expectedRevision;
     const baseProject = cloneValue(session.getProject());
     let candidate = null;
@@ -91,8 +94,8 @@ export function createProjectTransactionCoordinator(
       if (state !== "open")
         return { status: state, valid: false, errors: [] };
       candidate = cloneValue(nextProject);
-      candidateFingerprint = fingerprint(candidate);
       lastValidation = validateCandidate(validate, candidate);
+      candidateFingerprint = lastValidation.valid ? fingerprint(candidate) : null;
       return {
         status: "previewed",
         ...cloneValue(lastValidation),
