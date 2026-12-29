@@ -1,0 +1,292 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://elilab.art/schemas/rational-time-conversion.v1.schema.json",
+  "title": "ELI LAB Rational Time Conversion Fixture v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "formatVersion",
+    "fixtureId",
+    "source",
+    "target",
+    "policy",
+    "projectVectors",
+    "sourceVectors",
+    "timeRemap"
+  ],
+  "properties": {
+    "format": {
+      "const": "ELI-LAB-RATIONAL-TIME-CONVERSION"
+    },
+    "formatVersion": {
+      "const": 1
+    },
+    "fixtureId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "revision",
+        "projectFormat",
+        "projectSchemaVersion",
+        "ticksPerSecond"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "format": "uri"
+        },
+        "revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "projectFormat": {
+          "type": "string"
+        },
+        "projectSchemaVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "ticksPerSecond": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "formatVersion",
+        "schemaVersion",
+        "projectFrameRate"
+      ],
+      "properties": {
+        "format": {
+          "const": "ELIHK"
+        },
+        "formatVersion": {
+          "const": 2
+        },
+        "schemaVersion": {
+          "const": 2
+        },
+        "projectFrameRate": {
+          "$ref": "#/$defs/rational"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "arithmetic",
+        "frameBoundary",
+        "rounding",
+        "sourcePosition",
+        "timeRemap"
+      ],
+      "properties": {
+        "arithmetic": {
+          "const": "integer-and-rational-bigint"
+        },
+        "frameBoundary": {
+          "const": "exact-integral-ticks-only"
+        },
+        "rounding": {
+          "const": "forbidden"
+        },
+        "sourcePosition": {
+          "const": "rational-units-per-second"
+        },
+        "timeRemap": {
+          "const": "preserve-piecewise-points"
+        }
+      }
+    },
+    "projectVectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ticks",
+          "frameRate",
+          "expectedFramePosition",
+          "exactFrame"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ticks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "frameRate": {
+            "$ref": "#/$defs/rational"
+          },
+          "expectedFramePosition": {
+            "$ref": "#/$defs/rational"
+          },
+          "exactFrame": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "sourceVectors": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "ticks",
+          "unit",
+          "unitsPerSecond",
+          "expectedPosition"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "ticks": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unit": {
+            "enum": [
+              "frames",
+              "samples",
+              "seconds"
+            ]
+          },
+          "unitsPerSecond": {
+            "$ref": "#/$defs/rational"
+          },
+          "expectedPosition": {
+            "$ref": "#/$defs/rational"
+          }
+        }
+      }
+    },
+    "timeRemap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceUnitsPerSecond",
+        "points",
+        "expected"
+      ],
+      "properties": {
+        "sourceUnitsPerSecond": {
+          "$ref": "#/$defs/rational"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "localTicks",
+              "sourceTicks",
+              "interpolation"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "localTicks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "sourceTicks": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "interpolation": {
+                "enum": [
+                  "linear",
+                  "hold"
+                ]
+              }
+            }
+          }
+        },
+        "expected": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "localFramePosition",
+              "sourcePosition"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "localFramePosition": {
+                "$ref": "#/$defs/rational"
+              },
+              "sourcePosition": {
+                "$ref": "#/$defs/rational"
+              }
+            }
+          }
+        }
+      }
+    },
+    "nonIntegralFrameRate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "frameRate",
+        "exactFrameDurationExpectedToReject"
+      ],
+      "properties": {
+        "frameRate": {
+          "$ref": "#/$defs/rational"
+        },
+        "exactFrameDurationExpectedToReject": {
+          "const": true
+        }
+      }
+    }
+  },
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    }
+  }
+}
