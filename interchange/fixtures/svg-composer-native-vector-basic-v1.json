@@ -1,0 +1,183 @@
+{
+  "format": "ELI-LAB-CROSS-PROJECT-FIXTURE",
+  "formatVersion": 1,
+  "fixtureId": "svg-composer.native-vector-basic.v1",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-svg-composer",
+    "revision": "f6809f09fae5a09add682a7265059a28b8a84a12",
+    "projectFormat": "ELI-LAB-SVG-COMPOSER",
+    "projectSchemaVersion": 1,
+    "adapterContractVersion": "1.2.0",
+    "adapterCapabilitySchemaVersion": 1
+  },
+  "capabilities": [
+    {
+      "id": "svg.editable-tree",
+      "version": 1
+    },
+    {
+      "id": "svg.layers",
+      "version": 1
+    },
+    {
+      "id": "svg.path-editing",
+      "version": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "project",
+      "sourceId": "svg-composer-basic-vector-001"
+    },
+    {
+      "kind": "layer",
+      "sourceId": "svg-composer-basic-layer-001",
+      "ownerSourceId": "svg-composer-basic-vector-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-basic-root",
+      "ownerSourceId": "svg-composer-basic-layer-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-basic-rect",
+      "ownerSourceId": "svg-composer-basic-root"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-basic-ellipse",
+      "ownerSourceId": "svg-composer-basic-root"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-basic-path",
+      "ownerSourceId": "svg-composer-basic-root"
+    }
+  ],
+  "assets": [],
+  "unsupported": {
+    "preserved": [],
+    "lossy": [],
+    "rejected": []
+  },
+  "payload": {
+    "format": "ELI-LAB-SVG-COMPOSER",
+    "formatVersion": 1,
+    "schemaVersion": 1,
+    "id": "svg-composer-basic-vector-001",
+    "name": "Native Vector Basic Fixture",
+    "document": {
+      "width": 640,
+      "height": 360,
+      "background": "#101010",
+      "transparent": true,
+      "viewBox": [
+        0,
+        0,
+        640,
+        360
+      ]
+    },
+    "seed": 17,
+    "palette": "mono",
+    "generatorSettings": {
+      "density": 5,
+      "complexity": 6
+    },
+    "layers": [
+      {
+        "id": "svg-composer-basic-layer-001",
+        "name": "Basic Vector Composition",
+        "kind": "vector",
+        "visible": true,
+        "locked": false,
+        "opacity": 1,
+        "transform": {
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 360
+        },
+        "tree": {
+          "tag": "g",
+          "nodeId": "svg-composer-basic-root",
+          "attrs": {},
+          "children": [
+            {
+              "tag": "rect",
+              "nodeId": "svg-composer-basic-rect",
+              "attrs": {
+                "x": 40,
+                "y": 50,
+                "width": 180,
+                "height": 110,
+                "rx": 8,
+                "fill": "#b5ce82",
+                "stroke": "#101010",
+                "stroke-width": 2
+              },
+              "children": []
+            },
+            {
+              "tag": "ellipse",
+              "nodeId": "svg-composer-basic-ellipse",
+              "attrs": {
+                "cx": 360,
+                "cy": 120,
+                "rx": 74,
+                "ry": 54,
+                "fill": "#d0a46d"
+              },
+              "children": []
+            },
+            {
+              "tag": "path",
+              "nodeId": "svg-composer-basic-path",
+              "attrs": {
+                "d": "M 80 280 C 180 210 320 350 520 250",
+                "fill": "none",
+                "stroke": "#b5ce82",
+                "stroke-width": 6,
+                "stroke-linecap": "round"
+              },
+              "children": []
+            }
+          ]
+        }
+      }
+    ],
+    "pipeline": [],
+    "definitions": [],
+    "metadata": {
+      "createdAt": "2026-12-29T00:00:00.000Z",
+      "modifiedAt": "2026-12-29T00:00:00.000Z",
+      "provenance": "I2 native vector compatibility fixture"
+    }
+  },
+  "expected": {
+    "nativeElementTypes": [
+      "rect",
+      "ellipse",
+      "path"
+    ],
+    "identityPreserved": [
+      "svg-composer-basic-root",
+      "svg-composer-basic-rect",
+      "svg-composer-basic-ellipse",
+      "svg-composer-basic-path"
+    ],
+    "render": {
+      "documentWidth": 640,
+      "documentHeight": 360,
+      "elementCount": 3
+    }
+  }
+}
