@@ -42,9 +42,10 @@ def main() -> None:
             page.goto(BASE_URL, wait_until="networkidle")
             result = page.evaluate(
                 """async () => {
-                  const [fixture, nestedFixture] = await Promise.all([
+                  const [fixture, nestedFixture, gradientFixture] = await Promise.all([
                     fetch("./interchange/fixtures/svg-composer-native-vector-basic-v1.json"),
-                    fetch("./interchange/fixtures/svg-composer-native-vector-nested-v1.json")
+                    fetch("./interchange/fixtures/svg-composer-native-vector-nested-v1.json"),
+                    fetch("./interchange/fixtures/svg-composer-native-vector-gradient-v1.json")
                   ]).then(async (responses) => {
                     if (responses.some((response) => !response.ok))
                       throw new Error("SVG compatibility fixture could not be loaded.");
@@ -138,6 +139,44 @@ def main() -> None:
                     throw new Error("Nested SVG group transforms were not preserved by the canonical renderer.");
                   const nestedPrimitiveCount = nestedSvg.querySelectorAll("rect,path,circle").length;
                   if (nestedPrimitiveCount !== 3) throw new Error("Nested native vector primitives did not render.");
+
+                  const gradientSession = createProjectSession(createProject({ name: "Browser SVG gradient bridge acceptance" }));
+                  const gradientPrepared = adapter.prepareSvgComposerVectorImport(gradientSession, gradientFixture);
+                  const gradientImport = adapter.commitPreparedSvgComposerVectorImport(gradientSession, gradientPrepared, {
+                    transactionId: "browser-svg-gradient-import-001"
+                  });
+                  if (gradientImport.status !== "committed") throw new Error("Gradient SVG import did not commit.");
+                  const gradientProject = gradientSession.getProject();
+                  const firstGradientLayer = gradientProject.scenes[0].layers[0];
+                  const secondGradientLayer = {
+                    ...firstGradientLayer,
+                    id: "browser-gradient-instance-2",
+                    name: "Gradient Vector Instance 2"
+                  };
+                  const duplicatedGradientProject = structuredClone(gradientProject);
+                  duplicatedGradientProject.scenes[0].layers.push(secondGradientLayer);
+                  gradientSession.commitProject(duplicatedGradientProject);
+                  const gradientInstancesProject = gradientSession.getProject();
+                  const firstGradientSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                  const secondGradientSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                  firstGradientSvg.append(renderLayer(gradientInstancesProject.scenes[0].layers[0], false, [], {
+                    project: gradientInstancesProject
+                  }));
+                  secondGradientSvg.append(renderLayer(gradientInstancesProject.scenes[0].layers[1], false, [], {
+                    project: gradientInstancesProject
+                  }));
+                  const firstGradient = firstGradientSvg.querySelector("linearGradient");
+                  const secondGradient = secondGradientSvg.querySelector("linearGradient");
+                  const firstGradientPath = firstGradientSvg.querySelector("path");
+                  const secondGradientPath = secondGradientSvg.querySelector("path");
+                  if (!firstGradient || !secondGradient || firstGradient.id === secondGradient.id)
+                    throw new Error("Gradient definition IDs were not namespaced per instance.");
+                  if (firstGradientPath.getAttribute("stroke") !== "url(#" + firstGradient.id + ")" ||
+                      secondGradientPath.getAttribute("stroke") !== "url(#" + secondGradient.id + ")")
+                    throw new Error("Local gradient references were not rewritten to their instance definitions.");
+                  const gradientReopened = parseNativeProject(serializeNativeProject(gradientInstancesProject));
+                  if (gradientReopened.smartObjects[0].defaults.definitions.length !== 1)
+                    throw new Error("Gradient definition did not survive ELIHK save/reopen.");
                   session.undo();
                   const undoRestored = session.getProject().smartObjects[0].defaults.elements[0].children[0].x === 40;
                   session.redo();
@@ -152,7 +191,11 @@ def main() -> None:
                     redoRestored,
                     nestedPrimitiveCount,
                     nestedTransforms,
-                    nestedIdentityEntries: nestedProject.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries.length
+                    nestedIdentityEntries: nestedProject.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries.length,
+                    gradientIdsAreUnique: firstGradient.id !== secondGradient.id,
+                    gradientReferencesResolve: firstGradientPath.getAttribute("stroke") === "url(#" + firstGradient.id + ")" &&
+                      secondGradientPath.getAttribute("stroke") === "url(#" + secondGradient.id + ")",
+                    gradientIdentityEntries: gradientInstancesProject.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries.length
                   };
                 }"""
             )
@@ -166,6 +209,9 @@ def main() -> None:
             assert result["nestedPrimitiveCount"] == 3
             assert result["nestedTransforms"] == ["translate(12 8)", "rotate(4 320 180)", "scale(1.1 0.9)"]
             assert result["nestedIdentityEntries"] == 8
+            assert result["gradientIdsAreUnique"] is True
+            assert result["gradientReferencesResolve"] is True
+            assert result["gradientIdentityEntries"] == 5
             assert not errors, "Browser page errors: " + " | ".join(errors)
             print("SVG Composer native VECTOR browser acceptance passed:", result)
             browser.close()
