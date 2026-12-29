@@ -1,4 +1,6 @@
+
 import { createId } from "../../shared/id/create-id.js";
+import { normalizeRational } from "../media/rational-time-conversion.js";
 
 function inferAspectRatio(width, height) {
   const ratio = width / height;
@@ -18,6 +20,14 @@ export function createProject(options = {}) {
     colorSpace: "srgb",
     ...(options.settings ?? {}),
   };
+  if (settings.frameRate != null) {
+    const frameRate = normalizeRational(settings.frameRate, "Project frame rate");
+    if (frameRate.numerator <= 0)
+      throw new RangeError("Project frame rate must be positive.");
+    settings.frameRate = frameRate;
+    // Keep the legacy numeric projection for existing UI and renderer consumers.
+    settings.fps = frameRate.numerator / frameRate.denominator;
+  }
   settings.aspectRatio =
     options.settings?.aspectRatio ??
     inferAspectRatio(settings.width, settings.height);
