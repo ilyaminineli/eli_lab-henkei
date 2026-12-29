@@ -1,6 +1,6 @@
 const SVG_COMPOSER_SOURCE = "https://github.com/ilyaminineli/eli_lab-svg-composer";
 const RENDERER_ID = "henkei-svg-composer-vector";
-const RENDERER_VERSION = 2;
+const RENDERER_VERSION = 3;
 const ELEMENT_TYPES = new Set(["group", "rect", "circle", "ellipse", "line", "path", "polygon"]);
 const ELEMENT_KEYS = new Set([
   "id", "sourceNodeId", "type", "x", "y", "width", "height", "rx",
@@ -56,7 +56,7 @@ function validateTransform(value) {
   return true;
 }
 
-function validateElement(element, ids, sourceIds, rendererVersion) {
+function validateElement(element, ids, sourceIds, rendererVersion, definitionIds = new Set()) {
   if (!isRecord(element) || !ELEMENT_TYPES.has(element.type))
     throw new Error("SVG Composer vector element type is unsupported.");
   if (typeof element.id !== "string" || !element.id.trim() || ids.has(element.id))
@@ -76,7 +76,7 @@ function validateElement(element, ids, sourceIds, rendererVersion) {
       throw new Error("Nested SVG groups require vector renderer version 2 and a children array.");
     for (const key of ["x", "y", "width", "height", "rx", "cx", "cy", "r", "ry", "x1", "y1", "x2", "y2", "d", "points"])
       if (Object.hasOwn(element, key)) throw new Error("SVG group cannot contain primitive geometry: " + key);
-    for (const child of element.children) validateElement(child, ids, sourceIds, rendererVersion);
+    for (const child of element.children) validateElement(child, ids, sourceIds, rendererVersion, definitionIds);
   } else if (element.type === "rect") {
     finite(element, ["x", "y", "width", "height"], "SVG rect");
     if (element.width <= 0 || element.height <= 0) throw new Error("SVG rect dimensions must be positive.");
@@ -97,9 +97,16 @@ function validateElement(element, ids, sourceIds, rendererVersion) {
         !element.points.every((point) => isRecord(point) && Number.isFinite(point.x) && Number.isFinite(point.y)))
       throw new Error("SVG polygon requires at least three finite points.");
   }
-  for (const key of ["fill", "stroke"])
-    if (element[key] != null && (typeof element[key] !== "string" || !element[key].trim() || /url\s*\(/i.test(element[key])))
+  for (const key of ["fill", "stroke"]) {
+    if (element[key] == null) continue;
+    if (typeof element[key] !== "string" || !element[key].trim())
       throw new Error("SVG " + key + " must be a non-empty local paint value.");
+    if (/url\s*\(/i.test(element[key])) {
+      const reference = element[key].match(/^url\(#([A-Za-z0-9_.:-]+)\)$/);
+      if (rendererVersion < 3 || !reference || !definitionIds.has(reference[1]))
+        throw new Error("SVG paint reference is not a supported local definition: " + element[key]);
+    }
+  }
   if (element.strokeWidth != null && (!Number.isFinite(element.strokeWidth) || element.strokeWidth < 0))
     throw new Error("SVG strokeWidth must be non-negative and finite.");
   if (element.opacity != null && (!Number.isFinite(element.opacity) || element.opacity < 0 || element.opacity > 1))
@@ -108,6 +115,44 @@ function validateElement(element, ids, sourceIds, rendererVersion) {
     throw new Error("SVG strokeLinecap is unsupported.");
   if (element.strokeLinejoin != null && !["miter", "round", "bevel"].includes(element.strokeLinejoin))
     throw new Error("SVG strokeLinejoin is unsupported.");
+}
+
+function validateGradientDefinition(definition, ids, sourceIds) {
+  if (!isRecord(definition) || !["linearGradient", "radialGradient"].includes(definition.type) ||
+      typeof definition.id !== "string" || !definition.id.trim() || ids.has(definition.id) ||
+      typeof definition.sourceId !== "string" || !definition.sourceId.trim() || sourceIds.has(definition.sourceId) ||
+      !isRecord(definition.attrs) || !Array.isArray(definition.stops) || definition.stops.length < 2)
+    throw new Error("SVG gradient definition identity or structure is invalid.");
+  ids.add(definition.id);
+  sourceIds.add(definition.sourceId);
+  const allowed = definition.type === "linearGradient"
+    ? new Set(["x1", "y1", "x2", "y2", "gradientUnits", "gradientTransform", "spreadMethod"])
+    : new Set(["cx", "cy", "r", "fx", "fy", "gradientUnits", "gradientTransform", "spreadMethod"]);
+  for (const [key, value] of Object.entries(definition.attrs)) {
+    if (!allowed.has(key) || (typeof value !== "string" && typeof value !== "number"))
+      throw new Error("Unsupported SVG gradient attribute: " + key);
+    if (typeof value === "string" && /url\s*\(/i.test(value))
+      throw new Error("SVG gradient attributes cannot contain external references.");
+    if (key === "gradientTransform") validateTransform(value);
+  }
+  if (definition.attrs.gradientUnits != null &&
+      !["objectBoundingBox", "userSpaceOnUse"].includes(definition.attrs.gradientUnits))
+    throw new Error("SVG gradientUnits is unsupported.");
+  if (definition.attrs.spreadMethod != null &&
+      !["pad", "reflect", "repeat"].includes(definition.attrs.spreadMethod))
+    throw new Error("SVG gradient spreadMethod is unsupported.");
+  for (const stop of definition.stops) {
+    if (!isRecord(stop) ||
+        !(typeof stop.offset === "string" || Number.isFinite(stop.offset)) ||
+        typeof stop.stopColor !== "string" || !stop.stopColor.trim() ||
+        /url\s*\(/i.test(stop.stopColor) ||
+        (stop.stopOpacity != null && (!Number.isFinite(stop.stopOpacity) || stop.stopOpacity < 0 || stop.stopOpacity > 1)))
+      throw new Error("SVG gradient stop is invalid.");
+    if (typeof stop.offset === "number" && (stop.offset < 0 || stop.offset > 1))
+      throw new Error("Numeric SVG gradient offsets must be between 0 and 1.");
+    if (typeof stop.offset === "string" && !/^(?:\d+(?:\.\d+)?%?|\.\d+%?)$/.test(stop.offset))
+      throw new Error("SVG gradient stop offset is invalid.");
+  }
 }
 
 function validateSourceTreeParity(sourceNode, element, rendererVersion) {
@@ -122,7 +167,7 @@ function validateSourceTreeParity(sourceNode, element, rendererVersion) {
 export function validateSvgComposerVectorSmartObject(object) {
   if (!isRecord(object) || object.kind !== "svg-composer-vector" ||
       object.sourceLibrary !== "svg-composer" ||
-      object.rendererId !== RENDERER_ID || ![1, RENDERER_VERSION].includes(object.rendererVersion) ||
+      object.rendererId !== RENDERER_ID || ![1, 2, RENDERER_VERSION].includes(object.rendererVersion) ||
       typeof object.sourcePresetId !== "string" || !object.sourcePresetId.trim() ||
       object.sourceRepository !== SVG_COMPOSER_SOURCE ||
       typeof object.sourceRevision !== "string" || !/^[0-9a-f]{40}$/.test(object.sourceRevision) ||
@@ -155,6 +200,17 @@ export function validateSvgComposerVectorSmartObject(object) {
       throw new Error("SVG Composer compatibility report requires " + bucket + " entries.");
   const ids = new Set();
   const sourceIds = new Set();
+  const definitions = defaults.definitions ?? [];
+  if (!Array.isArray(definitions))
+    throw new Error("SVG Composer native definitions must be an array.");
+  const definitionIds = new Set();
+  const sourceDefinitionIds = new Set();
+  if (object.rendererVersion === 3) {
+    for (const definition of definitions)
+      validateGradientDefinition(definition, definitionIds, sourceDefinitionIds);
+  } else if (definitions.length) {
+    throw new Error("SVG definitions require renderer version 3.");
+  }
   if (object.rendererVersion === 1) {
     if (Object.keys(defaults.sourceTree.attrs).length ||
         defaults.sourceTree.children.length !== defaults.elements.length)
@@ -162,7 +218,7 @@ export function validateSvgComposerVectorSmartObject(object) {
     for (let index = 0; index < defaults.elements.length; index += 1) {
       const element = defaults.elements[index];
       validateSourceTreeParity(defaults.sourceTree.children[index], element, 1);
-      validateElement(element, ids, sourceIds, 1);
+      validateElement(element, ids, sourceIds, 1, definitionIds);
     }
   } else {
     if (defaults.elements.length !== 1 || defaults.elements[0].type !== "group" ||
@@ -170,7 +226,7 @@ export function validateSvgComposerVectorSmartObject(object) {
         defaults.elements[0].sourceNodeId !== object.sourceRootNodeId)
       throw new Error("SVG Composer v2 requires one root group bound to the editable definition identity.");
     validateSourceTreeParity(defaults.sourceTree, defaults.elements[0], 2);
-    validateElement(defaults.elements[0], ids, sourceIds, 2);
+    validateElement(defaults.elements[0], ids, sourceIds, object.rendererVersion, definitionIds);
   }
   return true;
 }
@@ -180,7 +236,7 @@ export function resolveSvgComposerVectorSmartObject(project, layer) {
   const smartObject = (project?.smartObjects ?? []).find((item) =>
     item.id === layer.smartObjectId && item.kind === "svg-composer-vector");
   if (!smartObject || smartObject.sourcePresetId !== layer.presetId ||
-      smartObject.rendererId !== RENDERER_ID || ![1, RENDERER_VERSION].includes(smartObject.rendererVersion))
+      smartObject.rendererId !== RENDERER_ID || ![1, 2, RENDERER_VERSION].includes(smartObject.rendererVersion))
     return null;
   const elements = structuredClone(
     Array.isArray(layer.instanceOverrides?.elements)
@@ -189,12 +245,13 @@ export function resolveSvgComposerVectorSmartObject(project, layer) {
   );
   return {
     smartObject,
-    settings: { elements },
+    settings: { elements, definitions: structuredClone(smartObject.defaults.definitions ?? []) },
     layer: {
       ...layer,
       elements,
       sourceWidth: smartObject.defaults.width,
       sourceHeight: smartObject.defaults.height,
+      definitions: structuredClone(smartObject.defaults.definitions ?? []),
     },
   };
 }
