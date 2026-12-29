@@ -2,7 +2,7 @@
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
 **Working branch:** `main` only
-**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration I1.4 is complete; I2.1 flat primitives, I2.2 recursive groups/transforms and I2.3 local gradients/references are closed and browser-verified (CI #1216, #1229 and #1256); I2.4 clip paths/masks is next. Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
+**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration I1.4 is complete; I2.1 flat primitives, I2.2 recursive groups/transforms, I2.3 gradients/references and I2.4 clip paths are closed and browser-verified (CI #1216, #1229, #1256 and #1277); I2.5 masks is next. Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -1020,7 +1020,7 @@ I0 is complete. The source-level capability, dependency, ownership and test audi
 - Tests: `tests/svg-composer-native-vector-import.test.js`, `tests/browser/svg_composer_vector_import_acceptance.py`.
 - Verification: [CI #1216](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52423954226) and [CI #1229](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52424898481) both passed. #1229 reports 491/491 unit tests and browser acceptance for both flat and nested imports.
 
-**Next:** I2.4 — inspect SVG Composer's definition child-node model and HENKEI's canonical renderer semantics for clip paths. Start with `clipPath` and local `clip-path` references; do not add masks until alpha/luminance semantics are explicit. Keep patterns, markers, symbols/use and filters rejected until implemented separately.
+**Next:** I2.5 — inspect SVG Composer's mask definition schema and establish alpha versus luminance semantics, maskUnits and maskContentUnits before implementing. Preserve child geometry and source identity; never approximate masks with opacity or rasterization.
 
 ## I2.3 local gradient definitions handoff — 2026-12-29
 
@@ -1034,3 +1034,14 @@ I0 is complete. The source-level capability, dependency, ownership and test audi
 - Verification: [CI #1256](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52426213787) passed 496/496 unit tests, syntax checks and all browser acceptance jobs. Chromium verified unique namespaced gradient IDs and references for two instances of the same source-linked definition.
 
 **Next:** I2.4 — clipPath definitions and local clip-path references. Inspect the exact source child-node representation before implementing; preserve original node identity and do not flatten clip geometry. Masks, patterns, markers and symbols/use remain separate compatibility gates.
+
+## I2.4 clipPath handoff — 2026-12-29
+
+- Renderer v4 supports native clipPath definitions with local clip-path references.
+- ClipPath children use the same allowlisted recursive vector element model and preserve stable source node IDs in the identity ledger.
+- The canonical renderer namespaces clipPath IDs per HENKEI vector instance and rewrites local references. External/unknown references and references inside clip geometry are rejected in this slice.
+- The existing original-source inspector exposes clipPath definitions through the shared definitions JSON editor.
+- Fixture: `interchange/fixtures/svg-composer-native-vector-clip-path-v1.json`.
+- Verification: [CI #1277](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52427091623) passed 499/499 unit tests, syntax checks and all browser acceptance jobs. Chromium verified two independent clipPath IDs, correctly rewritten references, child geometry and ELIHK save/reopen.
+
+**Next:** I2.5 — masks. Before coding, pin alpha/luminance semantics, maskUnits and maskContentUnits against SVG Composer's actual source model. Keep patterns, markers, symbols/use and filters separate.
