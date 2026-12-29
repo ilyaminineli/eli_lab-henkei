@@ -56,7 +56,7 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
 
   assert.equal(prepared.report.status, "prepared");
   assert.deepEqual(prepared.report.native, [
-    "svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient",
+    "svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient", "svg.clipPath",
   ]);
   assert.equal(session.getRevision(), 0);
   assert.deepEqual(session.getProject(), before);
@@ -544,10 +544,10 @@ test("clipPath definitions preserve child identity and namespaced local referenc
   const rendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project }));
   const defs = rendered.children[0];
   const clipPath = defs.children[0];
-  const path = rendered.children[1].children[0].children[0];
+  const clippedPath = rendered.children[1].children[0].children[0];
   assert.equal(clipPath.tagName, "clipPath");
   assert.equal(clipPath.children[0].tagName, "circle");
-  assert.equal(path.attributes["clip-path"], "url(#" + clipPath.attributes.id + ")");
+  assert.equal(clippedPath.attributes["clip-path"], "url(#" + clipPath.attributes.id + ")");
 
   const secondLayer = { ...structuredClone(layer), id: "second-clip-instance" };
   const secondRendered = withFakeSvgDocument(() =>
