@@ -8,6 +8,7 @@ const SUPPORTED_CAPABILITIES = new Set([
   "svg.editable-tree:1",
   "svg.layers:1",
   "svg.path-editing:1",
+  "svg.definitions-references:1",
 ]);
 const GROUP_ATTRIBUTES = new Set(["transform", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin"]);
 const TAG_ATTRIBUTES = Object.freeze({
@@ -257,7 +258,7 @@ function createIdentityMap({ fixture, project, scene, layer, definition, element
       idGeneration: "allocate-once-and-persist-in-map; never-regenerate-on-reopen",
     },
     entries,
-    notes: ["Native VECTOR v2 preserves recursive group nodes and validated SVG transforms; the original sourceTree remains attached to the editable definition."],
+    notes: ["Native VECTOR v3 preserves recursive group nodes, validated transforms and namespaced local gradient definitions; the original sourceTree remains attached to the editable definition."],
     provenance: {
       mappingMethod: "adapter-generated",
       sourceRevision: fixture.source.revision,
@@ -300,6 +301,9 @@ function validateFixture(fixture, { allowLossy = false } = {}) {
   const definitionIds = new Set(definitions.map((item) => item.sourceId));
   if (definitionIds.size !== definitions.length)
     fail("duplicate-gradient-id", "SVG gradient definition IDs must be unique.");
+  if (definitions.length && !fixture.capabilities.some((item) =>
+    item.id === "svg.definitions-references" && item.version === 1))
+    fail("missing-definition-capability", "Gradient import requires the svg.definitions-references v1 capability.");
   const document = payload.document;
   if (!Number.isFinite(document.width) || document.width <= 0 ||
       !Number.isFinite(document.height) || document.height <= 0 ||
@@ -308,19 +312,19 @@ function validateFixture(fixture, { allowLossy = false } = {}) {
       document.viewBox.length !== 4 ||
       document.viewBox[0] !== 0 || document.viewBox[1] !== 0 ||
       document.viewBox[2] !== document.width || document.viewBox[3] !== document.height)
-    fail("unsupported-document-geometry", "Native VECTOR v1 requires a transparent zero-origin artboard viewBox.");
+    fail("unsupported-document-geometry", "Native VECTOR requires a transparent zero-origin artboard viewBox.");
   if (payload.layers.length !== 1)
-    fail("multiple-source-layers-unsupported", "Native VECTOR v1 currently imports one SVG Composer vector layer per operation.");
+    fail("multiple-source-layers-unsupported", "Native VECTOR currently imports one SVG Composer vector layer per operation.");
   const sourceLayer = payload.layers[0];
   if (sourceLayer.kind !== "vector" || !sourceLayer.tree || sourceLayer.tree.tag !== "g" ||
       !Array.isArray(sourceLayer.tree.children) || !sourceLayer.tree.children.length)
-    fail("unsupported-source-layer", "Native VECTOR v2 requires one non-empty vector layer with a root group.");
+    fail("unsupported-source-layer", "Native VECTOR v3 requires one non-empty vector layer with a root group.");
   if (!isIdentityTransform(sourceLayer.transform))
     fail("unsupported-source-transform", "The SVG Composer layer transform must be identity; node-level transforms are preserved recursively.");
   const bounds = sourceLayer.bounds;
   if (!bounds || bounds.x !== 0 || bounds.y !== 0 ||
       bounds.width !== document.width || bounds.height !== document.height)
-    fail("unsupported-source-bounds", "Native VECTOR v2 requires full-artboard layer bounds.");
+    fail("unsupported-source-bounds", "Native VECTOR v3 requires full-artboard layer bounds.");
   collectNodeIds(sourceLayer.tree, new Set());
   const elements = [mapElement(sourceLayer.tree, 0, definitionIds)];
   return { sourceLayer, elements, document, definitions };
