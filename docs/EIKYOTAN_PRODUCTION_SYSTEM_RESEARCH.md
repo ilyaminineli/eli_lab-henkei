@@ -96,17 +96,17 @@ The frames do not establish the source application, plugin/filter, original fram
 
 Keep these concepts separate in code, persistence, UI and documentation.
 
-| Concept | Meaning | Persistent responsibility |
-|---|---|---|
-| **Source asset** | Preserved external or embedded raster, SVG, video, image sequence, audio or font material. | Stable identity, provenance, technical metadata, source reference and relink data. |
-| **Editable definition** | Reusable native vector, graphic object, typography, composition recipe, generator or material definition. | Versioned semantic structure, parameters, renderer/source identity and defaults. |
-| **Instance** | A placed use of a source asset or editable definition. | Link to source/definition, transform, timing, visibility, lock state and local overrides. |
-| **Composition/group** | Ordered hierarchy of instances and nested groups. | Child order, parent/child relationships, local transforms, clipping, isolation, opacity and blend semantics. |
-| **Realisation** | An independently editable interpretation of shared source materials. | Its composition, graph, timeline, material state and provenance; sources remain shared. |
-| **Material definition** | Reusable description of paper, ink, film grain or another surface behaviour. | Versioned parameters, dependencies and deterministic seed/space behaviour. |
-| **Effect operation** | A processing operation such as blur, photocopy, halftone, grain or registration drift. | Typed operation, parameters, stage and version. |
-| **Effect/material application** | A use of an operation or material on a particular target. | Target identity, ordering, overrides and coordinate-space ownership. |
-| **Guide** | Editor-only aid such as safe area, crop guide or alignment line. | Workspace/editor state unless explicitly promoted to visible artwork. |
+| Concept                         | Meaning                                                                                                   | Persistent responsibility                                                                                    |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| **Source asset**                | Preserved external or embedded raster, SVG, video, image sequence, audio or font material.                | Stable identity, provenance, technical metadata, source reference and relink data.                           |
+| **Editable definition**         | Reusable native vector, graphic object, typography, composition recipe, generator or material definition. | Versioned semantic structure, parameters, renderer/source identity and defaults.                             |
+| **Instance**                    | A placed use of a source asset or editable definition.                                                    | Link to source/definition, transform, timing, visibility, lock state and local overrides.                    |
+| **Composition/group**           | Ordered hierarchy of instances and nested groups.                                                         | Child order, parent/child relationships, local transforms, clipping, isolation, opacity and blend semantics. |
+| **Realisation**                 | An independently editable interpretation of shared source materials.                                      | Its composition, graph, timeline, material state and provenance; sources remain shared.                      |
+| **Material definition**         | Reusable description of paper, ink, film grain or another surface behaviour.                              | Versioned parameters, dependencies and deterministic seed/space behaviour.                                   |
+| **Effect operation**            | A processing operation such as blur, photocopy, halftone, grain or registration drift.                    | Typed operation, parameters, stage and version.                                                              |
+| **Effect/material application** | A use of an operation or material on a particular target.                                                 | Target identity, ordering, overrides and coordinate-space ownership.                                         |
+| **Guide**                       | Editor-only aid such as safe area, crop guide or alignment line.                                          | Workspace/editor state unless explicitly promoted to visible artwork.                                        |
 
 ### 3.1 Source and instance semantics
 
@@ -229,12 +229,14 @@ Output profiles are not exporters. HENKEI must separately implement and test PNG
 ### 6.1 `eli_lab-video_editor`
 
 Sources inspected:
+
 - [README](https://github.com/ilyaminineli/eli_lab-video_editor/blob/main/README.md)
 - [Architecture](https://github.com/ilyaminineli/eli_lab-video_editor/blob/main/docs/architecture.md)
 - [Reference-project analysis](https://github.com/ilyaminineli/eli_lab-video_editor/blob/main/docs/reference-projects.md)
 - [Generative workflows](https://github.com/ilyaminineli/eli_lab-video_editor/blob/main/docs/generative-workflows.md)
 
 Useful existing concepts:
+
 - One project model, multiple authoring views and multiple render backends.
 - Shared immutable source asset registry with independent editable realisations.
 - Stable IDs, command-based mutation, provenance and undo/redo.
@@ -244,6 +246,7 @@ Useful existing concepts:
 - Local source references and relinking, without uploading media.
 
 Integration policy:
+
 - Reuse behaviour and data-model lessons selectively.
 - Do not copy its UI, schema, browser project store, compositor or independent runtime into HENKEI.
 - Preserve the user's intent that multitrack and scene-workspace drafts remain a parallel prototype until HENKEI's sequencer is ready enough.
@@ -252,11 +255,13 @@ Integration policy:
 ### 6.2 PhotoCraft
 
 Sources inspected:
+
 - [Repository](https://github.com/storytold/photocraft)
 - [Architecture](https://github.com/storytold/photocraft/blob/main/docs/architecture.md)
 - [Roadmap](https://github.com/storytold/photocraft/blob/main/docs/roadmap.md)
 
 Useful architectural ideas:
+
 - Engine-first/headless-first operation; the GUI is a client of the engine.
 - Stable typed, serializable command IDs with schemas; multiple interfaces dispatch the same commands.
 - UI overlay primitives and parameter schemas represented as data rather than bespoke UI logic.
@@ -267,6 +272,7 @@ Useful architectural ideas:
 - Bounded caches, resource budgets and source-preserving file semantics.
 
 HENKEI adaptation:
+
 - Use an engine/core-first command and transaction model.
 - Keep UI event wiring thin; persistent edits flow through project commands.
 - Define renderer-neutral composition semantics and lower them into a render plan.
@@ -274,6 +280,7 @@ HENKEI adaptation:
 - Use immutable snapshots for render jobs and bounded media/geometry caches.
 
 Do not adopt:
+
 - Rust/Cargo/egui/wgpu as a replacement runtime.
 - PhotoCraft's Photoshop parity scope, PSD/PSB responsibilities, broad raster painting tools or proprietary assets.
 - Any source code or artwork without separate license/provenance review.
@@ -306,21 +313,22 @@ Visual regression should include landscape, 4:3, square and portrait documents w
 
 The full execution sequence is maintained in [`ROADMAP.md`](ROADMAP.md). The research-derived order is:
 
-| Phase | Deliverable | Main acceptance |
-|---|---|---|
-| RF5 / foundation convergence | One geometry authority, complete renderer audit and source-editor browser acceptance | Existing project tests + browser verification |
-| C1 — Native object/composition core | Reusable definitions, instances, nested groups, overrides, commands/transactions and render plan | Save/reopen, parent-child and source-propagation tests |
-| C2 — Vector/editorial construction | Native vector paths, Eikyotan graphic families and editable text | Geometry, typography and aspect-ratio acceptance fixtures |
-| C3 — External media | Video/image-sequence sources, rational time mapping, decode/cache and relink | Frame-accurate source and missing-media tests |
-| C4 — Materials/post | Material definitions, effects, masks, coordinate-space ownership and final finish | Non-destructive stack and stable temporal render tests |
-| C5 — Motion/nested time | Keyframes, easing, behaviours and nested time domains | Deterministic frame/time tests |
-| C6 — Multitrack/audio | HENKEI-native multitrack editing and synchronized sound | Timeline interaction and audio render tests |
-| C7 — Output/integrity | PNG sequence, video/audio export, queue/recovery and project package | Preview/export parity and reopen/recovery tests |
-| C8 — Production/performance | Complete Eikyotan examples, visual regression and profiling | End-to-end browser workflows and performance budgets |
+| Phase                               | Deliverable                                                                                      | Main acceptance                                           |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------- |
+| RF5 / foundation convergence        | One geometry authority, complete renderer audit and source-editor browser acceptance             | Existing project tests + browser verification             |
+| C1 — Native object/composition core | Reusable definitions, instances, nested groups, overrides, commands/transactions and render plan | Save/reopen, parent-child and source-propagation tests    |
+| C2 — Vector/editorial construction  | Native vector paths, Eikyotan graphic families and editable text                                 | Geometry, typography and aspect-ratio acceptance fixtures |
+| C3 — External media                 | Video/image-sequence sources, rational time mapping, decode/cache and relink                     | Frame-accurate source and missing-media tests             |
+| C4 — Materials/post                 | Material definitions, effects, masks, coordinate-space ownership and final finish                | Non-destructive stack and stable temporal render tests    |
+| C5 — Motion/nested time             | Keyframes, easing, behaviours and nested time domains                                            | Deterministic frame/time tests                            |
+| C6 — Multitrack/audio               | HENKEI-native multitrack editing and synchronized sound                                          | Timeline interaction and audio render tests               |
+| C7 — Output/integrity               | PNG sequence, video/audio export, queue/recovery and project package                             | Preview/export parity and reopen/recovery tests           |
+| C8 — Production/performance         | Complete Eikyotan examples, visual regression and profiling                                      | End-to-end browser workflows and performance budgets      |
 
 ### Current execution order
 
 The C1 group/composition implementation is not the next code task yet. The latest HENKEI continuation contract first requires:
+
 1. Converge geometry providers behind `js/scene/transform/resolve-layer-bounds.js`.
 2. Add browser-level vector-preset and composition OPEN ORIGINAL / BACK TO INSTANCE coverage.
 3. Then begin the general nested group/composition model.
@@ -354,12 +362,11 @@ This ordering avoids building nested geometry on top of competing bounds authori
 This document records research and intended architecture. It does not make implementation claims. Exact completed work, commit SHAs, test status and immediate next atomic task belong in `CONTINUATION.md`; planned versus implemented scope belongs in `ROADMAP.md`.
 
 Research basis:
+
 - User-supplied Eikyotan still frames in this conversation.
 - HENKEI Visual Language production bible, Chapters 01–10.
 - HENKEI `ARCHITECTURE.md`, `VISUAL_LANGUAGE.md`, `DESIGN_PHILOSOPHY.md`, `WORKSPACES.md`, `PROJECT_FORMAT.md`, `OBJECT_GEOMETRY_AND_PORT_GAP_AUDIT.md`, `TEST_HUB_PORT_PLAN.md` and `TEST_HUB_COVERAGE_MATRIX.md`.
 - Source repositories cited in §6.
-
-
 
 ## 11. Research-to-implementation checkpoint (2026-12-27)
 
@@ -374,20 +381,17 @@ The first research-derived foundation task is implemented on `main`:
 
 GitHub Actions [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905) passed the full test suite, syntax checks and the then-current Chromium smoke test on `17a848634bb952a3d8c09fe53075422b6bc26f39`. The next browser verification extends that smoke test to vector-preset and native-composition OPEN ORIGINAL / BACK TO INSTANCE workflows.
 
-
 ### Browser acceptance follow-up — 2026-12-27
 
 Vector-preset and native-composition source editing now have browser-level OPEN ORIGINAL / BACK TO INSTANCE coverage. The Chromium smoke test edits a vector definition's width and a native Logo composition's duration, then verifies that the effective placed instance inherits those source edits. GitHub Actions [#799](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52031456517) passed on `3f9372f0f22677150c107b196a8eb495ddb50542`.
 
 The two foundation gates preceding C1 are complete. The proposed next implementation slice is C1.1 — type-independent editable-definition resolution, specified in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md). The resolver should unify the existing scene-plate, vector-preset and composition adapters without changing ELIHK v1 storage in the first slice.
 
-
 ### C1.1 integration checkpoint — 2026-12-27
 
 The type-independent editable-definition resolver has been implemented for the three existing linked-source families and integrated into vector/composition layer rendering, Test Hub scene-plate rendering and the SCENE inspector's effective-layer read path. It reports resolved, missing, unsupported and incompatible definitions; unlinked layers remain unlinked. Unit tests cover the three families, link failure cases, immutability and ELIHK v1 round-trip. GitHub Actions [#812](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032202013) passed the full configured CI workflow on `e83cc927d1af8a4e92ab1c073f6450b9996492a5`.
 
 The implementation intentionally retains the existing `smartObjects` and `smartObjectId` persistence fields. Next is C1.2 schema/migration work as specified in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md); nested rendering is not yet implemented.
-
 
 ### C1.2 implementation checkpoint — ELIHK v2 hierarchy and migration (2026-12-27)
 

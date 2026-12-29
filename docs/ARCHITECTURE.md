@@ -61,7 +61,6 @@ Composition parameters and effect descriptors are persistent; Canvas contexts, P
 
 The project root stores versioned output profiles separately from render-time state. Each profile records a half-open frame range, FPS, derived frame count/duration, dimensions/color space and explicit container/MIME/codec/bitrate metadata. Profiles are validated and serialized with the project. The SVG still serializer is available; PNG sequence and WebM profiles are currently planned metadata only, not executable exporters. Renderers remain independent of encoder orchestration.
 
-
 ## Eikyotan production model — source, definition, instance and composition
 
 HENKEI's central abstraction is a reusable, editable creative source placed into one or more independent instances. “Smart Object” is a provisional UI name borrowed from familiar image-editing terminology; it is not a constraint on the domain model.
@@ -110,28 +109,23 @@ The parallel `eli_lab-video_editor` repository is a workflow/model reference for
 
 PhotoCraft is an architectural reference for engine-first pure-data documents, typed commands, transaction history, backend-neutral render planning, reference compositing and bounded caching. Do not import its Rust/egui architecture, Photoshop parity scope, proprietary assets or unnecessary pixel-painting feature surface. Adapt principles to HENKEI's HTML/CSS/JavaScript local runtime and Eikyotan vector/video/post-production scope.
 
-
 ## Research and acceptance reference
 
 See [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md) for the evidence-based product definition, domain vocabulary, geometry/provider contract, media/material requirements, reference-project adaptation policy and representative production acceptance fixtures.
-
 
 ## Native object implementation contract
 
 The detailed C1 implementation boundary, current code audit, proposed definition/instance resolution API, ELIHK v2 hierarchy/migration, group semantics, command/transaction boundary and canonical composition render plan are specified in [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md). Treat it as a proposed contract until each implementation slice is verified; do not interpret its illustrative schema as already persisted data.
 
-
 ## Shared editable-definition resolution
 
 C1.1 adds `js/scene/model/resolve-editable-definition.js` as the type-independent read facade over existing ELIHK v1 `project.smartObjects[]` and `layer.smartObjectId` records. It currently adapts Test Hub scene plates, registered vector presets and native Test Hub compositions, returning definition identity/kind, instance identity, local overrides, effective settings/layer and explicit missing/unsupported/incompatible status. Renderer and inspector read paths use this facade; family-specific source editing and mutation handlers remain adapters. This is not yet a generic definition authoring system or command registry. See [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md) for the C1 contract and next migration slice.
-
 
 ## Parent-aware nested transforms
 
 C1.3 defines one SVG-convention affine matrix contract in `js/scene/transform/compose-layer-transform.js`. Matrices map each layer's own frame-local coordinates into its parent coordinate space; group matrices compose from the scene root toward the selected child. `resolveLayerContext(scene, layerId)` returns the selected node, ancestor group chain and parent-to-document matrix. `resolveLayerBounds` preserves local source/frame/visual/effect bounds and separately returns document-space AABBs and the complete document transform. Pointer hit tests invert the complete matrix; drag/resize deltas are converted from document space to parent-local axes; snapping measures AABBs in document space and converts the final correction back to parent-local translation. Omitted parent transforms default to identity, preserving flat root-layer callers.
 
 The SCENE layer list is now recursive. Each selected node resolves through `resolveLayerContext`; parent/child selection, group/ungroup, reparent, sibling reorder, OUT, document-space preserving structural changes and nested canvas gestures are integrated. The C1.4 browser acceptance checks figure drag isolation, station-sign reparent matrix preservation, undo/redo, save/reopen and SVG/PNG still downloads. Group opacity currently follows SVG group opacity semantics; actual blend/isolation and mask/effect boundary behaviour remains C1.5. See [Native Object and Composition Model](NATIVE_OBJECT_COMPOSITION_MODEL.md) for implementation and limits.
-
 
 ## Still-image output
 

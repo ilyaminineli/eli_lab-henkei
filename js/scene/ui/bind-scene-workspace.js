@@ -97,8 +97,7 @@ export function bindSceneWorkspace({
   };
   const sceneFor = (project) => getActiveScene(project);
   const layerFor = (project, id) => findLayer(sceneFor(project), id);
-  const contextFor = (project, id) =>
-    resolveLayerNode(sceneFor(project), id);
+  const contextFor = (project, id) => resolveLayerNode(sceneFor(project), id);
   const toggleLayerFlag = (layerId, property) => {
     const project = getProject();
     const layer = layerFor(project, layerId);
@@ -153,7 +152,8 @@ export function bindSceneWorkspace({
       query("#group-layers").disabled = selectedLayerIds.size < 2;
       const selected = layerFor(project, selectedLayerId);
       query("#ungroup-layer").disabled = selected?.type !== "group";
-      query("#layer-out").disabled = !contextFor(project, selectedLayerId)?.parent;
+      query("#layer-out").disabled = !contextFor(project, selectedLayerId)
+        ?.parent;
       const context = contextFor(project, selectedLayerId);
       renderTransformControls(
         svg,
@@ -220,7 +220,8 @@ export function bindSceneWorkspace({
       else next.add(id);
       selectedLayerIds = next;
       if (next.has(id)) selectedLayerId = id;
-      else if (selectedLayerId === id) selectedLayerId = [...next].at(-1) ?? null;
+      else if (selectedLayerId === id)
+        selectedLayerId = [...next].at(-1) ?? null;
     } else {
       selectedLayerId = id;
       selectedLayerIds = new Set(id ? [id] : []);
@@ -394,11 +395,9 @@ export function bindSceneWorkspace({
   query("#group-layers").addEventListener("click", () => {
     const project = getProject();
     try {
-      const result = groupLayers(
-        sceneFor(project),
-        [...selectedLayerIds],
-        { name: "Group" },
-      );
+      const result = groupLayers(sceneFor(project), [...selectedLayerIds], {
+        name: "Group",
+      });
       setProject(updateActiveScene(project, result.scene));
       selectLayer(result.group.id);
     } catch (error) {
@@ -418,9 +417,8 @@ export function bindSceneWorkspace({
   query("#layer-out").addEventListener("click", () => {
     const context = contextFor(getProject(), selectedLayerId);
     if (!context?.parent) return;
-    const destination = context.ancestors.length > 1
-      ? context.ancestors.at(-2).id
-      : null;
+    const destination =
+      context.ancestors.length > 1 ? context.ancestors.at(-2).id : null;
     applyReparent(selectedLayerId, destination);
   });
   query("#delete-layer").addEventListener("click", () => {
@@ -521,7 +519,8 @@ export function bindSceneWorkspace({
     render();
   };
   query("#preset-parameters").addEventListener("click", (event) => {
-    const action = event.target.closest("[data-master-action]")?.dataset.masterAction;
+    const action = event.target.closest("[data-master-action]")?.dataset
+      .masterAction;
     if (!action) return;
     const project = getProject();
     const layer = layerFor(project, selectedLayerId);
@@ -557,13 +556,15 @@ export function bindSceneWorkspace({
         );
         const currentSeed = Number(layer.masterLayer?.variation?.seed ?? 0);
         const seed =
-          action === "reroll"
-            ? (currentSeed + 1) >>> 0
-            : Number(input.value);
+          action === "reroll" ? (currentSeed + 1) >>> 0 : Number(input.value);
         if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff)
-          throw new RangeError("Variation seed must be an unsigned 32-bit integer.");
+          throw new RangeError(
+            "Variation seed must be an unsigned 32-bit integer.",
+          );
         setProject(
-          action === "reroll" || project.extensions?.["henkei.sample"]?.id === "paths-crossing-station"
+          action === "reroll" ||
+            project.extensions?.["henkei.sample"]?.id ===
+              "paths-crossing-station"
             ? updatePathsCrossingStationVariation(project, { seed })
             : updateActiveScene(
                 project,
@@ -593,46 +594,126 @@ export function bindSceneWorkspace({
         const layer = layerFor(project, selectedLayerId);
         if (!layer || layer.type !== "group") return;
         const property = groupInput.dataset.groupProperty;
-        const rawValue = groupInput.type === "checkbox" ? groupInput.checked : groupInput.value;
+        const rawValue =
+          groupInput.type === "checkbox"
+            ? groupInput.checked
+            : groupInput.value;
         let patch;
-        if (property === "blendMode" || property === "isolation") patch = { [property]: rawValue };
-        else if (property === "clipToBounds") patch = { clip: rawValue
-          ? { version: 1, shape: { type: "rect", x: 0, y: 0, width: layer.width, height: layer.height } }
-          : null };
+        if (property === "blendMode" || property === "isolation")
+          patch = { [property]: rawValue };
+        else if (property === "clipToBounds")
+          patch = {
+            clip: rawValue
+              ? {
+                  version: 1,
+                  shape: {
+                    type: "rect",
+                    x: 0,
+                    y: 0,
+                    width: layer.width,
+                    height: layer.height,
+                  },
+                }
+              : null,
+          };
         else if (property === "maskShape") {
           if (rawValue === "none") patch = { mask: null };
           else {
-            const insetX = layer.width * 0.1, insetY = layer.height * 0.1;
-            patch = { mask: { version: 1, mode: layer.mask?.mode ?? "alpha",
-              shape: rawValue === "path"
-                ? { type: "path", d: "M " + insetX + " " + insetY + " H " +
-                    (layer.width-insetX) + " V " + (layer.height-insetY) + " H " + insetX + " Z", fill: "#ffffff" }
-                : { type: rawValue, x: insetX, y: insetY,
-                    width: layer.width-insetX*2, height: layer.height-insetY*2, fill: "#ffffff" } } };
+            const insetX = layer.width * 0.1,
+              insetY = layer.height * 0.1;
+            patch = {
+              mask: {
+                version: 1,
+                mode: layer.mask?.mode ?? "alpha",
+                shape:
+                  rawValue === "path"
+                    ? {
+                        type: "path",
+                        d:
+                          "M " +
+                          insetX +
+                          " " +
+                          insetY +
+                          " H " +
+                          (layer.width - insetX) +
+                          " V " +
+                          (layer.height - insetY) +
+                          " H " +
+                          insetX +
+                          " Z",
+                        fill: "#ffffff",
+                      }
+                    : {
+                        type: rawValue,
+                        x: insetX,
+                        y: insetY,
+                        width: layer.width - insetX * 2,
+                        height: layer.height - insetY * 2,
+                        fill: "#ffffff",
+                      },
+              },
+            };
           }
           // The inspector subtree is preserved during property commits, so update
           // this dependent control in place rather than relying on a full rerender.
-          const maskModeControl = query('#preset-parameters [data-group-property="maskMode"]');
+          const maskModeControl = query(
+            '#preset-parameters [data-group-property="maskMode"]',
+          );
           if (maskModeControl) maskModeControl.disabled = rawValue === "none";
         } else if (property === "maskMode") {
           if (!layer.mask) return;
           patch = { mask: { ...layer.mask, mode: rawValue } };
         } else if (property === "effectPreset") {
-          const effects = rawValue === "none" ? [] : rawValue === "blur"
-            ? [{ id: "group-soft-blur", type: "blur", version: 1, enabled: true,
-                order: 0, seed: null, stage: "finish", parameters: { radius: 2 } }]
-            : [{ id: "group-ink-shadow", type: "drop-shadow", version: 1, enabled: true,
-                order: 0, seed: null, stage: "finish",
-                parameters: { dx: 0, dy: 5, radius: 3, color: "#292a28", opacity: 0.3 } }];
+          const effects =
+            rawValue === "none"
+              ? []
+              : rawValue === "blur"
+                ? [
+                    {
+                      id: "group-soft-blur",
+                      type: "blur",
+                      version: 1,
+                      enabled: true,
+                      order: 0,
+                      seed: null,
+                      stage: "finish",
+                      parameters: { radius: 2 },
+                    },
+                  ]
+                : [
+                    {
+                      id: "group-ink-shadow",
+                      type: "drop-shadow",
+                      version: 1,
+                      enabled: true,
+                      order: 0,
+                      seed: null,
+                      stage: "finish",
+                      parameters: {
+                        dx: 0,
+                        dy: 5,
+                        radius: 3,
+                        color: "#292a28",
+                        opacity: 0.3,
+                      },
+                    },
+                  ];
           patch = { effects };
         }
         if (patch) {
-          setProject(updateActiveScene(project, updateLayer(sceneFor(project), layer.id, patch)));
+          setProject(
+            updateActiveScene(
+              project,
+              updateLayer(sceneFor(project), layer.id, patch),
+            ),
+          );
           render();
         }
         return;
       }
-      const variationLock = event.target.closest("[data-master-variation-lock]");
+      const variationLock = event.target.closest(
+        "[data-master-variation-lock]",
+      );
       if (variationLock && selectedLayerId) {
         const next = setPathsCrossingStationVariationLock(
           getProject(),
@@ -840,11 +921,7 @@ export function bindSceneWorkspace({
       });
     } else {
       const currentParent = transformPoint(gesture.parentInverse, current);
-      layer = rotateLayer(
-        gesture.origin,
-        gesture.startParent,
-        currentParent,
-      );
+      layer = rotateLayer(gesture.origin, gesture.startParent, currentParent);
       if (!event.altKey && rotationSnapStep > 0)
         layer.rotation = snapAngle(layer.rotation, rotationSnapStep);
     }
@@ -883,11 +960,7 @@ export function bindSceneWorkspace({
       });
     } else {
       const currentParent = transformPoint(state.parentInverse, current);
-      layer = rotateLayer(
-        state.origin,
-        state.startParent,
-        currentParent,
-      );
+      layer = rotateLayer(state.origin, state.startParent, currentParent);
       if (!event.altKey && rotationSnapStep > 0)
         layer.rotation = snapAngle(layer.rotation, rotationSnapStep);
     }
@@ -907,7 +980,8 @@ export function bindSceneWorkspace({
       context &&
       hitTestLayer(context.layer, point(event), {
         asset:
-          project.assets?.find((asset) => asset.id === context.layer.assetId) ?? null,
+          project.assets?.find((asset) => asset.id === context.layer.assetId) ??
+          null,
         parentTransform: context.parentTransform,
       })
     )

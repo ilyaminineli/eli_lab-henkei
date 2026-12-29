@@ -49,12 +49,8 @@ export function measureTypography(element, { textMetrics, locale } = {}) {
         : null;
     const hasExactMetrics =
       Number.isFinite(metrics?.width) &&
-      Number.isFinite(
-        metrics?.actualBoundingBoxAscent ?? metrics?.ascent,
-      ) &&
-      Number.isFinite(
-        metrics?.actualBoundingBoxDescent ?? metrics?.descent,
-      );
+      Number.isFinite(metrics?.actualBoundingBoxAscent ?? metrics?.ascent) &&
+      Number.isFinite(metrics?.actualBoundingBoxDescent ?? metrics?.descent);
     const width = Number(
       metrics?.width ??
         graphemeCount * fontSize * 0.62 +

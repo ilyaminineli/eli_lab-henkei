@@ -92,7 +92,9 @@ export function renderPresetControls(
     editable?.status === "resolved" ? editable.definition : null;
   const smartObject = ["vector-preset", "svg-composer-vector"].includes(
     resolvedSmartObject?.kind,
-  ) ? resolvedSmartObject : null;
+  )
+    ? resolvedSmartObject
+    : null;
   const svgComposerSource = smartObject?.kind === "svg-composer-vector";
   const linked = svgComposerSource
     ? { smartObject, settings: { elements: smartObject.defaults.elements } }
@@ -148,13 +150,18 @@ export function renderPresetControls(
     if (sourceEditing) {
       createElementsEditor(container, smartObject.defaults.elements);
       if (smartObject.rendererVersion >= 3)
-        createDefinitionsEditor(container, smartObject.defaults.definitions ?? []);
+        createDefinitionsEditor(
+          container,
+          smartObject.defaults.definitions ?? [],
+        );
     } else {
       const note = document.createElement("p");
       note.className = "smart-object-link-note";
       note.textContent =
-        "NATIVE SVG VECTOR · " + smartObject.defaults.elements.length +
-        " ROOT ELEMENT(S) · " + (smartObject.defaults.definitions ?? []).length +
+        "NATIVE SVG VECTOR · " +
+        smartObject.defaults.elements.length +
+        " ROOT ELEMENT(S) · " +
+        (smartObject.defaults.definitions ?? []).length +
         " LOCAL DEFINITION(S) · SOURCE TREE AND IDENTITY ARE RETAINED.";
       container.append(note);
     }

@@ -1,9 +1,13 @@
-import { ANIMATABLE_LAYER_PROPERTIES, KEYFRAME_INTERPOLATIONS } from "./evaluate-animation-tracks.js";
+import {
+  ANIMATABLE_LAYER_PROPERTIES,
+  KEYFRAME_INTERPOLATIONS,
+} from "./evaluate-animation-tracks.js";
 
 function validate(property, value, frame, interpolation) {
   if (!ANIMATABLE_LAYER_PROPERTIES.includes(property))
     throw new RangeError("Animation property is unsupported: " + property);
-  if (!Number.isFinite(value)) throw new TypeError("Animated property values must be finite.");
+  if (!Number.isFinite(value))
+    throw new TypeError("Animated property values must be finite.");
   if ((property === "width" || property === "height") && value <= 0)
     throw new RangeError(property + " keyframe values must be positive.");
   if (property === "opacity" && (value < 0 || value > 1))
@@ -14,26 +18,58 @@ function validate(property, value, frame, interpolation) {
     throw new RangeError("Keyframe interpolation is unsupported.");
 }
 
-export function setAnimationKeyframe(timeline, {
-  trackId, keyframeId, sceneId, layerId, property, frame, value, interpolation = "linear",
-}) {
-  if (!timeline || typeof timeline !== "object") throw new TypeError("A project timeline is required.");
-  if (![sceneId, layerId, trackId, keyframeId].every((item) => typeof item === "string" && item.trim()))
-    throw new TypeError("Animation keyframes require stable scene, layer, track and keyframe IDs.");
+export function setAnimationKeyframe(
+  timeline,
+  {
+    trackId,
+    keyframeId,
+    sceneId,
+    layerId,
+    property,
+    frame,
+    value,
+    interpolation = "linear",
+  },
+) {
+  if (!timeline || typeof timeline !== "object")
+    throw new TypeError("A project timeline is required.");
+  if (
+    ![sceneId, layerId, trackId, keyframeId].every(
+      (item) => typeof item === "string" && item.trim(),
+    )
+  )
+    throw new TypeError(
+      "Animation keyframes require stable scene, layer, track and keyframe IDs.",
+    );
   validate(property, value, frame, interpolation);
   const current = timeline.animationTracks ?? [];
-  if (!Array.isArray(current)) throw new TypeError("timeline.animationTracks must be an array.");
-  const index = current.findIndex((track) =>
-    track.sceneId === sceneId && track.layerId === layerId && track.property === property);
+  if (!Array.isArray(current))
+    throw new TypeError("timeline.animationTracks must be an array.");
+  const index = current.findIndex(
+    (track) =>
+      track.sceneId === sceneId &&
+      track.layerId === layerId &&
+      track.property === property,
+  );
   const tracks = [...current];
-  const track = index >= 0 ? tracks[index] : {
-    id: trackId, version: 1, sceneId, layerId, property, keyframes: [],
-  };
+  const track =
+    index >= 0
+      ? tracks[index]
+      : {
+          id: trackId,
+          version: 1,
+          sceneId,
+          layerId,
+          property,
+          keyframes: [],
+        };
   const keyframes = [...track.keyframes];
   const existing = keyframes.findIndex((item) => item.frame === frame);
   const next = {
     id: existing >= 0 ? keyframes[existing].id : keyframeId,
-    frame, value, interpolation,
+    frame,
+    value,
+    interpolation,
   };
   if (existing >= 0) keyframes[existing] = next;
   else keyframes.push(next);

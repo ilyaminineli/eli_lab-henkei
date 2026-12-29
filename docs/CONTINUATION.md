@@ -196,7 +196,6 @@ A task is not complete until:
 - Relevant docs, roadmap and this handoff are updated.
 - The exact commit SHA and verification evidence are recorded.
 
-
 ## I1.2 identity mapping handoff — 2026-12-29
 
 I1.2 is complete. Read `docs/SOURCE_IDENTITY_MAPPING.md` and `docs/I1_CONTRACT_BASELINE.md` before proceeding.
@@ -210,7 +209,6 @@ I1.2 is complete. Read `docs/SOURCE_IDENTITY_MAPPING.md` and `docs/I1_CONTRACT_B
 - No source-to-native import command was added. Materialization remains I2/I3 after I1.4. Keep all unknown or not-yet-equivalent semantics in the namespaced extension.
 
 **Next atomic task:** I1.3 — define and test exact rational conversion from Video Editor's 141,120,000 ticks/second to HENKEI project frames and source-local units. Start by auditing HENKEI's existing rational source-time mapper and Video Editor's frame/tick conversion; reject non-integral frame boundaries rather than rounding through floating-point seconds.
-
 
 ## I1.3 rational time conversion handoff — 2026-12-29
 
@@ -654,7 +652,6 @@ Never write “continue with the rest” as the only next step. Name the next co
 - Verification: GitHub Actions [#51968765415](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/51968765415) passed **274/274 Node tests**, JavaScript syntax checks and Chromium browser smoke.
 - Next task remains geometry contract convergence: integrate provider measurements behind the production `js/scene/transform/resolve-layer-bounds.js` authority, rather than creating another transform-bounds path.
 
-
 ## Product-context update — Eikyotan / native object core (2026-12-27)
 
 ### User-confirmed product intent
@@ -698,7 +695,6 @@ This context update does not supersede the existing active sequence. RF5 is reco
 
 Next exact implementation task remains: converge geometry providers behind the production `js/scene/transform/resolve-layer-bounds.js` authority, then add browser-level vector-preset and composition OPEN ORIGINAL / BACK TO INSTANCE workflows before starting nested group/composition implementation.
 
-
 ## Session handoff — 2026-12-27 (foundation gates complete; C1.1 active)
 
 - Starting verified main SHA: `083c9582155b61abb0dee18a8c1696ba04dafd92`.
@@ -710,7 +706,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Active milestone: C1 — Native Object & Composition Core.
 - Next exact atomic task: **C1.1 — Unified editable-definition resolution**. Add a type-independent resolver for the three existing source families (Test Hub scene plates, vector presets and native compositions), normalize definition/instance/override/effective-layer results, then route render and inspector read paths through it. Preserve existing `project.smartObjects[]`, `layer.smartObjectId`, ELIHK v1 and each type-specific source editor. Add tests for resolved, unlinked, missing, unsupported and incompatible definitions, source propagation and override isolation. Do not add a group type or schema migration in C1.1.
 - Following task: C1.2 — ELIHK v2 hierarchy and migration, after C1.1 passes full tests and browser smoke.
-
 
 ## Session handoff — 2026-12-27 (C1.1 unified editable-definition resolution)
 
@@ -724,7 +719,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Verification: GitHub Actions [#812](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52032202013) passed Node unit tests, JavaScript syntax checks and the Chromium browser smoke test on `e83cc927d1af8a4e92ab1c073f6450b9996492a5`.
 - Trello C1.1 card marked complete. C1.2 — ELIHK v2 hierarchy and v1 migration — is prepared as the next open card.
 - Next exact task: C1.2 schema-only slice. Define native group/container persistence with ordered nested children; add explicit v1 → v2 migration and format compatibility; validate unique IDs, parent ownership, cycles and sibling order; preserve project/source/layer IDs, transforms, z-order, overrides and unknown extensions. Add v1/v2 round-trip tests. Do not start nested rendering, transforms, layer-tree UI or masks until the new persisted hierarchy contract is validated.
-
 
 ## Session handoff — 2026-12-27 (C1.2 ELIHK v2 hierarchy and v1 migration)
 
@@ -742,7 +736,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Trello C1.2 is ready to be marked complete; C1.3 is the next milestone.
 - Next exact implementation task: **C1.3 — recursive composition rendering and parent-aware transforms**. Start by auditing `renderScene`, `renderLayer`, the SVG layer adapters and existing transform resolver. Define one pure recursive scene traversal and a parent-to-document transform composition helper. Integrate group child rendering through the existing `renderProjectFrame` path, then extend bounds/hit-testing/snapping/resize to use composed transforms. Flat root layers must remain pixel/behaviour compatible. Add deterministic unit and browser fixtures for nested groups, rotation, source-linked leaf layers and projects without groups. Keep hierarchical layer UI and group/ungroup controls for C1.4; masks and full group compositing semantics remain C1.5.
 
-
 ## C1.3 progress checkpoint — 2026-12-27 (recursive renderer slice)
 
 - C1.3 is in progress on `main`; do not mark it complete yet.
@@ -752,7 +745,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Added `tests/compose-layer-transform.test.js` and `tests/nested-group-render.test.js`. The current CI run [#854](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52037501699) has passed unit tests and syntax checks; Chromium browser smoke is still pending at this checkpoint.
 - Current implementation is deliberately a first C1.3 slice, not milestone completion. Parent-aware geometry bounds, visual/effect bounds, hit testing, drag/resize, snapping and full browser acceptance remain to be implemented. The current layer UI is still flat (C1.4).
 - Next: extend the canonical geometry/transform path to compose nested local bounds into document-space AABBs and use those same composed transforms for hit testing, drag/resize and snapping. Add regression tests for mixed nested rotations, visibility, selection and flat-scene parity. Keep full blend/isolation and mask semantics for C1.5.
-
 
 ## C1.3 progress checkpoint — parent-aware geometry and manipulation (2026-12-27)
 
@@ -769,7 +761,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - GitHub Actions [#870](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52082499487) passed Node tests and JavaScript syntax, but its Chromium smoke failed because the fixture passed a frame-local point directly to the SVG `<rect>` CTM without including the rect's own SVG x/y geometry coordinates. The fixture was corrected in `b52b30781e1a87e742647add58d9b85015fb2817`; GitHub Actions [#874](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52082746462) is the current full verification run and must pass before this browser gate is closed.
 - **Still open:** verify #874's Chromium result; test group/child local and document bounds for material/effect-expanded geometry; wire `resolveLayerContext` into hierarchical selection/gesture call sites as C1.4 introduces the tree layer panel; define child clipping/overflow; and leave proper blend/isolation/mask/effect ordering for C1.5. C1.3 must not be marked complete while browser parity is unverified.
 - Next after successful verification: finish C1.3's nested effect-bound/overflow contracts and update the acceptance record; then begin C1.4 hierarchical layer selection, group/ungroup, reparent, reorder and instance inspector workflow.
-
 
 ## Session handoff — 2026-12-27 (C1.3 complete; C1.4 active)
 
@@ -803,7 +794,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Next exact task: C1.4 hierarchical layer workflow. Implement recursive layer list, group/child selection, expand/collapse, group/ungroup/reparent/reorder, document-space-preserving structural edits, gesture ancestry routing through resolveLayerContext, and group/instance inspector states. Use the station sample as the primary acceptance project: select the figure inside its group, move it without moving the station, reparent a sign while preserving its document-space position, save/reopen and undo/redo.
 - After C1.4, finish C1.5 group compositing semantics. Then pursue C1.6 Master Layer / Smart Scene / deterministic variation following the new model document. The initial Master properties section can be staged within C1.4 once hierarchical selection exists, but linked Smart Scene definitions and variation-rule evaluation should remain separately testable.
 
-
 ## Session handoff — 2026-12-27 (C1.4 complete; C1.5 active; PNG still export)
 
 - Active branch remains `main`.
@@ -822,7 +812,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Trello: C1.4 is complete — [Hierarchical layer workflow and group operations](https://trello.com/c/rpBXDwvH/24-c14-hierarchical-layer-workflow-and-group-operations). C1.5 is active — [Group compositing, masks and effect boundaries](https://trello.com/c/dYV5nbUw/26-c15-group-compositing-masks-and-effect-boundaries).
 - **Next exact task: C1.5 — group compositing, masks and effect boundaries.** Define isolated/pass-through semantics, group blend modes, child clipping/overflow, vector/alpha masks, and object/group/composition effect order through the one canonical render path. Use Paths Crossing / Station to mask a station window, clip the train/figure at group boundaries, compare isolated/pass-through overlap and apply a group-level analogue treatment. Verify identical semantics in Scene preview, SVG and PNG still output with deterministic pixel fixtures. Do not create a second renderer or change to Smart Scene linked-source implementation before C1.5 is stable.
 
-
 ## Proposed workflow handoff — VECTOR / UNFIXED (2026-12-27)
 
 - Product clarification: `eli_lab-svg-composer` is a capability/workflow inside HENKEI, not an independent product or editor. UNFIXED is a conceptual/visual-method reference for modular, parametric, experimental composition; it does not define a second runtime or project model.
@@ -835,7 +824,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Scheduling constraint: HENKEI-side integration work must respect the active C1.5/C2 roadmap. This does not block continued implementation and testing in `eli_lab-svg-composer`.
 - Source repository: https://github.com/ilyaminineli/eli_lab-svg-composer. It was inspected and found nearly empty at the time of review; its initial separate-app approach must not be developed independently.
 - Next VECTOR task when scheduled: inspect existing vector preset registry/source records, generic renderer/effect registry, SCENE command/session APIs and relevant tests; map extension points and identify duplicate infrastructure before proposing any new persistent schema.
-
 
 ## External workflow handoff — ELI LAB FILTERS / MATERIAL look presets (2026-12-27)
 
@@ -861,7 +849,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Next exact task: build a richer editable mask model that supports both native vector geometry and source-layer masks without making a second render tree; preserve stable references and group-local/document-local coordinate semantics; wire it through validation, the group inspector and canonical SVG/PNG path. Then add deterministic visual fixtures and measure nested-scene filter/clip costs.
 - C1.6 linked Smart Scene definitions remain behind C1.5; the current local Master Layer descriptor is not yet a reusable linked source.
 
-
 - **Physical-process architecture update:** see [docs/MATERIAL_PROCESS_GRAPH.md](MATERIAL_PROCESS_GRAPH.md). The target is a typed cross-medium process graph, not a larger RGB filter catalogue. It separates profile resources, process operators and reusable recipes; introduces lazy intermediate fields for radiance, negative density, paper reflectance, ink coverage, registration and defects; and treats xerography/print/film/tape/CRT as transfer processes. The MATERIAL microscope must inspect actual intermediate renderer outputs, and preset thumbnails must be produced by the same real graph as the main preview.
 - **Failure evidence from FILTERS prototype:** three recent looks rendered almost entirely black. Inspection found a confirmed coordinate-space defect in the grime noise sampler: image-space x/y coordinates were normalized against the tiny noise-grid width/height rather than the full image dimensions, causing NaN samples that became zero in Uint8ClampedArray output. The source fix was committed in FILTERS as `ac29deb9b50d0e9d012c595d6ce24b6e31aee285`; a 512×384 deterministic grime smoke test after the fix reported zero invalid values and zero black channels. Add a formal HENKEI-side numerical-health test (finite pixels, alpha preservation, luma range) before porting any further effect.\n\n## Session handoff — 2026-12-27 (H0 Asset Manager)
 
@@ -877,14 +864,11 @@ Next exact implementation task remains: converge geometry providers behind the p
 - **Implementation scheduling correction:** do not continue expanding effect-processing or vector/geometry authoring inside HENKEI. Those areas are being developed in dedicated companion repositories. HENKEI should focus on independent systems—asset/source lifecycle, media metadata, typography/cues, motion/time, editing and output—and later integrate companion capabilities through versioned adapters. Keep the existing C1.5 partial work documented, but do not schedule further effect/geometry implementation here unless explicitly asked.
 - Suggested next HENKEI area: editable project/media organisation or the motion/time model. Avoid building another effect catalogue or vector/geometry composer in this repository.
 
-
-
 ## Audit baseline recorded — 2026-12-27
 
 - Added [docs/ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md](ARCHITECTURE_PRODUCTION_COMPLIANCE_AUDIT.md), mapping all ten Visual Language chapters to observed HENKEI modules, tests, limitations, external ownership and acceptance requirements.
 - The audit records the current repository state at HEAD `abce83ffe0593ee50ec652f9460dd70cd1e0dfed`; the audit-document commit and subsequent documentation-link commits follow that inspected implementation state.
 - The latest implementation scope correction remains binding: no further HENKEI physical-effect or vector/geometry foundation work during the FILTERS / SVG Composer foundation phase. Choose the next independent HENKEI milestone only after a fresh main-branch inspection.
-
 
 ## Session handoff — 2026-12-27 (T0 temporal transport and Preferences)
 
@@ -897,9 +881,7 @@ Next exact implementation task remains: converge geometry providers behind the p
 - This is a transport foundation, not a complete animation/timeline engine. Keyframes, interpolation/easing, source-time mapping and clip editing remain open.
 - Next exact milestone: inspect the asset/media registry and media-inspection consumers, then define the smallest versioned source-lifecycle extension for video, image sequences, audio and fonts. Preserve stable source identity and the existing image relinking path; do not introduce a second asset registry.
 
-
 - Final verification for this handoff: GitHub Actions run #1035 on commit e2d22f2b2a14c5ad7edbd8c7be477b0ba9ef5794 succeeded. It passed 355/355 Node tests, JavaScript syntax checks and Chromium browser smoke coverage for Preferences, MOTION transport and the existing asset/source workflows.
-
 
 ## Session handoff — 2026-12-28 (M1.12 queue cleanup hardening)
 
@@ -910,7 +892,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Implementation commit on `main`: `1f3f04dd68e8bad7229f74134cdf41611e23b19e` — [Make render job payload cleanup atomic](https://github.com/ilyaminineli/eli_lab-henkei/commit/1f3f04dd68e8bad7229f74134cdf41611e23b19e).
 - CI run [#52281643332](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52281643332) for this commit: Node unit tests passed; JavaScript syntax checks passed. Chromium browser smoke was still pending while the browser runtime was installing at handoff. No browser verification is claimed here.
 - Next atomic task: add a deterministic IndexedDB-backed store test (using a fake IndexedDB implementation or the browser harness) that proves transaction rollback/atomicity across all three object stores, then exercise OUTPUT history deletion and cleanup from the UI. Follow with alpha/color-space browser acceptance for PNG and WebM.
-
 
 ## Session handoff — 2026-12-28 (product interaction follow-up)
 
@@ -927,14 +908,12 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Other high-value workflow gaps remain: canvas zoom/pan/fit, editable layer hierarchy affordances at scale (search/filter and per-row controls need polish), clip edge trimming/roll/ripple operations, asset thumbnails/batch workflows and a responsive desktop panel system. Avoid treating feature count as the goal; prioritize end-to-end artist tasks.
 - The previously recorded M1.12 IndexedDB transaction/rollback browser acceptance and PNG/WebM alpha/color-space acceptance remain pending. They are not represented as complete by this UX follow-up.
 
-
 ## Verification follow-up — 2026-12-28 (interaction regression closure)
 
 - The first implementation commit `c29d4519ea7c3a6e3c685038772ebfc2cae7032e` passed Node tests and JavaScript syntax checks but failed the existing Chromium asset-browser smoke at the sample group's selection step. Adding visibility/lock columns had changed the row's click target geometry; the test (and expected interaction) clicked the row body, which no longer consistently selected the layer.
 - Corrected this in `e3a78789d26d9b08fd76bb5e81c6f27ff560f4d0` by making non-button areas of a layer row select that layer, while the expand, visibility, lock and explicit name buttons retain independent actions.
 - GitHub Actions run [#1072](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52373739005) on `e3a78789d26d9b08fd76bb5e81c6f27ff560f4d0` completed successfully: Node unit tests, JavaScript syntax checks and the existing Chromium asset-browser smoke test all passed. The new `media-timeline-move.test.js` cases were included in the Node test run.
 - This verifies the regression fix and protects existing source/instance, nested group compositing and object-library workflows. It does **not** yet provide dedicated browser coverage for pointer-dragging EDIT clips or manual visual acceptance of the SCENE/EDIT layout. Those remain explicit interaction-review items; CI green is not a production-readiness claim.
-
 
 ## Session handoff — 2026-12-28 (EDIT workstation layout)
 
@@ -948,7 +927,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Browser geometry is now verified, but a manual visual pass on the real UI is still outstanding. This does not establish full production readiness.
 - Highest-impact product work remains the native object-centric animation timeline: keyframe tracks for SCENE layers, direct manipulation of keyframe position/value, interpolation/easing controls and a continuous handoff between canvas transforms and MOTION. Keep it on the canonical ELIHK project/session and frame renderer; do not add a parallel timeline store.
 
-
 ## Session handoff — 2026-12-28 (M1.12 IndexedDB rollback and history acceptance)
 
 - Continued the active M1.12 gate before returning to the larger native animation timeline milestone.
@@ -961,7 +939,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - M1.12 is **not complete**. The remaining gate is focused browser acceptance of PNG/WebM alpha and color-space behavior using actual pixels/recorded output, covering transparent and opaque backgrounds and documenting browser/codec limitations.
 - After M1.12 closes, return to the planned native object-centric animation timeline: SCENE object keyframe tracks, direct keyframe manipulation, interpolation/easing, and transport integration through the same ELIHK project/session and canonical frame renderer. Do not create a parallel timeline store.
 
-
 ## Session handoff — 2026-12-29 (M1.12 complete: browser delivery acceptance)
 
 - M1.12 is complete. The verification work stayed inside the existing OUTPUT queue store and browser-native exporters; no parallel store, encoder or renderer was introduced.
@@ -972,7 +949,6 @@ Next exact implementation task remains: converge geometry providers behind the p
 - CI run [#1088](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52390426815) on `0b8aeeb197450a06ff348e3103405c0f6f7f5c8d` completed successfully: Node unit tests, JavaScript syntax, existing asset-browser smoke, IndexedDB rollback/history acceptance, and PNG/WebM pixel/recorder acceptance all passed.
 - The current product track is now H2 Motion. The next implementation must add native object-centric keyframes and deterministic property evaluation to the same `timeline`/ELIHK model and `renderProjectFrame` path. It must not add a parallel timeline store or renderer. See H2 in `docs/ROADMAP.md` and the workspace/project-format contracts before implementation.
 
-
 ## H2 implementation handoff — 2026-12-29 (native object keyframe foundation)
 
 - Added version-1 object-property tracks under `project.timeline.animationTracks`, separate from `project.timeline.tracks` (EDIT media). ELIHK remains v2; projects without the optional field normalize to an empty array.
@@ -982,13 +958,11 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Browser smoke now creates two keys for the nested sample `train-car` X position and checks the canonical SVG transform at the interpolated midpoint.
 - Remaining: visible dope-sheet lanes, drag/multi-key selection, direct canvas auto-key, editable Bezier curves, procedural behaviours and MV Titler cue/ruby integration. No parallel timeline store or renderer is introduced.
 
-
 ## I0 audit handoff — historical snapshot (superseded by I1.1–I1.3)
 
 I0 is complete. The source-level capability, dependency, ownership and test audit is recorded in `docs/INTEGRATION_CAPABILITY_MATRIX.md`. The exact audited companion commits and CI evidence are embedded there. Known open risks: SVG Composer's latest CI has one strict floating-point assertion failure (56/57 tests); its syntax/browser steps were skipped. Video Editor's latest CI passes 64 model/runtime tests and its existing M2.5 browser acceptance, but newly added M3 path-handle interactions do not yet have dedicated browser acceptance. None of the three audited repositories has a root LICENSE/COPYING file; record intended reuse terms and audit bundled resources before copying code/assets.
 
 **Next atomic task:** I1.1 — define the versioned capability-manifest and fixture envelope for SVG Composer and Video Editor. Do not begin by importing app UI or project models.
-
 
 ## I1.4 transaction contract handoff — 2026-12-29
 

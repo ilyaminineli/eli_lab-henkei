@@ -35,7 +35,11 @@ export function bindProjectControls({
   const confirmBeforeReplace = (message) =>
     getPreferences().confirmBeforeReplace === false || confirm(message);
   query("#new-project").addEventListener("click", () => {
-    if (confirmBeforeReplace("Create a new project? Unsaved changes will be discarded."))
+    if (
+      confirmBeforeReplace(
+        "Create a new project? Unsaved changes will be discarded.",
+      )
+    )
       createNewProject();
   });
   query("#export-project").addEventListener("click", () => {
@@ -58,7 +62,11 @@ export function bindProjectControls({
   query("#project-file").addEventListener("change", async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-    if (!confirmBeforeReplace("Open this project and replace the current project? Unsaved changes will be discarded.")) {
+    if (
+      !confirmBeforeReplace(
+        "Open this project and replace the current project? Unsaved changes will be discarded.",
+      )
+    ) {
       event.target.value = "";
       return;
     }

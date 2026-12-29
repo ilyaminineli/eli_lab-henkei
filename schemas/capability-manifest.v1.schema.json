@@ -61,11 +61,7 @@
     },
     "envelope": {
       "type": "object",
-      "required": [
-        "format",
-        "minimumVersion",
-        "maximumVersion"
-      ],
+      "required": ["format", "minimumVersion", "maximumVersion"],
       "properties": {
         "format": {
           "const": "ELI-LAB-CROSS-PROJECT-FIXTURE"
@@ -85,12 +81,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "id",
-          "version",
-          "status",
-          "scope"
-        ],
+        "required": ["id", "version", "status", "scope"],
         "properties": {
           "id": {
             "type": "string",
@@ -120,11 +111,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "id",
-          "handling",
-          "reason"
-        ],
+        "required": ["id", "handling", "reason"],
         "properties": {
           "id": {
             "type": "string"

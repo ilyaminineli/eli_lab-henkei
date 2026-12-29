@@ -138,7 +138,6 @@
   }
 }
 
-
 @media (max-width: 640px) {
   .top-actions {
     gap: 3px;
@@ -148,7 +147,6 @@
     padding-left: 3px;
   }
 }
-
 
 @media (max-width: 900px) {
   .edit-track-lane {
@@ -189,15 +187,28 @@
   }
 }
 
-
 @media (max-width: 760px) {
-  .motion-animation-targets { grid-template-columns: minmax(0, 1fr); }
-  .motion-animation-targets > button { min-height: 34px; }
-  .motion-keyframe-editor { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .motion-keyframe-actions { grid-column: 1 / -1; }
+  .motion-animation-targets {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .motion-animation-targets > button {
+    min-height: 34px;
+  }
+  .motion-keyframe-editor {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .motion-keyframe-actions {
+    grid-column: 1 / -1;
+  }
 }
 @media (max-width: 480px) {
-  .motion-keyframe-editor { grid-template-columns: minmax(0, 1fr); }
-  .motion-keyframe-actions { grid-column: auto; }
-  .motion-animation-status { text-align: left; }
+  .motion-keyframe-editor {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .motion-keyframe-actions {
+    grid-column: auto;
+  }
+  .motion-animation-status {
+    text-align: left;
+  }
 }

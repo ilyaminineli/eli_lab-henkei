@@ -49,7 +49,6 @@ All colors, spacing and control radii come from tokens. Future themes may replac
 - MOTION, MATERIAL, EDIT and OUTPUT should reuse the same shell and project context, not mount separate applications.
 - Preview and export must continue to use the same scene/frame interpretation.
 
-
 ## EDIT workstation layout
 
 - The source/program monitor and selected-clip inspector occupy the upper work area as independent panels.

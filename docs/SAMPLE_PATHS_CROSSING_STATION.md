@@ -56,18 +56,18 @@ Automated coverage is in `tests/paths-crossing-station-sample.test.js` and `test
 
 ## Gaps exposed by the sample
 
-| Observed limitation | Capability needed |
-|---|---|
-| First group compositing slice supports blend/isolation and SVG group boundaries; richer visual regression and performance checks are still open | C1.5 remaining acceptance: pixel fixtures, nested-scene profiling and preview/SVG/PNG parity |
-| Master Layer is local to this project and cannot be reused as a linked source | Smart Scene definition/instance adapter and propagation — C1.6/M2 |
-| A vector layer is selectable as a whole; individual paths, points and text spans are not | Vector-object sub-element inspector/editor and path editing — C2 |
-| The paper noise is a list of generated vector dots/lines, not a material | Procedural texture/material layer, bounded grain parameters and render caching — C4 |
-| The figure, station and barrier are manually assembled vector geometry | Reusable semantic Eikyotan objects and authored object definitions — C2 |
-| Japanese annotation uses the basic SVG text path; font-family, glyph metrics and advanced vertical typography controls are absent in this renderer adapter | Typography/text-object model and MV TITLER integration — C2 |
-| The two sample variation slots are fixed generator rules rather than general asset alternatives | Generic rule editor, bounded properties and curated compatible asset slots — C1.6/M4–M5 |
-| There is no linked reusable scene source around the whole group | Smart Scene source definition, master editing mode and linked scene instances |
-| Group masks currently use one local vector shape and the first blur/drop-shadow SVG backend; source-layer/image masks, compound paths, richer effect controls and MATERIAL integration are not yet implemented | C1.5 remaining mask/effect work |
-| There are no station, railway or train image/video assets in this construction | External image, video and sequence asset workflow — C3 |
+| Observed limitation                                                                                                                                                                                            | Capability needed                                                                            |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| First group compositing slice supports blend/isolation and SVG group boundaries; richer visual regression and performance checks are still open                                                                | C1.5 remaining acceptance: pixel fixtures, nested-scene profiling and preview/SVG/PNG parity |
+| Master Layer is local to this project and cannot be reused as a linked source                                                                                                                                  | Smart Scene definition/instance adapter and propagation — C1.6/M2                            |
+| A vector layer is selectable as a whole; individual paths, points and text spans are not                                                                                                                       | Vector-object sub-element inspector/editor and path editing — C2                             |
+| The paper noise is a list of generated vector dots/lines, not a material                                                                                                                                       | Procedural texture/material layer, bounded grain parameters and render caching — C4          |
+| The figure, station and barrier are manually assembled vector geometry                                                                                                                                         | Reusable semantic Eikyotan objects and authored object definitions — C2                      |
+| Japanese annotation uses the basic SVG text path; font-family, glyph metrics and advanced vertical typography controls are absent in this renderer adapter                                                     | Typography/text-object model and MV TITLER integration — C2                                  |
+| The two sample variation slots are fixed generator rules rather than general asset alternatives                                                                                                                | Generic rule editor, bounded properties and curated compatible asset slots — C1.6/M4–M5      |
+| There is no linked reusable scene source around the whole group                                                                                                                                                | Smart Scene source definition, master editing mode and linked scene instances                |
+| Group masks currently use one local vector shape and the first blur/drop-shadow SVG backend; source-layer/image masks, compound paths, richer effect controls and MATERIAL integration are not yet implemented | C1.5 remaining mask/effect work                                                              |
+| There are no station, railway or train image/video assets in this construction                                                                                                                                 | External image, video and sequence asset workflow — C3                                       |
 
 This should remain a debugging fixture as these capabilities are added. Keep its IDs and seed stable so rendering and save/reopen regressions can be compared over time.
 

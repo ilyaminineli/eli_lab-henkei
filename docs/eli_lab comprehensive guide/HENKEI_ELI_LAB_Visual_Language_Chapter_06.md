@@ -16,7 +16,7 @@ adapted intelligently to 4:3, 16:9, 9:16, square and custom output
 formats without distorting its visual language or flattening its
 structure.
 
-------------------------------------------------------------------------
+---
 
 # 0. Purpose and central design rule
 
@@ -82,7 +82,7 @@ and behaviour the editor must support. An implementation may use
 explicit layout calculations, constraint solving or hybrid rules,
 provided the result is deterministic, inspectable and editable.
 
-------------------------------------------------------------------------
+---
 
 # 1. Composition profiles
 
@@ -96,7 +96,7 @@ layout adaptation rules used to produce it.
 
 One composition may have multiple output profiles:
 
-``` text
+```text
 Composition: Main Sequence
 ├── Profile: 4:3 Archive
 ├── Profile: 16:9 Widescreen
@@ -126,28 +126,31 @@ The supplied reference material includes 4:3 frames at 960 × 720, 1280 ×
 960 and 1920 × 1440. These make 4:3 an important reference format. The
 editor should also support the following common working profiles:
 
-  -----------------------------------------------------------------------------
-  Profile           Example dimensions                Ratio Intended use
-  --------------- -------------------- -------------------- -------------------
-  4:3 Reference              960 × 720                  4:3 Archive-like
-                                                            framing and
-                                                            supplied reference
-                                                            comparison
+---
 
-  4:3 High                 1440 × 1080                  4:3 Higher-resolution
-  Resolution                                                4:3 export
+Profile Example dimensions Ratio Intended use
 
-  16:9 Standard            1920 × 1080                 16:9 Widescreen video
-  HD
+---
 
-  9:16 Vertical            1080 × 1920                 9:16 Vertical video
-  HD
+4:3 Reference 960 × 720 4:3 Archive-like
+framing and
+supplied reference
+comparison
 
-  1:1 Square               1080 × 1080                  1:1 Square output
+4:3 High 1440 × 1080 4:3 Higher-resolution
+Resolution 4:3 export
 
-Custom                  User-defined                  Any Other delivery
-                                                            requirements
-  -----------------------------------------------------------------------------
+16:9 Standard 1920 × 1080 16:9 Widescreen video
+HD
+
+9:16 Vertical 1080 × 1920 9:16 Vertical video
+HD
+
+1:1 Square 1080 × 1080 1:1 Square output
+
+Custom User-defined Any Other delivery
+requirements
+-----------------------------------------------------------------------------
 
 These dimensions are convenient presets, not mandatory export settings.
 The profile should allow custom dimensions and non-square pixel formats
@@ -188,7 +191,7 @@ intent most clearly authored.
 The editor should make the master profile visible and allow the user to
 change it deliberately.
 
-------------------------------------------------------------------------
+---
 
 # 2. Canonical coordinate system
 
@@ -248,7 +251,7 @@ The output canvas represents the requested rendered dimensions.
 
 The profile adaptation stage calculates a mapping:
 
-``` text
+```text
 Logical Composition
         |
         v
@@ -281,7 +284,7 @@ The renderer may rasterize at subpixel coordinates. The UI may show
 rounded values for convenience, but the saved geometry should retain
 useful precision.
 
-------------------------------------------------------------------------
+---
 
 # 3. Responsive adaptation policies
 
@@ -294,52 +297,55 @@ texture and footage crop have different responsibilities.
 
 ## 3.1 Policy overview
 
-  -----------------------------------------------------------------------
-  Policy                  Behaviour               Good candidates
-  ----------------------- ----------------------- -----------------------
-  `proportional`          Scales position and     Decorative composition
-                          size relative to the    groups
-                          canvas
+---
 
-  `fixed-size`            Retains authored size   Small marks, metadata
-                                                  or icons
+Policy Behaviour Good candidates
 
-  `edge-anchored`         Maintains distance from Vertical annotation,
-                          a selected canvas edge  corner marks
+---
 
-  `corner-anchored`       Maintains a corner      Calibration symbols,
-                          relationship            page folios
+`proportional` Scales position and Decorative composition
+size relative to the groups
+canvas
 
-  `centre-anchored`       Remains centred in the  Central title, subject
-                          canvas or region
+`fixed-size` Retains authored size Small marks, metadata
+or icons
 
-  `frame-relative`        Maintains position      Tracking marks,
-                          relative to a named     frame-side annotations
-                          frame
+`edge-anchored` Maintains distance from Vertical annotation,
+a selected canvas edge corner marks
 
-  `page-relative`         Maintains position      Page text, illustration
-                          relative to a           and page borders
-                          PrintedPage
+`corner-anchored` Maintains a corner Calibration symbols,
+relationship page folios
 
-  `subject-relative`      Maintains position      Subject marker, callout
-                          relative to a
-                          subject/footage object  
+`centre-anchored` Remains centred in the Central title, subject
+canvas or region
 
-  `reflow`                Recomputes text or      Paragraphs and captions
-                          layout inside new
-                          bounds
+`frame-relative` Maintains position Tracking marks,
+relative to a named frame-side annotations
+frame
 
-  `reframe`               Changes source          Footage and
-                          crop/position to        illustrations
-                          preserve subject
+`page-relative` Maintains position Page text, illustration
+relative to a and page borders
+PrintedPage
 
-  `manual`                Leaves authored values  Complex art-directed
-                          unchanged and requests  elements
-                          review
+`subject-relative` Maintains position Subject marker, callout
+relative to a
+subject/footage object
 
-`hidden`                Object is disabled for  Profile-specific
-                          this profile            decoration or metadata
-  -----------------------------------------------------------------------
+`reflow` Recomputes text or Paragraphs and captions
+layout inside new
+bounds
+
+`reframe` Changes source Footage and
+crop/position to illustrations
+preserve subject
+
+`manual` Leaves authored values Complex art-directed
+unchanged and requests elements
+review
+
+`hidden` Object is disabled for Profile-specific
+this profile decoration or metadata
+-----------------------------------------------------------------------
 
 Policies must be stored as explicit values. Do not infer them from
 object type alone.
@@ -449,7 +455,7 @@ excluded from a clean title profile.
 Hidden state belongs to the profile override, not the global object
 visibility value.
 
-------------------------------------------------------------------------
+---
 
 # 4. Anchor and constraint system
 
@@ -475,7 +481,7 @@ anchors; - frame anchors; - page anchors; - subject anchors.
 
 A conceptual anchor definition:
 
-``` json
+```json
 {
   "target": {
     "type": "canvas",
@@ -517,8 +523,7 @@ When constraints conflict, report which one was relaxed.
 
 ## 4.6 Constraint resolution
 
-The solver should: 1. resolve target bounds; 2. calculate anchor points;
-3. apply offsets; 4. apply size and aspect-ratio rules; 5. apply
+The solver should: 1. resolve target bounds; 2. calculate anchor points; 3. apply offsets; 4. apply size and aspect-ratio rules; 5. apply
 safe-area restrictions if configured; 6. validate the final bounds; 7.
 record which constraints were satisfied or relaxed.
 
@@ -533,7 +538,7 @@ The editor should reject or break such cycles with a clear diagnostic.
 Hierarchical parent relationships and anchor relationships should be
 resolved in a predictable order.
 
-------------------------------------------------------------------------
+---
 
 # 5. Safe areas, margins and guides
 
@@ -589,7 +594,7 @@ indicators; - subject focal point.
 Each guide should be toggled independently and should never be baked
 into export by default.
 
-------------------------------------------------------------------------
+---
 
 # 6. Technical Archive adaptation
 
@@ -601,7 +606,7 @@ subject, frame and surrounding annotations.
 
 A typical assembly:
 
-``` text
+```text
 Technical Archive Group
 ├── Background Surface
 ├── ArchiveFrame
@@ -694,14 +699,13 @@ Do not allow the subject to stretch to match the frame.
 
 - frame uses most of the canvas;
 - left annotation and right marks remain near their authored
-    positions;
+  positions;
 - subject crop uses the original design.
 
 ### 16:9
 
 Options: 1. preserve the 4:3 frame and use side negative space; 2.
-expand the outer technical frame while keeping the subject aperture 4:3;
-3. create a wider aperture and recompose the subject.
+expand the outer technical frame while keeping the subject aperture 4:3; 3. create a wider aperture and recompose the subject.
 
 The editor should preview these as alternative layout suggestions, not
 automatically choose one.
@@ -710,8 +714,7 @@ automatically choose one.
 
 Options: 1. create a vertical technical frame; 2. preserve a smaller 4:3
 archival window within the vertical canvas; 3. place the annotation
-above or below the frame; 4. move calibration marks to vertical edges;
-5. reframe the subject for portrait orientation.
+above or below the frame; 4. move calibration marks to vertical edges; 5. reframe the subject for portrait orientation.
 
 A 9:16 profile may be a new composition of the same parts, not a scaled
 landscape layout.
@@ -723,7 +726,7 @@ landscape layout.
 - the subject crop may require repositioning;
 - calibration strips may become shorter or move to corners.
 
-------------------------------------------------------------------------
+---
 
 # 7. Printed Memory adaptation
 
@@ -816,7 +819,7 @@ overlays.
 The responsive system should preserve page object identity and
 relationships when adapting each output profile.
 
-------------------------------------------------------------------------
+---
 
 # 8. Typography and text adaptation
 
@@ -889,7 +892,7 @@ choice.
 Do not assume that a bilingual layout that works in 16:9 will work in
 9:16.
 
-------------------------------------------------------------------------
+---
 
 # 9. Subject reframing and source media fitting
 
@@ -946,7 +949,7 @@ The default should preserve time and animation structure while allowing
 profile-specific transform overrides. Do not blindly apply landscape
 coordinates to a portrait crop.
 
-------------------------------------------------------------------------
+---
 
 # 10. Responsive adaptation of materials and strokes
 
@@ -998,7 +1001,7 @@ Page edges, edge wear and printed borders should follow the page object.
 They should not be regenerated around the full output canvas unless that
 is the selected material target.
 
-------------------------------------------------------------------------
+---
 
 # 11. Responsive animation and timeline behaviour
 
@@ -1057,7 +1060,7 @@ same narrative start/end time.
 The editor should provide a side-by-side comparison of the path in each
 profile.
 
-------------------------------------------------------------------------
+---
 
 # 12. Profile-specific overrides and inheritance
 
@@ -1118,7 +1121,7 @@ Recommended initial rule: - all profiles inherit from the master; -
 optional "copy from profile" is an explicit copy operation; - no
 multi-level cascading inheritance in the first implementation.
 
-------------------------------------------------------------------------
+---
 
 # 13. Automated layout suggestions
 
@@ -1172,7 +1175,7 @@ Do not turn negative-space analysis into a score that automatically
 optimizes every composition. The visual language relies on intentional
 asymmetry.
 
-------------------------------------------------------------------------
+---
 
 # 14. Multi-format preview workspace
 
@@ -1228,7 +1231,7 @@ calculations should use the actual profile dimensions.
 
 A small visual thumbnail must not become the layout coordinate system.
 
-------------------------------------------------------------------------
+---
 
 # 15. Export and profile validation
 
@@ -1282,7 +1285,7 @@ warnings accepted.
 
 This is an export record, not a duplicate editable project.
 
-------------------------------------------------------------------------
+---
 
 # 16. Data model and serialization
 
@@ -1290,7 +1293,7 @@ This is an export record, not a duplicate editable project.
 
 Conceptual example:
 
-``` json
+```json
 {
   "id": "profile_vertical",
   "name": "Vertical 9:16",
@@ -1326,7 +1329,7 @@ object and coordinate conventions defined in Chapter 02.
 
 A native object may declare its default adaptation:
 
-``` json
+```json
 {
   "responsive": {
     "defaultPolicy": "fixed-size",
@@ -1360,7 +1363,7 @@ When profile schemas change: - preserve dimensions; - preserve profile
 IDs; - migrate known policies; - retain unknown override data where
 safe; - report unsupported policies; - avoid resetting manual layouts.
 
-------------------------------------------------------------------------
+---
 
 # 17. Responsive composition presets
 
@@ -1422,7 +1425,7 @@ breaks are profile-specific; - image reframing prioritizes subject; -
 title and subtitle are separate objects; - subtitle timing remains
 identical to master; - scene timing is unchanged.
 
-------------------------------------------------------------------------
+---
 
 # 18. Implementation sequence
 
@@ -1506,7 +1509,7 @@ export snapshot; - per-profile result reporting.
 Acceptance: - unresolved errors block invalid output; - warnings are
 reviewable; - batch output uses the selected profile states.
 
-------------------------------------------------------------------------
+---
 
 # 19. Testing and verification
 
@@ -1555,7 +1558,7 @@ movement; - profile-specific crop keyframes.
 
 ## 19.7 Round-trip test
 
-``` text
+```text
 Create master composition
     -> create output profiles
     -> set adaptation policies
@@ -1571,64 +1574,67 @@ Create master composition
 The master and unrelated profiles must remain unchanged when one profile
 is edited.
 
-------------------------------------------------------------------------
+---
 
 # 20. Failure patterns and corrections
 
-  -----------------------------------------------------------------------
-  Failure                 Likely cause            Correction
-  ----------------------- ----------------------- -----------------------
-  Entire composition      Global scaling used as  Use per-object policies
-  stretches               the only adaptation     and anchors
-                          method
+---
 
-  4:3 frame becomes too   Frame ratio not         Preserve frame ratio or
-  wide                    preserved               use a manual override
+Failure Likely cause Correction
 
-  Subject is cropped      No focal point or       Add reframe controls
-  incorrectly             profile-specific crop   and profile focal point
+---
 
-  Japanese annotation     Writing mode treated as Preserve vertical
-  rotates                 a transform             typesetting and
-                                                  reposition
-                                                  independently
+Entire composition Global scaling used as Use per-object policies
+stretches the only adaptation and anchors
+method
 
-  Border becomes too      Stroke scale policy is  Choose fixed or
-  thick                   implicit                proportional stroke
-                                                  behaviour
+4:3 frame becomes too Frame ratio not Preserve frame ratio or
+wide preserved use a manual override
 
-  Paper fibres slide      Texture uses canvas     Use page-local
-                          coordinates             coordinates
+Subject is cropped No focal point or Add reframe controls
+incorrectly profile-specific crop and profile focal point
 
-  Subtitle moves outside  Fixed canvas            Anchor to profile
-  safe area               coordinates used        subtitle safe area
+Japanese annotation Writing mode treated as Preserve vertical
+rotates a transform typesetting and
+reposition
+independently
 
-  Text shrinks            Automatic fit-to-box    Use overflow warning
-  unexpectedly                                    and explicit fitting
+Border becomes too Stroke scale policy is Choose fixed or
+thick implicit proportional stroke
+behaviour
 
-  Page becomes stretched  Page fill uses          Preserve page ratio
-                          non-uniform scaling
+Paper fibres slide Texture uses canvas Use page-local
+coordinates coordinates
 
-  Widescreen has awkward  No composition review   Offer preserve-frame
-  empty space             or alternative layout   and expand-frame
-                                                  suggestions
+Subtitle moves outside Fixed canvas Anchor to profile
+safe area coordinates used subtitle safe area
 
-  Vertical composition    No deliberate portrait  Create a
-  looks like cropped      layout                  profile-specific
-  landscape                                       composition arrangement
+Text shrinks Automatic fit-to-box Use overflow warning
+unexpectedly and explicit fitting
 
-  Animation shifts at     Pixel keyframes copied  Use normalized/anchored
-  profile change          directly                values or profile
-                                                  overrides
+Page becomes stretched Page fill uses Preserve page ratio
+non-uniform scaling
 
-  One profile edit        Overrides mutate shared Separate profile
-  changes every profile   base properties         override data
+Widescreen has awkward No composition review Offer preserve-frame
+empty space or alternative layout and expand-frame
+suggestions
 
-Guides appear in export Editor guides included  Keep guides editor-only
-                          in render graph         by default
-  -----------------------------------------------------------------------
+Vertical composition No deliberate portrait Create a
+looks like cropped layout profile-specific
+landscape composition arrangement
 
-------------------------------------------------------------------------
+Animation shifts at Pixel keyframes copied Use normalized/anchored
+profile change directly values or profile
+overrides
+
+One profile edit Overrides mutate shared Separate profile
+changes every profile base properties override data
+
+Guides appear in export Editor guides included Keep guides editor-only
+in render graph by default
+-----------------------------------------------------------------------
+
+---
 
 # 21. Chapter 06 acceptance contract
 
@@ -1638,14 +1644,14 @@ Guides appear in export Editor guides included  Keep guides editor-only
 - [ ] Profiles have stable IDs independent of dimensions.
 - [ ] A master profile is identified.
 - [ ] Duplicating a profile copies overrides without duplicating
-    source objects.
+      source objects.
 - [ ] Profile state survives save/load.
 
 ### Coordinate and adaptation system
 
 - [ ] Logical and output coordinates are distinct.
 - [ ] Proportional, fixed, anchor, frame-relative, page-relative,
-    subject-relative, reflow, reframe, manual and hidden policies exist.
+      subject-relative, reflow, reframe, manual and hidden policies exist.
 - [ ] Constraint relationships are inspectable.
 - [ ] Cyclic anchors are detected.
 - [ ] Profile overrides are explicit.
@@ -1692,7 +1698,7 @@ Guides appear in export Editor guides included  Keep guides editor-only
 - [ ] Export validates selected profiles.
 - [ ] Export records the profile state used.
 
-------------------------------------------------------------------------
+---
 
 # 22. Chapter 06 summary and handoff to Chapter 07
 

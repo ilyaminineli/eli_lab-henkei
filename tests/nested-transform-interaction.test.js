@@ -12,7 +12,11 @@ import {
 } from "../js/scene/transform/compose-layer-transform.js";
 
 const parent = createLayerTransform({
-  x: 100, y: 50, width: 200, height: 100, rotation: 90,
+  x: 100,
+  y: 50,
+  width: 200,
+  height: 100,
+  rotation: 90,
 });
 const child = {
   id: "child",
@@ -33,7 +37,12 @@ function near(actual, expected, epsilon = 1e-8) {
 test("nested bounds retain local frame and expose composed document AABBs", () => {
   const bounds = resolveLayerBounds(child, { parentTransform: parent });
   assert.deepEqual(bounds.frame, { x: 10, y: 20, width: 40, height: 30 });
-  assert.deepEqual(bounds.document.frame, { x: 200, y: 10, width: 30, height: 40 });
+  assert.deepEqual(bounds.document.frame, {
+    x: 200,
+    y: 10,
+    width: 30,
+    height: 40,
+  });
   assert.deepEqual(bounds.document.visual, bounds.document.frame);
   [0, 1, -1, 0, 230, 10].forEach((expected, index) =>
     near(bounds.documentTransform[index], expected),
@@ -51,10 +60,7 @@ test("nested hit testing inverse maps document points through all ancestors", ()
   );
   near(localPoint.x, 20);
   near(localPoint.y, 15);
-  assert.equal(
-    hitTestLayer(child, inside, { parentTransform: parent }),
-    true,
-  );
+  assert.equal(hitTestLayer(child, inside, { parentTransform: parent }), true);
   assert.equal(
     hitTestLayer(child, outside, { parentTransform: parent }),
     false,
@@ -62,11 +68,15 @@ test("nested hit testing inverse maps document points through all ancestors", ()
 });
 
 test("nested drag converts document pointer deltas into parent-local translation", () => {
-  const moved = dragLayer(child, { x: 0, y: 10 }, {
-    parentTransform: parent,
-    canvas: false,
-    threshold: 0,
-  });
+  const moved = dragLayer(
+    child,
+    { x: 0, y: 10 },
+    {
+      parentTransform: parent,
+      canvas: false,
+      threshold: 0,
+    },
+  );
   near(moved.transform.x, 20);
   near(moved.transform.y, 20);
 });
@@ -78,9 +88,14 @@ test("nested resize converts pointer vectors while preserving the fixed anchor",
     y: layer.y + layer.height / 2,
   };
   const before = transformPoint(parent, originalParentAnchor);
-  const resized = resizeLayer(layer, "e", { x: 0, y: 10 }, {
-    parentTransform: parent,
-  });
+  const resized = resizeLayer(
+    layer,
+    "e",
+    { x: 0, y: 10 },
+    {
+      parentTransform: parent,
+    },
+  );
   assert.equal(resized.width, 50);
   assert.equal(resized.height, 30);
   const after = transformPoint(parent, {
@@ -113,7 +128,10 @@ test("nested snapping measures in document space and returns parent-local correc
 
 test("affine inverse round-trips document points", () => {
   const point = { x: 17, y: 23 };
-  const roundTrip = transformPoint(invertTransform(parent), transformPoint(parent, point));
+  const roundTrip = transformPoint(
+    invertTransform(parent),
+    transformPoint(parent, point),
+  );
   near(roundTrip.x, point.x);
   near(roundTrip.y, point.y);
 });

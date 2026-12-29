@@ -14,7 +14,7 @@ A session exposes:
 ```js
 const transaction = session.beginTransaction({
   id: "source-operation-unique-id",
-  expectedRevision: session.getRevision()
+  expectedRevision: session.getRevision(),
 });
 
 const preview = transaction.preview(candidateProject);
@@ -36,16 +36,16 @@ if (preview.valid) {
 
 ## State and failure semantics
 
-| Condition | Result | Project/history effect |
-|---|---|---|
-| Candidate validates and base revision is current | `committed` | One session revision and one undo snapshot |
-| Candidate fails canonical project validation | `invalid` | No mutation |
-| Session revision changed after preview | `conflict` | No mutation; no automatic rebase |
-| Candidate has not been previewed | `not-prepared` | No mutation |
-| Transaction is cancelled | `cancelled` | Staged data discarded; no mutation |
-| Same committed transaction is retried with the same payload | `committed`, `replayed: true` | No additional revision/history entry |
-| Same transaction ID is reused with a different payload or base | `TRANSACTION_ID_REUSED` | Rejected |
-| Observer callback throws after the session has already advanced | `committed` with `notificationError` | Commit remains applied and retry-safe |
+| Condition                                                       | Result                               | Project/history effect                     |
+| --------------------------------------------------------------- | ------------------------------------ | ------------------------------------------ |
+| Candidate validates and base revision is current                | `committed`                          | One session revision and one undo snapshot |
+| Candidate fails canonical project validation                    | `invalid`                            | No mutation                                |
+| Session revision changed after preview                          | `conflict`                           | No mutation; no automatic rebase           |
+| Candidate has not been previewed                                | `not-prepared`                       | No mutation                                |
+| Transaction is cancelled                                        | `cancelled`                          | Staged data discarded; no mutation         |
+| Same committed transaction is retried with the same payload     | `committed`, `replayed: true`        | No additional revision/history entry       |
+| Same transaction ID is reused with a different payload or base  | `TRANSACTION_ID_REUSED`              | Rejected                                   |
+| Observer callback throws after the session has already advanced | `committed` with `notificationError` | Commit remains applied and retry-safe      |
 
 A transaction is optimistic and atomic at the project-session boundary. It is not a multi-step database transaction: all fallible source decoding, asset acquisition, feature negotiation and candidate construction must happen before commit. A failed preflight or cancelled operation leaves ELIHK untouched.
 

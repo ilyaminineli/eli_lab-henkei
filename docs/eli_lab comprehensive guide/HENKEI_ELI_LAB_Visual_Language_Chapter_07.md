@@ -14,7 +14,7 @@ scenes, scene presets, page compositions, subtitles and visual holds
 while preserving the eli_lab balance of controlled graphic structure and
 imperfect physical imagery.
 
-------------------------------------------------------------------------
+---
 
 # 0. Scope and HENKEI integration rules
 
@@ -45,31 +45,31 @@ only where necessary.
 ## 0.1 Binding HENKEI constraints
 
 - Preserve HENKEI's existing architecture and the user's active
-    working branch.
+  working branch.
 - Do not create a disconnected editor, prototype shell or parallel
-    project model.
+  project model.
 - Do not replace HENKEI's scene/object/preset system with generic
-    schemas from this production bible.
+  schemas from this production bible.
 - Reuse HENKEI's existing asset library, canonical asset records and
-    import pipeline.
+  import pipeline.
 - Reuse the existing object/property-inspector and "Open original"
-    editing flow.
+  editing flow.
 - Treat editable scenes and scene presets as related first-class
-    content: a scene preset must remain an editable source, not a
-    flattened template.
+  content: a scene preset must remain an editable source, not a
+  flattened template.
 - Preserve source/instance relationships when a scene or preset is
-    opened, edited, reused or returned to its parent composition.
+  opened, edited, reused or returned to its parent composition.
 - Preserve HENKEI's smart-object/source-editing semantics. If a
-    transition references a scene instance, it must not destroy the
-    relationship to the editable original.
+  transition references a scene instance, it must not destroy the
+  relationship to the editable original.
 - Do not flatten transitions or compositions into raster/video assets
-    as the default representation.
+  as the default representation.
 - Inspect HENKEI's current implementation before mapping any
-    conceptual object or transition type to code.
+  conceptual object or transition type to code.
 - Extend existing functionality where it exists; do not implement a
-    second version of the same feature.
+  second version of the same feature.
 - Keep scene content, transition behaviour, timing and presentation
-    data distinguishable so they can be edited independently.
+  data distinguishable so they can be edited independently.
 
 ## 0.2 Scene/preset meaning in HENKEI
 
@@ -81,13 +81,13 @@ For this chapter, use the following conceptual distinction:
 
 - **Scene source:** the original editable scene definition.
 - **Scene instance:** a use of that scene inside another composition
-    or playback sequence.
+  or playback sequence.
 - **Shot:** a bounded visual presentation, which may reference
-    footage, a still, an object group or a scene instance.
+  footage, a still, an object group or a scene instance.
 - **Scene sequence:** an ordered narrative arrangement of scenes/shots
-    using HENKEI's existing playback/composition structure.
+  using HENKEI's existing playback/composition structure.
 - **Transition:** an editable relationship between an outgoing visual
-    state and an incoming one.
+  state and an incoming one.
 
 These are semantic roles, not a mandate for five new runtime types. If
 HENKEI's existing scene system already distinguishes source and
@@ -161,7 +161,7 @@ dialogue, soundtrack placement, scrubbing and manual synchronization.
 Transition recommendations must be based on visual and narrative
 structure, not an assumed musical beat.
 
-------------------------------------------------------------------------
+---
 
 # 1. Editing grammar: the relationship between visual states
 
@@ -181,31 +181,34 @@ and which remain continuous.
 
 Continuity can exist in several independent dimensions:
 
-  -----------------------------------------------------------------------
-  Continuity type                     What remains continuous
-  ----------------------------------- -----------------------------------
-  Visual continuity                   Frame, border, palette or
-                                      composition structure
+---
 
-  Subject continuity                  Same person/object/illustration
+Continuity type What remains continuous
 
-  Spatial continuity                  Apparent position or location
+---
 
-  Graphic continuity                  Technical marks, page border or
-                                      annotation
+Visual continuity Frame, border, palette or
+composition structure
 
-  Text continuity                     Subtitle or annotation remains
-                                      visible
+Subject continuity Same person/object/illustration
 
-  Temporal continuity                 A motion or state continues across
-                                      the edit
+Spatial continuity Apparent position or location
 
-  Material continuity                 Paper/film texture remains attached
-                                      to the same surface
+Graphic continuity Technical marks, page border or
+annotation
 
-Narrative continuity                The same thought or event continues
-                                      despite a visual change
-  -----------------------------------------------------------------------
+Text continuity Subtitle or annotation remains
+visible
+
+Temporal continuity A motion or state continues across
+the edit
+
+Material continuity Paper/film texture remains attached
+to the same surface
+
+Narrative continuity The same thought or event continues
+despite a visual change
+-----------------------------------------------------------------------
 
 The editor should not treat continuity as a binary property of the whole
 composition. It should be possible for the footage to cut while the
@@ -245,7 +248,7 @@ These are valid narrative states. They should be achievable by hiding or
 changing the relevant native object, not by replacing the entire
 composition with a pre-rendered image.
 
-------------------------------------------------------------------------
+---
 
 # 2. HENKEI scene, source and instance relationships
 
@@ -266,7 +269,7 @@ properties owned by the parent composition or playback arrangement.
 
 Example:
 
-``` text
+```text
 Scene Source: "Printed Page — 01"
   ├── PaperSurface
   ├── PrintedBorder
@@ -316,7 +319,7 @@ reference it; - show affected relationships; - provide a repair or
 replacement workflow; - do not silently remove transition data; -
 preserve recoverable references where possible.
 
-------------------------------------------------------------------------
+---
 
 # 3. Transition taxonomy
 
@@ -480,7 +483,7 @@ content inside persistent frame: frame-preserving change; - subtitle
 across cut: subtitle bridge; - page replacement: hard cut or simple mask
 reveal; - visual correspondence: match cut.
 
-------------------------------------------------------------------------
+---
 
 # 4. Transition scope and layer persistence
 
@@ -516,14 +519,16 @@ HENKEI grouping can represent the same membership.
 
 A transition UI may show a simple checklist:
 
-  Element                          Outgoing     Incoming             Persist
-  ------------------------ ---------------- ------------ -------------------
-  Footage / illustration                Yes          Yes                  No
-  Outer archive frame                Shared       Shared                 Yes
-  Calibration marks                  Shared       Shared                 Yes
-  Subtitle                   Existing event   Same event                 Yes
-  Page surface                     Old page     New page                  No
-  Global film texture                Shared       Shared   Profile-dependent
+Element Outgoing Incoming Persist
+
+---
+
+Footage / illustration Yes Yes No
+Outer archive frame Shared Shared Yes
+Calibration marks Shared Shared Yes
+Subtitle Existing event Same event Yes
+Page surface Old page New page No
+Global film texture Shared Shared Profile-dependent
 
 This is an illustrative interface. Actual source/instance relationships
 remain in HENKEI's native document model.
@@ -538,7 +543,7 @@ A scene-level persistent frame may be reused through a shared source
 scene or an instance relationship. The transition should not duplicate
 the object hierarchy merely to keep the frame visible.
 
-------------------------------------------------------------------------
+---
 
 # 5. Montage patterns
 
@@ -639,7 +644,7 @@ hold after text has disappeared.
 The editor should make this possible by independently changing object
 visibility or scene instance state.
 
-------------------------------------------------------------------------
+---
 
 # 6. Subtitle and narrative editing grammar
 
@@ -706,7 +711,7 @@ independently from subtitle duration.
 The workflow should reuse Chapter 04's text model and Chapter 05's
 timing semantics.
 
-------------------------------------------------------------------------
+---
 
 # 7. Transition behaviour and data representation
 
@@ -719,7 +724,7 @@ rules; - profile overrides.
 
 A conceptual record:
 
-``` json
+```json
 {
   "id": "transition_...",
   "type": "cross-dissolve",
@@ -781,7 +786,7 @@ the transition controls visibility; - group-level compositing applies.
 
 Do not infer overlapping visual behaviour solely from timeline geometry.
 
-------------------------------------------------------------------------
+---
 
 # 8. HENKEI UI integration
 
@@ -847,7 +852,7 @@ persistence; - splitting/removing an overlap; - moving a cut.
 A complete transition creation should generally be one logical undo
 step.
 
-------------------------------------------------------------------------
+---
 
 # 9. Interaction with HENKEI's editable presets and smart objects
 
@@ -863,7 +868,7 @@ These are distinct concepts:
 
 - **Scene preset:** reusable editable visual composition.
 - **Transition preset:** reusable behaviour that connects two visual
-    states.
+  states.
 - **Material preset:** reusable surface or reproduction treatment.
 - **Typography preset:** reusable text styling/layout configuration.
 
@@ -897,7 +902,7 @@ through HENKEI's existing asset/dependency system.
 The transition itself should not create duplicate dependency records for
 source content it does not own.
 
-------------------------------------------------------------------------
+---
 
 # 10. Transition and montage recipes
 
@@ -908,10 +913,10 @@ not assumptions about HENKEI's current UI labels.
 
 1. Create or select an editable Technical Archive scene source.
 2. Keep the outer `ArchiveFrame` and calibration objects in the scene
-    hierarchy.
+   hierarchy.
 3. Place the first footage/subject instance inside the aperture.
 4. Duplicate or create another scene/shot instance using the same
-    source structure where appropriate.
+   source structure where appropriate.
 5. Replace or reframe only the inner footage/subject.
 6. Use a hard cut or short dissolve on the footage scope.
 7. Keep the outer frame and selected annotations persistent.
@@ -924,7 +929,7 @@ not assumptions about HENKEI's current UI labels.
 3. Set the subtitle to remain visible over the cut.
 4. Do not restart its entrance at the second scene.
 5. Keep the outer frame persistent if this is the intended visual
-    continuity.
+   continuity.
 6. End the subtitle at its authored time.
 7. Continue the image hold if the narrative requires it.
 
@@ -936,7 +941,7 @@ not assumptions about HENKEI's current UI labels.
 4. Use a hard cut.
 5. Hold the new page long enough to read.
 6. Avoid a page-turn transition unless a physical page-turn is a
-    deliberate part of the design.
+   deliberate part of the design.
 
 ## 10.4 Printed Memory --- fade through paper
 
@@ -946,7 +951,7 @@ not assumptions about HENKEI's current UI labels.
 4. Reveal the next page.
 5. Keep the material and border editable.
 6. Confirm the fade scope does not affect a persistent subtitle unless
-    intended.
+   intended.
 
 ## 10.5 Image-first narrative reveal
 
@@ -965,7 +970,7 @@ not assumptions about HENKEI's current UI labels.
 4. Change the image after a deliberate delay.
 5. Continue or remove the text.
 6. Avoid adding a decorative transition if the cut provides the
-    intended change.
+   intended change.
 
 ## 10.7 Return to a previous scene
 
@@ -980,7 +985,7 @@ not assumptions about HENKEI's current UI labels.
 
 1. Establish the stable Technical Archive frame.
 2. Replace the footage with black, a blank image or a contrasting
-    source.
+   source.
 3. Keep selected frame graphics.
 4. Hold the interruption.
 5. Return to a new or previous subject.
@@ -995,7 +1000,7 @@ not assumptions about HENKEI's current UI labels.
 5. Use matched position or shape if useful.
 6. Preserve both page and footage sources.
 
-------------------------------------------------------------------------
+---
 
 # 11. Transition quality and editorial review
 
@@ -1003,7 +1008,7 @@ not assumptions about HENKEI's current UI labels.
 
 - What information changes at this boundary?
 - Does the viewer need to see the transition, or should the change be
-    immediate?
+  immediate?
 - What should remain continuous?
 - Does the subtitle need to persist?
 - Is the duration of the preceding hold intentional?
@@ -1042,7 +1047,7 @@ Avoid using the same transition on every boundary. Consistency should
 come from the composition grammar and editing rhythm, not a uniform
 effect applied mechanically.
 
-------------------------------------------------------------------------
+---
 
 # 12. Data integrity, persistence and save/load
 
@@ -1079,7 +1084,7 @@ Creating or modifying a transition should be an atomic document
 operation where possible. Undo must restore both the transition
 relationship and any associated sequence arrangement changes.
 
-------------------------------------------------------------------------
+---
 
 # 13. Responsive profiles and transitions
 
@@ -1115,7 +1120,7 @@ Check: - transition mask bounds; - frame continuity; - page edges; -
 subtitle safe area; - profile-specific crop; - missing persistent
 references; - transition scope.
 
-------------------------------------------------------------------------
+---
 
 # 14. Implementation sequence for HENKEI
 
@@ -1206,7 +1211,7 @@ Acceptance: - transitions work across all output profiles; - "Open
 original" remains functional; - instance-level inspector is restored; -
 linked scene instances remain valid.
 
-------------------------------------------------------------------------
+---
 
 # 15. Testing and verification
 
@@ -1216,8 +1221,7 @@ Maintain HENKEI test projects containing: 1. Technical Archive frame
 with changing footage; 2. Technical Archive frame with persistent
 subtitle; 3. Printed Memory page-to-page sequence; 4. image-first
 subtitle reveal; 5. text-first image reveal; 6. fade through paper; 7.
-frame-preserving interruption; 8. return to a previous editable scene;
-9. subtitle bridge across two different scene sources; 10. multi-profile
+frame-preserving interruption; 8. return to a previous editable scene; 9. subtitle bridge across two different scene sources; 10. multi-profile
 transition sequence.
 
 These should be editable HENKEI projects, not only rendered screenshots.
@@ -1262,81 +1266,84 @@ Avoid repeatedly decoding or rendering an unchanged scene source when
 its cached result is valid. Cache invalidation must account for source
 edits, instance overrides, profile geometry and transition parameters.
 
-------------------------------------------------------------------------
+---
 
 # 16. Failure patterns and corrections
 
-  -----------------------------------------------------------------------
-  Failure                 Likely cause            Correction
-  ----------------------- ----------------------- -----------------------
-  A transition flattens a Transition implemented  Evaluate native
-  scene                   as a baked image/video  scene/object instances
-                                                  non-destructively
+---
 
-  "Open original" stops   Transition owns a       Preserve
-  working                 detached copy instead   source/instance
-                          of source reference     identity
+Failure Likely cause Correction
 
-  Returning from source   Parent selection/state  Preserve editor
-  edit loses inspector    is not restored         navigation context
-  context
+---
 
-  Whole frame disappears  Transition scope is     Add explicit
-  during footage cut      global by default       persistence and scope
+A transition flattens a Transition implemented Evaluate native
+scene as a baked image/video scene/object instances
+non-destructively
 
-  Subtitle restarts after Subtitle is attached to Use independent timed
-  cut                     the shot rather than    subtitle event
-                          the sequence
+"Open original" stops Transition owns a Preserve
+working detached copy instead source/instance
+of source reference identity
 
-  Page transition         Page is rasterized      Keep `PrintedPage`
-  destroys page           before transition       hierarchy native
-  editability
+Returning from source Parent selection/state Preserve editor
+edit loses inspector is not restored navigation context
+context
 
-  Every cut dissolves     Transition pack         Hard cut remains
-                          dominates editing       default
+Whole frame disappears Transition scope is Add explicit
+during footage cut global by default persistence and scope
 
-  Transition affects      Affected scope is       Expose scope and
-  unintended objects      implicit                preview affected
-                                                  objects
+Subtitle restarts after Subtitle is attached to Use independent timed
+cut the shot rather than subtitle event
+the sequence
 
-  Same source edits alter Instance/source         Preserve source and
-  unrelated local         ownership is unclear    instance property
-  overrides                                       boundaries
+Page transition Page is rasterized Keep `PrintedPage`
+destroys page before transition hierarchy native
+editability
 
-  Scene preset becomes    Preset instantiated as  Use editable scene
-  uneditable after reuse  flattened output        instance/source
-                                                  relationship
+Every cut dissolves Transition pack Hard cut remains
+dominates editing default
 
-  9:16 reveal clips the   Transition geometry     Store profile-aware
-  mask                    lacks profile           mask bounds
-                          adaptation
+Transition affects Affected scope is Expose scope and
+unintended objects implicit preview affected
+objects
 
-  Undo leaves broken      Transition creation is  Group changes into one
-  references              not transactional       document transaction
+Same source edits alter Instance/source Preserve source and
+unrelated local ownership is unclear instance property
+overrides boundaries
 
-  Deleted scene silently  No reference-integrity  Show broken reference
-  removes transition      check                   and repair workflow
+Scene preset becomes Preset instantiated as Use editable scene
+uneditable after reuse flattened output instance/source
+relationship
 
-Subtitle readability    Text is blended with    Exclude persistent
-  collapses during        footage unintentionally subtitle layer from
-  dissolve                                        footage transition
-                                                  scope
-  -----------------------------------------------------------------------
+9:16 reveal clips the Transition geometry Store profile-aware
+mask lacks profile mask bounds
+adaptation
 
-------------------------------------------------------------------------
+Undo leaves broken Transition creation is Group changes into one
+references not transactional document transaction
+
+Deleted scene silently No reference-integrity Show broken reference
+removes transition check and repair workflow
+
+Subtitle readability Text is blended with Exclude persistent
+collapses during footage unintentionally subtitle layer from
+dissolve footage transition
+scope
+-----------------------------------------------------------------------
+
+---
 
 # 17. Chapter 07 acceptance contract
 
 ## HENKEI architecture
 
 - [ ] All capabilities integrate into HENKEI's existing
-    scene/object/asset/preset model.
+      scene/object/asset/preset model.
 - [ ] No duplicate project, scene graph, asset registry or inspector
-    architecture is introduced.
+      architecture is introduced.
 - [ ] Scene source and instance identities are preserved.
 - [ ] "Open original" continues to operate.
 - [ ] Returning from source editing restores instance-level inspector
-    context.
+      context.
 - [ ] Scene presets remain editable and are not flattened.
 
 ## Editing grammar
@@ -1346,14 +1353,14 @@ Subtitle readability    Text is blended with    Exclude persistent
 - [ ] Visual continuity can be independent from text continuity.
 - [ ] Repeated scenes reuse editable sources.
 - [ ] Match cut and return cut can be authored without destructive
-    duplication.
+      duplication.
 
 ## Transitions
 
 - [ ] Transition scope is explicit.
 - [ ] Persistent elements can remain through a cut.
 - [ ] Cross dissolve, fade to black, fade to paper and mask reveal are
-    non-destructive.
+      non-destructive.
 - [ ] Frame-preserving content change is possible.
 - [ ] Page transitions preserve native page structure.
 - [ ] Transition timing and parameters survive save/load.
@@ -1381,7 +1388,7 @@ Subtitle readability    Text is blended with    Exclude persistent
 - [ ] Scene source/instance relationships survive save/load.
 - [ ] Transition creation does not mutate unrelated source scenes.
 
-------------------------------------------------------------------------
+---
 
 # 18. Chapter 07 summary and handoff to Chapter 08
 

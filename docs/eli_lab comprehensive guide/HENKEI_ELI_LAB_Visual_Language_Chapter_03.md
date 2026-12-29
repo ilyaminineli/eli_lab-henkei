@@ -12,7 +12,7 @@ the eli_lab video editor\
 non-destructive system for generating the physical-media surface
 qualities used by the eli_lab visual language.
 
-------------------------------------------------------------------------
+---
 
 # 0. Purpose and scope
 
@@ -64,11 +64,11 @@ Consequently:
 
 - **Observed characteristics** describe what is visible.
 - **Recommended algorithms** describe reproducible ways to create
-    comparable behaviour.
+  comparable behaviour.
 - **Suggested parameter ranges** are starting points for editor
-    controls, not measurements of the original video.
+  controls, not measurements of the original video.
 - **Reference matching** should be based on comparison with actual
-    supplied frames, not on assumptions about the original software.
+  supplied frames, not on assumptions about the original software.
 
 ## 0.2 Material-engine principles
 
@@ -76,13 +76,13 @@ Consequently:
 2. Spatial and temporal behaviours must be separate.
 3. Coordinate space must be explicit.
 4. Procedural output must be deterministic from stored parameters and
-    seeds.
+   seeds.
 5. Materials must be composable and non-destructive.
 6. Effects must expose processing order.
 7. Preview quality may be reduced, but the evaluation semantics must
-    match export.
+   match export.
 8. Texture must support both subtle integration and deliberate
-    visibility.
+   visibility.
 9. Material controls must preserve source-image legibility.
 10. The system should support both generated textures and imported
     scans.
@@ -96,7 +96,7 @@ choose an implementation suited to its local browser-native
 architecture, but it should preserve the properties and behaviours
 defined here.
 
-------------------------------------------------------------------------
+---
 
 # 1. Material-engine architecture
 
@@ -109,11 +109,11 @@ rendered object.
 Examples:
 
 - `PaperSurface` describes paper colour, fibres, speckles, unevenness
-    and edge character.
+  and edge character.
 - `FilmGrain` creates fine temporal or static image noise.
 - `HalftoneEffect` transforms tonal information into a dot screen.
 - `PhotocopyEffect` transforms an image into a high-contrast
-    reproduction.
+  reproduction.
 - `InkSpreadEffect` expands or softens dark printed marks.
 - `MisregistrationEffect` displaces separate print channels or layers.
 
@@ -123,7 +123,7 @@ and an effect instance applied to an object.
 
 ## 1.2 Recommended subsystem boundaries
 
-``` text
+```text
 Material Library
       |
       v
@@ -192,7 +192,7 @@ object or group and may contain overrides.
 
 Example:
 
-``` text
+```text
 Material Definition: Cold Photocopy
     - contrast default
     - noise profile
@@ -215,7 +215,7 @@ duplicate a material definition; - assign a material; - override local
 parameters; - reset local overrides; - make a local/unique copy; - save
 a modified instance as a new material.
 
-------------------------------------------------------------------------
+---
 
 # 2. Shared rendering concepts
 
@@ -296,24 +296,26 @@ save stack as preset.
 
 Every effect should expose:
 
-  Field               Purpose
-  ------------------- -----------------------------------------
-  `id`                Stable effect-instance identity
-  `type`              Registered effect type
-  `version`           Effect schema version
-  `enabled`           Evaluation switch
-  `parameters`        Effect-specific values
-  `coordinateSpace`   Spatial reference
-  `seed`              Deterministic randomness where required
-  `quality`           Preview/final quality profile
-  `maskRef`           Optional effect mask
-  `blendMode`         Optional compositing mode
-  `opacity`           Effect contribution
-  `editor`            Inspector metadata
+Field Purpose
+
+---
+
+`id` Stable effect-instance identity
+`type` Registered effect type
+`version` Effect schema version
+`enabled` Evaluation switch
+`parameters` Effect-specific values
+`coordinateSpace` Spatial reference
+`seed` Deterministic randomness where required
+`quality` Preview/final quality profile
+`maskRef` Optional effect mask
+`blendMode` Optional compositing mode
+`opacity` Effect contribution
+`editor` Inspector metadata
 
 Effects should be serializable independently from their UI widgets.
 
-------------------------------------------------------------------------
+---
 
 # 3. Determinism, random fields and temporal sampling
 
@@ -330,7 +332,7 @@ The same project state and render time should generate the same output.
 
 Use a deterministic seed hierarchy:
 
-``` text
+```text
 Project Seed
   └── Object Seed
        └── Material Instance Seed
@@ -375,7 +377,7 @@ Recommended modes:
 3. **Interpolated:** values change smoothly between temporal samples.
 4. **Drifting:** spatial texture moves through the image.
 5. **Intermittent:** particles or defects appear and disappear
-    according to deterministic lifetimes.
+   according to deterministic lifetimes.
 6. **Looping:** temporal sequence repeats over a specified duration.
 
 Every effect should state which modes it supports.
@@ -389,7 +391,7 @@ direction; - temporal rate; - smoothness; - repeat/loop behaviour.
 The seed should control variation, not replace these meaningful
 parameters.
 
-------------------------------------------------------------------------
+---
 
 # 4. Film grain
 
@@ -410,7 +412,7 @@ sampled at different scales.
 
 Conceptually:
 
-``` text
+```text
 Grain =
     fineNoise × fineAmount
   + mediumNoise × mediumAmount
@@ -426,38 +428,41 @@ separate controls.
 
 ## 4.3 Parameters
 
-  -----------------------------------------------------------------------
-  Parameter                           Meaning
-  ----------------------------------- -----------------------------------
-  `amount`                            Overall grain strength
+---
 
-  `size`                              Grain scale
+Parameter Meaning
 
-  `fineAmount`                        Fine component contribution
+---
 
-  `mediumAmount`                      Medium component contribution
+`amount` Overall grain strength
 
-  `coarseAmount`                      Broad variation contribution
+`size` Grain scale
 
-  `monochrome`                        Use shared luminance noise rather
-                                      than independent channel noise
+`fineAmount` Fine component contribution
 
-  `chromaAmount`                      Colour-channel grain contribution
+`mediumAmount` Medium component contribution
 
-  `distribution`                      Gaussian-like, uniform-like or
-                                      selected procedural profile
+`coarseAmount` Broad variation contribution
 
-  `temporalMode`                      Static, stepped, interpolated or
-                                      looping
+`monochrome` Use shared luminance noise rather
+than independent channel noise
 
-  `temporalRate`                      Rate of pattern change
+`chromaAmount` Colour-channel grain contribution
 
-  `seed`                              Stable random seed
+`distribution` Gaussian-like, uniform-like or
+selected procedural profile
 
-  `blendMode`                         How grain affects the image
+`temporalMode` Static, stepped, interpolated or
+looping
 
-`opacity`                           Overall contribution
-  -----------------------------------------------------------------------
+`temporalRate` Rate of pattern change
+
+`seed` Stable random seed
+
+`blendMode` How grain affects the image
+
+`opacity` Overall contribution
+-----------------------------------------------------------------------
 
 ## 4.4 Application modes
 
@@ -516,11 +521,11 @@ impose a fixed grain scale across every output size.
 - Grain too small: output looks like digital pixel noise.
 - Grain too large: image looks dirty or posterized.
 - Grain too colourful: effect resembles digital compression artifacts
-    rather than restrained film texture.
+  rather than restrained film texture.
 - Grain regenerated every repaint: preview crawls and becomes
-    unusable.
+  unusable.
 - Grain applied after subtitles unintentionally: text loses
-    readability.
+  readability.
 - Grain scale changes unpredictably with output resolution.
 
 ## 4.9 Editor controls
@@ -531,7 +536,7 @@ Advanced: - fine/medium/coarse mix; - chroma amount; - distribution; -
 temporal mode; - temporal rate; - seed; - coordinate space; - blend
 mode; - source texture.
 
-------------------------------------------------------------------------
+---
 
 # 5. Paper surface and paper fibres
 
@@ -636,7 +641,7 @@ opacity; - seamless tiling if supported.
 The source scan must remain available and editable. A procedural paper
 material and a scanned paper texture should be combinable.
 
-------------------------------------------------------------------------
+---
 
 # 6. Dust and particulate defects
 
@@ -711,7 +716,7 @@ particle representation.
 Individual particles may be exposed for hand editing only when a user
 explicitly chooses to expand or convert the field.
 
-------------------------------------------------------------------------
+---
 
 # 7. Scratches and surface damage
 
@@ -762,7 +767,7 @@ subject and graphic composition.
 An archival frame may use grain and dust with no scratches. A printed
 page may use paper fibres and speckles without film damage.
 
-------------------------------------------------------------------------
+---
 
 # 8. Halftone engine
 
@@ -881,7 +886,7 @@ entire composition.
 - moving screen pattern: visible crawling or moiré;
 - no stable sampling: dots shimmer during motion.
 
-------------------------------------------------------------------------
+---
 
 # 9. Photocopy and reproduction engine
 
@@ -989,7 +994,7 @@ A "multi-generation copy" preset can simulate repeated reproduction by
 applying controlled resampling, contrast and noise stages more than
 once. It should expose the number and strength of generations.
 
-------------------------------------------------------------------------
+---
 
 # 10. Ink spread, edge softness and density
 
@@ -1046,7 +1051,7 @@ Possible model: - multiply the ink coverage by a low-frequency
 deterministic density field; - apply small local variations; - constrain
 the result to avoid holes unless desired.
 
-------------------------------------------------------------------------
+---
 
 # 11. Print misregistration and channel displacement
 
@@ -1095,7 +1100,7 @@ The default amount should be small. Large offsets become an obvious
 stylized glitch. Use misregistration when a printed-material cue is
 required, not as a mandatory finishing step.
 
-------------------------------------------------------------------------
+---
 
 # 12. Edge wear, stains and vignettes
 
@@ -1145,7 +1150,7 @@ edges; - corner deterioration; - slight skew; - local ink loss.
 These parameters belong to `PrintedBorder`, not the paper's physical
 edge.
 
-------------------------------------------------------------------------
+---
 
 # 13. Flicker and exposure instability
 
@@ -1193,7 +1198,7 @@ Provide sensible limits and a preview warning for high-amplitude rapid
 changes. The effect should not unexpectedly produce harsh flashing when
 the user selects a subtle archival preset.
 
-------------------------------------------------------------------------
+---
 
 # 14. Texture coordinate spaces and scale behaviour
 
@@ -1206,37 +1211,40 @@ Every procedural or imported texture must declare its coordinate space.
 
 ## 14.2 Coordinate choice examples
 
-  -----------------------------------------------------------------------
-  Material                Typical default         Reason
-  ----------------------- ----------------------- -----------------------
-  Paper fibres            Page-local              Fibres belong to the
-                                                  page
+---
 
-  Paper stains            Page-local              Stains are attached to
-                                                  the surface
+Material Typical default Reason
 
-  Film grain              Source- or              Depends on whether
-                          output-local,           grain belongs to
-                          selectable              footage or final image
+---
 
-  Dust overlay            Composition- or         Depends on whether it
-                          source-local            represents surface dust
-                                                  or scene dust
+Paper fibres Page-local Fibres belong to the
+page
 
-  Scratches               Source- or output-local Depends on the intended
-                                                  film surface
+Paper stains Page-local Stains are attached to
+the surface
 
-  Halftone                Source/object-local     Dot screen normally
-                                                  follows the printed
-                                                  image
+Film grain Source- or Depends on whether
+output-local, grain belongs to
+selectable footage or final image
 
-  Misregistration         Object/layer-local      Offset belongs to print
-                                                  separations
+Dust overlay Composition- or Depends on whether it
+source-local represents surface dust
+or scene dust
 
-Vignette                Object or               Depends on whether it
-                          composition-local       frames a source or
-                                                  entire composition
-  -----------------------------------------------------------------------
+Scratches Source- or output-local Depends on the intended
+film surface
+
+Halftone Source/object-local Dot screen normally
+follows the printed
+image
+
+Misregistration Object/layer-local Offset belongs to print
+separations
+
+Vignette Object or Depends on whether it
+composition-local frames a source or
+entire composition
+-----------------------------------------------------------------------
 
 These are defaults, not restrictions.
 
@@ -1244,11 +1252,11 @@ These are defaults, not restrictions.
 
 - **Proportional:** texture scales with the object.
 - **Fixed physical scale:** texture maintains its material scale
-    relative to a defined unit.
+  relative to a defined unit.
 - **Fixed output-pixel scale:** texture keeps the same size in
-    rendered pixels.
+  rendered pixels.
 - **Source-resolution scale:** texture follows the source image
-    resolution.
+  resolution.
 - **Custom:** user-defined mapping.
 
 ## 14.4 Reframing and texture continuity
@@ -1260,7 +1268,7 @@ transformation.
 
 This difference must be visible and testable in the editor.
 
-------------------------------------------------------------------------
+---
 
 # 15. Material graph and reusable processing stacks
 
@@ -1276,7 +1284,7 @@ later. The data model should not prevent that evolution.
 
 ## 15.2 Suggested material graph
 
-``` text
+```text
 Source Image
     |
     v
@@ -1332,7 +1340,7 @@ input/output labels; - per-node bypass.
 The user should not be required to understand a node graph to use basic
 paper or grain presets.
 
-------------------------------------------------------------------------
+---
 
 # 16. Imported material assets
 
@@ -1371,7 +1379,7 @@ Imported textures should be referenced as assets. Adjustments should
 remain in the material instance. The editor should not overwrite the
 original scan.
 
-------------------------------------------------------------------------
+---
 
 # 17. Caching, invalidation and performance
 
@@ -1433,7 +1441,7 @@ export paths.
 - avoid retaining every preview frame indefinitely;
 - provide graceful fallback when memory is constrained.
 
-------------------------------------------------------------------------
+---
 
 # 18. Practical material recipes
 
@@ -1450,7 +1458,7 @@ workflows. They are not exact reconstructions of the reference files.
 6. Keep scratches off initially.
 7. Add the white frame and graphic elements above the background.
 8. Decide whether grain affects only the background, the footage or the
-    final composite.
+   final composite.
 9. Preview motion to check for crawling.
 10. Save the material stack as a reusable dark archive surface.
 
@@ -1499,7 +1507,7 @@ the desired print is intentionally binary.
 6. Add paper surface beneath the illustration.
 7. Add optional photocopy noise.
 8. Keep titles and captions outside the halftone effect unless
-    deliberately included.
+   deliberately included.
 9. Check at target output resolution.
 
 Key decision: screen stability matters during movement. A halftone
@@ -1532,7 +1540,7 @@ randomized every frame.
 Key decision: dust, grain and flicker are separate systems and should be
 adjusted independently.
 
-------------------------------------------------------------------------
+---
 
 # 19. Preset and material library specification
 
@@ -1593,15 +1601,14 @@ Avoid names that imply a specific film stock, camera or historical
 process unless the effect has been deliberately calibrated to that
 reference.
 
-------------------------------------------------------------------------
+---
 
 # 20. Testing and visual verification
 
 ## 20.1 Determinism tests
 
 For every procedural material: 1. render at fixed time and seed; 2.
-repaint the preview repeatedly; 3. verify the output remains unchanged;
-4. save and reload; 5. render again; 6. compare outputs.
+repaint the preview repeatedly; 3. verify the output remains unchanged; 4. save and reload; 5. render again; 6. compare outputs.
 
 For temporal effects, render a known sequence and verify that repeated
 renders produce the same sequence.
@@ -1617,8 +1624,7 @@ output-local behaviour remains distinct.
 
 ## 20.3 Resolution tests
 
-Render the same composition at: - 960 × 720; - 1280 × 960; - 1920 ×
-1440.
+Render the same composition at: - 960 × 720; - 1280 × 960; - 1920 × 1440.
 
 These sizes are useful because they correspond to resolutions present in
 the supplied reference material. They are not the only supported output
@@ -1667,62 +1673,65 @@ successful optimization.
 - [ ] Effects remain editable and non-destructive.
 - [ ] Preview and export preserve the same parameter semantics.
 
-------------------------------------------------------------------------
+---
 
 # 21. Common failure patterns and corrections
 
-  -----------------------------------------------------------------------
-  Failure                 Likely cause            Correction
-  ----------------------- ----------------------- -----------------------
-  Every frame looks       One global texture pass Scope materials by
-  equally dirty           affects everything      object/group and
-                                                  separate material roles
+---
 
-  Paper seems to slide    Paper texture uses      Set page-local
-                          composition space       coordinates
-                          instead of page-local
-                          space
+Failure Likely cause Correction
 
-  Grain crawls            Random field            Use deterministic
-  unpredictably           regenerated on repaint  frame/time sampling
+---
 
-  Halftone shimmers       Screen is sampled       Use stable screen
-                          inconsistently during   coordinates and
-                          scaling or movement     suitable antialiasing
+Every frame looks One global texture pass Scope materials by
+equally dirty affects everything object/group and
+separate material roles
 
-  Text becomes illegible  Ink spread or grain is  Scope effects and use
-                          too strong              typography-safe
-                                                  defaults
+Paper seems to slide Paper texture uses Set page-local
+composition space coordinates
+instead of page-local
+space
 
-  Photocopy looks like a  Threshold is too        Adjust tonal curve and
-  binary stencil          aggressive              allow intermediate
-                                                  greys
+Grain crawls Random field Use deterministic
+unpredictably regenerated on repaint frame/time sampling
 
-  Dust looks like grain   Particles are too dense Reduce density,
-                          or too small            increase size variation
-                                                  and separate fields
+Halftone shimmers Screen is sampled Use stable screen
+inconsistently during coordinates and
+scaling or movement suitable antialiasing
 
-  Scratches look          Uniform spacing and     Use bounded
-  decorative              repeated length         irregularity and
-                                                  directional controls
+Text becomes illegible Ink spread or grain is Scope effects and use
+too strong typography-safe
+defaults
 
-  Misregistration looks   Excessive channel       Reduce offsets and use
-  like RGB glitch         displacement            explicit print
-                                                  separations
+Photocopy looks like a Threshold is too Adjust tonal curve and
+binary stencil aggressive allow intermediate
+greys
 
-  Material changes after  Texture scale policy is Declare and expose
-  resizing                implicit                scale policy
+Dust looks like grain Particles are too dense Reduce density,
+or too small increase size variation
+and separate fields
 
-  Export differs from     Separate effect         Share evaluation and
-  preview                 semantics or different  seed logic
-                          random sequence
+Scratches look Uniform spacing and Use bounded
+decorative repeated length irregularity and
+directional controls
 
-Editing one material    Shared material and     Make inheritance and
-  changes unrelated       local override          instance overrides
-  objects                 semantics are unclear   visible
-  -----------------------------------------------------------------------
+Misregistration looks Excessive channel Reduce offsets and use
+like RGB glitch displacement explicit print
+separations
 
-------------------------------------------------------------------------
+Material changes after Texture scale policy is Declare and expose
+resizing implicit scale policy
+
+Export differs from Separate effect Share evaluation and
+preview semantics or different seed logic
+random sequence
+
+Editing one material Shared material and Make inheritance and
+changes unrelated local override instance overrides
+objects semantics are unclear visible
+-----------------------------------------------------------------------
+
+---
 
 # 22. Implementation sequence
 
@@ -1798,7 +1807,7 @@ Acceptance: - static materials are cached; - unrelated edits do not
 invalidate all materials; - preview and export agree; - all preset
 dependencies are declared.
 
-------------------------------------------------------------------------
+---
 
 # 23. Chapter 03 acceptance contract
 
@@ -1818,7 +1827,7 @@ can demonstrate:
 - [ ] Static fields do not change on repaint.
 - [ ] Temporal fields render repeatably.
 - [ ] Adding an unrelated object does not alter another object's
-    random pattern.
+      random pattern.
 
 ### Paper
 
@@ -1858,7 +1867,7 @@ can demonstrate:
 - [ ] Preview quality can be reduced safely.
 - [ ] Long renders do not accumulate unbounded intermediate surfaces.
 
-------------------------------------------------------------------------
+---
 
 # 24. Handoff to Chapter 04
 

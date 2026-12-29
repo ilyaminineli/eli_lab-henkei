@@ -128,8 +128,7 @@ export function createTestHubScenePlateRenderer({
     if (localFrame < 0 || localFrame >= durationFrames) return null;
 
     const linked = resolveEditableDefinition(renderOptions.project, layer);
-    const settings =
-      linked?.status === "resolved" ? linked.settings : layer;
+    const settings = linked?.status === "resolved" ? linked.settings : layer;
     const timeSeconds = localFrame / layerFps;
     const loopSeconds = Number(
       settings.parameters?.loopSeconds ?? DEFAULT_LOOP_SECONDS,

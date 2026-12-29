@@ -87,7 +87,12 @@ export function bindOutputWorkspace({
     PROFILE_FIELDS.map((name) => [
       name,
       query(
-        "#output-profile-" + ({ colorSpace: "color-space", outputNameTemplate: "name-template", backgroundColor: "background" }[name] ?? name),
+        "#output-profile-" +
+          ({
+            colorSpace: "color-space",
+            outputNameTemplate: "name-template",
+            backgroundColor: "background",
+          }[name] ?? name),
       ),
     ]),
   );
@@ -120,8 +125,11 @@ export function bindOutputWorkspace({
     field.width.value = String(profile.width);
     field.height.value = String(profile.height);
     field.colorSpace.value = profile.colorSpace;
-    field.outputNameTemplate.value = profile.outputNameTemplate ?? "{project}-{profile}-{scene}-f{start}-{end}";
-    field.backgroundColor.value = profile.backgroundColor ?? (profile.alpha ? "transparent" : "#000000");
+    field.outputNameTemplate.value =
+      profile.outputNameTemplate ??
+      "{project}-{profile}-{scene}-f{start}-{end}";
+    field.backgroundColor.value =
+      profile.backgroundColor ?? (profile.alpha ? "transparent" : "#000000");
     field.start.value = String(profile.frameRange.startFrame);
     field.end.value = String(profile.frameRange.endFrameExclusive);
     field.alpha.checked = profile.alpha;
@@ -144,16 +152,20 @@ export function bindOutputWorkspace({
       .replace(/0+$/, "")
       .replace(/\.$/, "");
     if (profile.format === "png-sequence") {
-      profileNote.textContent = "AVAILABLE — PNG sequence rendering uses the composed project-frame renderer and resumable frame checkpoints.";
+      profileNote.textContent =
+        "AVAILABLE — PNG sequence rendering uses the composed project-frame renderer and resumable frame checkpoints.";
       query("#output-profile-encoder-status").textContent = "AVAILABLE";
     } else if (profile.format === "webm-video") {
       const available = Boolean(exportWebMVideo?.supported);
       profileNote.textContent = available
         ? "BROWSER ENCODER AVAILABLE — WebM records composed video frames and optional mixed timeline audio."
         : "WEBM UNAVAILABLE — this browser does not expose MediaRecorder.";
-      query("#output-profile-encoder-status").textContent = available ? "AVAILABLE" : "PLANNED";
+      query("#output-profile-encoder-status").textContent = available
+        ? "AVAILABLE"
+        : "PLANNED";
     } else {
-      profileNote.textContent = "AVAILABLE — SVG still export uses the canonical scene-frame renderer.";
+      profileNote.textContent =
+        "AVAILABLE — SVG still export uses the canonical scene-frame renderer.";
       query("#output-profile-encoder-status").textContent = "AVAILABLE";
     }
   }
@@ -213,12 +225,17 @@ export function bindOutputWorkspace({
 
   function updateRenderControls() {
     const profile = selectedProfile();
-    const supportedFormat = (profile?.format === "png-sequence" && Boolean(renderQueue)) ||
+    const supportedFormat =
+      (profile?.format === "png-sequence" && Boolean(renderQueue)) ||
       (profile?.format === "webm-video" && Boolean(exportWebMVideo?.supported));
     renderStart.disabled = renderBusy || !supportedFormat;
     renderCancel.disabled = !renderBusy;
-    renderResume.disabled = renderBusy || !lastRenderJobId ||
-      !["paused", "failed", "rendering", "interrupted"].includes(lastRenderJobStatus) ||
+    renderResume.disabled =
+      renderBusy ||
+      !lastRenderJobId ||
+      !["paused", "failed", "rendering", "interrupted"].includes(
+        lastRenderJobStatus,
+      ) ||
       profile?.format !== "png-sequence";
     renderClear.disabled = renderBusy || !lastRenderJobId;
   }
@@ -226,8 +243,12 @@ export function bindOutputWorkspace({
   function formatBytes(value) {
     if (!Number.isFinite(value)) return "UNKNOWN";
     const units = ["B", "KB", "MB", "GB"];
-    let size = value, index = 0;
-    while (size >= 1024 && index < units.length - 1) { size /= 1024; index += 1; }
+    let size = value,
+      index = 0;
+    while (size >= 1024 && index < units.length - 1) {
+      size /= 1024;
+      index += 1;
+    }
     return size.toFixed(index === 0 ? 0 : 1) + " " + units[index];
   }
 
@@ -246,13 +267,24 @@ export function bindOutputWorkspace({
       const info = document.createElement("div");
       info.className = "output-history-info";
       const title = document.createElement("strong");
-      title.textContent = (job.profileSnapshot?.name ?? job.type ?? "RENDER") + " / " + String(job.status ?? "unknown").toUpperCase();
+      title.textContent =
+        (job.profileSnapshot?.name ?? job.type ?? "RENDER") +
+        " / " +
+        String(job.status ?? "unknown").toUpperCase();
       const meta = document.createElement("small");
-      meta.textContent = (job.completedFrames ?? 0) + " / " + (job.totalFrames ?? 0) +
-        " FRAMES · " + new Date(job.updatedAt ?? job.createdAt ?? Date.now()).toLocaleString();
+      meta.textContent =
+        (job.completedFrames ?? 0) +
+        " / " +
+        (job.totalFrames ?? 0) +
+        " FRAMES · " +
+        new Date(job.updatedAt ?? job.createdAt ?? Date.now()).toLocaleString();
       info.append(title, meta);
       row.append(info);
-      if (job.type === "webm-video" && job.recoverable && typeof exportWebMVideo?.recover === "function") {
+      if (
+        job.type === "webm-video" &&
+        job.recoverable &&
+        typeof exportWebMVideo?.recover === "function"
+      ) {
         const recover = document.createElement("button");
         recover.type = "button";
         recover.className = "quiet-button";
@@ -261,16 +293,22 @@ export function bindOutputWorkspace({
           recover.disabled = true;
           try {
             const result = await exportWebMVideo.recover(job.id);
-            renderStatus.textContent = "RECOVERED PARTIAL WEBM / " + result.filename;
+            renderStatus.textContent =
+              "RECOVERED PARTIAL WEBM / " + result.filename;
             renderStatus.dataset.state = "success";
           } catch (error) {
             renderStatus.textContent = "RECOVERY FAILED / " + error.message;
             renderStatus.dataset.state = "error";
-          } finally { await refreshRenderJobs(); }
+          } finally {
+            await refreshRenderJobs();
+          }
         });
         row.append(recover);
       }
-      if (job.type === "png-sequence" && ["paused", "failed", "interrupted", "rendering"].includes(job.status)) {
+      if (
+        job.type === "png-sequence" &&
+        ["paused", "failed", "interrupted", "rendering"].includes(job.status)
+      ) {
         const resume = document.createElement("button");
         resume.type = "button";
         resume.className = "quiet-button";
@@ -278,7 +316,12 @@ export function bindOutputWorkspace({
         resume.addEventListener("click", () => {
           lastRenderJobId = job.id;
           lastRenderJobStatus = job.status;
-          void startRender({ resume: true, jobId: job.id, profileOverride: job.profileSnapshot, sceneIdOverride: job.sceneId });
+          void startRender({
+            resume: true,
+            jobId: job.id,
+            profileOverride: job.profileSnapshot,
+            sceneIdOverride: job.sceneId,
+          });
         });
         row.append(resume);
       }
@@ -315,8 +358,13 @@ export function bindOutputWorkspace({
     }
     try {
       const jobs = await queue.listJobs();
-      const matching = jobs.filter((job) =>
-        job.type === "png-sequence" && job.profileSnapshot?.id === selectedProfileId && job.sceneId === sceneSelect.value)
+      const matching = jobs
+        .filter(
+          (job) =>
+            job.type === "png-sequence" &&
+            job.profileSnapshot?.id === selectedProfileId &&
+            job.sceneId === sceneSelect.value,
+        )
         .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
       if (matching.length) {
         lastRenderJobId = matching[0].id;
@@ -335,15 +383,22 @@ export function bindOutputWorkspace({
 
   async function refreshDiagnostics() {
     try {
-      const capabilities = inspectCapabilities ? await inspectCapabilities() : null;
-      capabilityReport.textContent = capabilities ? [
-        "MEDIACORDER " + (capabilities.mediaRecorder ? "YES" : "NO"),
-        "WEBM " + (capabilities.webmCodecs?.length ? capabilities.webmCodecs.join(", ") : "none"),
-        "CANVAS CAPTURE " + (capabilities.canvasCapture ? "YES" : "NO"),
-        "AUDIO CAPTURE " + (capabilities.audioCapture ? "YES" : "NO"),
-        "INDEXEDDB " + (capabilities.indexedDB ? "YES" : "NO"),
-        "DISPLAY-P3 " + (capabilities.displayP3Canvas ? "YES" : "NO"),
-      ].join(" · ") : "BROWSER CAPABILITY INSPECTION UNAVAILABLE.";
+      const capabilities = inspectCapabilities
+        ? await inspectCapabilities()
+        : null;
+      capabilityReport.textContent = capabilities
+        ? [
+            "MEDIACORDER " + (capabilities.mediaRecorder ? "YES" : "NO"),
+            "WEBM " +
+              (capabilities.webmCodecs?.length
+                ? capabilities.webmCodecs.join(", ")
+                : "none"),
+            "CANVAS CAPTURE " + (capabilities.canvasCapture ? "YES" : "NO"),
+            "AUDIO CAPTURE " + (capabilities.audioCapture ? "YES" : "NO"),
+            "INDEXEDDB " + (capabilities.indexedDB ? "YES" : "NO"),
+            "DISPLAY-P3 " + (capabilities.displayP3Canvas ? "YES" : "NO"),
+          ].join(" · ")
+        : "BROWSER CAPABILITY INSPECTION UNAVAILABLE.";
       if (renderQueueStore?.getStorageDiagnostics) {
         const details = await renderQueueStore.getStorageDiagnostics();
         storageReport.textContent = [
@@ -351,16 +406,28 @@ export function bindOutputWorkspace({
           "USAGE " + formatBytes(details.usageBytes),
           "QUOTA " + formatBytes(details.quotaBytes),
           "AVAILABLE " + formatBytes(details.availableBytes),
-          "PERSISTENCE " + (details.persistenceGranted === true ? "GRANTED" : details.persistenceGranted === false ? "NOT GRANTED" : "UNKNOWN"),
+          "PERSISTENCE " +
+            (details.persistenceGranted === true
+              ? "GRANTED"
+              : details.persistenceGranted === false
+                ? "NOT GRANTED"
+                : "UNKNOWN"),
           details.lastError ? "LAST ERROR " + details.lastError.message : "",
-        ].filter(Boolean).join(" · ");
-        storagePersist.disabled = !details.persistentStorageRequestAvailable || details.persistenceGranted === true;
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        storagePersist.disabled =
+          !details.persistentStorageRequestAvailable ||
+          details.persistenceGranted === true;
       } else {
-        storageReport.textContent = checkpointPersistent ? "INDEXEDDB CHECKPOINTING AVAILABLE." : "SESSION-ONLY CHECKPOINTS.";
+        storageReport.textContent = checkpointPersistent
+          ? "INDEXEDDB CHECKPOINTING AVAILABLE."
+          : "SESSION-ONLY CHECKPOINTS.";
         storagePersist.disabled = true;
       }
     } catch (error) {
-      storageReport.textContent = "STORAGE DIAGNOSTICS FAILED / " + error.message;
+      storageReport.textContent =
+        "STORAGE DIAGNOSTICS FAILED / " + error.message;
       storageReport.dataset.state = "error";
     }
   }
@@ -372,38 +439,66 @@ export function bindOutputWorkspace({
     if (progress.jobId) lastRenderJobId = progress.jobId;
     if (progress.status) lastRenderJobStatus = progress.status;
     if (progress.status === "rendering")
-      renderStatus.textContent = "RENDERING FRAME " + progress.frame +
-        " / " + progress.completed + " OF " + total;
+      renderStatus.textContent =
+        "RENDERING FRAME " +
+        progress.frame +
+        " / " +
+        progress.completed +
+        " OF " +
+        total;
     else if (progress.status === "paused")
-      renderStatus.textContent = "PAUSED / " + progress.completed + " OF " + total +
+      renderStatus.textContent =
+        "PAUSED / " +
+        progress.completed +
+        " OF " +
+        total +
         " FRAMES CHECKPOINTED";
     else if (progress.status === "completed")
       renderStatus.textContent = "EXPORTED " + progress.filename;
     else if (progress.status === "cancelled")
       renderStatus.textContent = "VIDEO EXPORT CANCELLED";
     else if (progress.status === "interrupted")
-      renderStatus.textContent = "RECORDING INTERRUPTED / PARTIAL WEBM MAY BE RECOVERED FROM HISTORY";
+      renderStatus.textContent =
+        "RECORDING INTERRUPTED / PARTIAL WEBM MAY BE RECOVERED FROM HISTORY";
     else if (progress.status === "failed")
       renderStatus.textContent = "RENDER FAILED / " + progress.error;
-    renderStatus.dataset.state = ["failed", "cancelled"].includes(progress.status)
-      ? "error" : progress.status === "completed" ? "success" : "working";
+    renderStatus.dataset.state = ["failed", "cancelled"].includes(
+      progress.status,
+    )
+      ? "error"
+      : progress.status === "completed"
+        ? "success"
+        : "working";
     updateRenderControls();
   }
 
-  async function startRender({ resume = false, jobId = null, profileOverride = null, sceneIdOverride = null } = {}) {
+  async function startRender({
+    resume = false,
+    jobId = null,
+    profileOverride = null,
+    sceneIdOverride = null,
+  } = {}) {
     const project = getProject();
     const profile = profileOverride ?? selectedProfile(project);
     if (!profile || renderBusy) return;
     renderController = new AbortController();
     renderBusy = true;
     renderStatus.dataset.state = "working";
-    let storageLabel = checkpointPersistent ? "INDEXEDDB CHECKPOINTS" : "SESSION-ONLY CHECKPOINTS";
+    let storageLabel = checkpointPersistent
+      ? "INDEXEDDB CHECKPOINTS"
+      : "SESSION-ONLY CHECKPOINTS";
     try {
       const diagnostics = await renderQueueStore?.getStorageDiagnostics?.();
-      storageLabel = diagnostics?.indexedDBOpen ? "INDEXEDDB CHECKPOINTS" : "SESSION-ONLY CHECKPOINTS";
-    } catch { /* the queue will continue using its memory fallback */ }
-    renderStatus.textContent = (resume ? "RESUMING FRAME CHECKPOINTS…" : "PREPARING RENDER…") +
-      " / " + storageLabel;
+      storageLabel = diagnostics?.indexedDBOpen
+        ? "INDEXEDDB CHECKPOINTS"
+        : "SESSION-ONLY CHECKPOINTS";
+    } catch {
+      /* the queue will continue using its memory fallback */
+    }
+    renderStatus.textContent =
+      (resume ? "RESUMING FRAME CHECKPOINTS…" : "PREPARING RENDER…") +
+      " / " +
+      storageLabel;
     renderProgress.value = 0;
     updateRenderControls();
     try {
@@ -415,14 +510,22 @@ export function bindOutputWorkspace({
         onProgress: reportRenderProgress,
       };
       if (profile.format === "png-sequence") {
-        if (!renderQueue) throw new Error("PNG sequence render queue is unavailable.");
+        if (!renderQueue)
+          throw new Error("PNG sequence render queue is unavailable.");
         const result = resume
-          ? await renderQueue.resumePngSequence({ ...options, jobId: jobId ?? lastRenderJobId })
+          ? await renderQueue.resumePngSequence({
+              ...options,
+              jobId: jobId ?? lastRenderJobId,
+            })
           : await renderQueue.renderPngSequence(options);
         lastRenderJobId = result.jobId;
         lastRenderJobStatus = result.status;
         if (result.status === "paused") {
-          renderStatus.textContent = "PAUSED / " + result.completed + " OF " + result.total +
+          renderStatus.textContent =
+            "PAUSED / " +
+            result.completed +
+            " OF " +
+            result.total +
             " FRAMES CHECKPOINTED";
           renderStatus.dataset.state = "idle";
         }
@@ -432,8 +535,8 @@ export function bindOutputWorkspace({
         const result = await exportWebMVideo(options);
         lastRenderJobId = result.jobId ?? null;
         lastRenderJobStatus = "completed";
-        renderStatus.textContent = "EXPORTED " + result.filename + " / " +
-          result.frameCount + " FRAMES";
+        renderStatus.textContent =
+          "EXPORTED " + result.filename + " / " + result.frameCount + " FRAMES";
         renderStatus.dataset.state = "success";
       } else {
         throw new Error("Select a PNG sequence or WebM video profile.");
@@ -442,8 +545,11 @@ export function bindOutputWorkspace({
       const interrupted = lastRenderJobStatus === "interrupted";
       renderStatus.textContent = interrupted
         ? "RECORDING INTERRUPTED / PARTIAL WEBM MAY BE RECOVERED FROM HISTORY"
-        : error.name === "AbortError" ? "VIDEO EXPORT CANCELLED" : "RENDER FAILED / " + error.message;
-      renderStatus.dataset.state = interrupted || error.name === "AbortError" ? "idle" : "error";
+        : error.name === "AbortError"
+          ? "VIDEO EXPORT CANCELLED"
+          : "RENDER FAILED / " + error.message;
+      renderStatus.dataset.state =
+        interrupted || error.name === "AbortError" ? "idle" : "error";
     } finally {
       renderBusy = false;
       renderController = null;
@@ -498,16 +604,20 @@ export function bindOutputWorkspace({
       query("#output-profile-encoder-status").textContent =
         updated.encoder.status.toUpperCase();
       if (updated.format === "png-sequence") {
-        profileNote.textContent = "AVAILABLE — PNG sequence rendering uses the composed project-frame renderer and resumable frame checkpoints.";
+        profileNote.textContent =
+          "AVAILABLE — PNG sequence rendering uses the composed project-frame renderer and resumable frame checkpoints.";
         query("#output-profile-encoder-status").textContent = "AVAILABLE";
       } else if (updated.format === "webm-video") {
         const available = Boolean(exportWebMVideo?.supported);
         profileNote.textContent = available
           ? "BROWSER ENCODER AVAILABLE — WebM records composed video frames and optional mixed timeline audio."
           : "WEBM UNAVAILABLE — this browser does not expose MediaRecorder.";
-        query("#output-profile-encoder-status").textContent = available ? "AVAILABLE" : "PLANNED";
+        query("#output-profile-encoder-status").textContent = available
+          ? "AVAILABLE"
+          : "PLANNED";
       } else {
-        profileNote.textContent = "AVAILABLE — SVG still export uses the canonical scene-frame renderer.";
+        profileNote.textContent =
+          "AVAILABLE — SVG still export uses the canonical scene-frame renderer.";
         query("#output-profile-encoder-status").textContent = "AVAILABLE";
       }
       status.dataset.state = "idle";
@@ -621,10 +731,13 @@ export function bindOutputWorkspace({
   });
   field.alpha.addEventListener("change", () => {
     if (!draftProfile) return;
-    const previousBackground = draftProfile.backgroundColor ??
+    const previousBackground =
+      draftProfile.backgroundColor ??
       (draftProfile.alpha ? "transparent" : "#000000");
     if (field.backgroundColor.value.trim() === previousBackground)
-      field.backgroundColor.value = field.alpha.checked ? "transparent" : "#000000";
+      field.backgroundColor.value = field.alpha.checked
+        ? "transparent"
+        : "#000000";
     previewDraft();
   });
 
@@ -669,7 +782,9 @@ export function bindOutputWorkspace({
   storagePersist.addEventListener("click", async () => {
     storagePersist.disabled = true;
     const granted = await renderQueueStore?.requestPersistentStorage?.();
-    storageReport.textContent = granted ? "PERSISTENT STORAGE GRANTED." : "PERSISTENT STORAGE NOT GRANTED OR UNAVAILABLE.";
+    storageReport.textContent = granted
+      ? "PERSISTENT STORAGE GRANTED."
+      : "PERSISTENT STORAGE NOT GRANTED OR UNAVAILABLE.";
     await refreshDiagnostics();
   });
   cleanupHistory.addEventListener("click", async () => {
@@ -677,14 +792,21 @@ export function bindOutputWorkspace({
     cleanupHistory.disabled = true;
     try {
       const result = await renderQueueStore.cleanup();
-      renderStatus.textContent = "CLEANUP REMOVED " + result.deleted.length + " TERMINAL JOBS / " + result.retained + " RETAINED";
+      renderStatus.textContent =
+        "CLEANUP REMOVED " +
+        result.deleted.length +
+        " TERMINAL JOBS / " +
+        result.retained +
+        " RETAINED";
       renderStatus.dataset.state = "success";
       await refreshRenderJobs();
       await refreshDiagnostics();
     } catch (error) {
       renderStatus.textContent = "CLEANUP FAILED / " + error.message;
       renderStatus.dataset.state = "error";
-    } finally { cleanupHistory.disabled = false; }
+    } finally {
+      cleanupHistory.disabled = false;
+    }
   });
 
   exportPngButton.addEventListener("click", async () => {
@@ -712,13 +834,18 @@ export function bindOutputWorkspace({
         sceneId: sceneSelect.value,
         frame,
         scale,
-        background: (selectedProfile(project) ?? draftProfile)?.backgroundColor === "transparent" ? null : (selectedProfile(project) ?? draftProfile)?.backgroundColor ?? null,
+        background:
+          (selectedProfile(project) ?? draftProfile)?.backgroundColor ===
+          "transparent"
+            ? null
+            : ((selectedProfile(project) ?? draftProfile)?.backgroundColor ??
+              null),
         profile: selectedProfile(project) ?? draftProfile,
-        colorSpace: (selectedProfile(project) ?? draftProfile)?.colorSpace ?? "srgb",
+        colorSpace:
+          (selectedProfile(project) ?? draftProfile)?.colorSpace ?? "srgb",
       });
       status.dataset.state = "success";
-      status.textContent =
-        `EXPORTED ${result.filename} · ${result.width} × ${result.height} PNG · FRAME ${result.frameContext.frame}`;
+      status.textContent = `EXPORTED ${result.filename} · ${result.width} × ${result.height} PNG · FRAME ${result.frameContext.frame}`;
     } catch (error) {
       status.dataset.state = "error";
       status.textContent = error.message;

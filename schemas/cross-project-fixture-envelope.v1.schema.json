@@ -60,10 +60,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "id",
-          "version"
-        ],
+        "required": ["id", "version"],
         "properties": {
           "id": {
             "type": "string",
@@ -81,10 +78,7 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "kind",
-          "sourceId"
-        ],
+        "required": ["kind", "sourceId"],
         "properties": {
           "kind": {
             "type": "string"
@@ -106,21 +100,13 @@
       "type": "array",
       "items": {
         "type": "object",
-        "required": [
-          "sourceId",
-          "availability"
-        ],
+        "required": ["sourceId", "availability"],
         "properties": {
           "sourceId": {
             "type": "string"
           },
           "availability": {
-            "enum": [
-              "embedded",
-              "external",
-              "missing",
-              "not-required"
-            ]
+            "enum": ["embedded", "external", "missing", "not-required"]
           },
           "locator": {
             "type": "object"
@@ -134,40 +120,27 @@
     },
     "unsupported": {
       "type": "object",
-      "required": [
-        "preserved",
-        "lossy",
-        "rejected"
-      ],
+      "required": ["preserved", "lossy", "rejected"],
       "properties": {
         "preserved": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "featureId",
-              "reason"
-            ]
+            "required": ["featureId", "reason"]
           }
         },
         "lossy": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "featureId",
-              "reason"
-            ]
+            "required": ["featureId", "reason"]
           }
         },
         "rejected": {
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "featureId",
-              "reason"
-            ]
+            "required": ["featureId", "reason"]
           }
         }
       },

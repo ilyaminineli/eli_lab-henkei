@@ -70,10 +70,12 @@ export function transformPoint(matrix, point) {
   };
 }
 
-export function resolveLayerTransform(layer, parentTransform = [1, 0, 0, 1, 0, 0]) {
+export function resolveLayerTransform(
+  layer,
+  parentTransform = [1, 0, 0, 1, 0, 0],
+) {
   return multiplyTransforms(parentTransform, createLayerTransform(layer));
 }
-
 
 export function invertTransform(matrix) {
   if (
@@ -92,14 +94,7 @@ export function invertTransform(matrix) {
   const ib = -b * inverse;
   const ic = -c * inverse;
   const id = a * inverse;
-  return [
-    ia,
-    ib,
-    ic,
-    id,
-    -(ia * e + ic * f),
-    -(ib * e + id * f),
-  ];
+  return [ia, ib, ic, id, -(ia * e + ic * f), -(ib * e + id * f)];
 }
 
 export function transformVector(matrix, vector) {
@@ -125,7 +120,9 @@ export function transformBounds(matrix, bounds) {
     bounds.width < 0 ||
     bounds.height < 0
   ) {
-    throw new TypeError("Bounds require finite position and non-negative size.");
+    throw new TypeError(
+      "Bounds require finite position and non-negative size.",
+    );
   }
   const corners = [
     { x: bounds.x, y: bounds.y },
@@ -142,15 +139,16 @@ export function transformBounds(matrix, bounds) {
   return {
     x: Math.abs(left - Math.round(left)) < 1e-9 ? Math.round(left) : left,
     y: Math.abs(top - Math.round(top)) < 1e-9 ? Math.round(top) : top,
-    width: Math.abs(right - left - Math.round(right - left)) < 1e-9
-      ? Math.round(right - left)
-      : right - left,
-    height: Math.abs(bottom - top - Math.round(bottom - top)) < 1e-9
-      ? Math.round(bottom - top)
-      : bottom - top,
+    width:
+      Math.abs(right - left - Math.round(right - left)) < 1e-9
+        ? Math.round(right - left)
+        : right - left,
+    height:
+      Math.abs(bottom - top - Math.round(bottom - top)) < 1e-9
+        ? Math.round(bottom - top)
+        : bottom - top,
   };
 }
-
 
 /**
  * Resolve a nested scene layer and the transform of its parent coordinate
@@ -178,11 +176,10 @@ export function resolveLayerContext(scene, layerId) {
           layer,
           parentTransform,
         );
-        const found = visit(
-          layer.children,
-          childParentTransform,
-          [...ancestors, layer],
-        );
+        const found = visit(layer.children, childParentTransform, [
+          ...ancestors,
+          layer,
+        ]);
         if (found) return found;
       }
     }

@@ -12,8 +12,12 @@ function createLayerAction({
   button.className = "layer-tree-action layer-tree-action-" + action;
   button.dataset.layerAction = action;
   button.textContent = text;
-  button.title = label + (inheritedState ? " · constrained by parent group" : "");
-  button.setAttribute("aria-label", label + (inheritedState ? " (parent group also applies)" : ""));
+  button.title =
+    label + (inheritedState ? " · constrained by parent group" : "");
+  button.setAttribute(
+    "aria-label",
+    label + (inheritedState ? " (parent group also applies)" : ""),
+  );
   button.setAttribute("aria-pressed", String(active));
   button.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -59,7 +63,10 @@ function appendLayerRows({
       toggle.type = "button";
       toggle.className = "layer-tree-toggle";
       toggle.textContent = expanded ? "▾" : "▸";
-      toggle.setAttribute("aria-label", (expanded ? "Collapse " : "Expand ") + layer.name);
+      toggle.setAttribute(
+        "aria-label",
+        (expanded ? "Collapse " : "Expand ") + layer.name,
+      );
       toggle.setAttribute("aria-expanded", String(expanded));
       toggle.addEventListener("click", (event) => {
         event.stopPropagation();
@@ -81,7 +88,10 @@ function appendLayerRows({
     select.dataset.layerId = layer.id;
     select.textContent = layer.name;
     select.title = layer.name;
-    select.setAttribute("aria-selected", String(selectedLayerIds.has(layer.id)));
+    select.setAttribute(
+      "aria-selected",
+      String(selectedLayerIds.has(layer.id)),
+    );
     select.addEventListener("click", (event) =>
       onSelect(layer.id, {
         multi: event.ctrlKey || event.metaKey || event.shiftKey,
@@ -91,7 +101,8 @@ function appendLayerRows({
 
     const kind = document.createElement("span");
     kind.className = "layer-tree-kind";
-    kind.textContent = layer.type === "group" ? "GROUP" : layer.type.toUpperCase();
+    kind.textContent =
+      layer.type === "group" ? "GROUP" : layer.type.toUpperCase();
     row.append(kind);
 
     // Treat the full row body as a selection target. The explicit buttons above
@@ -123,7 +134,12 @@ function appendLayerRows({
         label: inheritedLocked
           ? "Parent group locks " + layer.name
           : (localLocked ? "Unlock " : "Lock ") + layer.name,
-        text: inheritedLocked && !localLocked ? "GRP" : localLocked ? "LOCK" : "FREE",
+        text:
+          inheritedLocked && !localLocked
+            ? "GRP"
+            : localLocked
+              ? "LOCK"
+              : "FREE",
         inheritedState: inheritedLocked,
         onClick: onToggleLock,
       }),
@@ -139,7 +155,9 @@ function appendLayerRows({
       row.classList.add("is-drop-target");
       if (event.dataTransfer) event.dataTransfer.dropEffect = "move";
     });
-    row.addEventListener("dragleave", () => row.classList.remove("is-drop-target"));
+    row.addEventListener("dragleave", () =>
+      row.classList.remove("is-drop-target"),
+    );
     row.addEventListener("drop", (event) => {
       event.preventDefault();
       row.classList.remove("is-drop-target");

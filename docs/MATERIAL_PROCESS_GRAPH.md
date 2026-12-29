@@ -1,4 +1,3 @@
-
 # HENKEI — Physical Material Process Graph
 
 **Status:** Architecture proposal; implementation is gated behind the active C1.5 milestone.  
@@ -29,18 +28,18 @@ Use a lazy, renderer-owned MaterialFieldSet. Allocate only the planes requested 
 
 Proposed representations:
 
-| Representation | Meaning | Example consumers |
-|---|---|---|
-| linear-radiance | Scene-linear light / energy before display encoding | Lens, aperture, flare, halation |
-| spectral-exposure | Coarse wavelength-band exposure response | Film stock, colour crossover, emulsion |
-| negative-density | Developed dye/silver density and base fog | Enlarger, contact print, scan |
-| paper-reflectance | Paper substrate reflectance and local absorption | Print, ageing, surface wear |
-| ink-coverage | Per-ink or toner coverage, trapping and spread | Offset, risograph, xerography |
-| relief-field | Paper tooth, fibre, emboss/deboss and local surface height | Ink transfer, shadows, abrasion |
-| registration-field | Spatial displacement between colour separations / passes | Misregistration, gate/transport weave |
-| defect-field | Persistent dust, scratch, stain, dropout and contamination masks | Film, paper, tape, scanner |
-| video-signal | Luma/chroma transport plus timing and field state | Composite video, VHS, interlace |
-| display-emission | Scan/beam/phosphor excitation and persistence | CRT and other emissive displays |
+| Representation     | Meaning                                                          | Example consumers                      |
+| ------------------ | ---------------------------------------------------------------- | -------------------------------------- |
+| linear-radiance    | Scene-linear light / energy before display encoding              | Lens, aperture, flare, halation        |
+| spectral-exposure  | Coarse wavelength-band exposure response                         | Film stock, colour crossover, emulsion |
+| negative-density   | Developed dye/silver density and base fog                        | Enlarger, contact print, scan          |
+| paper-reflectance  | Paper substrate reflectance and local absorption                 | Print, ageing, surface wear            |
+| ink-coverage       | Per-ink or toner coverage, trapping and spread                   | Offset, risograph, xerography          |
+| relief-field       | Paper tooth, fibre, emboss/deboss and local surface height       | Ink transfer, shadows, abrasion        |
+| registration-field | Spatial displacement between colour separations / passes         | Misregistration, gate/transport weave  |
+| defect-field       | Persistent dust, scratch, stain, dropout and contamination masks | Film, paper, tape, scanner             |
+| video-signal       | Luma/chroma transport plus timing and field state                | Composite video, VHS, interlace        |
+| display-emission   | Scan/beam/phosphor excitation and persistence                    | CRT and other emissive displays        |
 
 The first implementation should use a pragmatic subset: linear-radiance, negative-density, paper-reflectance, ink-coverage, registration-field and defect-field. More complex representations are added only when a process requires them.
 

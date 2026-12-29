@@ -204,7 +204,10 @@ test("browser SVG rasterizer draws at selected scale and revokes temporary URLs"
   });
   assert.equal(canvas.width, 1280);
   assert.equal(canvas.height, 720);
-  assert.deepEqual(canvas.contextOptions, { alpha: true, colorSpace: "display-p3" });
+  assert.deepEqual(canvas.contextOptions, {
+    alpha: true,
+    colorSpace: "display-p3",
+  });
   assert.deepEqual(
     {
       x: canvas.drawn.x,

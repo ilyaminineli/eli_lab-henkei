@@ -39,15 +39,15 @@ Media clip creation, validation, editing, splitting, preview, video-frame access
 
 ## Time-domain mapping
 
-| Video Editor data | Source coordinate | HENKEI time coordinate |
-|---|---|---|
-| Clip `startTicks` | Absolute project ticks | Project frame position |
-| Clip `durationTicks` | Duration ticks | Frame duration position; integer required for a native media clip |
-| Automation point `time` | Project ticks or clip-local ticks, as declared by the lane | Absolute project-frame position or local frame offset |
-| Motion-path point `time` | Project ticks or clip-local ticks, as declared by the path | Absolute project-frame position or local frame offset |
-| Time-remap `localTicks` | Clip-local ticks | Clip-local frame position |
-| Time-remap `sourceTicks` | Source-media ticks | Rational source units, using the asset's own source cadence |
-| Source in/out ticks | Source-media ticks | Rational source units; preserve half-open out boundaries |
+| Video Editor data        | Source coordinate                                          | HENKEI time coordinate                                            |
+| ------------------------ | ---------------------------------------------------------- | ----------------------------------------------------------------- |
+| Clip `startTicks`        | Absolute project ticks                                     | Project frame position                                            |
+| Clip `durationTicks`     | Duration ticks                                             | Frame duration position; integer required for a native media clip |
+| Automation point `time`  | Project ticks or clip-local ticks, as declared by the lane | Absolute project-frame position or local frame offset             |
+| Motion-path point `time` | Project ticks or clip-local ticks, as declared by the path | Absolute project-frame position or local frame offset             |
+| Time-remap `localTicks`  | Clip-local ticks                                           | Clip-local frame position                                         |
+| Time-remap `sourceTicks` | Source-media ticks                                         | Rational source units, using the asset's own source cadence       |
+| Source in/out ticks      | Source-media ticks                                         | Rational source units; preserve half-open out boundaries          |
 
 A clip-local coordinate is converted from its local origin. Do not add the clip's project start a second time. A project-domain coordinate is converted from the project origin.
 
@@ -70,7 +70,6 @@ Automation and motion points are mapped point-by-point, retaining their IDs, val
 
 - **HENKEI:** [CI #52418519066](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52418519066) passed 471/471 tests, syntax checks, object-library browser smoke and both OUTPUT browser acceptance suites.
 - **Video Editor:** [CI #52417824516](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516) passed its standalone browser-script/model checks and viewer Chromium acceptance; the run includes the exact 30000/1001 frame-tick assertion and 29/1 rejection.
-
 
 ## I1.3 exit criteria
 

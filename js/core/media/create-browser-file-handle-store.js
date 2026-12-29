@@ -20,7 +20,8 @@ export function createBrowserFileHandleStore({
   let closed = false;
 
   function openDatabase() {
-    if (!supported) throw new Error("Persistent browser file handles are unsupported.");
+    if (!supported)
+      throw new Error("Persistent browser file handles are unsupported.");
     if (closed) throw new Error("File handle store has been closed.");
     databasePromise ??= new Promise((resolve, reject) => {
       const request = indexedDB.open(databaseName, 1);
@@ -30,8 +31,12 @@ export function createBrowserFileHandleStore({
           db.createObjectStore(storeName);
       };
       request.onsuccess = () => resolve(request.result);
-      request.onerror = () => reject(request.error ?? new Error("Could not open source handle database."));
-      request.onblocked = () => reject(new Error("Source handle database upgrade is blocked."));
+      request.onerror = () =>
+        reject(
+          request.error ?? new Error("Could not open source handle database."),
+        );
+      request.onblocked = () =>
+        reject(new Error("Source handle database upgrade is blocked."));
     });
     return databasePromise;
   }
@@ -42,12 +47,27 @@ export function createBrowserFileHandleStore({
       const transaction = db.transaction(storeName, mode);
       const store = transaction.objectStore(storeName);
       let request;
-      try { request = operation(store); }
-      catch (error) { reject(error); return; }
+      try {
+        request = operation(store);
+      } catch (error) {
+        reject(error);
+        return;
+      }
       transaction.oncomplete = () => resolve(request?.result);
-      transaction.onerror = () => reject(transaction.error ?? request?.error ?? new Error("Source handle transaction failed."));
-      transaction.onabort = () => reject(transaction.error ?? new Error("Source handle transaction was aborted."));
-      if (request) request.onerror = () => reject(request.error ?? new Error("Source handle operation failed."));
+      transaction.onerror = () =>
+        reject(
+          transaction.error ??
+            request?.error ??
+            new Error("Source handle transaction failed."),
+        );
+      transaction.onabort = () =>
+        reject(
+          transaction.error ??
+            new Error("Source handle transaction was aborted."),
+        );
+      if (request)
+        request.onerror = () =>
+          reject(request.error ?? new Error("Source handle operation failed."));
     });
   }
 
@@ -61,8 +81,14 @@ export function createBrowserFileHandleStore({
     async put(sourceId, handle) {
       if (typeof sourceId !== "string" || !sourceId.trim())
         throw new TypeError("Persistent source handle requires a source ID.");
-      if (!handle || typeof handle.getFile !== "function" || handle.kind !== "file")
-        throw new TypeError("Only FileSystemFileHandle values can be persisted.");
+      if (
+        !handle ||
+        typeof handle.getFile !== "function" ||
+        handle.kind !== "file"
+      )
+        throw new TypeError(
+          "Only FileSystemFileHandle values can be persisted.",
+        );
       await transact("readwrite", (store) => store.put(handle, sourceId));
       return true;
     },
@@ -78,36 +104,76 @@ export function createBrowserFileHandleStore({
     },
     async resolve(sourceId, { requestPermission = false } = {}) {
       if (!supported)
-        return Object.freeze({ status: "unsupported", reason: "indexeddb-unavailable", file: null });
+        return Object.freeze({
+          status: "unsupported",
+          reason: "indexeddb-unavailable",
+          file: null,
+        });
       let handle;
-      try { handle = await getHandle(sourceId); }
-      catch (error) { return Object.freeze({ status: "error", reason: "store-unavailable", message: error.message, file: null }); }
-      if (!handle)
-        return Object.freeze({ status: "missing-handle", reason: "no-persisted-handle", file: null });
       try {
-        let permission = typeof handle.queryPermission === "function"
-          ? await handle.queryPermission({ mode: "read" }) : "granted";
-        if (permission !== "granted" && requestPermission &&
-            typeof handle.requestPermission === "function")
+        handle = await getHandle(sourceId);
+      } catch (error) {
+        return Object.freeze({
+          status: "error",
+          reason: "store-unavailable",
+          message: error.message,
+          file: null,
+        });
+      }
+      if (!handle)
+        return Object.freeze({
+          status: "missing-handle",
+          reason: "no-persisted-handle",
+          file: null,
+        });
+      try {
+        let permission =
+          typeof handle.queryPermission === "function"
+            ? await handle.queryPermission({ mode: "read" })
+            : "granted";
+        if (
+          permission !== "granted" &&
+          requestPermission &&
+          typeof handle.requestPermission === "function"
+        )
           permission = await handle.requestPermission({ mode: "read" });
         if (permission !== "granted")
           return Object.freeze({
-            status: permission === "denied" ? "permission-denied" : "permission-required",
-            reason: permission === "denied" ? "permission-denied" : "permission-prompt",
+            status:
+              permission === "denied"
+                ? "permission-denied"
+                : "permission-required",
+            reason:
+              permission === "denied"
+                ? "permission-denied"
+                : "permission-prompt",
             file: null,
           });
         const file = await handle.getFile();
-        return Object.freeze({ status: "available", reason: "resolved", file, handle });
+        return Object.freeze({
+          status: "available",
+          reason: "resolved",
+          file,
+          handle,
+        });
       } catch (error) {
         const failure = classifyHandleError(error);
-        return Object.freeze({ ...failure, file: null, message: error?.message ?? "" });
+        return Object.freeze({
+          ...failure,
+          file: null,
+          message: error?.message ?? "",
+        });
       }
     },
     async close() {
       if (closed) return;
       closed = true;
       if (databasePromise) {
-        try { (await databasePromise).close(); } catch { /* unavailable database */ }
+        try {
+          (await databasePromise).close();
+        } catch {
+          /* unavailable database */
+        }
       }
       databasePromise = null;
     },

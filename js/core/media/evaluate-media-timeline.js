@@ -3,12 +3,17 @@ import { resolveHENKEIProjectFrameRate } from "./rational-time-conversion.js";
 
 export function evaluateMediaTimelineAtFrame(project, frame) {
   if (!project || !Number.isSafeInteger(frame) || frame < 0)
-    throw new TypeError("Timeline evaluation requires a project and non-negative integer frame.");
+    throw new TypeError(
+      "Timeline evaluation requires a project and non-negative integer frame.",
+    );
   const durationFrames = project.timeline?.durationFrames ?? 0;
   if (frame >= durationFrames)
     return Object.freeze({
-      frame, activeClips: Object.freeze([]), activeVideoClips: Object.freeze([]),
-      activeAudioClips: Object.freeze([]), activeVideoClip: null,
+      frame,
+      activeClips: Object.freeze([]),
+      activeVideoClips: Object.freeze([]),
+      activeAudioClips: Object.freeze([]),
+      activeVideoClip: null,
     });
   const activeClips = [];
   const activeVideoClips = [];
@@ -17,21 +22,35 @@ export function evaluateMediaTimelineAtFrame(project, frame) {
   for (let trackIndex = 0; trackIndex < tracks.length; trackIndex += 1) {
     const track = tracks[trackIndex];
     if (track?.type !== "media-track" || track.hidden) continue;
-    for (let clipIndex = 0; clipIndex < (track.clips ?? []).length; clipIndex += 1) {
+    for (
+      let clipIndex = 0;
+      clipIndex < (track.clips ?? []).length;
+      clipIndex += 1
+    ) {
       const clip = track.clips[clipIndex];
       const sourcePosition = mapClipProjectFrameToSourcePosition({
-        clip, projectFrame: frame, projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
+        clip,
+        projectFrame: frame,
+        projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
       });
       if (!sourcePosition) continue;
-      const asset = (project.assets ?? []).find((item) =>
-        item.id === clip.assetId && item.source?.id === clip.sourceId);
+      const asset = (project.assets ?? []).find(
+        (item) => item.id === clip.assetId && item.source?.id === clip.sourceId,
+      );
       if (!asset) continue;
       const item = Object.freeze({
-        trackId: track.id, trackIndex, clipIndex, track, clip, asset, sourcePosition,
+        trackId: track.id,
+        trackIndex,
+        clipIndex,
+        track,
+        clip,
+        asset,
+        sourcePosition,
       });
       activeClips.push(item);
       if (track.kind === "video") activeVideoClips.push(item);
-      else if (track.kind === "audio" && !track.muted) activeAudioClips.push(item);
+      else if (track.kind === "audio" && !track.muted)
+        activeAudioClips.push(item);
     }
   }
   return Object.freeze({
@@ -72,17 +91,27 @@ export function createMediaTimelinePlaybackController({
   async function startClip(item, frame, token) {
     const { clip, asset } = item;
     const sourceId = asset.source.id;
-    if (failedSources.has(sourceId) || pending.has(clip.id) || active.has(clip.id)) return;
+    if (
+      failedSources.has(sourceId) ||
+      pending.has(clip.id) ||
+      active.has(clip.id)
+    )
+      return;
     pending.set(clip.id, token);
     try {
       let project = getProject();
       let position = await mediaRuntime.getClipAudioPosition({
-        asset, clip, projectFrame: frame, projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
+        asset,
+        clip,
+        projectFrame: frame,
+        projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
       });
       if (!position || !playing || token !== generation) return;
       project = getProject();
       const current = evaluateMediaTimelineAtFrame(project, lastFrame ?? frame);
-      const currentItem = current.activeAudioClips.find((entry) => entry.clip.id === clip.id);
+      const currentItem = current.activeAudioClips.find(
+        (entry) => entry.clip.id === clip.id,
+      );
       if (!currentItem) return;
       if (lastFrame !== frame) {
         position = await mediaRuntime.getClipAudioPosition({
@@ -106,7 +135,12 @@ export function createMediaTimelinePlaybackController({
       if (handle) active.set(clip.id, handle);
     } catch (error) {
       failedSources.add(sourceId);
-      onStatus("AUDIO SOURCE SKIPPED / " + (asset.name ?? asset.id) + " / " + error.message);
+      onStatus(
+        "AUDIO SOURCE SKIPPED / " +
+          (asset.name ?? asset.id) +
+          " / " +
+          error.message,
+      );
     } finally {
       if (pending.get(clip.id) === token) pending.delete(clip.id);
     }
@@ -124,7 +158,9 @@ export function createMediaTimelinePlaybackController({
       onStatus("TIMELINE EVALUATION FAILED / " + error.message);
       return;
     }
-    const desired = new Set(evaluation.activeAudioClips.map((item) => item.clip.id));
+    const desired = new Set(
+      evaluation.activeAudioClips.map((item) => item.clip.id),
+    );
     for (const clipId of active.keys())
       if (!desired.has(clipId)) stopClip(clipId);
     for (const item of evaluation.activeAudioClips)
@@ -148,10 +184,13 @@ export function createMediaTimelinePlaybackController({
     setPlaying,
     updateFrame,
     stop: () => setPlaying(false),
-    getState: () => Object.freeze({
-      playing, activeAudioClips: active.size,
-      pendingAudioClips: pending.size, failedSources: failedSources.size,
-    }),
+    getState: () =>
+      Object.freeze({
+        playing,
+        activeAudioClips: active.size,
+        pendingAudioClips: pending.size,
+        failedSources: failedSources.size,
+      }),
     dispose() {
       playing = false;
       stopAll();

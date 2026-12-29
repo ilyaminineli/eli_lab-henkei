@@ -2,7 +2,11 @@ import { query } from "../shared/dom/query.js";
 import { createId } from "../shared/id/create-id.js";
 import { createTimelineTransport } from "../core/timeline/create-timeline-transport.js";
 import { evaluateAnimationTracks } from "../core/timeline/evaluate-animation-tracks.js";
-import { removeAnimationKeyframe, setAnimationKeyframe, updateAnimationKeyframe } from "../core/timeline/create-animation-track.js";
+import {
+  removeAnimationKeyframe,
+  setAnimationKeyframe,
+  updateAnimationKeyframe,
+} from "../core/timeline/create-animation-track.js";
 
 function timecode(frame, fps) {
   const rate = Math.max(1, Math.round(fps));
@@ -12,7 +16,9 @@ function timecode(frame, fps) {
   const seconds = totalSeconds % 60;
   const frames = frame - totalSeconds * rate;
   const pad = (value) => String(value).padStart(2, "0");
-  return pad(hours) + ":" + pad(minutes) + ":" + pad(seconds) + ":" + pad(frames);
+  return (
+    pad(hours) + ":" + pad(minutes) + ":" + pad(seconds) + ":" + pad(frames)
+  );
 }
 function flattenLayers(layers, depth = 0, result = []) {
   for (const layer of layers ?? []) {
@@ -30,7 +36,9 @@ function basePropertyValue(layer, property) {
 }
 
 export function bindMotionWorkspace({
-  getProject, setProject, onFrameChange = () => {},
+  getProject,
+  setProject,
+  onFrameChange = () => {},
   onPlaybackStateChange = () => {},
   requestFrame = globalThis.requestAnimationFrame?.bind(globalThis),
   cancelFrame = globalThis.cancelAnimationFrame?.bind(globalThis),
@@ -72,13 +80,19 @@ export function bindMotionWorkspace({
   }
   function activeTrack(project = getProject()) {
     const scene = activeScene(project);
-    return (project.timeline?.animationTracks ?? []).find((track) =>
-      track.sceneId === scene?.id &&
-      track.layerId === layerSelect.value &&
-      track.property === propertySelect.value
-    ) ?? null;
+    return (
+      (project.timeline?.animationTracks ?? []).find(
+        (track) =>
+          track.sceneId === scene?.id &&
+          track.layerId === layerSelect.value &&
+          track.property === propertySelect.value,
+      ) ?? null
+    );
   }
-  function renderAnimationEditor(project = getProject(), frame = transport.getState().frame) {
+  function renderAnimationEditor(
+    project = getProject(),
+    frame = transport.getState().frame,
+  ) {
     const scene = activeScene(project);
     const previousLayerId = layerSelect.value;
     const layers = flattenLayers(scene?.layers ?? []);
@@ -97,13 +111,18 @@ export function bindMotionWorkspace({
         option.textContent = "  ".repeat(depth) + (layer.name || layer.id);
         layerSelect.append(option);
       }
-      layerSelect.value = layers.some((item) => item.layer.id === previousLayerId)
-        ? previousLayerId : layers[0].layer.id;
+      layerSelect.value = layers.some(
+        (item) => item.layer.id === previousLayerId,
+      )
+        ? previousLayerId
+        : layers[0].layer.id;
     }
     const track = activeTrack(project);
-    const selectedKey = track?.keyframes.find((item) => item.id === selectedKeyframeId) ??
+    const selectedKey =
+      track?.keyframes.find((item) => item.id === selectedKeyframeId) ??
       track?.keyframes.find((item) => item.frame === frame) ??
-      track?.keyframes[0] ?? null;
+      track?.keyframes[0] ??
+      null;
     selectedKeyframeId = selectedKey?.id ?? "";
     keyframeList.replaceChildren();
     if (!track?.keyframes.length) {
@@ -111,16 +130,22 @@ export function bindMotionWorkspace({
       empty.className = "motion-keyframe-empty";
       empty.textContent = "NO KEYFRAMES / ADD A KEY AT THE CURRENT PLAYHEAD";
       keyframeList.append(empty);
-      animationStatus.textContent = scene ? "SELECT AN OBJECT PROPERTY TO BEGIN" : "NO SCENE AVAILABLE";
+      animationStatus.textContent = scene
+        ? "SELECT AN OBJECT PROPERTY TO BEGIN"
+        : "NO SCENE AVAILABLE";
     } else {
       for (const key of track.keyframes) {
         const button = document.createElement("button");
         button.type = "button";
-        button.className = "motion-keyframe-item" +
+        button.className =
+          "motion-keyframe-item" +
           (key.id === selectedKeyframeId ? " is-selected" : "") +
           (key.frame === frame ? " is-at-playhead" : "");
         button.dataset.keyframeId = key.id;
-        button.setAttribute("aria-pressed", String(key.id === selectedKeyframeId));
+        button.setAttribute(
+          "aria-pressed",
+          String(key.id === selectedKeyframeId),
+        );
         const position = document.createElement("span");
         position.className = "motion-keyframe-frame";
         position.textContent = "F " + String(key.frame).padStart(4, "0");
@@ -133,8 +158,12 @@ export function bindMotionWorkspace({
         button.append(position, value, mode);
         keyframeList.append(button);
       }
-      animationStatus.textContent = track.keyframes.length + " KEYFRAME" +
-        (track.keyframes.length === 1 ? "" : "S") + " / " + propertySelect.value.toUpperCase();
+      animationStatus.textContent =
+        track.keyframes.length +
+        " KEYFRAME" +
+        (track.keyframes.length === 1 ? "" : "S") +
+        " / " +
+        propertySelect.value.toUpperCase();
     }
     keyframeValue.disabled = !selectedKey;
     keyframeInterpolation.disabled = !selectedKey;
@@ -158,12 +187,14 @@ export function bindMotionWorkspace({
     timecodeOutput.textContent = timecode(frame, fps);
     rangeStart.value = String(snapshot.workRange.startFrame);
     rangeEnd.value = String(snapshot.workRange.endFrameExclusive);
-    rangeStatus.textContent = playing ? "PLAYING / WORK RANGE LOOP" :
-      "PAUSED / " + snapshot.durationFrames + " FRAMES";
+    rangeStatus.textContent = playing
+      ? "PLAYING / WORK RANGE LOOP"
+      : "PAUSED / " + snapshot.durationFrames + " FRAMES";
     playButton.disabled = playing || typeof requestFrame !== "function";
     pauseButton.disabled = !playing;
     backButton.disabled = playing || frame <= snapshot.workRange.startFrame;
-    forwardButton.disabled = playing || frame >= snapshot.workRange.endFrameExclusive - 1;
+    forwardButton.disabled =
+      playing || frame >= snapshot.workRange.endFrameExclusive - 1;
     renderAnimationEditor(project, frame);
   }
   function pause() {
@@ -171,7 +202,8 @@ export function bindMotionWorkspace({
     playing = false;
     previousTimestamp = null;
     frameAccumulator = 0;
-    if (animationHandle !== null && typeof cancelFrame === "function") cancelFrame(animationHandle);
+    if (animationHandle !== null && typeof cancelFrame === "function")
+      cancelFrame(animationHandle);
     animationHandle = null;
     render();
     if (wasPlaying) onPlaybackStateChange(false, transport.getState().frame);
@@ -210,13 +242,19 @@ export function bindMotionWorkspace({
   function persistWorkRange(nextRange) {
     pause();
     const project = getProject();
-    setProject({ ...project, timeline: { ...project.timeline, workRange: nextRange } });
+    setProject({
+      ...project,
+      timeline: { ...project.timeline, workRange: nextRange },
+    });
   }
   function applyRangeFromFields() {
     const startFrame = Number(rangeStart.value);
     const endFrameExclusive = Number(rangeEnd.value);
     try {
-      const snapshot = transport.setWorkRange({ startFrame, endFrameExclusive });
+      const snapshot = transport.setWorkRange({
+        startFrame,
+        endFrameExclusive,
+      });
       persistWorkRange(snapshot.workRange);
       render(snapshot);
       onFrameChange(snapshot.frame);
@@ -235,22 +273,38 @@ export function bindMotionWorkspace({
       if (playing) pause();
       const project = getProject();
       const scene = activeScene(project);
-      const layer = flattenLayers(scene?.layers ?? []).find((item) => item.layer.id === layerSelect.value)?.layer;
+      const layer = flattenLayers(scene?.layers ?? []).find(
+        (item) => item.layer.id === layerSelect.value,
+      )?.layer;
       const property = propertySelect.value;
       if (!scene || !layer) throw new Error("Select a scene object first.");
       const frame = transport.getState().frame;
       const currentTrack = activeTrack(project);
-      const evaluated = evaluateAnimationTracks(project.timeline.animationTracks ?? [], {
-        sceneId: scene.id, frame,
-      }).find((item) => item.layerId === layer.id);
-      const value = evaluated?.properties[property] ?? basePropertyValue(layer, property);
+      const evaluated = evaluateAnimationTracks(
+        project.timeline.animationTracks ?? [],
+        {
+          sceneId: scene.id,
+          frame,
+        },
+      ).find((item) => item.layerId === layer.id);
+      const value =
+        evaluated?.properties[property] ?? basePropertyValue(layer, property);
       if (!Number.isFinite(value))
-        throw new Error("The selected object has no finite " + property + " value.");
-      const keyAtFrame = currentTrack?.keyframes.find((item) => item.frame === frame);
+        throw new Error(
+          "The selected object has no finite " + property + " value.",
+        );
+      const keyAtFrame = currentTrack?.keyframes.find(
+        (item) => item.frame === frame,
+      );
       const keyframeId = keyAtFrame?.id ?? createId("keyframe");
       const nextTimeline = setAnimationKeyframe(project.timeline, {
         trackId: currentTrack?.id ?? createId("animation-track"),
-        keyframeId, sceneId: scene.id, layerId: layer.id, property, frame, value,
+        keyframeId,
+        sceneId: scene.id,
+        layerId: layer.id,
+        property,
+        frame,
+        value,
         interpolation: keyAtFrame?.interpolation ?? "linear",
       });
       selectedKeyframeId = keyframeId;
@@ -265,34 +319,55 @@ export function bindMotionWorkspace({
     try {
       const project = getProject();
       const track = activeTrack(project);
-      if (!track || !selectedKeyframeId) throw new Error("Select a keyframe to edit.");
+      if (!track || !selectedKeyframeId)
+        throw new Error("Select a keyframe to edit.");
       const value = Number(keyframeValue.value);
-      if (!Number.isFinite(value)) throw new Error("Keyframe value must be a finite number.");
-      const timeline = updateAnimationKeyframe(project.timeline, track.id, selectedKeyframeId, {
-        value, interpolation: keyframeInterpolation.value,
-      });
+      if (!Number.isFinite(value))
+        throw new Error("Keyframe value must be a finite number.");
+      const timeline = updateAnimationKeyframe(
+        project.timeline,
+        track.id,
+        selectedKeyframeId,
+        {
+          value,
+          interpolation: keyframeInterpolation.value,
+        },
+      );
       setProject({ ...project, timeline });
       animationStatus.dataset.state = "normal";
       animationStatus.textContent = "KEYFRAME UPDATED";
-    } catch (error) { reportAnimationError(error); }
+    } catch (error) {
+      reportAnimationError(error);
+    }
   }
   function deleteKeyframe() {
     try {
       const project = getProject();
       const track = activeTrack(project);
-      if (!track || !selectedKeyframeId) throw new Error("Select a keyframe to delete.");
-      const timeline = removeAnimationKeyframe(project.timeline, track.id, selectedKeyframeId);
+      if (!track || !selectedKeyframeId)
+        throw new Error("Select a keyframe to delete.");
+      const timeline = removeAnimationKeyframe(
+        project.timeline,
+        track.id,
+        selectedKeyframeId,
+      );
       selectedKeyframeId = "";
       setProject({ ...project, timeline });
       animationStatus.dataset.state = "normal";
       animationStatus.textContent = "KEYFRAME REMOVED";
-    } catch (error) { reportAnimationError(error); }
+    } catch (error) {
+      reportAnimationError(error);
+    }
   }
 
   playButton.addEventListener("click", play);
   pauseButton.addEventListener("click", pause);
-  backButton.addEventListener("click", () => setFrame(transport.getState().frame - 1));
-  forwardButton.addEventListener("click", () => setFrame(transport.getState().frame + 1));
+  backButton.addEventListener("click", () =>
+    setFrame(transport.getState().frame - 1),
+  );
+  forwardButton.addEventListener("click", () =>
+    setFrame(transport.getState().frame + 1),
+  );
   frameInput.addEventListener("change", () => {
     const value = Number(frameInput.value);
     if (Number.isSafeInteger(value)) setFrame(value);
@@ -304,19 +379,29 @@ export function bindMotionWorkspace({
   });
   query("#motion-set-in").addEventListener("click", () => {
     const state = transport.getState();
-    const endFrameExclusive = Math.max(state.frame + 1, state.workRange.endFrameExclusive);
+    const endFrameExclusive = Math.max(
+      state.frame + 1,
+      state.workRange.endFrameExclusive,
+    );
     if (endFrameExclusive <= state.durationFrames)
       persistWorkRange({ startFrame: state.frame, endFrameExclusive });
   });
   query("#motion-set-out").addEventListener("click", () => {
     const state = transport.getState();
     const endFrameExclusive = state.frame + 1;
-    const startFrame = Math.min(state.workRange.startFrame, endFrameExclusive - 1);
-    if (endFrameExclusive > startFrame) persistWorkRange({ startFrame, endFrameExclusive });
+    const startFrame = Math.min(
+      state.workRange.startFrame,
+      endFrameExclusive - 1,
+    );
+    if (endFrameExclusive > startFrame)
+      persistWorkRange({ startFrame, endFrameExclusive });
   });
   query("#motion-full-range").addEventListener("click", () => {
     const state = transport.getState();
-    persistWorkRange({ startFrame: 0, endFrameExclusive: state.durationFrames });
+    persistWorkRange({
+      startFrame: 0,
+      endFrameExclusive: state.durationFrames,
+    });
   });
   query("#motion-apply-range").addEventListener("click", applyRangeFromFields);
   layerSelect.addEventListener("change", () => {
@@ -333,7 +418,9 @@ export function bindMotionWorkspace({
   keyframeList.addEventListener("click", (event) => {
     const button = event.target.closest("[data-keyframe-id]");
     if (!button) return;
-    const keyframe = activeTrack()?.keyframes.find((item) => item.id === button.dataset.keyframeId);
+    const keyframe = activeTrack()?.keyframes.find(
+      (item) => item.id === button.dataset.keyframeId,
+    );
     if (!keyframe) return;
     selectedKeyframeId = keyframe.id;
     setFrame(keyframe.frame);
@@ -344,7 +431,10 @@ export function bindMotionWorkspace({
     if (changedProject && playing) pause();
     activeProjectId = project.id;
     const durationFrames = Number(project.timeline?.durationFrames) || 1;
-    let snapshot = transport.reconfigure({ durationFrames, workRange: project.timeline?.workRange });
+    let snapshot = transport.reconfigure({
+      durationFrames,
+      workRange: project.timeline?.workRange,
+    });
     fps = Number(project.settings?.fps) || 30;
     if (changedProject) {
       snapshot = transport.setFrame(snapshot.workRange.startFrame);
@@ -357,6 +447,10 @@ export function bindMotionWorkspace({
   render();
   onFrameChange(transport.getState().frame);
   return Object.freeze({
-    getFrame: () => transport.getState().frame, syncProject, pause, play, render,
+    getFrame: () => transport.getState().frame,
+    syncProject,
+    pause,
+    play,
+    render,
   });
 }

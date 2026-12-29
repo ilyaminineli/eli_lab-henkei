@@ -1,4 +1,3 @@
-
 # MATERIAL / SCENE — Hybrid Geometry and Physical-Media Graph
 
 **Status:** Design decision and implementation brief. Respect the active C1.5 milestone; implementation starts only after its group compositing, masks and effect boundaries are complete.  
@@ -14,6 +13,7 @@ Do not embed the SVG Composer or FILTERS application shells. Adapt their generat
 ## Why the SVG Composer contribution matters
 
 SVG Composer has a valuable architectural split:
+
 - source layers are editable SVG element descriptor trees;
 - generator definitions are deterministic and return editable geometry;
 - a versioned, ordered effect pipeline is evaluated separately from source geometry;
@@ -46,16 +46,19 @@ The descriptor schema is persisted in ELIHK. Runtime SVG DOM nodes, Canvas objec
 ### Domains
 
 **Vector-native**
+
 - SVG geometry and descriptor trees;
 - masks, clipping, paths, contours and object bounds;
 - filter primitives where their semantics are appropriate.
 
 **Raster-field**
+
 - linear radiance, exposure/density, reflectance, ink/toner coverage, paper relief, registration and defect fields;
 - convolution, stochastic deposition, accumulation and physical transfer;
 - explicit alpha and numerical-health metadata.
 
 **Hybrid**
+
 - vector geometry converted into a mask/coverage field at a specified resolution;
 - vector contour/path sampling driven by a raster defect or displacement field;
 - raster-generated displacement/texture clipped and registered against editable vector layers;
@@ -67,22 +70,23 @@ The graph compiler inserts an explicit conversion node when a vector-only proces
 
 The following are candidate native HENKEI operators, not a mandate to keep SVG Composer's renderer wholesale:
 
-| SVG Composer technique | HENKEI process operator | Physical use |
-|---|---|---|
-| feMorphology / alpha dilation | contour-expand | Toner spread, ink gain, stencil edge growth |
-| feComposite / morphology difference | edge-transfer | Edge deposits, worn ink rims, contour extraction |
-| feTurbulence | stochastic-field | Paper fibre, toner granularity, emulsion/print variation |
-| feDisplacementMap | material-displacement | Paper deformation, registration drift, imperfect transfer |
-| feOffset / independently transformed plates | plate-registration | CMYK / risograph / screen-print misregistration |
-| feGaussianBlur + compositing | optical-scatter | Diffusion and halation when applied to a highlight-derived field |
-| feComponentTransfer / color matrix | tone-response | Density curves and transfer response, with explicit working space |
-| SVG layer tree + stage scope | geometry-scope | Apply a process to a specific object, group, mask or scene scope |
+| SVG Composer technique                      | HENKEI process operator | Physical use                                                      |
+| ------------------------------------------- | ----------------------- | ----------------------------------------------------------------- |
+| feMorphology / alpha dilation               | contour-expand          | Toner spread, ink gain, stencil edge growth                       |
+| feComposite / morphology difference         | edge-transfer           | Edge deposits, worn ink rims, contour extraction                  |
+| feTurbulence                                | stochastic-field        | Paper fibre, toner granularity, emulsion/print variation          |
+| feDisplacementMap                           | material-displacement   | Paper deformation, registration drift, imperfect transfer         |
+| feOffset / independently transformed plates | plate-registration      | CMYK / risograph / screen-print misregistration                   |
+| feGaussianBlur + compositing                | optical-scatter         | Diffusion and halation when applied to a highlight-derived field  |
+| feComponentTransfer / color matrix          | tone-response           | Density curves and transfer response, with explicit working space |
+| SVG layer tree + stage scope                | geometry-scope          | Apply a process to a specific object, group, mask or scene scope  |
 
 SVG primitives should be used directly when they provide correct, inspectable semantics. Where SVG filter behaviour is implementation-dependent or not sufficient, use a tested pixel-field operator with the same descriptor contract. A vector filter preview must not silently differ from OUTPUT.
 
 ## Physical representations
 
 Initial lazy MaterialFieldSet representations:
+
 - linear-radiance — scene-linear light, before display encoding;
 - negative-density — developed film density/base fog;
 - paper-reflectance — substrate reflectance and absorption;
@@ -107,6 +111,7 @@ A generation count is a graph repetition with an explicit state transfer, not a 
 ## Material microscope
 
 The microscope is a renderer diagnostic surface, not a decorative histogram panel. For every node it must inspect:
+
 - input and output preview;
 - actual intermediate representation / selected field plane;
 - width, height, channel count and declared numeric range;

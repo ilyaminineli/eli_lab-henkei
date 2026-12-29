@@ -7,7 +7,11 @@ function abortError() {
   return error;
 }
 function reverseAudioBuffer(context, buffer) {
-  const reversed = context.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+  const reversed = context.createBuffer(
+    buffer.numberOfChannels,
+    buffer.length,
+    buffer.sampleRate,
+  );
   for (let channel = 0; channel < buffer.numberOfChannels; channel += 1) {
     const input = buffer.getChannelData(channel);
     const output = reversed.getChannelData(channel);
@@ -27,51 +31,80 @@ export function createWebMVideoExporter({
   createAudioContext = () => new AudioContext(),
   download,
   store = null,
-  waitFrame = (milliseconds) => new Promise((resolve) => setTimeout(resolve, milliseconds)),
+  waitFrame = (milliseconds) =>
+    new Promise((resolve) => setTimeout(resolve, milliseconds)),
   now = () => globalThis.performance?.now?.() ?? Date.now(),
-  isTypeSupported = (mimeType) => typeof globalThis.MediaRecorder === "function" &&
+  isTypeSupported = (mimeType) =>
+    typeof globalThis.MediaRecorder === "function" &&
     typeof globalThis.MediaRecorder.isTypeSupported === "function" &&
     globalThis.MediaRecorder.isTypeSupported(mimeType),
 } = {}) {
-  if (typeof renderFrame !== "function" || typeof createCanvas !== "function" ||
-      typeof decodeImageBitmap !== "function" ||
-      (createMediaRecorder != null && typeof createMediaRecorder !== "function") ||
-      typeof download !== "function")
-    throw new TypeError("WebM exporter requires project-frame, canvas, recorder and download adapters.");
+  if (
+    typeof renderFrame !== "function" ||
+    typeof createCanvas !== "function" ||
+    typeof decodeImageBitmap !== "function" ||
+    (createMediaRecorder != null &&
+      typeof createMediaRecorder !== "function") ||
+    typeof download !== "function"
+  )
+    throw new TypeError(
+      "WebM exporter requires project-frame, canvas, recorder and download adapters.",
+    );
 
-  const recorderFactory = createMediaRecorder ??
+  const recorderFactory =
+    createMediaRecorder ??
     ((stream, options) => new globalThis.MediaRecorder(stream, options));
-  const supported = typeof globalThis.MediaRecorder === "function" ||
+  const supported =
+    typeof globalThis.MediaRecorder === "function" ||
     typeof createMediaRecorder === "function";
 
   async function recoverWebMVideo(jobId) {
     if (!store?.getJob || !store?.getRecordingChunks)
       throw new Error("Persistent WebM recovery storage is unavailable.");
     const job = await store.getJob(jobId);
-    if (!job || job.type !== "webm-video" ||
-        !["interrupted", "failed", "cancelled"].includes(job.status))
-      throw new Error("This WebM job does not have a recoverable interrupted recording.");
+    if (
+      !job ||
+      job.type !== "webm-video" ||
+      !["interrupted", "failed", "cancelled"].includes(job.status)
+    )
+      throw new Error(
+        "This WebM job does not have a recoverable interrupted recording.",
+      );
     const records = await store.getRecordingChunks(jobId);
-    const chunks = records.map((item) => item.blob)
+    const chunks = records
+      .map((item) => item.blob)
       .filter((blob) => blob instanceof Blob && blob.size > 0);
     const blob = new Blob(chunks, { type: job.mimeType || "video/webm" });
-    if (!blob.size) throw new Error("No recoverable WebM recording chunks were found.");
+    if (!blob.size)
+      throw new Error("No recoverable WebM recording chunks were found.");
     const profile = job.profileSnapshot ?? {};
-    const filename = formatOutputFilename(profile.outputNameTemplate, {
-      project: job.projectSnapshot ?? { name: job.projectName },
-      profile,
-      scene: { name: job.sceneName },
-      sceneId: job.sceneId,
-    }, "webm");
+    const filename = formatOutputFilename(
+      profile.outputNameTemplate,
+      {
+        project: job.projectSnapshot ?? { name: job.projectName },
+        profile,
+        scene: { name: job.sceneName },
+        sceneId: job.sceneId,
+      },
+      "webm",
+    );
     download(blob, filename, "video/webm");
     await store.putJob({
-      ...job, status: "recovered", recoverable: false, recoveredPartial: true,
-      recoveredAt: new Date().toISOString(), filename, updatedAt: new Date().toISOString(),
+      ...job,
+      status: "recovered",
+      recoverable: false,
+      recoveredPartial: true,
+      recoveredAt: new Date().toISOString(),
+      filename,
+      updatedAt: new Date().toISOString(),
     });
     await store.deleteRecordingChunks?.(jobId);
     return Object.freeze({
-      blob, filename, frameCount: job.completedFrames ?? 0,
-      partial: true, jobId,
+      blob,
+      filename,
+      frameCount: job.completedFrames ?? 0,
+      partial: true,
+      jobId,
     });
   }
 
@@ -83,8 +116,11 @@ export function createWebMVideoExporter({
     onProgress = () => {},
   }) {
     if (!project || profile?.format !== "webm-video")
-      throw new TypeError("WebM export requires a project and WebM output profile.");
-    if (!supported) throw new Error("MediaRecorder is unavailable in this browser.");
+      throw new TypeError(
+        "WebM export requires a project and WebM output profile.",
+      );
+    if (!supported)
+      throw new Error("MediaRecorder is unavailable in this browser.");
     const range = profile.frameRange;
     const total = range.endFrameExclusive - range.startFrame;
     if (!Number.isSafeInteger(total) || total < 1)
@@ -94,11 +130,20 @@ export function createWebMVideoExporter({
       "video/webm;codecs=vp9",
       "video/webm;codecs=vp8",
       "video/webm",
-    ].filter((value, index, values) => value && values.indexOf(value) === index);
+    ].filter(
+      (value, index, values) => value && values.indexOf(value) === index,
+    );
     const mimeType = mimeCandidates.find((value) => {
-      try { return isTypeSupported(value); } catch { return false; }
+      try {
+        return isTypeSupported(value);
+      } catch {
+        return false;
+      }
     });
-    if (!mimeType) throw new Error("This browser does not support a WebM MediaRecorder codec.");
+    if (!mimeType)
+      throw new Error(
+        "This browser does not support a WebM MediaRecorder codec.",
+      );
 
     const canvas = createCanvas();
     canvas.width = profile.width;
@@ -107,7 +152,8 @@ export function createWebMVideoExporter({
       alpha: profile.alpha === true,
       colorSpace: profile.colorSpace ?? "srgb",
     });
-    if (!context) throw new Error("A 2D canvas context is unavailable for WebM export.");
+    if (!context)
+      throw new Error("A 2D canvas context is unavailable for WebM export.");
     if (typeof canvas.captureStream !== "function")
       throw new Error("Canvas captureStream is unavailable for WebM export.");
     const stream = canvas.captureStream(profile.fps);
@@ -151,39 +197,62 @@ export function createWebMVideoExporter({
     try {
       if (profile.audio) {
         if (typeof mediaRuntime?.getClipAudioPosition !== "function")
-          throw new Error("Audio media runtime is unavailable for audio-enabled WebM output.");
+          throw new Error(
+            "Audio media runtime is unavailable for audio-enabled WebM output.",
+          );
         audioContext = createAudioContext();
         audioDestination = audioContext.createMediaStreamDestination();
         const resumeAudioContext = audioContext.resume?.();
         for (const track of project.timeline?.tracks ?? []) {
-          if (track?.type !== "media-track" || track.kind !== "audio" || track.hidden || track.muted)
+          if (
+            track?.type !== "media-track" ||
+            track.kind !== "audio" ||
+            track.hidden ||
+            track.muted
+          )
             continue;
           for (const clip of track.clips ?? []) {
             const clipStart = Math.max(clip.startFrame, range.startFrame);
-            const clipEnd = Math.min(clip.startFrame + clip.durationFrames, range.endFrameExclusive);
+            const clipEnd = Math.min(
+              clip.startFrame + clip.durationFrames,
+              range.endFrameExclusive,
+            );
             if (clipStart >= clipEnd) continue;
-            const asset = project.assets.find((item) =>
-              item.id === clip.assetId && item.source?.id === clip.sourceId);
+            const asset = project.assets.find(
+              (item) =>
+                item.id === clip.assetId && item.source?.id === clip.sourceId,
+            );
             if (!asset) continue;
             const position = await mediaRuntime.getClipAudioPosition({
-              asset, clip, projectFrame: clipStart, projectFrameRate: project.settings.fps,
+              asset,
+              clip,
+              projectFrame: clipStart,
+              projectFrameRate: project.settings.fps,
             });
             if (!position) continue;
             const buffer = position.audioBuffer;
             const source = audioContext.createBufferSource();
             const playbackBuffer = position.reverse
-              ? reverseAudioBuffer(audioContext, buffer) : buffer;
+              ? reverseAudioBuffer(audioContext, buffer)
+              : buffer;
             source.buffer = playbackBuffer;
             const projectRate = project.settings.fps;
-            const clipRate = position.playbackRate.numerator / position.playbackRate.denominator;
-            source.playbackRate.value = clipRate * profile.fps / projectRate;
+            const clipRate =
+              position.playbackRate.numerator /
+              position.playbackRate.denominator;
+            source.playbackRate.value = (clipRate * profile.fps) / projectRate;
             source.connect(audioDestination);
-            const sample = position.samplePosition.numerator / position.samplePosition.denominator;
-            const offsetSample = position.reverse ? buffer.length - sample - 1 : sample;
+            const sample =
+              position.samplePosition.numerator /
+              position.samplePosition.denominator;
+            const offsetSample = position.reverse
+              ? buffer.length - sample - 1
+              : sample;
             const offsetSeconds = Math.max(0, offsetSample) / buffer.sampleRate;
             const outputSeconds = (clipEnd - clipStart) / profile.fps;
             const sourceDuration = Math.min(
-              position.durationSeconds.numerator / position.durationSeconds.denominator,
+              position.durationSeconds.numerator /
+                position.durationSeconds.denominator,
               outputSeconds * source.playbackRate.value,
             );
             audioSources.push(source);
@@ -203,14 +272,16 @@ export function createWebMVideoExporter({
             schedule.offsetSeconds,
             schedule.sourceDuration,
           );
-        for (const track of audioDestination.stream.getAudioTracks()) stream.addTrack(track);
+        for (const track of audioDestination.stream.getAudioTracks())
+          stream.addTrack(track);
       }
 
       recorder = recorderFactory(stream, {
         mimeType,
         videoBitsPerSecond: profile.encoder.videoBitrateBps ?? 8000000,
         ...(profile.audio && profile.encoder.audioBitrateBps
-          ? { audioBitsPerSecond: profile.encoder.audioBitrateBps } : {}),
+          ? { audioBitsPerSecond: profile.encoder.audioBitrateBps }
+          : {}),
       });
       let chunkIndex = 0;
       recorderCompletion = new Promise((resolve, reject) => {
@@ -219,24 +290,34 @@ export function createWebMVideoExporter({
           const index = chunkIndex++;
           chunks.push(event.data);
           if (store?.putRecordingChunk) {
-            chunkWrites.push(store.putRecordingChunk(jobId, index, event.data)
-              .catch((error) => ({ error })));
+            chunkWrites.push(
+              store
+                .putRecordingChunk(jobId, index, event.data)
+                .catch((error) => ({ error })),
+            );
           }
           job = { ...job, chunkCount: chunkIndex };
         };
-        recorder.onerror = (event) => reject(event.error ?? new Error("WebM recorder failed."));
+        recorder.onerror = (event) =>
+          reject(event.error ?? new Error("WebM recorder failed."));
         recorder.onstop = resolve;
       });
       recorder.start(1000);
       const videoTrack = stream.getVideoTracks()[0];
-      const background = profile.backgroundColor ?? (profile.alpha ? "transparent" : "#000000");
+      const background =
+        profile.backgroundColor ?? (profile.alpha ? "transparent" : "#000000");
       const startedAt = now();
       const frameInterval = 1000 / profile.fps;
       for (let index = 0; index < total; index += 1) {
         if (signal?.aborted) throw abortError();
         const frame = range.startFrame + index;
         const rendered = await renderFrame({
-          project, sceneId, frame, profile, scale: 1, deliver: false,
+          project,
+          sceneId,
+          frame,
+          profile,
+          scale: 1,
+          deliver: false,
         });
         const bitmap = await decodeImageBitmap(rendered.blob);
         try {
@@ -250,7 +331,13 @@ export function createWebMVideoExporter({
           bitmap.close?.();
         }
         videoTrack?.requestFrame?.();
-        onProgress({ status: "rendering", jobId, completed: index + 1, total, frame });
+        onProgress({
+          status: "rendering",
+          jobId,
+          completed: index + 1,
+          total,
+          frame,
+        });
         await persistJob({ status: "recording", completedFrames: index + 1 });
         const targetTime = startedAt + (index + 1) * frameInterval;
         await waitFrame(Math.max(0, targetTime - now()));
@@ -261,20 +348,48 @@ export function createWebMVideoExporter({
       await Promise.all(chunkWrites);
       const blob = new Blob(chunks, { type: recorder.mimeType || mimeType });
       if (!blob.size) throw new Error("WebM recorder produced an empty file.");
-      const filename = formatOutputFilename(profile.outputNameTemplate, {
-        project, profile, scene, sceneId,
-      }, "webm");
+      const filename = formatOutputFilename(
+        profile.outputNameTemplate,
+        {
+          project,
+          profile,
+          scene,
+          sceneId,
+        },
+        "webm",
+      );
       download(blob, filename, "video/webm");
       await persistJob({
-        status: "completed", completedFrames: total, filename,
-        mimeType: blob.type, recoverable: false, chunkCount: chunks.length, error: null,
+        status: "completed",
+        completedFrames: total,
+        filename,
+        mimeType: blob.type,
+        recoverable: false,
+        chunkCount: chunks.length,
+        error: null,
       });
       await store?.deleteRecordingChunks?.(jobId);
-      onProgress({ status: "completed", jobId, completed: total, total, filename });
-      return Object.freeze({ blob, filename, mimeType: blob.type, frameCount: total, jobId });
+      onProgress({
+        status: "completed",
+        jobId,
+        completed: total,
+        total,
+        filename,
+      });
+      return Object.freeze({
+        blob,
+        filename,
+        mimeType: blob.type,
+        frameCount: total,
+        jobId,
+      });
     } catch (error) {
       if (recorder && recorder.state !== "inactive") {
-        try { recorder.stop(); } catch { /* recorder already stopped */ }
+        try {
+          recorder.stop();
+        } catch {
+          /* recorder already stopped */
+        }
         await recorderCompletion?.catch?.(() => {});
       }
       await Promise.allSettled(chunkWrites);
@@ -283,20 +398,33 @@ export function createWebMVideoExporter({
         : chunks.map((blob, index) => ({ index, blob }));
       const recoverable = recoveredChunks.length > 0;
       await persistJob({
-        status: recoverable ? "interrupted" : (error.name === "AbortError" ? "cancelled" : "failed"),
+        status: recoverable
+          ? "interrupted"
+          : error.name === "AbortError"
+            ? "cancelled"
+            : "failed",
         completedFrames: job.completedFrames ?? 0,
         chunkCount: recoveredChunks.length,
         recoverable,
         error: error.message,
       });
       onProgress({
-        status: recoverable ? "interrupted" : (error.name === "AbortError" ? "cancelled" : "failed"),
-        jobId, error: error.message,
+        status: recoverable
+          ? "interrupted"
+          : error.name === "AbortError"
+            ? "cancelled"
+            : "failed",
+        jobId,
+        error: error.message,
       });
       throw error;
     } finally {
       for (const source of audioSources) {
-        try { source.stop(); } catch { /* source already ended */ }
+        try {
+          source.stop();
+        } catch {
+          /* source already ended */
+        }
         source.disconnect?.();
       }
       for (const track of stream.getTracks()) track.stop();

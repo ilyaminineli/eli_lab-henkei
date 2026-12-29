@@ -10,17 +10,31 @@ function installSvgDocument() {
         attributes: {},
         children: [],
         dataset: {},
-        setAttribute(key, value) { this.attributes[key] = String(value); },
-        append(child) { this.children.push(child); },
+        setAttribute(key, value) {
+          this.attributes[key] = String(value);
+        },
+        append(child) {
+          this.children.push(child);
+        },
       };
     },
   };
 }
 const group = (overrides = {}) => ({
-  id: "group-a", type: "group", name: "Group A",
-  x: 100, y: 50, width: 200, height: 100, rotation: 90,
-  opacity: 0.8, visible: true, isolation: "isolated",
-  blendMode: "source-over", children: [], ...overrides,
+  id: "group-a",
+  type: "group",
+  name: "Group A",
+  x: 100,
+  y: 50,
+  width: 200,
+  height: 100,
+  rotation: 90,
+  opacity: 0.8,
+  visible: true,
+  isolation: "isolated",
+  blendMode: "source-over",
+  children: [],
+  ...overrides,
 });
 
 test("recursively renders nested group children in parent-local coordinates", () => {
@@ -28,13 +42,36 @@ test("recursively renders nested group children in parent-local coordinates", ()
   try {
     const layer = group({
       children: [
-        { id: "rect-a", type: "rect", x: 10, y: 20, width: 40, height: 30,
-          fill: "#fff", opacity: 1, visible: true },
+        {
+          id: "rect-a",
+          type: "rect",
+          x: 10,
+          y: 20,
+          width: 40,
+          height: 30,
+          fill: "#fff",
+          opacity: 1,
+          visible: true,
+        },
         group({
-          id: "group-b", x: 5, y: 6, width: 50, height: 40, rotation: 0,
+          id: "group-b",
+          x: 5,
+          y: 6,
+          width: 50,
+          height: 40,
+          rotation: 0,
           children: [
-            { id: "rect-b", type: "rect", x: 2, y: 3, width: 8, height: 9,
-              fill: "#000", opacity: 1, visible: true },
+            {
+              id: "rect-b",
+              type: "rect",
+              x: 2,
+              y: 3,
+              width: 8,
+              height: 9,
+              fill: "#000",
+              opacity: 1,
+              visible: true,
+            },
           ],
         }),
       ],
@@ -62,17 +99,31 @@ test("nested selection is propagated and group selection draws its frame", () =>
   try {
     const layer = group({
       children: [
-        { id: "child", type: "rect", x: 0, y: 0, width: 20, height: 20,
-          fill: "#fff", opacity: 1, visible: true },
+        {
+          id: "child",
+          type: "rect",
+          x: 0,
+          y: 0,
+          width: 20,
+          height: 20,
+          fill: "#fff",
+          opacity: 1,
+          visible: true,
+        },
       ],
     });
-    const selectedChild = renderLayer(layer, false, [], { selectedLayerId: "child" });
+    const selectedChild = renderLayer(layer, false, [], {
+      selectedLayerId: "child",
+    });
     const selectedChildNode = selectedChild.children[0].children[1];
     assert.equal(selectedChildNode.attributes.stroke, "var(--selection)");
     assert.equal(selectedChildNode.dataset.layerId, "child");
     const selectedGroup = renderLayer(layer, true);
     assert.equal(selectedGroup.children.at(-1).tag, "rect");
-    assert.equal(selectedGroup.children.at(-1).attributes.stroke, "var(--selection)");
+    assert.equal(
+      selectedGroup.children.at(-1).attributes.stroke,
+      "var(--selection)",
+    );
   } finally {
     delete globalThis.document;
   }

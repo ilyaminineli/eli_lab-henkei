@@ -74,7 +74,6 @@ test("reset returns all preferences to defaults", () => {
   assert.deepEqual(store.reset(), normalizePreferences(DEFAULT_PREFERENCES));
 });
 
-
 test("preference storage failures degrade to memory-only defaults without blocking startup", () => {
   const unavailable = {
     getItem() {

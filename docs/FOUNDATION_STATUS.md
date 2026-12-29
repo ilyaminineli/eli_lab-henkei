@@ -38,6 +38,5 @@ This document records the usable H0 baseline. Remaining foundation hardening is 
 
 H0 closes only when the open items above are verified and the same project can move between all six workspaces without format-specific or workspace-specific copies of creative state.
 
-
 - OUTPUT M1.12 acceptance is now closed: browser tests cover native IndexedDB rollback across jobs/frames/recordingChunks, UI history DELETE/CLEAN, PNG alpha/opaque pixels and real Chromium VP8 WebM output with alpha and color-space probes. See CI [#1088](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52390426815).
 - Next active product foundation: H2 Motion, native object-centric keyframes/interpolation and deterministic evaluation through the canonical ELIHK project/frame-rendering path.

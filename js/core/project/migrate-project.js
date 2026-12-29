@@ -9,10 +9,13 @@ function normalizeTimeline(timeline) {
       ? { ...track, locked: false }
       : track,
   );
-  const normalizedTracks = !Array.isArray(timeline.tracks) ||
+  const normalizedTracks =
+    !Array.isArray(timeline.tracks) ||
     tracks.some((track, index) => track !== timeline.tracks[index]);
-  const needsWorkRange = timeline.workRange == null &&
-    Number.isSafeInteger(durationFrames) && durationFrames > 0;
+  const needsWorkRange =
+    timeline.workRange == null &&
+    Number.isSafeInteger(durationFrames) &&
+    durationFrames > 0;
   const needsAnimationTracks = timeline.animationTracks == null;
   if (needsWorkRange || normalizedTracks || needsAnimationTracks) {
     return {
@@ -29,19 +32,43 @@ function normalizeTimeline(timeline) {
 
 function normalizeAssets(assets = []) {
   return assets.map((asset) => {
-    const embedded = typeof asset.data === "string" && asset.data.startsWith("data:");
+    const embedded =
+      typeof asset.data === "string" && asset.data.startsWith("data:");
     return {
       ...asset,
-      kind: asset.kind ?? (asset.mimeType === "image/svg+xml" ? "vector" : asset.mimeType?.startsWith("image/") ? "image" : asset.mimeType?.startsWith("audio/") ? "audio" : asset.mimeType?.startsWith("video/") ? "video" : asset.mimeType?.startsWith("font/") ? "font" : "binary"),
-      ...(asset.source ? {} : { source: {
-        id: "source:" + asset.id,
-        kind: "embedded",
-        availability: embedded ? "available" : "missing",
-        locator: { type: "embedded" },
-        mimeType: asset.mimeType ?? null,
-        ...(Number.isSafeInteger(asset.size) && asset.size >= 0 ? { size: asset.size } : {}),
-        provenance: { originalName: asset.sourceName ?? asset.name ?? null, importedAt: asset.createdAt ?? null, migratedFromLegacyAsset: true, revision: 0 },
-      } }),
+      kind:
+        asset.kind ??
+        (asset.mimeType === "image/svg+xml"
+          ? "vector"
+          : asset.mimeType?.startsWith("image/")
+            ? "image"
+            : asset.mimeType?.startsWith("audio/")
+              ? "audio"
+              : asset.mimeType?.startsWith("video/")
+                ? "video"
+                : asset.mimeType?.startsWith("font/")
+                  ? "font"
+                  : "binary"),
+      ...(asset.source
+        ? {}
+        : {
+            source: {
+              id: "source:" + asset.id,
+              kind: "embedded",
+              availability: embedded ? "available" : "missing",
+              locator: { type: "embedded" },
+              mimeType: asset.mimeType ?? null,
+              ...(Number.isSafeInteger(asset.size) && asset.size >= 0
+                ? { size: asset.size }
+                : {}),
+              provenance: {
+                originalName: asset.sourceName ?? asset.name ?? null,
+                importedAt: asset.createdAt ?? null,
+                migratedFromLegacyAsset: true,
+                revision: 0,
+              },
+            },
+          }),
     };
   });
 }

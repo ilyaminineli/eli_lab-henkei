@@ -1,4 +1,3 @@
-
 import { createId } from "../../shared/id/create-id.js";
 import { normalizeRational } from "../media/rational-time-conversion.js";
 
@@ -21,7 +20,10 @@ export function createProject(options = {}) {
     ...(options.settings ?? {}),
   };
   if (settings.frameRate != null) {
-    const frameRate = normalizeRational(settings.frameRate, "Project frame rate");
+    const frameRate = normalizeRational(
+      settings.frameRate,
+      "Project frame rate",
+    );
     if (frameRate.numerator <= 0)
       throw new RangeError("Project frame rate must be positive.");
     settings.frameRate = frameRate;

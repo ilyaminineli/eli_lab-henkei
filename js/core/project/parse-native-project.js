@@ -10,10 +10,7 @@ export function parseNativeProject(source) {
   }
   if (value?.format && value.format !== "ELIHK")
     throw new Error("Unsupported native project format: " + value.format);
-  if (
-    value?.formatVersion != null &&
-    ![1, 2].includes(value.formatVersion)
-  )
+  if (value?.formatVersion != null && ![1, 2].includes(value.formatVersion))
     throw new Error("Unsupported ELIHK format version: " + value.formatVersion);
   if (value?.formatVersion === 1 && value.schemaVersion !== 1)
     throw new Error("ELIHK v1 files require project schemaVersion 1.");

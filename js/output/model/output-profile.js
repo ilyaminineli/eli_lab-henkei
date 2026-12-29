@@ -123,11 +123,24 @@ export function validateOutputProfile(profile, project) {
   ) {
     throw new Error("Output profile alpha and audio flags must be boolean.");
   }
-  if (profile.outputNameTemplate != null && (typeof profile.outputNameTemplate !== "string" || !profile.outputNameTemplate.trim() || profile.outputNameTemplate.length > 120))
-    throw new Error("Output naming template must be a non-empty string no longer than 120 characters.");
-  const backgroundColor = profile.backgroundColor ?? (profile.alpha ? "transparent" : "#000000");
-  if (backgroundColor !== "transparent" && !/^#[0-9a-f]{6}$/i.test(backgroundColor))
-    throw new Error("Output background must be transparent or a six-digit hex color.");
+  if (
+    profile.outputNameTemplate != null &&
+    (typeof profile.outputNameTemplate !== "string" ||
+      !profile.outputNameTemplate.trim() ||
+      profile.outputNameTemplate.length > 120)
+  )
+    throw new Error(
+      "Output naming template must be a non-empty string no longer than 120 characters.",
+    );
+  const backgroundColor =
+    profile.backgroundColor ?? (profile.alpha ? "transparent" : "#000000");
+  if (
+    backgroundColor !== "transparent" &&
+    !/^#[0-9a-f]{6}$/i.test(backgroundColor)
+  )
+    throw new Error(
+      "Output background must be transparent or a six-digit hex color.",
+    );
   const encoder = profile.encoder;
   if (
     !encoder ||
@@ -233,7 +246,9 @@ export function createOutputProfile(
     alpha = format !== "webm-video",
     audio = false,
     outputNameTemplate = DEFAULT_OUTPUT_NAMING_TEMPLATE,
-    backgroundColor = alpha ? "transparent" : (project?.settings?.backgroundColor ?? "#000000"),
+    backgroundColor = alpha
+      ? "transparent"
+      : (project?.settings?.backgroundColor ?? "#000000"),
     encoder,
   } = {},
 ) {
@@ -304,7 +319,11 @@ export function updateOutputProfile(profile, patch, project) {
   } else if (patch.encoder) {
     next.encoder = { ...profile.encoder, ...patch.encoder };
   }
-  if (patch.alpha != null && patch.alpha !== profile.alpha && patch.backgroundColor == null)
+  if (
+    patch.alpha != null &&
+    patch.alpha !== profile.alpha &&
+    patch.backgroundColor == null
+  )
     next.backgroundColor = patch.alpha ? "transparent" : "#000000";
   if (patch.audio != null && next.format === "webm-video") {
     next.encoder = {

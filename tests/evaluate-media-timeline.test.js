@@ -1,7 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createProject } from "../js/core/project/create-project.js";
-import { createMediaClip, createMediaTrack } from "../js/core/media/create-media-clip.js";
+import {
+  createMediaClip,
+  createMediaTrack,
+} from "../js/core/media/create-media-clip.js";
 import {
   createMediaTimelinePlaybackController,
   evaluateMediaTimelineAtFrame,
@@ -9,10 +12,24 @@ import {
 
 function makeAsset(id, kind = "video") {
   return {
-    id, name: id, kind, source: { id: "source-" + id },
-    mediaMetadata: kind === "audio"
-      ? { version: 1, kind, duration: { numerator: 10, denominator: 1 }, sampleRate: 48000 }
-      : { version: 1, kind, duration: { numerator: 10, denominator: 1 }, frameRate: { numerator: 30, denominator: 1 } },
+    id,
+    name: id,
+    kind,
+    source: { id: "source-" + id },
+    mediaMetadata:
+      kind === "audio"
+        ? {
+            version: 1,
+            kind,
+            duration: { numerator: 10, denominator: 1 },
+            sampleRate: 48000,
+          }
+        : {
+            version: 1,
+            kind,
+            duration: { numerator: 10, denominator: 1 },
+            frameRate: { numerator: 30, denominator: 1 },
+          },
   };
 }
 function makeProject() {
@@ -24,9 +41,30 @@ function makeProject() {
   const first = createMediaTrack({ name: "V1", kind: "video" });
   const second = createMediaTrack({ name: "V2", kind: "video" });
   const audio = createMediaTrack({ name: "A1", kind: "audio" });
-  first.clips.push(createMediaClip({ asset: videoA, startFrame: 0, durationFrames: 90, projectFrameRate: 30 }));
-  second.clips.push(createMediaClip({ asset: videoB, startFrame: 10, durationFrames: 60, projectFrameRate: 30 }));
-  audio.clips.push(createMediaClip({ asset: audioA, startFrame: 20, durationFrames: 60, projectFrameRate: 30 }));
+  first.clips.push(
+    createMediaClip({
+      asset: videoA,
+      startFrame: 0,
+      durationFrames: 90,
+      projectFrameRate: 30,
+    }),
+  );
+  second.clips.push(
+    createMediaClip({
+      asset: videoB,
+      startFrame: 10,
+      durationFrames: 60,
+      projectFrameRate: 30,
+    }),
+  );
+  audio.clips.push(
+    createMediaClip({
+      asset: audioA,
+      startFrame: 20,
+      durationFrames: 60,
+      projectFrameRate: 30,
+    }),
+  );
   project.timeline.tracks.push(first, second, audio);
   return { project, first, second, audio };
 }
@@ -37,7 +75,10 @@ test("timeline evaluator returns exact active clip positions and deterministic t
   assert.equal(result.activeVideoClips.length, 2);
   assert.equal(result.activeVideoClip.asset.id, "video-b");
   assert.equal(result.activeAudioClips.length, 1);
-  assert.deepEqual(result.activeAudioClips[0].sourcePosition.position, { numerator: 0, denominator: 1 });
+  assert.deepEqual(result.activeAudioClips[0].sourcePosition.position, {
+    numerator: 0,
+    denominator: 1,
+  });
 });
 
 test("hidden tracks are excluded and muted audio tracks are not scheduled", () => {
@@ -57,7 +98,8 @@ test("timeline playback starts audio clips once, stops them at their end and sto
     async getClipAudioPosition({ clip }) {
       return {
         samplePosition: { numerator: 0, denominator: 1 },
-        playbackRate: clip.playbackRate, reverse: clip.reverse,
+        playbackRate: clip.playbackRate,
+        reverse: clip.reverse,
         durationSeconds: { numerator: 2, denominator: 1 },
       };
     },
@@ -66,10 +108,13 @@ test("timeline playback starts audio clips once, stops them at their end and sto
       calls.push(["start", asset.id]);
       return { id, stop: () => calls.push(["stop", asset.id]) };
     },
-    stopAudioPlayback(handle) { handle.stop(); },
+    stopAudioPlayback(handle) {
+      handle.stop();
+    },
   };
   const controller = createMediaTimelinePlaybackController({
-    getProject: () => project, mediaRuntime: runtime,
+    getProject: () => project,
+    mediaRuntime: runtime,
   });
   controller.setPlaying(true, 20);
   await new Promise((resolve) => setTimeout(resolve, 0));
@@ -87,12 +132,17 @@ test("timeline playback skips muted tracks and tolerates unavailable sources", a
   audio.muted = true;
   const messages = [];
   const runtime = {
-    async getClipAudioPosition() { throw new Error("permission denied"); },
-    async playAudioBuffer() { throw new Error("should not play"); },
+    async getClipAudioPosition() {
+      throw new Error("permission denied");
+    },
+    async playAudioBuffer() {
+      throw new Error("should not play");
+    },
     stopAudioPlayback() {},
   };
   const controller = createMediaTimelinePlaybackController({
-    getProject: () => project, mediaRuntime: runtime,
+    getProject: () => project,
+    mediaRuntime: runtime,
     onStatus: (message) => messages.push(message),
   });
   controller.setPlaying(true, 25);
@@ -106,12 +156,17 @@ test("timeline playback isolates a failed source and reports its diagnostic", as
   const { project } = makeProject();
   const messages = [];
   const runtime = {
-    async getClipAudioPosition() { throw new Error("permission denied"); },
-    async playAudioBuffer() { throw new Error("unreachable"); },
+    async getClipAudioPosition() {
+      throw new Error("permission denied");
+    },
+    async playAudioBuffer() {
+      throw new Error("unreachable");
+    },
     stopAudioPlayback() {},
   };
   const controller = createMediaTimelinePlaybackController({
-    getProject: () => project, mediaRuntime: runtime,
+    getProject: () => project,
+    mediaRuntime: runtime,
     onStatus: (message) => messages.push(message),
   });
   controller.setPlaying(true, 25);

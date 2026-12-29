@@ -1,7 +1,12 @@
 const STORAGE_KEY = "henkei:preferences:v1";
 const LEGACY_THEME_KEY = "henkei-theme";
 const WORKSPACES = new Set([
-  "scene", "scenes", "motion", "material", "edit", "output",
+  "scene",
+  "scenes",
+  "motion",
+  "material",
+  "edit",
+  "output",
 ]);
 
 export const DEFAULT_PREFERENCES = Object.freeze({
@@ -33,9 +38,10 @@ function boundedNumber(value, fallback, minimum, maximum) {
 
 export function normalizePreferences(value = {}) {
   const source = value && typeof value === "object" ? value : {};
-  const project = source.newProject && typeof source.newProject === "object"
-    ? source.newProject
-    : {};
+  const project =
+    source.newProject && typeof source.newProject === "object"
+      ? source.newProject
+      : {};
   return {
     version: 1,
     theme: source.theme === "light" ? "light" : "dark",

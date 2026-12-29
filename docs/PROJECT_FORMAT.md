@@ -18,7 +18,6 @@ The root model includes:
 
 Source assets and placed instances remain distinct. A layer may refer to an asset using `assetId`, or to a project-persistent editable definition using `smartObjectId`. The source record retains definition defaults and renderer/source identity; the instance retains transform, timing and local overrides.
 
-
 ### Media source lifecycle
 
 The `assets[].source` field is the source-lifecycle contract. It separates durable project asset identity from the current representation or locator. Embedded locators use `type: embedded`; external locators may use `uri` (`http`/`https` only), `relative-path`, `absolute-path` or `browser-file`. Local path resolution is delegated to a host adapter, which is responsible for enforcing the selected project root and browser permission model. Relative paths containing `..` are rejected before the adapter is called. Unsupported locator types and schemes are reported explicitly.
@@ -108,7 +107,6 @@ Projects may contain an `outputProfiles` array. Each profile is versioned and st
 ## Intrinsic image geometry
 
 Image and vector asset records may include an optional `intrinsic` object containing positive finite `width` and `height` values in source display units. Sanitized SVG assets additionally retain their parsed `viewBox` as four finite values `[minX, minY, width, height]`. Raster dimensions are decoded from the imported source. These values are canonical source metadata, not runtime decoder objects, and are embedded with the asset through ELIHK v2 export/import. Legacy assets without `intrinsic` remain valid and use the conservative 640×360 placement fallback. New image instances fit within 80% of the active document bounds, never upscale beyond their intrinsic size, preserve aspect ratio and start centered.
-
 
 ## Native object animation tracks (H2)
 

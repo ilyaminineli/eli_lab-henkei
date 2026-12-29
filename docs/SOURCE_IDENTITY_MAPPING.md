@@ -25,12 +25,12 @@ The map pins the exact source repository revision and native project schema. Reo
 
 ## Mapping dispositions
 
-| Disposition | Meaning |
-|---|---|
-| `native` | Maps to an existing HENKEI entity contract, such as project, asset, media-track or media-clip. |
+| Disposition | Meaning                                                                                                                                   |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `native`    | Maps to an existing HENKEI entity contract, such as project, asset, media-track or media-clip.                                            |
 | `extension` | Identity and payload remain editable/inspectable opaque data under the namespaced extension; no unsupported native semantics are claimed. |
-| `deferred` | Identity is reserved for a later bridge, but current HENKEI has no matching native entity or complete semantic contract. |
-| `rejected` | The source entity is unsafe or cannot be represented/preserved; rejection must be explicit. |
+| `deferred`  | Identity is reserved for a later bridge, but current HENKEI has no matching native entity or complete semantic contract.                  |
+| `rejected`  | The source entity is unsafe or cannot be represented/preserved; rejection must be explicit.                                               |
 
 `identityPolicy: preserve` is used only when the target ID is byte-for-byte the source ID; `allocate` means a new target ID is assigned once and recorded; `shared` means one target identity is reused across source branches; `clone` means a distinct target identity with explicit `cloneOf` lineage; `structural` means the source has no stable ID and is addressed only by a revision-pinned locator. `materialization` distinguishes an existing native entity, a future native identity reservation, a namespaced extension record and a not-yet-materialized target. The registry is persisted alongside the imported content in the same ELIHK document. Multiple source projects may have separate maps under one namespace. The map alone never creates a scene, layer, track, clip, graph or animation.
 
@@ -81,4 +81,3 @@ The identity map and imported entities must be committed atomically through HENK
 - [x] Video fixture covers shared asset identity, distinct realisation snapshots, cloned composition-owned IDs and owner/reference remapping.
 - [x] Tests prove source-to-target and target-to-source lookup, uniqueness, clone separation, shared-asset reuse and stable IDs across JSON round-trip, including persistence inside the canonical ELIHK extension.
 - [ ] HENKEI import command materializes these mappings. This is intentionally outside I1.2; I2/I3 bridge implementation follows I1.4.
-

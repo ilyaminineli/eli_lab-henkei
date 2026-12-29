@@ -14,7 +14,8 @@ function gcd(a, b) {
   return a || 1n;
 }
 function toSafeRational(numerator, denominator, label = "Rational value") {
-  if (denominator === 0n) throw new RangeError(label + " has a zero denominator.");
+  if (denominator === 0n)
+    throw new RangeError(label + " has a zero denominator.");
   if (denominator < 0n) {
     numerator = -numerator;
     denominator = -denominator;
@@ -27,7 +28,8 @@ function toSafeRational(numerator, denominator, label = "Rational value") {
   return { numerator: Number(numerator), denominator: Number(denominator) };
 }
 function safeInteger(value, label) {
-  if (!Number.isSafeInteger(value)) throw new TypeError(label + " must be a safe integer.");
+  if (!Number.isSafeInteger(value))
+    throw new TypeError(label + " must be a safe integer.");
   return BigInt(value);
 }
 function nonNegativeInteger(value, label) {
@@ -36,17 +38,31 @@ function nonNegativeInteger(value, label) {
   return BigInt(value);
 }
 function positiveRational(value, label) {
-  if (!value || !Number.isSafeInteger(value.numerator) ||
-      !Number.isSafeInteger(value.denominator) ||
-      value.numerator <= 0 || value.denominator <= 0)
+  if (
+    !value ||
+    !Number.isSafeInteger(value.numerator) ||
+    !Number.isSafeInteger(value.denominator) ||
+    value.numerator <= 0 ||
+    value.denominator <= 0
+  )
     throw new TypeError(label + " must be a positive rational number.");
   return normalizeRational(value, label);
 }
 export function normalizeRational(value, label = "Rational value") {
-  if (!value || !Number.isSafeInteger(value.numerator) ||
-      !Number.isSafeInteger(value.denominator) || value.denominator <= 0)
-    throw new TypeError(label + " must contain safe integer numerator and positive denominator.");
-  return toSafeRational(BigInt(value.numerator), BigInt(value.denominator), label);
+  if (
+    !value ||
+    !Number.isSafeInteger(value.numerator) ||
+    !Number.isSafeInteger(value.denominator) ||
+    value.denominator <= 0
+  )
+    throw new TypeError(
+      label + " must contain safe integer numerator and positive denominator.",
+    );
+  return toSafeRational(
+    BigInt(value.numerator),
+    BigInt(value.denominator),
+    label,
+  );
 }
 
 /** Convert a finite JS decimal value by its canonical decimal spelling. */
@@ -55,11 +71,15 @@ export function rationalFromDecimal(value, label = "Decimal value") {
     throw new TypeError(label + " must be a finite number.");
   const text = String(value).toLowerCase();
   const match = /^([+-]?)(\d+)(?:\.(\d*))?(?:e([+-]?\d+))?$/.exec(text);
-  if (!match) throw new TypeError(label + " cannot be represented as a decimal rational.");
+  if (!match)
+    throw new TypeError(
+      label + " cannot be represented as a decimal rational.",
+    );
   const sign = match[1] === "-" ? -1n : 1n;
   const fraction = match[3] ?? "";
   const exponent = Number(match[4] ?? 0);
-  if (!Number.isSafeInteger(exponent)) throw new RangeError(label + " exponent is out of range.");
+  if (!Number.isSafeInteger(exponent))
+    throw new RangeError(label + " exponent is out of range.");
   let numerator = sign * BigInt(match[2] + fraction);
   let scale = fraction.length - exponent;
   let denominator = 1n;
@@ -80,7 +100,8 @@ export function multiplyRationals(left, right) {
 export function divideRationals(left, right) {
   const a = normalizeRational(left, "Left rational");
   const b = normalizeRational(right, "Right rational");
-  if (b.numerator === 0) throw new RangeError("Cannot divide by a zero rational.");
+  if (b.numerator === 0)
+    throw new RangeError("Cannot divide by a zero rational.");
   return toSafeRational(
     BigInt(a.numerator) * BigInt(b.denominator),
     BigInt(a.denominator) * BigInt(b.numerator),
@@ -109,7 +130,10 @@ export function subtractRationals(left, right) {
 }
 function exactInteger(value, label) {
   if (value.denominator !== 1)
-    throw new RangeError(label + " does not land on an exact integer boundary; rounding is not permitted.");
+    throw new RangeError(
+      label +
+        " does not land on an exact integer boundary; rounding is not permitted.",
+    );
   return value.numerator;
 }
 function resolveTicksPerSecond(value) {
@@ -120,14 +144,21 @@ function resolveTicksPerSecond(value) {
 }
 
 /** Exact tick duration of one frame; throws if a frame is fractional in the tick clock. */
-export function frameDurationTicksExact(frameRate, ticksPerSecond = VIDEO_EDITOR_TICKS_PER_SECOND) {
+export function frameDurationTicksExact(
+  frameRate,
+  ticksPerSecond = VIDEO_EDITOR_TICKS_PER_SECOND,
+) {
   const rate = positiveRational(frameRate, "Frame rate");
-  const numerator = resolveTicksPerSecond(ticksPerSecond) * BigInt(rate.denominator);
+  const numerator =
+    resolveTicksPerSecond(ticksPerSecond) * BigInt(rate.denominator);
   const denominator = BigInt(rate.numerator);
   if (numerator % denominator !== 0n)
-    throw new RangeError("This frame rate has no integral frame duration in the selected tick timebase.");
+    throw new RangeError(
+      "This frame rate has no integral frame duration in the selected tick timebase.",
+    );
   const ticks = numerator / denominator;
-  if (ticks > MAX_SAFE) throw new RangeError("Frame duration exceeds safe integer tick bounds.");
+  if (ticks > MAX_SAFE)
+    throw new RangeError("Frame duration exceeds safe integer tick bounds.");
   return Number(ticks);
 }
 
@@ -167,7 +198,9 @@ export function projectFrameToExactTicks(
   const frameValue = nonNegativeInteger(frame, "Project frame");
   const rate = positiveRational(frameRate, "Frame rate");
   const value = toSafeRational(
-    frameValue * resolveTicksPerSecond(ticksPerSecond) * BigInt(rate.denominator),
+    frameValue *
+      resolveTicksPerSecond(ticksPerSecond) *
+      BigInt(rate.denominator),
     BigInt(rate.numerator),
     "Frame-to-tick position",
   );
@@ -200,7 +233,8 @@ export function sourcePositionToExactTicks(
     throw new RangeError("Source position must be non-negative.");
   const rate = positiveRational(unitsPerSecond, "Source units per second");
   const value = toSafeRational(
-    BigInt(sourcePosition.numerator) * resolveTicksPerSecond(ticksPerSecond) *
+    BigInt(sourcePosition.numerator) *
+      resolveTicksPerSecond(ticksPerSecond) *
       BigInt(rate.denominator),
     BigInt(sourcePosition.denominator) * BigInt(rate.numerator),
     "Source-position-to-tick mapping",
@@ -241,9 +275,14 @@ export function secondsToExactTicks(
 /** Map automation/motion point times to rational HENKEI frame positions without altering source data. */
 export function mapTickedPointsToFramePositions(
   points,
-  { timeField = "time", frameRate, ticksPerSecond = VIDEO_EDITOR_TICKS_PER_SECOND } = {},
+  {
+    timeField = "time",
+    frameRate,
+    ticksPerSecond = VIDEO_EDITOR_TICKS_PER_SECOND,
+  } = {},
 ) {
-  if (!Array.isArray(points)) throw new TypeError("Timed points must be an array.");
+  if (!Array.isArray(points))
+    throw new TypeError("Timed points must be an array.");
   const mapped = points.map((point) => {
     if (!point || typeof point !== "object" || Array.isArray(point))
       throw new TypeError("Timed point must be an object.");
@@ -251,12 +290,18 @@ export function mapTickedPointsToFramePositions(
       throw new TypeError("Timed points require stable IDs.");
     return {
       ...point,
-      framePosition: ticksToProjectFramePosition(point[timeField], frameRate, ticksPerSecond),
+      framePosition: ticksToProjectFramePosition(
+        point[timeField],
+        frameRate,
+        ticksPerSecond,
+      ),
     };
   });
   return {
     points: mapped,
-    frameAligned: mapped.every((point) => point.framePosition.denominator === 1),
+    frameAligned: mapped.every(
+      (point) => point.framePosition.denominator === 1,
+    ),
   };
 }
 
@@ -298,17 +343,25 @@ export function mapTimeRemapPointsToHENKEI(
   });
   return {
     points: mapped,
-    localFrameAligned: mapped.every((point) => point.localFramePosition.denominator === 1),
+    localFrameAligned: mapped.every(
+      (point) => point.localFramePosition.denominator === 1,
+    ),
     requiresExtension: true,
-    reason: "HENKEI media clips do not currently model piecewise source-time remapping.",
+    reason:
+      "HENKEI media clips do not currently model piecewise source-time remapping.",
   };
 }
 
 /** Use an explicit rational setting when present; otherwise preserve the legacy decimal FPS exactly as written. */
 export function resolveHENKEIProjectFrameRate(settings) {
   if (!settings || typeof settings !== "object")
-    throw new TypeError("Project settings are required to resolve the frame rate.");
+    throw new TypeError(
+      "Project settings are required to resolve the frame rate.",
+    );
   return settings.frameRate != null
     ? positiveRational(settings.frameRate, "Project frame rate")
-    : positiveRational(rationalFromDecimal(settings.fps, "Legacy project FPS"), "Legacy project FPS");
+    : positiveRational(
+        rationalFromDecimal(settings.fps, "Legacy project FPS"),
+        "Legacy project FPS",
+      );
 }

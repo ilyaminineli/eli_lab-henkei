@@ -18,8 +18,7 @@ function findAsset(layer, assets = []) {
 function parentTransformFor(layer, context) {
   return (
     context.parentTransformForLayer?.(layer) ??
-    context.parentTransform ??
-    [1, 0, 0, 1, 0, 0]
+    context.parentTransform ?? [1, 0, 0, 1, 0, 0]
   );
 }
 

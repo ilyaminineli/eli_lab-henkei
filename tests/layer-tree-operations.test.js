@@ -1,8 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
-  createPathsCrossingStationProject,
-} from "../js/scene/samples/create-paths-crossing-station.js";
+import { createPathsCrossingStationProject } from "../js/scene/samples/create-paths-crossing-station.js";
 import {
   groupLayers,
   moveLayerRelative,
@@ -31,10 +29,10 @@ test("resolves deep station objects with ancestor and inherited edit state", () 
   const context = resolveLayerNode(scene, "waiting-person");
   assert.ok(context);
   assert.equal(context.layer.id, "waiting-person");
-  assert.deepEqual(context.ancestors.map((layer) => layer.id), [
-    "master-paths-crossing-station",
-    "group-waiting-figure",
-  ]);
+  assert.deepEqual(
+    context.ancestors.map((layer) => layer.id),
+    ["master-paths-crossing-station", "group-waiting-figure"],
+  );
   assert.equal(context.parent.id, "group-waiting-figure");
   assert.equal(context.effectiveVisible, true);
   assert.equal(context.effectiveLocked, false);
@@ -69,14 +67,12 @@ test("recursively updates, removes and reorders nested layer nodes", () => {
 
 test("groups sibling objects without changing their document transforms", () => {
   const scene = sceneOf(createPathsCrossingStationProject());
-  const before = ["distant-houses", "station-building"].map((id) =>
-    resolveLayerNode(scene, id).documentTransform,
+  const before = ["distant-houses", "station-building"].map(
+    (id) => resolveLayerNode(scene, id).documentTransform,
   );
-  const grouped = groupLayers(
-    scene,
-    ["distant-houses", "station-building"],
-    { name: "STATION ARCHITECTURE" },
-  );
+  const grouped = groupLayers(scene, ["distant-houses", "station-building"], {
+    name: "STATION ARCHITECTURE",
+  });
   assert.equal(grouped.group.type, "group");
   assert.equal(grouped.group.children.length, 2);
   for (const [index, id] of ["distant-houses", "station-building"].entries()) {
@@ -91,14 +87,12 @@ test("groups sibling objects without changing their document transforms", () => 
 
 test("ungroups a nested group without changing child document transforms", () => {
   const scene = sceneOf(createPathsCrossingStationProject());
-  const grouped = groupLayers(
-    scene,
-    ["distant-houses", "station-building"],
-    { name: "TEMP GROUP" },
-  );
+  const grouped = groupLayers(scene, ["distant-houses", "station-building"], {
+    name: "TEMP GROUP",
+  });
   const groupId = grouped.group.id;
-  const before = grouped.group.children.map((child) =>
-    resolveLayerNode(grouped.scene, child.id).documentTransform,
+  const before = grouped.group.children.map(
+    (child) => resolveLayerNode(grouped.scene, child.id).documentTransform,
   );
   const ungrouped = ungroupLayer(grouped.scene, groupId);
   for (const [index, child] of ungrouped.children.entries()) {
@@ -131,12 +125,11 @@ test("moves objects before or after siblings while preserving transforms", () =>
 
 test("reparents a nested group to root without changing its world transform", () => {
   const scene = sceneOf(createPathsCrossingStationProject());
-  const before = resolveLayerNode(scene, "group-waiting-figure").documentTransform;
-  const moved = reparentLayer(
+  const before = resolveLayerNode(
     scene,
     "group-waiting-figure",
-    null,
-  );
+  ).documentTransform;
+  const moved = reparentLayer(scene, "group-waiting-figure", null);
   const after = resolveLayerNode(moved, "group-waiting-figure");
   assert.equal(after.parent, null);
   matrixNear(after.documentTransform, before);
@@ -168,7 +161,8 @@ test("rejects invalid grouping, hidden/locked ancestry and group cycles", () => 
     /existing group/,
   );
   assert.throws(
-    () => reparentLayer(scene, "master-paths-crossing-station", "group-station"),
+    () =>
+      reparentLayer(scene, "master-paths-crossing-station", "group-station"),
     /self or its descendants/,
   );
 });

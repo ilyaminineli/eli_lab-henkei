@@ -23,7 +23,10 @@ export function renderProjectFrame({
   }
   const frameContext = evaluateProjectFrame(project, { frame, sceneId });
   const scene = project.scenes.find((item) => item.id === frameContext.sceneId);
-  const evaluatedScene = applyAnimationToScene(scene, frameContext.animatedLayers);
+  const evaluatedScene = applyAnimationToScene(
+    scene,
+    frameContext.animatedLayers,
+  );
   const renderContext = createRenderContext(frameContext, {
     backend: renderOptions.backend ?? "svg",
     seed: renderOptions.seed ?? 0,

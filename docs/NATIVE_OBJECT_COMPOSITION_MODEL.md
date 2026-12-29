@@ -31,22 +31,22 @@ The core is not a Photoshop Smart Object clone. It is a source-linked native obj
 
 The following are present in the repository at the time this contract was written:
 
-| Concern | Current implementation |
-|---|---|
-| Project schema | schemaVersion: 2 |
-| Native file | ELIHK formatVersion: 2; v1 accepted and migrated |
-| Scene storage | Ordered scene.layers[] root array; v2 group records may contain ordered nested children |
-| Editable source records | project.smartObjects[] |
-| Instance-to-source link | layer.smartObjectId |
-| Source kinds | Test Hub scene, registered vector preset, native Test Hub composition |
-| Source editing UI | OPEN ORIGINAL / BACK TO INSTANCE for those supported kinds |
-| Instance overrides | Present for vector, scene-plate and composition source families |
-| History | Deep-cloned project snapshots in createHistory, default capacity 100 |
-| Project session | commitProject, replaceProject, undo/redo and revision counter |
-| Rendering | renderScene walks the flat layer list and calls renderLayer |
-| Layer tree UI | Flat layer rows, no nesting |
-| Group/container type | Persisted and validated as groupVersion 1 with ordered children |
-| Nested transform composition | Not implemented in renderer/interaction paths |
+| Concern                      | Current implementation                                                                  |
+| ---------------------------- | --------------------------------------------------------------------------------------- |
+| Project schema               | schemaVersion: 2                                                                        |
+| Native file                  | ELIHK formatVersion: 2; v1 accepted and migrated                                        |
+| Scene storage                | Ordered scene.layers[] root array; v2 group records may contain ordered nested children |
+| Editable source records      | project.smartObjects[]                                                                  |
+| Instance-to-source link      | layer.smartObjectId                                                                     |
+| Source kinds                 | Test Hub scene, registered vector preset, native Test Hub composition                   |
+| Source editing UI            | OPEN ORIGINAL / BACK TO INSTANCE for those supported kinds                              |
+| Instance overrides           | Present for vector, scene-plate and composition source families                         |
+| History                      | Deep-cloned project snapshots in createHistory, default capacity 100                    |
+| Project session              | commitProject, replaceProject, undo/redo and revision counter                           |
+| Rendering                    | renderScene walks the flat layer list and calls renderLayer                             |
+| Layer tree UI                | Flat layer rows, no nesting                                                             |
+| Group/container type         | Persisted and validated as groupVersion 1 with ordered children                         |
+| Nested transform composition | Not implemented in renderer/interaction paths                                           |
 
 | Typed command registry | Not implemented |
 | Transaction grouping | Not implemented as a domain API |
@@ -129,7 +129,7 @@ The target document should use a nested tree at the scene layer boundary. Existi
 
 Current v2 group shape (persisted and validated; recursive renderer support is not yet implemented):
 
-~~~~json
+```json
 {
   "id": "group-001",
   "type": "group",
@@ -174,7 +174,7 @@ Current v2 group shape (persisted and validated; recursive renderer support is n
     }
   ]
 }
-~~~~
+```
 
 Every group also carries its stable `id`, `type: group`, `name`, `groupVersion: 1`, `x/y/width/height/rotation`, `visible`, `locked`, `opacity`, `blendMode`, `isolation` and ordered `children`. Validation requires JSON-compatible data, positive dimensions, finite transforms, supported blend/isolation values, unique IDs within a scene hierarchy and a maximum nesting depth of 32. Existing leaf-layer data (presetId, smartObjectId, renderer identity, timebase, effects and so on) remains intact when nested. The example above is illustrative of the shape only; rendering and local-coordinate interpretation are not implemented by C1.2.
 
@@ -353,8 +353,6 @@ All examples must be native editable objects. A screenshot/flattened bitmap is n
 
 **Next implementation task: continue C1.5 — advanced masks and effect integration.** Add compound/source-layer masks, connect group effects to the shared MATERIAL/effect execution and parameter contracts, expose effect ordering and useful editable mask geometry, then add deterministic pixel fixtures that compare preview, SVG export and PNG still output. Profile filter/clip cost on nested scenes before closing the milestone. Only then move to C1.6 linked Smart Scene definitions and general parameter/variation evaluation.
 
-
-
 ### C1.5 implementation checkpoint — first group compositing slice (2026-12-27)
 
 - The first C1.5 slice is implemented on `main`; C1.5 remains active, not complete.
@@ -390,4 +388,4 @@ Implemented on `main`:
 - Added `tests/nested-transform-interaction.test.js` and extended `tests/compose-layer-transform.test.js` for nested AABBs, hit-test, drag, resize, snapping, inverse transforms and ancestry resolution.
 - Extended Chromium smoke to render a two-level nested group and compare real SVG `getCTM()` output against the canonical geometry transform.
 
-**C1.3 verification:** GitHub Actions [#874](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52082746462) passed Node tests, syntax checks and Chromium browser smoke on `b52b30781e1a87e742647add58d9b85015fb2817`. The browser fixture compares a two-level nested group's actual SVG `getCTM()` with the canonical composed matrix. C1.3 was complete at that checkpoint; the layer panel and gesture call sites were still flat *before C1.4*. C1.4 has since added the hierarchical editor. Group blend/isolation, clipping, masks and group-level effect ordering remain C1.5.
+**C1.3 verification:** GitHub Actions [#874](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52082746462) passed Node tests, syntax checks and Chromium browser smoke on `b52b30781e1a87e742647add58d9b85015fb2817`. The browser fixture compares a two-level nested group's actual SVG `getCTM()` with the canonical composed matrix. C1.3 was complete at that checkpoint; the layer panel and gesture call sites were still flat _before C1.4_. C1.4 has since added the hierarchical editor. Group blend/isolation, clipping, masks and group-level effect ordering remain C1.5.

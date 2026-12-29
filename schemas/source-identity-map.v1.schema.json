@@ -90,12 +90,7 @@
     "identityPolicy": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "sourceKey",
-        "targetKey",
-        "reverseLookup",
-        "idGeneration"
-      ],
+      "required": ["sourceKey", "targetKey", "reverseLookup", "idGeneration"],
       "properties": {
         "sourceKey": {
           "const": "repository+projectId+scopeKind+scopeId+entityKind+sourceId-or-locator"
@@ -133,22 +128,14 @@
           "source": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "kind",
-              "scopeKind",
-              "scopeId",
-              "identityStrength"
-            ],
+            "required": ["kind", "scopeKind", "scopeId", "identityStrength"],
             "properties": {
               "kind": {
                 "type": "string",
                 "minLength": 1
               },
               "id": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "scopeKind": {
                 "type": "string",
@@ -159,24 +146,15 @@
                 "minLength": 1
               },
               "identityStrength": {
-                "enum": [
-                  "stable-id",
-                  "structural-locator"
-                ]
+                "enum": ["stable-id", "structural-locator"]
               },
               "locator": {
                 "type": "object",
                 "additionalProperties": false,
-                "required": [
-                  "type",
-                  "value"
-                ],
+                "required": ["type", "value"],
                 "properties": {
                   "type": {
-                    "enum": [
-                      "json-pointer",
-                      "source-path"
-                    ]
+                    "enum": ["json-pointer", "source-path"]
                   },
                   "value": {
                     "type": "string",
@@ -193,14 +171,10 @@
                       "const": "stable-id"
                     }
                   },
-                  "required": [
-                    "identityStrength"
-                  ]
+                  "required": ["identityStrength"]
                 },
                 "then": {
-                  "required": [
-                    "id"
-                  ],
+                  "required": ["id"],
                   "properties": {
                     "id": {
                       "type": "string",
@@ -216,15 +190,10 @@
                       "const": "structural-locator"
                     }
                   },
-                  "required": [
-                    "identityStrength"
-                  ]
+                  "required": ["identityStrength"]
                 },
                 "then": {
-                  "required": [
-                    "id",
-                    "locator"
-                  ],
+                  "required": ["id", "locator"],
                   "properties": {
                     "id": {
                       "const": null
@@ -237,12 +206,7 @@
           "target": {
             "type": "object",
             "additionalProperties": false,
-            "required": [
-              "kind",
-              "id",
-              "scopeKind",
-              "scopeId"
-            ],
+            "required": ["kind", "id", "scopeKind", "scopeId"],
             "properties": {
               "kind": {
                 "type": "string",
@@ -265,10 +229,7 @@
                 "items": {
                   "type": "object",
                   "additionalProperties": false,
-                  "required": [
-                    "kind",
-                    "id"
-                  ],
+                  "required": ["kind", "id"],
                   "properties": {
                     "kind": {
                       "type": "string"
@@ -282,21 +243,10 @@
             }
           },
           "disposition": {
-            "enum": [
-              "native",
-              "extension",
-              "deferred",
-              "rejected"
-            ]
+            "enum": ["native", "extension", "deferred", "rejected"]
           },
           "identityPolicy": {
-            "enum": [
-              "preserve",
-              "allocate",
-              "shared",
-              "clone",
-              "structural"
-            ]
+            "enum": ["preserve", "allocate", "shared", "clone", "structural"]
           },
           "materialization": {
             "enum": [
@@ -314,10 +264,7 @@
             "items": {
               "type": "object",
               "additionalProperties": false,
-              "required": [
-                "relation",
-                "targetEntryId"
-              ],
+              "required": ["relation", "targetEntryId"],
               "properties": {
                 "relation": {
                   "type": "string",
@@ -372,14 +319,10 @@
                   "const": "clone"
                 }
               },
-              "required": [
-                "identityPolicy"
-              ]
+              "required": ["identityPolicy"]
             },
             "then": {
-              "required": [
-                "cloneOf"
-              ]
+              "required": ["cloneOf"]
             }
           },
           {
@@ -389,14 +332,10 @@
                   "const": "shared"
                 }
               },
-              "required": [
-                "identityPolicy"
-              ]
+              "required": ["identityPolicy"]
             },
             "then": {
-              "required": [
-                "sharedGroupId"
-              ]
+              "required": ["sharedGroupId"]
             }
           },
           {
@@ -406,9 +345,7 @@
                   "const": "extension"
                 }
               },
-              "required": [
-                "disposition"
-              ]
+              "required": ["disposition"]
             },
             "then": {
               "properties": {
@@ -425,9 +362,7 @@
                   "const": "deferred"
                 }
               },
-              "required": [
-                "disposition"
-              ]
+              "required": ["disposition"]
             },
             "then": {
               "properties": {
@@ -457,10 +392,7 @@
       ],
       "properties": {
         "mappingMethod": {
-          "enum": [
-            "fixture-authored",
-            "import-command"
-          ]
+          "enum": ["fixture-authored", "import-command"]
         },
         "sourceRevision": {
           "type": "string",

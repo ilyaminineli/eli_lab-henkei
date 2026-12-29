@@ -35,6 +35,18 @@ export function createAsset({
     createdAt: new Date().toISOString(),
   };
   if (intrinsic != null) asset.intrinsic = { ...intrinsic };
-  asset.source = createAssetSource({ id: createId("source"), kind: "embedded", availability: "available", locator: { type: "embedded" }, mimeType, size, provenance: { originalName: sourceName, importedAt: asset.createdAt, revision: 0 } });
+  asset.source = createAssetSource({
+    id: createId("source"),
+    kind: "embedded",
+    availability: "available",
+    locator: { type: "embedded" },
+    mimeType,
+    size,
+    provenance: {
+      originalName: sourceName,
+      importedAt: asset.createdAt,
+      revision: 0,
+    },
+  });
   return asset;
 }

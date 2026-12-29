@@ -251,7 +251,6 @@ The sample currently bakes seed-based paper speckle and sleeper variation into n
 - Preserve stable IDs and source provenance through conversion, variation and undo/redo.
 - Keep group compositing semantics in C1.5; a Master Layer must not invent a competing blend/mask pipeline.
 
-
 ## 10. Implementation status — 2026-12-27
 
 The first Master Layer milestone is now implemented in the Paths Crossing / Station sample. `group.masterLayer` carries version 1, role `scene-master`, variation seed and two variation slot descriptors. The validator checks the descriptor and slot IDs/types. PROPERTIES exposes the seed, REROLL and slot locks; the sample generators use stable named derived seeds and only regenerate unlocked targets. The UI can promote an ordinary group to a local Master Layer descriptor and demote it back to a group.

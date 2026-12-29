@@ -5,7 +5,6 @@
 **Version:** `1`  
 **Schema:** [cross-project-fixture-envelope.v1.schema.json](../schemas/cross-project-fixture-envelope.v1.schema.json)
 
-
 This is a portable test/interchange envelope, not a replacement project format. The payload remains native to its source editor. A consumer must negotiate manifest and envelope versions before interpreting it.
 
 ## Required fields

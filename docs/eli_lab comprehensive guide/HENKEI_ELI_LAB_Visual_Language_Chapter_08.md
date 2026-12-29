@@ -12,7 +12,7 @@ pipeline that evaluates HENKEI's editable scenes, object instances,
 imported assets, typography, materials, animation, transitions and
 output profiles into consistent preview and final renders.
 
-------------------------------------------------------------------------
+---
 
 # 0. Scope, HENKEI integration and architectural constraints
 
@@ -43,25 +43,25 @@ validation, caching and recovery.
 ## 0.1 Binding HENKEI constraints
 
 1. **Preserve HENKEI's current rendering approach.** Inspect the
-    existing renderer and its proven source/reference implementation
-    before changing render architecture.
+   existing renderer and its proven source/reference implementation
+   before changing render architecture.
 2. **Do not build a parallel render engine** alongside the current one
-    without a demonstrated architectural need.
+   without a demonstrated architectural need.
 3. **Do not create a second scene graph.** Reuse HENKEI's established
-    scene/object relationships.
+   scene/object relationships.
 4. **Do not create a second asset registry.** Reuse canonical HENKEI
-    asset records, source references and import metadata.
+   asset records, source references and import metadata.
 5. **Do not flatten editable scenes or presets by default.** Rendered
-    caches may be used internally, but the editable source must remain
-    intact.
+   caches may be used internally, but the editable source must remain
+   intact.
 6. **Preserve source/instance identity.** A rendered scene instance
-    must still point to its editable original.
+   must still point to its editable original.
 7. **Preserve the "Open original" flow.** Rendering or caching must not
-    replace source content with a baked result.
+   replace source content with a baked result.
 8. **Preserve instance-level inspector restoration.** Returning from
-    source editing must restore the correct instance context.
+   source editing must restore the correct instance context.
 9. **Reuse existing bounds and geometry services** where available. Do
-    not create another independent boundary calculation system.
+   not create another independent boundary calculation system.
 10. **Keep render evaluation deterministic.** Repeated evaluation of the
     same project state and time should produce the same output.
 11. **Preview and export must share rendering semantics.** Quality
@@ -125,7 +125,7 @@ HENKEI supports it. It may be included in final video muxing if that is
 part of the existing export pipeline. It is not an input to visual
 evaluation by default.
 
-------------------------------------------------------------------------
+---
 
 # 1. Rendering architecture overview
 
@@ -133,7 +133,7 @@ evaluation by default.
 
 The recommended logical stages are:
 
-``` text
+```text
 HENKEI Project Document
         |
         v
@@ -258,7 +258,7 @@ times; - include all renderable layers; - produce deterministic output.
 
 Neither target should reinterpret the object model.
 
-------------------------------------------------------------------------
+---
 
 # 2. Evaluation model: document state versus rendered state
 
@@ -288,7 +288,7 @@ It should be transient or cached, not saved over the authored document.
 A render state should be identifiable by a key containing the relevant
 dependencies:
 
-``` text
+```text
 Project revision
 + Composition / sequence ID
 + Evaluation time or frame
@@ -306,7 +306,7 @@ render.
 
 Evaluation should be deterministic and side-effect-free where practical:
 
-``` text
+```text
 evaluate(document, time, profile, quality)
     -> evaluatedScene
 ```
@@ -331,7 +331,7 @@ separately from the final composition.
 An explicit "render guides" option may exist for technical output, but
 it must not be the default.
 
-------------------------------------------------------------------------
+---
 
 # 3. Scene and instance resolution
 
@@ -391,7 +391,7 @@ They may share immutable decoded assets, source geometry and valid
 source-level caches. Instance-specific properties and render outputs
 must remain isolated.
 
-------------------------------------------------------------------------
+---
 
 # 4. Time evaluation and frame determinism
 
@@ -408,7 +408,7 @@ playback.
 
 For a normal-speed clip:
 
-``` text
+```text
 sourceTime =
     sourceIn
     + (timelineTime - clipStart) × playbackRate
@@ -457,7 +457,7 @@ arbitrary time; - define deterministic initialization; - support cache
 checkpoints or deterministic replay; - do not make the render depend on
 the order in which the user scrubbed.
 
-------------------------------------------------------------------------
+---
 
 # 5. Asset resolution and media decoding
 
@@ -540,7 +540,7 @@ incompatible assumptions.
 Do not allow a replacement asset to silently inherit a stretch transform
 that distorts its aspect ratio.
 
-------------------------------------------------------------------------
+---
 
 # 6. Geometry, bounds and transforms
 
@@ -566,7 +566,7 @@ ink spread or shadow can extend beyond the original geometry.
 The renderer should use the same transform composition convention as
 HENKEI's editor:
 
-``` text
+```text
 WorldTransform(child) =
     WorldTransform(parent) × LocalTransform(child)
 ```
@@ -606,7 +606,7 @@ rectangle; - alpha-visible region; - user-defined crop; - mask boundary.
 Alpha-aware bounds may be cached. They must not replace source
 dimensions or become the only geometry representation.
 
-------------------------------------------------------------------------
+---
 
 # 7. Render graph and object nodes
 
@@ -679,7 +679,7 @@ document; - show a warning; - render a placeholder only in preview where
 safe; - block or warn on export according to severity; - do not silently
 delete or convert the object.
 
-------------------------------------------------------------------------
+---
 
 # 8. Compositing model
 
@@ -757,7 +757,7 @@ The mask resolver must use the coordinate-space declarations from
 Chapter 02. The renderer should not infer mask space from the selected
 UI panel or current parent.
 
-------------------------------------------------------------------------
+---
 
 # 9. Typography render pipeline
 
@@ -816,7 +816,7 @@ Imported lettering artwork follows the normal asset pipeline. If an
 editable transcription exists, it is metadata or a separate text object,
 not a replacement for the original graphic.
 
-------------------------------------------------------------------------
+---
 
 # 10. Material and effect evaluation
 
@@ -881,7 +881,7 @@ a background grain amount changes.
 
 Track dependencies at object/effect level.
 
-------------------------------------------------------------------------
+---
 
 # 11. Transition rendering
 
@@ -956,7 +956,7 @@ parent transition; - composite persistent parent elements.
 Define this ordering and test it. Avoid ambiguous nested blend
 behaviour.
 
-------------------------------------------------------------------------
+---
 
 # 12. Responsive profile rendering
 
@@ -1006,7 +1006,7 @@ The same evaluated time should be sent to each profile renderer. Reuse
 source decodes and other profile-independent caches where safe, but keep
 profile-specific geometry and output surfaces separate.
 
-------------------------------------------------------------------------
+---
 
 # 13. Preview renderer
 
@@ -1074,7 +1074,7 @@ font; - unsupported effect; - invalid mask; - render failure.
 
 A placeholder must not be mistaken for successful final output.
 
-------------------------------------------------------------------------
+---
 
 # 14. Final rendering and export frame pipeline
 
@@ -1095,8 +1095,7 @@ configuration; - renderer version.
 
 ## 14.3 Export preparation
 
-Before frame rendering: 1. validate the project; 2. resolve all assets;
-3. resolve all fonts; 4. validate profile overrides; 5. resolve
+Before frame rendering: 1. validate the project; 2. resolve all assets; 3. resolve all fonts; 4. validate profile overrides; 5. resolve
 scene/source dependencies; 6. validate transitions and masks; 7. confirm
 unsupported effects; 8. prepare decoder/render resources; 9. create the
 export job snapshot.
@@ -1110,8 +1109,7 @@ later frames in the same export.
 For each requested output frame: 1. calculate presentation time; 2.
 evaluate profile layout; 3. evaluate timeline/scene/instance state; 4.
 resolve source frame times; 5. evaluate animation and subtitles; 6.
-render native objects; 7. apply materials/effects; 8. composite groups;
-9. evaluate transitions; 10. render final output surface; 11. convert to
+render native objects; 7. apply materials/effects; 8. composite groups; 9. evaluate transitions; 10. render final output surface; 11. convert to
 target colour/format; 12. submit to the encoder or image writer.
 
 The exact order should be reconciled with HENKEI's current renderer,
@@ -1144,7 +1142,7 @@ Conventional audio export may combine the rendered video stream with
 selected audio tracks. It should not alter visual evaluation.
 Audio-reactive visual mapping is outside this chapter.
 
-------------------------------------------------------------------------
+---
 
 # 15. Colour pipeline and output fidelity
 
@@ -1195,7 +1193,7 @@ lines; - halftone patterns.
 
 Compare preview and export with documented tolerances.
 
-------------------------------------------------------------------------
+---
 
 # 16. Caching architecture
 
@@ -1281,7 +1279,7 @@ derived assets; - release resources when a project closes.
 
 Persistent caches must be versioned and safe to rebuild.
 
-------------------------------------------------------------------------
+---
 
 # 17. Performance strategy
 
@@ -1348,7 +1346,7 @@ If the preview uses a simplified effect: - show that it is simplified
 where it matters; - ensure the final effect has been validated; - do not
 claim a high-quality preview if an effect is missing or unsupported.
 
-------------------------------------------------------------------------
+---
 
 # 18. Failure handling and diagnostics
 
@@ -1389,7 +1387,7 @@ range; - preserve logs; - do not present the incomplete file as a
 successful final output; - allow a controlled retry or resume only if
 the export implementation can guarantee frame consistency.
 
-------------------------------------------------------------------------
+---
 
 # 19. Validation and testing strategy
 
@@ -1409,8 +1407,7 @@ SubtitleBlock; - imported source media.
 
 ## 19.3 Scene/instance tests
 
-Test: 1. create source scene; 2. instantiate source; 3. render instance;
-4. change instance transform; 5. verify source is unchanged; 6. open
+Test: 1. create source scene; 2. instantiate source; 3. render instance; 4. change instance transform; 5. verify source is unchanged; 6. open
 original; 7. edit source; 8. return to parent; 9. verify inspector
 restoration; 10. verify dependent cache invalidation; 11. render all
 instances; 12. verify overrides remain intact.
@@ -1451,7 +1448,7 @@ use over a long project.
 
 Record actual measurements before choosing optimization targets.
 
-------------------------------------------------------------------------
+---
 
 # 20. Implementation sequence for HENKEI
 
@@ -1548,7 +1545,7 @@ regression suite; - documented preview quality differences.
 Acceptance: - measurable improvement without visual/semantic
 regressions; - no stale frame overwrites; - memory use remains bounded.
 
-------------------------------------------------------------------------
+---
 
 # 21. Risks and decisions to avoid
 
@@ -1624,7 +1621,7 @@ selection.
 
 **Decision:** Export from an immutable project snapshot.
 
-------------------------------------------------------------------------
+---
 
 # 22. Chapter 08 acceptance contract
 
@@ -1649,7 +1646,7 @@ selection.
 ## Assets and geometry
 
 - [ ] Intrinsic dimensions come from canonical asset records/import
-    metadata.
+      metadata.
 - [ ] Source decode and render representation are distinct.
 - [ ] Bounds and transforms use shared geometry logic.
 - [ ] Crop, mask and fit modes are non-destructive.
@@ -1691,7 +1688,7 @@ selection.
 - [ ] Failures identify the project object and render time.
 - [ ] Cache memory is bounded.
 
-------------------------------------------------------------------------
+---
 
 # 23. Chapter 08 summary and handoff to Chapter 09
 

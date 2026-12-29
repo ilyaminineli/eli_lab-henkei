@@ -10,7 +10,8 @@ test("restores saved ELIHK v1 projects through the current schema migration", as
   delete legacy.formatVersion;
   let storedId = null;
   globalThis.localStorage = {
-    getItem: (key) => (key === "henkei:last-project" ? "legacy-stored-project" : null),
+    getItem: (key) =>
+      key === "henkei:last-project" ? "legacy-stored-project" : null,
   };
   try {
     const restored = await restoreLastProject({

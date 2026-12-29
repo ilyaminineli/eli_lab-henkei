@@ -96,9 +96,10 @@ export function renderLayerInspector(
         reroll.dataset.masterAction = "reroll";
         reroll.textContent = "REROLL";
         const isSample =
-          project?.extensions?.["henkei.sample"]?.id === "paths-crossing-station";
-        apply.disabled = !isSample || !(variation.slots?.length);
-        reroll.disabled = !isSample || !(variation.slots?.length);
+          project?.extensions?.["henkei.sample"]?.id ===
+          "paths-crossing-station";
+        apply.disabled = !isSample || !variation.slots?.length;
+        reroll.disabled = !isSample || !variation.slots?.length;
         actions.append(apply, reroll);
         section.append(actions);
 
@@ -115,7 +116,8 @@ export function renderLayerInspector(
             input.checked = Boolean(slot.locked);
             input.dataset.masterVariationLock = slot.id;
             const text = document.createElement("span");
-            text.textContent = slot.label + (slot.locked ? " / LOCKED" : " / VARIES");
+            text.textContent =
+              slot.label + (slot.locked ? " / LOCKED" : " / VARIES");
             label.append(input, text);
             section.append(label);
           }
@@ -178,12 +180,22 @@ export function renderLayerInspector(
       return select;
     };
     appendSelect("BLEND MODE", "blendMode", layer.blendMode ?? "source-over", [
-      ["source-over","NORMAL"],["multiply","MULTIPLY"],["screen","SCREEN"],["overlay","OVERLAY"],
-      ["darken","DARKEN"],["lighten","LIGHTEN"],["difference","DIFFERENCE"],["exclusion","EXCLUSION"],
-      ["color-dodge","COLOR DODGE"],["color-burn","COLOR BURN"],["hard-light","HARD LIGHT"],["soft-light","SOFT LIGHT"],
+      ["source-over", "NORMAL"],
+      ["multiply", "MULTIPLY"],
+      ["screen", "SCREEN"],
+      ["overlay", "OVERLAY"],
+      ["darken", "DARKEN"],
+      ["lighten", "LIGHTEN"],
+      ["difference", "DIFFERENCE"],
+      ["exclusion", "EXCLUSION"],
+      ["color-dodge", "COLOR DODGE"],
+      ["color-burn", "COLOR BURN"],
+      ["hard-light", "HARD LIGHT"],
+      ["soft-light", "SOFT LIGHT"],
     ]);
     appendSelect("GROUP SCOPE", "isolation", layer.isolation ?? "isolated", [
-      ["isolated","ISOLATED"],["pass-through","PASS THROUGH"],
+      ["isolated", "ISOLATED"],
+      ["pass-through", "PASS THROUGH"],
     ]);
     const clipLabel = document.createElement("label");
     clipLabel.className = "smart-object-pass-visible";
@@ -195,19 +207,41 @@ export function renderLayerInspector(
     clipText.textContent = "CLIP TO GROUP BOUNDS";
     clipLabel.append(clipInput, clipText);
     section.append(clipLabel);
-    appendSelect("VECTOR MASK", "maskShape", layer.mask?.shape?.type ?? "none", [
-      ["none","NONE"],["rect","RECTANGLE"],["ellipse","ELLIPSE"],["path","PATH"],
-    ]);
-    const maskMode = appendSelect("MASK INTERPRETATION", "maskMode", layer.mask?.mode ?? "alpha", [
-      ["alpha","ALPHA"],["luminance","LUMINANCE"],
-    ]);
+    appendSelect(
+      "VECTOR MASK",
+      "maskShape",
+      layer.mask?.shape?.type ?? "none",
+      [
+        ["none", "NONE"],
+        ["rect", "RECTANGLE"],
+        ["ellipse", "ELLIPSE"],
+        ["path", "PATH"],
+      ],
+    );
+    const maskMode = appendSelect(
+      "MASK INTERPRETATION",
+      "maskMode",
+      layer.mask?.mode ?? "alpha",
+      [
+        ["alpha", "ALPHA"],
+        ["luminance", "LUMINANCE"],
+      ],
+    );
     maskMode.disabled = !layer.mask;
-    appendSelect("GROUP EFFECT", "effectPreset", layer.effects?.[0]?.type ?? "none", [
-      ["none","NONE"],["blur","SOFT BLUR"],["drop-shadow","INK SHADOW"],
-    ]);
+    appendSelect(
+      "GROUP EFFECT",
+      "effectPreset",
+      layer.effects?.[0]?.type ?? "none",
+      [
+        ["none", "NONE"],
+        ["blur", "SOFT BLUR"],
+        ["drop-shadow", "INK SHADOW"],
+      ],
+    );
     const compositingNote = document.createElement("p");
     compositingNote.className = "smart-object-link-note";
-    compositingNote.textContent = "CLIP, MASK AND EFFECTS APPLY TO THE COMPOSITED GROUP. CHILDREN REMAIN EDITABLE.";
+    compositingNote.textContent =
+      "CLIP, MASK AND EFFECTS APPLY TO THE COMPOSITED GROUP. CHILDREN REMAIN EDITABLE.";
     section.append(compositingNote);
     panel.append(section);
   } else if (layer.type === "scene-plate") {

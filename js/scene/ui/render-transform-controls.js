@@ -45,8 +45,17 @@ export function renderTransformControls(
   const selected = createSvgNode("g", {
     class: "transform-control-frame",
     transform:
-      "translate(" + layer.x + " " + layer.y + ") rotate(" +
-      Number(layer.rotation ?? 0) + " " + cx + " " + cy + ")",
+      "translate(" +
+      layer.x +
+      " " +
+      layer.y +
+      ") rotate(" +
+      Number(layer.rotation ?? 0) +
+      " " +
+      cx +
+      " " +
+      cy +
+      ")",
   });
   selected.append(
     createSvgNode("rect", {

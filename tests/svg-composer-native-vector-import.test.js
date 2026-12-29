@@ -18,13 +18,20 @@ import { handleSmartObjectChange } from "../js/scene/ui/handle-smart-object-chan
 import { renderPresetControls } from "../js/scene/ui/render-preset-controls.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const fixture = JSON.parse(fs.readFileSync(
-  path.join(root, "../interchange/fixtures/svg-composer-native-vector-basic-v1.json"),
-  "utf8",
-));
+const fixture = JSON.parse(
+  fs.readFileSync(
+    path.join(
+      root,
+      "../interchange/fixtures/svg-composer-native-vector-basic-v1.json",
+    ),
+    "utf8",
+  ),
+);
 
 function createSession() {
-  return createProjectSession(createProject({ name: "Existing HENKEI project" }));
+  return createProjectSession(
+    createProject({ name: "Existing HENKEI project" }),
+  );
 }
 
 function withFakeSvgDocument(callback) {
@@ -36,8 +43,12 @@ function withFakeSvgDocument(callback) {
         attributes: {},
         children: [],
         dataset: {},
-        setAttribute(name, value) { this.attributes[name] = String(value); },
-        append(child) { this.children.push(child); },
+        setAttribute(name, value) {
+          this.attributes[name] = String(value);
+        },
+        append(child) {
+          this.children.push(child);
+        },
       };
     },
   };
@@ -56,7 +67,17 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
 
   assert.equal(prepared.report.status, "prepared");
   assert.deepEqual(prepared.report.native, [
-    "svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient", "svg.clipPath", "svg.mask",
+    "svg.group",
+    "svg.rect",
+    "svg.circle",
+    "svg.ellipse",
+    "svg.line",
+    "svg.path",
+    "svg.polygon",
+    "svg.linearGradient",
+    "svg.radialGradient",
+    "svg.clipPath",
+    "svg.mask",
   ]);
   assert.equal(session.getRevision(), 0);
   assert.deepEqual(session.getProject(), before);
@@ -75,10 +96,19 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
   assert.equal(layer.presetId, definition.sourcePresetId);
   assert.equal(definition.kind, "svg-composer-vector");
   assert.equal(definition.sourceRevision, fixture.source.revision);
-  assert.deepEqual(definition.defaults.elements.map((element) => element.type), ["group"]);
-  assert.deepEqual(definition.defaults.elements[0].children.map((element) => element.type), ["rect", "ellipse", "path"]);
+  assert.deepEqual(
+    definition.defaults.elements.map((element) => element.type),
+    ["group"],
+  );
+  assert.deepEqual(
+    definition.defaults.elements[0].children.map((element) => element.type),
+    ["rect", "ellipse", "path"],
+  );
   assert.equal(definition.rendererVersion, 5);
-  assert.equal(definition.defaults.sourceTree.nodeId, "svg-composer-basic-root");
+  assert.equal(
+    definition.defaults.sourceTree.nodeId,
+    "svg-composer-basic-root",
+  );
 
   const registry = imported.extensions["org.eli-lab.interchange.identity.v1"];
   assert.equal(registry.maps.length, 1);
@@ -107,9 +137,15 @@ test("native resolver and canonical vector renderer consume imported editable el
   assert.equal(inner.tagName, "g");
   const rootGroup = inner.children[0];
   assert.equal(rootGroup.tagName, "g");
-  assert.deepEqual(rootGroup.children.map((node) => node.tagName), ["rect", "ellipse", "path"]);
+  assert.deepEqual(
+    rootGroup.children.map((node) => node.tagName),
+    ["rect", "ellipse", "path"],
+  );
   assert.equal(rootGroup.children[0].attributes.x, "40");
-  assert.equal(rootGroup.children[2].attributes.d, "M 80 280 C 180 210 320 350 520 250");
+  assert.equal(
+    rootGroup.children[2].attributes.d,
+    "M 80 280 C 180 210 320 350 520 250",
+  );
 });
 
 test("native vector definition and source identity survive ELIHK save/reopen", () => {
@@ -120,9 +156,13 @@ test("native vector definition and source identity survive ELIHK save/reopen", (
   const layer = restored.scenes[0].layers[0];
 
   assert.equal(definition.sourceLayerId, fixture.payload.layers[0].id);
-  assert.deepEqual(definition.defaults.sourceTree, fixture.payload.layers[0].tree);
+  assert.deepEqual(
+    definition.defaults.sourceTree,
+    fixture.payload.layers[0].tree,
+  );
   assert.equal(
-    restored.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries[3].source.id,
+    restored.extensions["org.eli-lab.interchange.identity.v1"].maps[0]
+      .entries[3].source.id,
     "svg-composer-basic-rect",
   );
   assert.equal(resolveEditableDefinition(restored, layer).status, "resolved");
@@ -153,15 +193,39 @@ test("prepared SVG Composer import commits as one undoable session transaction a
 test("unsupported definitions, non-identity layer transforms and pipeline stages are rejected without mutation", () => {
   const session = createSession();
   const cases = [
-    ["definitions", (value) => { value.payload.definitions = [{ tag: "linearGradient" }]; }],
-    ["pipeline", (value) => { value.payload.pipeline = [{ id: "stage", type: "grain" }]; }],
-    ["layer-transform", (value) => { value.payload.layers[0].transform.x = 4; }],
-    ["url", (value) => { value.payload.layers[0].tree.children[0].attrs.fill = "url(#gradient)"; }],
+    [
+      "definitions",
+      (value) => {
+        value.payload.definitions = [{ tag: "linearGradient" }];
+      },
+    ],
+    [
+      "pipeline",
+      (value) => {
+        value.payload.pipeline = [{ id: "stage", type: "grain" }];
+      },
+    ],
+    [
+      "layer-transform",
+      (value) => {
+        value.payload.layers[0].transform.x = 4;
+      },
+    ],
+    [
+      "url",
+      (value) => {
+        value.payload.layers[0].tree.children[0].attrs.fill = "url(#gradient)";
+      },
+    ],
   ];
   for (const [label, mutate] of cases) {
     const candidate = structuredClone(fixture);
     mutate(candidate);
-    assert.throws(() => prepareSvgComposerVectorImport(session, candidate), Error, label);
+    assert.throws(
+      () => prepareSvgComposerVectorImport(session, candidate),
+      Error,
+      label,
+    );
     assert.equal(session.getRevision(), 0, label);
   }
 });
@@ -169,16 +233,24 @@ test("unsupported definitions, non-identity layer transforms and pipeline stages
 test("lossy semantics require explicit confirmation and rejected semantics never import", () => {
   const session = createSession();
   const lossy = structuredClone(fixture);
-  lossy.unsupported.lossy.push({ featureId: "svg.text-metrics", reason: "Font metrics are approximate." });
+  lossy.unsupported.lossy.push({
+    featureId: "svg.text-metrics",
+    reason: "Font metrics are approximate.",
+  });
   assert.throws(
     () => prepareSvgComposerVectorImport(session, lossy),
     (error) => error.code === "lossy-confirmation-required",
   );
-  const prepared = prepareSvgComposerVectorImport(session, lossy, { allowLossy: true });
+  const prepared = prepareSvgComposerVectorImport(session, lossy, {
+    allowLossy: true,
+  });
   assert.equal(prepared.report.lossy.length, 1);
 
   const rejected = structuredClone(fixture);
-  rejected.unsupported.rejected.push({ featureId: "svg.external-resource-reference", reason: "External source." });
+  rejected.unsupported.rejected.push({
+    featureId: "svg.external-resource-reference",
+    reason: "External source.",
+  });
   assert.throws(
     () => prepareSvgComposerVectorImport(session, rejected),
     (error) => error.code === "rejected-source-semantics",
@@ -189,9 +261,15 @@ test("lossy semantics require explicit confirmation and rejected semantics never
 test("prepared import refuses to overwrite a project revision changed after preparation", () => {
   const session = createSession();
   const prepared = prepareSvgComposerVectorImport(session, fixture);
-  session.commitProject({ ...session.getProject(), name: "Concurrent local edit" });
+  session.commitProject({
+    ...session.getProject(),
+    name: "Concurrent local edit",
+  });
   assert.throws(
-    () => commitPreparedSvgComposerVectorImport(session, prepared, { transactionId: "svg-import-stale-001" }),
+    () =>
+      commitPreparedSvgComposerVectorImport(session, prepared, {
+        transactionId: "svg-import-stale-001",
+      }),
     /TRANSACTION_BASE_STALE/,
   );
   assert.equal(session.getProject().name, "Concurrent local edit");
@@ -211,7 +289,9 @@ test("existing smart-object inspector exposes original SVG vector elements and a
         tagName,
         dataset: {},
         children: [],
-        append(...children) { this.children.push(...children); },
+        append(...children) {
+          this.children.push(...children);
+        },
         addEventListener() {},
         setAttribute() {},
       };
@@ -221,14 +301,20 @@ test("existing smart-object inspector exposes original SVG vector elements and a
     const container = {
       hidden: true,
       children: [],
-      replaceChildren() { this.children = []; },
-      append(...children) { this.children.push(...children); },
+      replaceChildren() {
+        this.children = [];
+      },
+      append(...children) {
+        this.children.push(...children);
+      },
     };
     renderPresetControls(container, layer, {
       project,
       editingSmartObjectId: source.id,
     });
-    const editor = container.children.find((child) => child.tagName === "textarea");
+    const editor = container.children.find(
+      (child) => child.tagName === "textarea",
+    );
     assert.ok(editor);
     assert.equal(editor.dataset.smartObjectKey, "definition.elements");
     assert.match(editor.value, /svg-composer-basic-path/);
@@ -238,27 +324,37 @@ test("existing smart-object inspector exposes original SVG vector elements and a
     changedElements[0].children[0].x = 52;
     handleSmartObjectChange({
       project,
-      setProject: (next) => { updatedProject = next; },
+      setProject: (next) => {
+        updatedProject = next;
+      },
       smartObjectId: source.id,
       key: "definition.elements",
       value: JSON.stringify(changedElements),
     });
-    assert.equal(updatedProject.smartObjects[0].defaults.elements[0].children[0].x, 52);
     assert.equal(
-      resolveEditableDefinition(updatedProject, layer).effectiveLayer.elements[0].children[0].x,
+      updatedProject.smartObjects[0].defaults.elements[0].children[0].x,
+      52,
+    );
+    assert.equal(
+      resolveEditableDefinition(updatedProject, layer).effectiveLayer
+        .elements[0].children[0].x,
       52,
     );
 
     let invalidCommitted = false;
     const invalidElements = structuredClone(changedElements);
     invalidElements[0].children[0].id = "";
-    assert.throws(() => handleSmartObjectChange({
-      project,
-      setProject: () => { invalidCommitted = true; },
-      smartObjectId: source.id,
-      key: "definition.elements",
-      value: JSON.stringify(invalidElements),
-    }));
+    assert.throws(() =>
+      handleSmartObjectChange({
+        project,
+        setProject: () => {
+          invalidCommitted = true;
+        },
+        smartObjectId: source.id,
+        key: "definition.elements",
+        value: JSON.stringify(invalidElements),
+      }),
+    );
     assert.equal(invalidCommitted, false);
   } finally {
     if (previous === undefined) delete globalThis.document;
@@ -267,10 +363,15 @@ test("existing smart-object inspector exposes original SVG vector elements and a
 });
 
 test("nested SVG groups and affine transforms remain recursive native elements", () => {
-  const nestedFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-nested-v1.json"),
-    "utf8",
-  ));
+  const nestedFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-nested-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const session = createSession();
   const prepared = prepareSvgComposerVectorImport(session, nestedFixture);
   const definition = prepared.project.smartObjects[0];
@@ -298,35 +399,54 @@ test("nested SVG groups and affine transforms remain recursive native elements",
   assert.equal(map.entries[5].target.kind, "vector-element");
 
   const layer = prepared.project.scenes[0].layers[0];
-  const rendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project: prepared.project }));
+  const rendered = withFakeSvgDocument(() =>
+    renderLayer(layer, false, [], { project: prepared.project }),
+  );
   const importedRoot = rendered.children[0].children[0];
   assert.equal(importedRoot.attributes.transform, "translate(12 8)");
   const outer = importedRoot.children[0];
   assert.equal(outer.attributes.transform, "rotate(4 320 180)");
   const inner = outer.children[0];
   assert.equal(inner.attributes.transform, "scale(1.1 0.9)");
-  assert.deepEqual(inner.children.map((node) => node.tagName), ["rect", "path"]);
+  assert.deepEqual(
+    inner.children.map((node) => node.tagName),
+    ["rect", "path"],
+  );
   assert.equal(outer.children[1].tagName, "circle");
 
   const reopened = parseNativeProject(serializeNativeProject(prepared.project));
   assert.equal(
-    resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).effectiveLayer.elements[0].children[0].children[0].transform,
+    resolveEditableDefinition(reopened, reopened.scenes[0].layers[0])
+      .effectiveLayer.elements[0].children[0].children[0].transform,
     "scale(1.1 0.9)",
   );
 });
 
 test("transform grammar rejects unsupported operations and non-finite parameters", () => {
-  const nestedFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-nested-v1.json"),
-    "utf8",
-  ));
+  const nestedFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-nested-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const session = createSession();
-  for (const transform of ["perspective(2)", "translate(1 NaN)", "matrix(1 0 0 1 0)", "translate(1) junk"]) {
+  for (const transform of [
+    "perspective(2)",
+    "translate(1 NaN)",
+    "matrix(1 0 0 1 0)",
+    "translate(1) junk",
+  ]) {
     const candidate = structuredClone(nestedFixture);
     candidate.payload.layers[0].tree.attrs.transform = transform;
     assert.throws(
       () => prepareSvgComposerVectorImport(session, candidate),
-      (error) => ["invalid-svg-transform", "unsupported-svg-transform"].includes(error.code),
+      (error) =>
+        ["invalid-svg-transform", "unsupported-svg-transform"].includes(
+          error.code,
+        ),
     );
   }
   assert.equal(session.getRevision(), 0);
@@ -342,16 +462,27 @@ test("previous flat SVG Composer vector definitions remain readable after render
   definition.defaults.elements = structuredClone(rootGroup.children);
 
   validateProject(project);
-  const resolved = resolveEditableDefinition(project, project.scenes[0].layers[0]);
+  const resolved = resolveEditableDefinition(
+    project,
+    project.scenes[0].layers[0],
+  );
   assert.equal(resolved.status, "resolved");
-  assert.deepEqual(resolved.effectiveLayer.elements.map((element) => element.type), ["rect", "ellipse", "path"]);
+  assert.deepEqual(
+    resolved.effectiveLayer.elements.map((element) => element.type),
+    ["rect", "ellipse", "path"],
+  );
 });
 
 test("local linear gradients are imported, identity-mapped and namespaced per vector instance", () => {
-  const gradientFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
-    "utf8",
-  ));
+  const gradientFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const session = createSession();
   const prepared = prepareSvgComposerVectorImport(session, gradientFixture);
   const project = prepared.project;
@@ -361,22 +492,36 @@ test("local linear gradients are imported, identity-mapped and namespaced per ve
   assert.equal(definition.rendererVersion, 5);
   assert.equal(definition.defaults.definitions.length, 1);
   assert.equal(definition.defaults.definitions[0].type, "linearGradient");
-  assert.equal(definition.defaults.definitions[0].sourceId, "svg-composer-gradient-001");
+  assert.equal(
+    definition.defaults.definitions[0].sourceId,
+    "svg-composer-gradient-001",
+  );
   assert.equal(prepared.identityMap.entries.length, 5);
-  assert.equal(prepared.identityMap.entries[4].target.kind, "vector-definition");
+  assert.equal(
+    prepared.identityMap.entries[4].target.kind,
+    "vector-definition",
+  );
 
   const resolved = resolveEditableDefinition(project, layer);
   assert.equal(resolved.status, "resolved");
   assert.equal(resolved.effectiveLayer.definitions.length, 1);
-  const firstRendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project }));
+  const firstRendered = withFakeSvgDocument(() =>
+    renderLayer(layer, false, [], { project }),
+  );
   const firstDefs = firstRendered.children[0];
   const firstGradient = firstDefs.children[0];
   const firstPath = firstRendered.children[1].children[0].children[0];
   assert.equal(firstDefs.tagName, "defs");
   assert.equal(firstGradient.tagName, "linearGradient");
   assert.equal(firstGradient.children.length, 2);
-  assert.equal(firstPath.attributes.stroke, "url(#" + firstGradient.attributes.id + ")");
-  assert.match(firstGradient.attributes.id, new RegExp("^henkei-" + layer.id + "-"));
+  assert.equal(
+    firstPath.attributes.stroke,
+    "url(#" + firstGradient.attributes.id + ")",
+  );
+  assert.match(
+    firstGradient.attributes.id,
+    new RegExp("^henkei-" + layer.id + "-"),
+  );
 
   const duplicate = structuredClone(project);
   const duplicateLayer = {
@@ -397,15 +542,26 @@ test("local linear gradients are imported, identity-mapped and namespaced per ve
   );
 
   const reopened = parseNativeProject(serializeNativeProject(project));
-  assert.equal(reopened.smartObjects[0].defaults.definitions[0].sourceId, "svg-composer-gradient-001");
-  assert.equal(resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).status, "resolved");
+  assert.equal(
+    reopened.smartObjects[0].defaults.definitions[0].sourceId,
+    "svg-composer-gradient-001",
+  );
+  assert.equal(
+    resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).status,
+    "resolved",
+  );
 });
 
 test("gradient definitions are editable through the original-source inspector", () => {
-  const gradientFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
-    "utf8",
-  ));
+  const gradientFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const session = createSession();
   const prepared = prepareSvgComposerVectorImport(session, gradientFixture);
   const project = prepared.project;
@@ -418,7 +574,9 @@ test("gradient definitions are editable through the original-source inspector", 
         tagName,
         dataset: {},
         children: [],
-        append(...children) { this.children.push(...children); },
+        append(...children) {
+          this.children.push(...children);
+        },
         addEventListener() {},
         setAttribute() {},
       };
@@ -428,16 +586,21 @@ test("gradient definitions are editable through the original-source inspector", 
     const container = {
       hidden: true,
       children: [],
-      replaceChildren() { this.children = []; },
-      append(...children) { this.children.push(...children); },
+      replaceChildren() {
+        this.children = [];
+      },
+      append(...children) {
+        this.children.push(...children);
+      },
     };
     renderPresetControls(container, layer, {
       project,
       editingSmartObjectId: source.id,
     });
-    const definitionsEditor = container.children.find((child) =>
-      child.tagName === "textarea" &&
-      child.dataset.smartObjectKey === "definition.definitions"
+    const definitionsEditor = container.children.find(
+      (child) =>
+        child.tagName === "textarea" &&
+        child.dataset.smartObjectKey === "definition.definitions",
     );
     assert.ok(definitionsEditor);
     const definitions = JSON.parse(definitionsEditor.value);
@@ -445,7 +608,9 @@ test("gradient definitions are editable through the original-source inspector", 
     let updatedProject = null;
     handleSmartObjectChange({
       project,
-      setProject: (next) => { updatedProject = next; },
+      setProject: (next) => {
+        updatedProject = next;
+      },
       smartObjectId: source.id,
       key: definitionsEditor.dataset.smartObjectKey,
       value: JSON.stringify(definitions),
@@ -455,7 +620,8 @@ test("gradient definitions are editable through the original-source inspector", 
       "#ffffff",
     );
     assert.equal(
-      resolveEditableDefinition(updatedProject, layer).effectiveLayer.definitions[0].stops[0].stopColor,
+      resolveEditableDefinition(updatedProject, layer).effectiveLayer
+        .definitions[0].stops[0].stopColor,
       "#ffffff",
     );
   } finally {
@@ -465,19 +631,26 @@ test("gradient definitions are editable through the original-source inspector", 
 });
 
 test("gradient import rejects unresolved/external references and unsupported definition families", () => {
-  const gradientFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
-    "utf8",
-  ));
+  const gradientFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const session = createSession();
   const unknown = structuredClone(gradientFixture);
-  unknown.payload.layers[0].tree.children[0].attrs.stroke = "url(#missing-gradient)";
+  unknown.payload.layers[0].tree.children[0].attrs.stroke =
+    "url(#missing-gradient)";
   assert.throws(
     () => prepareSvgComposerVectorImport(session, unknown),
     (error) => error.code === "external-or-unknown-reference",
   );
   const external = structuredClone(gradientFixture);
-  external.payload.layers[0].tree.children[0].attrs.stroke = "url(https://example.com/gradient.svg#paint)";
+  external.payload.layers[0].tree.children[0].attrs.stroke =
+    "url(https://example.com/gradient.svg#paint)";
   assert.throws(
     () => prepareSvgComposerVectorImport(session, external),
     (error) => error.code === "external-or-unknown-reference",
@@ -492,16 +665,30 @@ test("gradient import rejects unresolved/external references and unsupported def
 });
 
 test("radial gradients use the same validated local definition contract", () => {
-  const gradientFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
-    "utf8",
-  ));
+  const gradientFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   gradientFixture.payload.definitions[0].tag = "radialGradient";
   gradientFixture.payload.definitions[0].attrs = {
-    cx: "50%", cy: "50%", r: "50%", gradientUnits: "objectBoundingBox",
+    cx: "50%",
+    cy: "50%",
+    r: "50%",
+    gradientUnits: "objectBoundingBox",
   };
-  const prepared = prepareSvgComposerVectorImport(createSession(), gradientFixture);
-  assert.equal(prepared.project.smartObjects[0].defaults.definitions[0].type, "radialGradient");
+  const prepared = prepareSvgComposerVectorImport(
+    createSession(),
+    gradientFixture,
+  );
+  assert.equal(
+    prepared.project.smartObjects[0].defaults.definitions[0].type,
+    "radialGradient",
+  );
   const layer = prepared.project.scenes[0].layers[0];
   const rendered = withFakeSvgDocument(() =>
     renderLayer(layer, false, [], { project: prepared.project }),
@@ -510,25 +697,44 @@ test("radial gradients use the same validated local definition contract", () => 
 });
 
 test("renderer v2 recursive definitions remain readable after v3 gradient support", () => {
-  const nestedFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-nested-v1.json"),
-    "utf8",
-  ));
-  const prepared = prepareSvgComposerVectorImport(createSession(), nestedFixture);
+  const nestedFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-nested-v1.json",
+      ),
+      "utf8",
+    ),
+  );
+  const prepared = prepareSvgComposerVectorImport(
+    createSession(),
+    nestedFixture,
+  );
   const project = prepared.project;
   project.smartObjects[0].rendererVersion = 2;
   validateProject(project);
-  const resolved = resolveEditableDefinition(project, project.scenes[0].layers[0]);
+  const resolved = resolveEditableDefinition(
+    project,
+    project.scenes[0].layers[0],
+  );
   assert.equal(resolved.status, "resolved");
-  assert.equal(resolved.effectiveLayer.elements[0].children[0].transform, "rotate(4 320 180)");
+  assert.equal(
+    resolved.effectiveLayer.elements[0].children[0].transform,
+    "rotate(4 320 180)",
+  );
   assert.deepEqual(resolved.effectiveLayer.definitions, []);
 });
 
 test("clipPath definitions preserve child identity and namespaced local references", () => {
-  const clipFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-clip-path-v1.json"),
-    "utf8",
-  ));
+  const clipFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-clip-path-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const prepared = prepareSvgComposerVectorImport(createSession(), clipFixture);
   const project = prepared.project;
   const layer = project.scenes[0].layers[0];
@@ -536,18 +742,32 @@ test("clipPath definitions preserve child identity and namespaced local referenc
   validateProject(project);
   assert.equal(definition.rendererVersion, 5);
   assert.equal(definition.defaults.definitions[0].type, "clipPath");
-  assert.equal(definition.defaults.definitions[0].children[0].sourceNodeId, "svg-composer-clip-circle-node");
+  assert.equal(
+    definition.defaults.definitions[0].children[0].sourceNodeId,
+    "svg-composer-clip-circle-node",
+  );
   assert.equal(prepared.identityMap.entries.length, 6);
-  assert.equal(prepared.identityMap.entries[5].source.id, "svg-composer-clip-circle-node");
-  assert.equal(prepared.identityMap.entries[5].target.kind, "vector-definition-element");
+  assert.equal(
+    prepared.identityMap.entries[5].source.id,
+    "svg-composer-clip-circle-node",
+  );
+  assert.equal(
+    prepared.identityMap.entries[5].target.kind,
+    "vector-definition-element",
+  );
 
-  const rendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project }));
+  const rendered = withFakeSvgDocument(() =>
+    renderLayer(layer, false, [], { project }),
+  );
   const defs = rendered.children[0];
   const clipPath = defs.children[0];
   const clippedPath = rendered.children[1].children[0].children[0];
   assert.equal(clipPath.tagName, "clipPath");
   assert.equal(clipPath.children[0].tagName, "circle");
-  assert.equal(clippedPath.attributes["clip-path"], "url(#" + clipPath.attributes.id + ")");
+  assert.equal(
+    clippedPath.attributes["clip-path"],
+    "url(#" + clipPath.attributes.id + ")",
+  );
 
   const secondLayer = { ...structuredClone(layer), id: "second-clip-instance" };
   const secondRendered = withFakeSvgDocument(() =>
@@ -561,24 +781,37 @@ test("clipPath definitions preserve child identity and namespaced local referenc
   );
 
   const reopened = parseNativeProject(serializeNativeProject(project));
-  assert.equal(reopened.smartObjects[0].defaults.definitions[0].type, "clipPath");
-  assert.equal(resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).status, "resolved");
+  assert.equal(
+    reopened.smartObjects[0].defaults.definitions[0].type,
+    "clipPath",
+  );
+  assert.equal(
+    resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).status,
+    "resolved",
+  );
 });
 
 test("clipPath import rejects external or unresolved references and unsupported mask definitions", () => {
-  const clipFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-clip-path-v1.json"),
-    "utf8",
-  ));
+  const clipFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-clip-path-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const session = createSession();
   const unknown = structuredClone(clipFixture);
-  unknown.payload.layers[0].tree.children[0].attrs["clip-path"] = "url(#missing-clip)";
+  unknown.payload.layers[0].tree.children[0].attrs["clip-path"] =
+    "url(#missing-clip)";
   assert.throws(
     () => prepareSvgComposerVectorImport(session, unknown),
     (error) => error.code === "external-or-unknown-reference",
   );
   const external = structuredClone(clipFixture);
-  external.payload.layers[0].tree.children[0].attrs["clip-path"] = "url(https://example.com/clip.svg#shape)";
+  external.payload.layers[0].tree.children[0].attrs["clip-path"] =
+    "url(https://example.com/clip.svg#shape)";
   assert.throws(
     () => prepareSvgComposerVectorImport(session, external),
     (error) => error.code === "external-or-unknown-reference",
@@ -593,24 +826,40 @@ test("clipPath import rejects external or unresolved references and unsupported 
 });
 
 test("renderer v3 gradient definitions remain readable after clipPath support", () => {
-  const gradientFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
-    "utf8",
-  ));
-  const prepared = prepareSvgComposerVectorImport(createSession(), gradientFixture);
+  const gradientFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json",
+      ),
+      "utf8",
+    ),
+  );
+  const prepared = prepareSvgComposerVectorImport(
+    createSession(),
+    gradientFixture,
+  );
   const project = prepared.project;
   project.smartObjects[0].rendererVersion = 3;
   validateProject(project);
-  const resolved = resolveEditableDefinition(project, project.scenes[0].layers[0]);
+  const resolved = resolveEditableDefinition(
+    project,
+    project.scenes[0].layers[0],
+  );
   assert.equal(resolved.status, "resolved");
   assert.equal(resolved.effectiveLayer.definitions[0].type, "linearGradient");
 });
 
 test("alpha and luminance masks preserve semantics, identities and instance-local references", () => {
-  const maskFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-masks-v1.json"),
-    "utf8",
-  ));
+  const maskFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-masks-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const prepared = prepareSvgComposerVectorImport(createSession(), maskFixture);
   const project = prepared.project;
   const layer = project.scenes[0].layers[0];
@@ -626,16 +875,24 @@ test("alpha and luminance masks preserve semantics, identities and instance-loca
     ["userSpaceOnUse", "userSpaceOnUse"],
   );
   assert.equal(prepared.identityMap.entries.length, 9);
-  assert.ok(prepared.identityMap.entries.some((entry) =>
-    entry.source.id === "svg-composer-mask-alpha-rect" &&
-    entry.target.kind === "vector-definition-element"
-  ));
-  assert.ok(prepared.identityMap.entries.some((entry) =>
-    entry.source.id === "svg-composer-mask-luminance-circle" &&
-    entry.target.kind === "vector-definition-element"
-  ));
+  assert.ok(
+    prepared.identityMap.entries.some(
+      (entry) =>
+        entry.source.id === "svg-composer-mask-alpha-rect" &&
+        entry.target.kind === "vector-definition-element",
+    ),
+  );
+  assert.ok(
+    prepared.identityMap.entries.some(
+      (entry) =>
+        entry.source.id === "svg-composer-mask-luminance-circle" &&
+        entry.target.kind === "vector-definition-element",
+    ),
+  );
 
-  const rendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project }));
+  const rendered = withFakeSvgDocument(() =>
+    renderLayer(layer, false, [], { project }),
+  );
   const defs = rendered.children[0];
   const alphaMask = defs.children[0];
   const luminanceMask = defs.children[1];
@@ -649,15 +906,22 @@ test("alpha and luminance masks preserve semantics, identities and instance-loca
   assert.equal(luminanceMask.attributes["mask-type"], "luminance");
   assert.equal(alphaMask.children[0].tagName, "rect");
   assert.equal(luminanceMask.children[0].tagName, "circle");
-  assert.equal(alphaPath.attributes.mask, "url(#" + alphaMask.attributes.id + ")");
-  assert.equal(luminancePath.attributes.mask, "url(#" + luminanceMask.attributes.id + ")");
+  assert.equal(
+    alphaPath.attributes.mask,
+    "url(#" + alphaMask.attributes.id + ")",
+  );
+  assert.equal(
+    luminancePath.attributes.mask,
+    "url(#" + luminanceMask.attributes.id + ")",
+  );
 
   const secondLayer = { ...structuredClone(layer), id: "second-mask-instance" };
   const secondRendered = withFakeSvgDocument(() =>
     renderLayer(secondLayer, false, [], { project }),
   );
   const secondAlphaId = secondRendered.children[0].children[0].attributes.id;
-  const secondLuminanceId = secondRendered.children[0].children[1].attributes.id;
+  const secondLuminanceId =
+    secondRendered.children[0].children[1].attributes.id;
   assert.notEqual(secondAlphaId, alphaMask.attributes.id);
   assert.notEqual(secondLuminanceId, luminanceMask.attributes.id);
   assert.equal(
@@ -671,23 +935,45 @@ test("alpha and luminance masks preserve semantics, identities and instance-loca
 
   const reopened = parseNativeProject(serializeNativeProject(project));
   assert.deepEqual(
-    reopened.smartObjects[0].defaults.definitions.map((item) => item.attrs["mask-type"]),
+    reopened.smartObjects[0].defaults.definitions.map(
+      (item) => item.attrs["mask-type"],
+    ),
     ["alpha", "luminance"],
   );
-  assert.equal(resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).status, "resolved");
+  assert.equal(
+    resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).status,
+    "resolved",
+  );
 });
 
 test("mask defaults and invalid alpha/luminance contracts are explicit", () => {
-  const maskFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-masks-v1.json"),
-    "utf8",
-  ));
+  const maskFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-masks-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const defaultsFixture = structuredClone(maskFixture);
   const attrs = defaultsFixture.payload.definitions[0].attrs;
-  for (const key of ["maskUnits", "maskContentUnits", "mask-type", "x", "y", "width", "height"])
+  for (const key of [
+    "maskUnits",
+    "maskContentUnits",
+    "mask-type",
+    "x",
+    "y",
+    "width",
+    "height",
+  ])
     delete attrs[key];
-  const prepared = prepareSvgComposerVectorImport(createSession(), defaultsFixture);
-  const defaults = prepared.project.smartObjects[0].defaults.definitions[0].attrs;
+  const prepared = prepareSvgComposerVectorImport(
+    createSession(),
+    defaultsFixture,
+  );
+  const defaults =
+    prepared.project.smartObjects[0].defaults.definitions[0].attrs;
   assert.equal(defaults.maskUnits, "objectBoundingBox");
   assert.equal(defaults.maskContentUnits, "userSpaceOnUse");
   assert.equal(defaults["mask-type"], "luminance");
@@ -698,25 +984,42 @@ test("mask defaults and invalid alpha/luminance contracts are explicit", () => {
 
   const invalidType = structuredClone(maskFixture);
   invalidType.payload.definitions[0].attrs["mask-type"] = "auto";
-  assert.throws(() => prepareSvgComposerVectorImport(createSession(), invalidType), /mask-type/);
+  assert.throws(
+    () => prepareSvgComposerVectorImport(createSession(), invalidType),
+    /mask-type/,
+  );
   const invalidUnits = structuredClone(maskFixture);
   invalidUnits.payload.definitions[0].attrs.maskUnits = "screenSpace";
-  assert.throws(() => prepareSvgComposerVectorImport(createSession(), invalidUnits), /maskUnits/);
+  assert.throws(
+    () => prepareSvgComposerVectorImport(createSession(), invalidUnits),
+    /maskUnits/,
+  );
   const invalidSize = structuredClone(maskFixture);
   invalidSize.payload.definitions[0].attrs.width = "-2";
-  assert.throws(() => prepareSvgComposerVectorImport(createSession(), invalidSize), /width/);
+  assert.throws(
+    () => prepareSvgComposerVectorImport(createSession(), invalidSize),
+    /width/,
+  );
 });
 
 test("renderer v4 clipPath definitions remain readable after mask support", () => {
-  const clipFixture = JSON.parse(fs.readFileSync(
-    path.join(root, "../interchange/fixtures/svg-composer-native-vector-clip-path-v1.json"),
-    "utf8",
-  ));
+  const clipFixture = JSON.parse(
+    fs.readFileSync(
+      path.join(
+        root,
+        "../interchange/fixtures/svg-composer-native-vector-clip-path-v1.json",
+      ),
+      "utf8",
+    ),
+  );
   const prepared = prepareSvgComposerVectorImport(createSession(), clipFixture);
   const project = prepared.project;
   project.smartObjects[0].rendererVersion = 4;
   validateProject(project);
-  const resolved = resolveEditableDefinition(project, project.scenes[0].layers[0]);
+  const resolved = resolveEditableDefinition(
+    project,
+    project.scenes[0].layers[0],
+  );
   assert.equal(resolved.status, "resolved");
   assert.equal(resolved.effectiveLayer.definitions[0].type, "clipPath");
 });

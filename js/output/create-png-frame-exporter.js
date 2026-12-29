@@ -44,7 +44,9 @@ export function createBrowserSvgRasterizer({
       scale < 0.25 ||
       scale > 4
     ) {
-      throw new RangeError("PNG rasterization requires valid SVG dimensions and a scale from 0.25 to 4.");
+      throw new RangeError(
+        "PNG rasterization requires valid SVG dimensions and a scale from 0.25 to 4.",
+      );
     }
     const outputWidth = Math.round(width * scale);
     const outputHeight = Math.round(height * scale);
@@ -55,7 +57,9 @@ export function createBrowserSvgRasterizer({
       outputHeight > 16384 ||
       outputWidth * outputHeight > 100_000_000
     ) {
-      throw new RangeError("Requested PNG dimensions exceed the safe raster limit.");
+      throw new RangeError(
+        "Requested PNG dimensions exceed the safe raster limit.",
+      );
     }
 
     const url = createObjectURL(
@@ -66,14 +70,17 @@ export function createBrowserSvgRasterizer({
       const decoded = await new Promise((resolve, reject) => {
         image.onload = () => resolve(image);
         image.onerror = () =>
-          reject(new Error("The rendered SVG could not be decoded for PNG export."));
+          reject(
+            new Error("The rendered SVG could not be decoded for PNG export."),
+          );
         image.src = url;
       });
       const canvas = createCanvas();
       canvas.width = outputWidth;
       canvas.height = outputHeight;
       const context = canvas.getContext("2d", { alpha: true, colorSpace });
-      if (!context) throw new Error("A 2D canvas context is unavailable for PNG export.");
+      if (!context)
+        throw new Error("A 2D canvas context is unavailable for PNG export.");
       if (background) {
         context.save();
         context.fillStyle = background;
@@ -119,7 +126,9 @@ export function createPngFrameExporter({
     typeof rasterizeSvg !== "function" ||
     typeof download !== "function"
   ) {
-    throw new TypeError("PNG export requires SVG creation, serialization, rasterization and download adapters.");
+    throw new TypeError(
+      "PNG export requires SVG creation, serialization, rasterization and download adapters.",
+    );
   }
 
   return async function exportPngFrame({

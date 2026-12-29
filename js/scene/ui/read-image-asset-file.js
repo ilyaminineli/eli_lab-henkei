@@ -27,7 +27,8 @@ export async function readImageAssetFile(file) {
   } else {
     data = await new Promise((resolve, reject) => {
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error("Could not read the selected image."));
+      reader.onerror = () =>
+        reject(new Error("Could not read the selected image."));
       reader.onload = () => {
         if (typeof reader.result !== "string")
           reject(new Error("The selected image did not produce a data URL."));

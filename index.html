@@ -45,9 +45,21 @@
             disabled
           >
             ↷</button
-          ><button id="open-preferences" class="icon-button" type="button" title="Preferences" aria-label="Open preferences">⚙</button
+          ><button
+            id="open-preferences"
+            class="icon-button"
+            type="button"
+            title="Preferences"
+            aria-label="Open preferences"
+          >
+            ⚙</button
           ><button id="new-project" class="quiet-button">NEW</button
-          ><button id="load-sample" class="quiet-button" title="Load an editable Paths Crossing / Station sample project">SAMPLE</button
+          ><button
+            id="load-sample"
+            class="quiet-button"
+            title="Load an editable Paths Crossing / Station sample project"
+          >
+            SAMPLE</button
           ><button
             id="save-project"
             class="primary-button"
@@ -90,7 +102,8 @@
             <h1 id="workspace-heading">SCENE</h1>
             <div class="scene-actions">
               <button id="import-image" class="quiet-button">IMPORT</button
-              ><button id="manage-assets" class="quiet-button" type="button">ASSETS</button
+              ><button id="manage-assets" class="quiet-button" type="button">
+                ASSETS</button
               ><input
                 id="image-file"
                 type="file"
@@ -221,13 +234,18 @@
               <div id="layer-list" class="layer-list"></div>
               <p id="layer-empty" class="empty-state">NO LAYERS</p>
               <div class="layer-order layer-structure-actions">
-                <button id="group-layers" class="quiet-button" disabled>GROUP</button
-                ><button id="ungroup-layer" class="quiet-button" disabled>UNGROUP</button>
+                <button id="group-layers" class="quiet-button" disabled>
+                  GROUP</button
+                ><button id="ungroup-layer" class="quiet-button" disabled>
+                  UNGROUP
+                </button>
               </div>
               <div class="layer-order">
                 <button id="layer-up" class="quiet-button">UP</button
                 ><button id="layer-down" class="quiet-button">DOWN</button
-                ><button id="layer-out" class="quiet-button" disabled>OUT</button>
+                ><button id="layer-out" class="quiet-button" disabled>
+                  OUT
+                </button>
               </div>
               <div class="panel-heading properties-heading">PROPERTIES</div>
               <label class="field-label" for="project-name">PROJECT</label
@@ -430,26 +448,70 @@
               the document's title and object layers.
             </div>
           </div>
-          <div class="draft-workspace motion-workspace" data-workspace-panel="motion" hidden>
+          <div
+            class="draft-workspace motion-workspace"
+            data-workspace-panel="motion"
+            hidden
+          >
             <section class="motion-panel">
               <header class="motion-panel-heading">
                 <div>
                   <h2>FRAME TRANSPORT</h2>
                   <p>PROJECT TIME / INTEGER FRAME EVALUATION</p>
                 </div>
-                <output id="motion-timecode" class="motion-timecode">00:00:00:00</output>
+                <output id="motion-timecode" class="motion-timecode"
+                  >00:00:00:00</output
+                >
               </header>
               <div class="motion-transport-controls">
-                <button id="motion-step-back" class="quiet-button" type="button" aria-label="Previous frame">−1 FRAME</button>
-                <button id="motion-play" class="primary-button" type="button">PLAY</button>
-                <button id="motion-pause" class="quiet-button" type="button" disabled>PAUSE</button>
-                <button id="motion-step-forward" class="quiet-button" type="button" aria-label="Next frame">+1 FRAME</button>
-                <label class="motion-frame-field">PLAYHEAD FRAME
-                  <input id="motion-frame" class="text-field" type="number" min="0" step="1" value="0" />
+                <button
+                  id="motion-step-back"
+                  class="quiet-button"
+                  type="button"
+                  aria-label="Previous frame"
+                >
+                  −1 FRAME
+                </button>
+                <button id="motion-play" class="primary-button" type="button">
+                  PLAY
+                </button>
+                <button
+                  id="motion-pause"
+                  class="quiet-button"
+                  type="button"
+                  disabled
+                >
+                  PAUSE
+                </button>
+                <button
+                  id="motion-step-forward"
+                  class="quiet-button"
+                  type="button"
+                  aria-label="Next frame"
+                >
+                  +1 FRAME
+                </button>
+                <label class="motion-frame-field"
+                  >PLAYHEAD FRAME
+                  <input
+                    id="motion-frame"
+                    class="text-field"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                  />
                 </label>
               </div>
-              <label class="motion-scrubber-field" for="motion-scrubber">SCRUB
-                <input id="motion-scrubber" type="range" min="0" max="299" value="0" />
+              <label class="motion-scrubber-field" for="motion-scrubber"
+                >SCRUB
+                <input
+                  id="motion-scrubber"
+                  type="range"
+                  min="0"
+                  max="299"
+                  value="0"
+                />
               </label>
               <section class="motion-range-section">
                 <div class="motion-range-heading">
@@ -457,35 +519,88 @@
                   <span>HALF-OPEN INTERVAL · END FRAME EXCLUSIVE</span>
                 </div>
                 <div class="motion-range-fields">
-                  <label>IN FRAME
-                    <input id="motion-range-start" class="text-field" type="number" min="0" step="1" value="0" />
+                  <label
+                    >IN FRAME
+                    <input
+                      id="motion-range-start"
+                      class="text-field"
+                      type="number"
+                      min="0"
+                      step="1"
+                      value="0"
+                    />
                   </label>
-                  <label>OUT FRAME
-                    <input id="motion-range-end" class="text-field" type="number" min="1" step="1" value="300" />
+                  <label
+                    >OUT FRAME
+                    <input
+                      id="motion-range-end"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      step="1"
+                      value="300"
+                    />
                   </label>
                 </div>
                 <div class="motion-range-actions">
-                  <button id="motion-set-in" class="quiet-button" type="button">SET IN AT PLAYHEAD</button>
-                  <button id="motion-set-out" class="quiet-button" type="button">SET OUT AFTER PLAYHEAD</button>
-                  <button id="motion-apply-range" class="quiet-button" type="button">APPLY RANGE</button>
-                  <button id="motion-full-range" class="text-button" type="button">FULL RANGE</button>
+                  <button id="motion-set-in" class="quiet-button" type="button">
+                    SET IN AT PLAYHEAD
+                  </button>
+                  <button
+                    id="motion-set-out"
+                    class="quiet-button"
+                    type="button"
+                  >
+                    SET OUT AFTER PLAYHEAD
+                  </button>
+                  <button
+                    id="motion-apply-range"
+                    class="quiet-button"
+                    type="button"
+                  >
+                    APPLY RANGE
+                  </button>
+                  <button
+                    id="motion-full-range"
+                    class="text-button"
+                    type="button"
+                  >
+                    FULL RANGE
+                  </button>
                 </div>
               </section>
-              <p id="motion-status" class="motion-status" role="status" aria-live="polite">PAUSED</p>
+              <p
+                id="motion-status"
+                class="motion-status"
+                role="status"
+                aria-live="polite"
+              >
+                PAUSED
+              </p>
             </section>
             <section class="motion-panel motion-animation-panel">
               <header class="motion-panel-heading">
                 <div>
                   <h2>OBJECT ANIMATION</h2>
-                  <p>PROJECT-NATIVE PROPERTY TRACKS / INTEGER FRAME KEYFRAMES</p>
+                  <p>
+                    PROJECT-NATIVE PROPERTY TRACKS / INTEGER FRAME KEYFRAMES
+                  </p>
                 </div>
-                <output id="motion-animation-status" class="motion-animation-status" role="status" aria-live="polite">SELECT AN OBJECT PROPERTY</output>
+                <output
+                  id="motion-animation-status"
+                  class="motion-animation-status"
+                  role="status"
+                  aria-live="polite"
+                  >SELECT AN OBJECT PROPERTY</output
+                >
               </header>
               <div class="motion-animation-targets">
-                <label>OBJECT
+                <label
+                  >OBJECT
                   <select id="motion-layer-select" class="text-field"></select>
                 </label>
-                <label>PROPERTY
+                <label
+                  >PROPERTY
                   <select id="motion-property-select" class="text-field">
                     <option value="x">POSITION X</option>
                     <option value="y">POSITION Y</option>
@@ -495,17 +610,37 @@
                     <option value="opacity">OPACITY</option>
                   </select>
                 </label>
-                <button id="motion-add-keyframe" class="primary-button" type="button">ADD KEY AT PLAYHEAD</button>
+                <button
+                  id="motion-add-keyframe"
+                  class="primary-button"
+                  type="button"
+                >
+                  ADD KEY AT PLAYHEAD
+                </button>
               </div>
               <div id="motion-keyframe-list" class="motion-keyframe-list">
-                <p class="motion-keyframe-empty">NO KEYFRAMES / ADD A KEY AT THE CURRENT PLAYHEAD</p>
+                <p class="motion-keyframe-empty">
+                  NO KEYFRAMES / ADD A KEY AT THE CURRENT PLAYHEAD
+                </p>
               </div>
               <div class="motion-keyframe-editor">
-                <label>KEYFRAME VALUE
-                  <input id="motion-keyframe-value" class="text-field" type="number" step="0.01" disabled />
+                <label
+                  >KEYFRAME VALUE
+                  <input
+                    id="motion-keyframe-value"
+                    class="text-field"
+                    type="number"
+                    step="0.01"
+                    disabled
+                  />
                 </label>
-                <label>INTERPOLATION TO NEXT KEY
-                  <select id="motion-keyframe-interpolation" class="text-field" disabled>
+                <label
+                  >INTERPOLATION TO NEXT KEY
+                  <select
+                    id="motion-keyframe-interpolation"
+                    class="text-field"
+                    disabled
+                  >
                     <option value="linear">LINEAR</option>
                     <option value="hold">HOLD</option>
                     <option value="ease-in">EASE IN</option>
@@ -514,8 +649,22 @@
                   </select>
                 </label>
                 <div class="motion-keyframe-actions">
-                  <button id="motion-update-keyframe" class="quiet-button" type="button" disabled>UPDATE KEY</button>
-                  <button id="motion-delete-keyframe" class="text-button" type="button" disabled>DELETE KEY</button>
+                  <button
+                    id="motion-update-keyframe"
+                    class="quiet-button"
+                    type="button"
+                    disabled
+                  >
+                    UPDATE KEY
+                  </button>
+                  <button
+                    id="motion-delete-keyframe"
+                    class="text-button"
+                    type="button"
+                    disabled
+                  >
+                    DELETE KEY
+                  </button>
                 </div>
               </div>
             </section>
@@ -540,48 +689,104 @@
             </p>
             <div id="material-effect-list" class="material-effect-list"></div>
           </div>
-          <div class="draft-workspace edit-workspace" data-workspace-panel="edit" hidden>
+          <div
+            class="draft-workspace edit-workspace"
+            data-workspace-panel="edit"
+            hidden
+          >
             <header class="edit-workspace-header">
               <div>
                 <h2>MEDIA EDIT / SOURCE MONITOR</h2>
                 <p>CANONICAL ASSET REFERENCES / PROJECT FRAME EVALUATION</p>
               </div>
-              <output id="edit-status" role="status" aria-live="polite">SELECT A SOURCE OR CREATE A MEDIA TRACK</output>
+              <output id="edit-status" role="status" aria-live="polite"
+                >SELECT A SOURCE OR CREATE A MEDIA TRACK</output
+              >
             </header>
             <div class="edit-workspace-grid">
               <section class="edit-preview-panel">
                 <div class="edit-source-controls">
-                  <label for="edit-source-select">PROJECT SOURCE
+                  <label for="edit-source-select"
+                    >PROJECT SOURCE
                     <select id="edit-source-select" class="text-field"></select>
                   </label>
-                  <button id="edit-preview-source" class="quiet-button" type="button">PREVIEW SOURCE</button>
-                  <button id="edit-preview-mode" class="quiet-button" type="button">PROGRAM MONITOR</button>
+                  <button
+                    id="edit-preview-source"
+                    class="quiet-button"
+                    type="button"
+                  >
+                    PREVIEW SOURCE
+                  </button>
+                  <button
+                    id="edit-preview-mode"
+                    class="quiet-button"
+                    type="button"
+                  >
+                    PROGRAM MONITOR
+                  </button>
                 </div>
                 <div class="edit-preview-stage">
-                  <canvas id="edit-preview-canvas" width="640" height="360"></canvas>
-                  <div id="edit-preview-placeholder" class="edit-preview-placeholder">SELECT A PROJECT SOURCE</div>
-                  <div id="edit-font-preview" class="edit-font-preview" hidden></div>
+                  <canvas
+                    id="edit-preview-canvas"
+                    width="640"
+                    height="360"
+                  ></canvas>
+                  <div
+                    id="edit-preview-placeholder"
+                    class="edit-preview-placeholder"
+                  >
+                    SELECT A PROJECT SOURCE
+                  </div>
+                  <div
+                    id="edit-font-preview"
+                    class="edit-font-preview"
+                    hidden
+                  ></div>
                 </div>
                 <div class="edit-preview-footer">
                   <p id="edit-preview-info">SOURCE METADATA / NO PREVIEW</p>
                   <div class="edit-audio-controls">
-                    <button id="edit-audio-play" type="button" disabled>PLAY AUDIO</button>
-                    <button id="edit-audio-stop" type="button" disabled>STOP</button>
+                    <button id="edit-audio-play" type="button" disabled>
+                      PLAY AUDIO
+                    </button>
+                    <button id="edit-audio-stop" type="button" disabled>
+                      STOP
+                    </button>
                   </div>
                 </div>
               </section>
               <section class="edit-timeline-panel">
                 <div class="edit-track-toolbar">
-                  <label for="edit-track-select">ACTIVE TRACK
+                  <label for="edit-track-select"
+                    >ACTIVE TRACK
                     <select id="edit-track-select" class="text-field"></select>
                   </label>
-                  <button id="edit-add-video-track" type="button">+ VIDEO</button>
-                  <button id="edit-add-audio-track" type="button">+ AUDIO</button>
-                  <button id="edit-add-clip" class="primary-button" type="button" disabled>ADD CLIP AT PLAYHEAD</button>
-                  <label class="edit-snap-toggle" for="edit-snap-toggle"><input id="edit-snap-toggle" type="checkbox" checked /> SNAP 3F</label>
+                  <button id="edit-add-video-track" type="button">
+                    + VIDEO
+                  </button>
+                  <button id="edit-add-audio-track" type="button">
+                    + AUDIO
+                  </button>
+                  <button
+                    id="edit-add-clip"
+                    class="primary-button"
+                    type="button"
+                    disabled
+                  >
+                    ADD CLIP AT PLAYHEAD
+                  </button>
+                  <label class="edit-snap-toggle" for="edit-snap-toggle"
+                    ><input id="edit-snap-toggle" type="checkbox" checked />
+                    SNAP 3F</label
+                  >
                 </div>
                 <div id="edit-track-management" class="edit-track-management">
-                  <label for="edit-track-name">TRACK NAME<input id="edit-track-name" class="text-field" type="text" /></label>
+                  <label for="edit-track-name"
+                    >TRACK NAME<input
+                      id="edit-track-name"
+                      class="text-field"
+                      type="text"
+                  /></label>
                   <button id="edit-track-rename" type="button">RENAME</button>
                   <button id="edit-track-up" type="button">UP</button>
                   <button id="edit-track-down" type="button">DOWN</button>
@@ -593,28 +798,80 @@
                 <div id="edit-clip-list" class="edit-clip-list">
                   <p class="edit-empty">CREATE A VIDEO OR AUDIO TRACK</p>
                 </div>
-
               </section>
-                              <div class="edit-clip-inspector">
-                  <div class="edit-inspector-heading">
-                    <h3>CLIP SOURCE RANGE</h3>
-                    <span id="edit-clip-unit">NO CLIP SELECTED</span>
-                  </div>
-                  <div class="edit-clip-fields">
-                    <label for="edit-clip-start">PROJECT START<input id="edit-clip-start" class="text-field" type="number" min="0" step="1" disabled /></label>
-                    <label for="edit-clip-duration">DURATION / FRAMES<input id="edit-clip-duration" class="text-field" type="number" min="1" step="1" disabled /></label>
-                    <label for="edit-clip-source-in">SOURCE IN<input id="edit-clip-source-in" class="text-field" type="text" placeholder="0/1" disabled /></label>
-                    <label for="edit-clip-source-out">SOURCE OUT<input id="edit-clip-source-out" class="text-field" type="text" placeholder="1/1" disabled /></label>
-                    <label for="edit-clip-rate">PLAYBACK RATE<input id="edit-clip-rate" class="text-field" type="text" value="1/1" disabled /></label>
-                    <label class="edit-reverse-toggle" for="edit-clip-reverse"><input id="edit-clip-reverse" type="checkbox" disabled /> REVERSE</label>
-                  </div>
-                  <div class="edit-clip-actions">
-                    <button id="edit-clip-apply" class="primary-button" type="button" disabled>APPLY CLIP CHANGES</button>
-                    <button id="edit-clip-split" type="button" disabled>SPLIT AT PLAYHEAD</button>
-                    <button id="edit-clip-duplicate" type="button" disabled>DUPLICATE</button>
-                    <button id="edit-clip-remove" type="button" disabled>REMOVE SELECTED</button>
-                  </div>
+              <div class="edit-clip-inspector">
+                <div class="edit-inspector-heading">
+                  <h3>CLIP SOURCE RANGE</h3>
+                  <span id="edit-clip-unit">NO CLIP SELECTED</span>
                 </div>
+                <div class="edit-clip-fields">
+                  <label for="edit-clip-start"
+                    >PROJECT START<input
+                      id="edit-clip-start"
+                      class="text-field"
+                      type="number"
+                      min="0"
+                      step="1"
+                      disabled
+                  /></label>
+                  <label for="edit-clip-duration"
+                    >DURATION / FRAMES<input
+                      id="edit-clip-duration"
+                      class="text-field"
+                      type="number"
+                      min="1"
+                      step="1"
+                      disabled
+                  /></label>
+                  <label for="edit-clip-source-in"
+                    >SOURCE IN<input
+                      id="edit-clip-source-in"
+                      class="text-field"
+                      type="text"
+                      placeholder="0/1"
+                      disabled
+                  /></label>
+                  <label for="edit-clip-source-out"
+                    >SOURCE OUT<input
+                      id="edit-clip-source-out"
+                      class="text-field"
+                      type="text"
+                      placeholder="1/1"
+                      disabled
+                  /></label>
+                  <label for="edit-clip-rate"
+                    >PLAYBACK RATE<input
+                      id="edit-clip-rate"
+                      class="text-field"
+                      type="text"
+                      value="1/1"
+                      disabled
+                  /></label>
+                  <label class="edit-reverse-toggle" for="edit-clip-reverse"
+                    ><input id="edit-clip-reverse" type="checkbox" disabled />
+                    REVERSE</label
+                  >
+                </div>
+                <div class="edit-clip-actions">
+                  <button
+                    id="edit-clip-apply"
+                    class="primary-button"
+                    type="button"
+                    disabled
+                  >
+                    APPLY CLIP CHANGES
+                  </button>
+                  <button id="edit-clip-split" type="button" disabled>
+                    SPLIT AT PLAYHEAD
+                  </button>
+                  <button id="edit-clip-duplicate" type="button" disabled>
+                    DUPLICATE
+                  </button>
+                  <button id="edit-clip-remove" type="button" disabled>
+                    REMOVE SELECTED
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
           <div
@@ -817,7 +1074,9 @@
                 </p>
               </section>
               <div class="output-export-actions">
-                <label for="output-png-scale" class="field-label">PNG SCALE</label>
+                <label for="output-png-scale" class="field-label"
+                  >PNG SCALE</label
+                >
                 <select id="output-png-scale" class="text-field">
                   <option value="1">1× / DOCUMENT SIZE</option>
                   <option value="2">2× / HIGH RESOLUTION</option>
@@ -835,82 +1094,202 @@
                 excluded.
               </p>
             </section>
-            <section class="output-note output-render-queue" aria-labelledby="output-render-title">
+            <section
+              class="output-note output-render-queue"
+              aria-labelledby="output-render-title"
+            >
               <h2 id="output-render-title">SEQUENCE / VIDEO DELIVERY</h2>
-              <p>PNG sequences use IndexedDB-backed per-frame checkpoints where available, with a session-only fallback. WebM uses the browser's native MediaRecorder and the same composed project-frame renderer.</p>
+              <p>
+                PNG sequences use IndexedDB-backed per-frame checkpoints where
+                available, with a session-only fallback. WebM uses the browser's
+                native MediaRecorder and the same composed project-frame
+                renderer.
+              </p>
               <div class="output-render-actions">
-                <button id="output-render-start" class="primary-button" type="button" disabled>RENDER SELECTED PROFILE</button>
-                <button id="output-render-cancel" type="button" disabled>CANCEL / PAUSE</button>
-                <button id="output-render-resume" type="button" disabled>RESUME CHECKPOINT</button>
-                <button id="output-render-clear" type="button" disabled>DELETE CHECKPOINT</button>
+                <button
+                  id="output-render-start"
+                  class="primary-button"
+                  type="button"
+                  disabled
+                >
+                  RENDER SELECTED PROFILE
+                </button>
+                <button id="output-render-cancel" type="button" disabled>
+                  CANCEL / PAUSE
+                </button>
+                <button id="output-render-resume" type="button" disabled>
+                  RESUME CHECKPOINT
+                </button>
+                <button id="output-render-clear" type="button" disabled>
+                  DELETE CHECKPOINT
+                </button>
               </div>
-              <progress id="output-render-progress" max="1" value="0"></progress>
-              <p id="output-render-status" role="status" aria-live="polite">SELECT A PNG SEQUENCE OR WEBM PROFILE.</p>
+              <progress
+                id="output-render-progress"
+                max="1"
+                value="0"
+              ></progress>
+              <p id="output-render-status" role="status" aria-live="polite">
+                SELECT A PNG SEQUENCE OR WEBM PROFILE.
+              </p>
               <div class="output-history-header">
                 <h3>RENDER HISTORY / RECOVERY</h3>
-                <button id="output-render-cleanup" type="button">CLEAN TERMINAL HISTORY</button>
+                <button id="output-render-cleanup" type="button">
+                  CLEAN TERMINAL HISTORY
+                </button>
               </div>
-              <div id="output-render-history" class="output-render-history" aria-live="polite"></div>
-              <section class="output-capability-panel" aria-labelledby="output-capabilities-title">
-                <h3 id="output-capabilities-title">BROWSER / STORAGE CAPABILITIES</h3>
+              <div
+                id="output-render-history"
+                class="output-render-history"
+                aria-live="polite"
+              ></div>
+              <section
+                class="output-capability-panel"
+                aria-labelledby="output-capabilities-title"
+              >
+                <h3 id="output-capabilities-title">
+                  BROWSER / STORAGE CAPABILITIES
+                </h3>
                 <div class="output-capability-actions">
-                  <button id="output-diagnostics-refresh" type="button">REFRESH DIAGNOSTICS</button>
-                  <button id="output-storage-persist" type="button" disabled>REQUEST PERSISTENT STORAGE</button>
+                  <button id="output-diagnostics-refresh" type="button">
+                    REFRESH DIAGNOSTICS
+                  </button>
+                  <button id="output-storage-persist" type="button" disabled>
+                    REQUEST PERSISTENT STORAGE
+                  </button>
                 </div>
-                <p id="output-capabilities-report" role="status">INSPECTING BROWSER CAPABILITIES…</p>
-                <p id="output-storage-report" role="status">INSPECTING CHECKPOINT STORAGE…</p>
+                <p id="output-capabilities-report" role="status">
+                  INSPECTING BROWSER CAPABILITIES…
+                </p>
+                <p id="output-storage-report" role="status">
+                  INSPECTING CHECKPOINT STORAGE…
+                </p>
               </section>
             </section>
           </div>
         </section>
       </main>
     </div>
-    <dialog id="asset-management-dialog" class="asset-management-dialog" aria-labelledby="asset-management-title">
+    <dialog
+      id="asset-management-dialog"
+      class="asset-management-dialog"
+      aria-labelledby="asset-management-title"
+    >
       <header class="asset-management-header">
         <div>
           <p class="property-section-title">PROJECT / SOURCE CONTROL</p>
           <h2 id="asset-management-title">ASSET MANAGEMENT</h2>
         </div>
-        <button id="asset-management-close" class="quiet-button" type="button">CLOSE</button>
+        <button id="asset-management-close" class="quiet-button" type="button">
+          CLOSE
+        </button>
       </header>
       <div class="asset-management-body">
-        <div id="asset-report-summary" class="asset-report-summary" aria-label="Asset summary"></div>
-        <section class="asset-report-section" aria-labelledby="asset-report-health-title">
+        <div
+          id="asset-report-summary"
+          class="asset-report-summary"
+          aria-label="Asset summary"
+        ></div>
+        <section
+          class="asset-report-section"
+          aria-labelledby="asset-report-health-title"
+        >
           <h3 id="asset-report-health-title">SOURCE INTEGRITY</h3>
-          <div id="asset-report-issues" class="asset-report-issues" role="status" aria-live="polite"></div>
+          <div
+            id="asset-report-issues"
+            class="asset-report-issues"
+            role="status"
+            aria-live="polite"
+          ></div>
         </section>
-        <section class="asset-report-section" aria-labelledby="asset-report-items-title">
+        <section
+          class="asset-report-section"
+          aria-labelledby="asset-report-items-title"
+        >
           <div class="asset-report-section-heading">
             <h3 id="asset-report-items-title">PROJECT SOURCES</h3>
             <div class="asset-report-actions">
-              <button id="asset-restore-permissions" class="quiet-button" type="button">RESTORE SOURCES</button>
-              <button id="asset-import-sequence" class="quiet-button" type="button">IMPORT IMAGE SEQUENCE</button>
-              <button id="asset-import-media" class="quiet-button" type="button">IMPORT MEDIA</button>
-              <button id="asset-remove-unused" class="quiet-button" type="button">REMOVE UNUSED</button>
+              <button
+                id="asset-restore-permissions"
+                class="quiet-button"
+                type="button"
+              >
+                RESTORE SOURCES
+              </button>
+              <button
+                id="asset-import-sequence"
+                class="quiet-button"
+                type="button"
+              >
+                IMPORT IMAGE SEQUENCE
+              </button>
+              <button
+                id="asset-import-media"
+                class="quiet-button"
+                type="button"
+              >
+                IMPORT MEDIA
+              </button>
+              <button
+                id="asset-remove-unused"
+                class="quiet-button"
+                type="button"
+              >
+                REMOVE UNUSED
+              </button>
             </div>
           </div>
           <div id="asset-report-list" class="asset-report-list"></div>
         </section>
-        <p id="asset-management-status" class="asset-management-status" role="status" aria-live="polite">
-          EMBEDDED SOURCES TRAVEL WITH ELIHK; EXTERNAL LOCATORS REQUIRE RESOLUTION.
+        <p
+          id="asset-management-status"
+          class="asset-management-status"
+          role="status"
+          aria-live="polite"
+        >
+          EMBEDDED SOURCES TRAVEL WITH ELIHK; EXTERNAL LOCATORS REQUIRE
+          RESOLUTION.
         </p>
-        <input id="asset-recovery-file" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
-        <input id="asset-import-file" type="file" accept="video/*,audio/*,.woff,.woff2,.ttf,.otf" hidden />
-        <input id="asset-sequence-files" type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/tiff" multiple hidden />
+        <input
+          id="asset-recovery-file"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/svg+xml"
+          hidden
+        />
+        <input
+          id="asset-import-file"
+          type="file"
+          accept="video/*,audio/*,.woff,.woff2,.ttf,.otf"
+          hidden
+        />
+        <input
+          id="asset-sequence-files"
+          type="file"
+          accept="image/png,image/jpeg,image/webp,image/avif,image/tiff"
+          multiple
+          hidden
+        />
       </div>
     </dialog>
-    <dialog id="preferences-dialog" class="preferences-dialog" aria-labelledby="preferences-title">
+    <dialog
+      id="preferences-dialog"
+      class="preferences-dialog"
+      aria-labelledby="preferences-title"
+    >
       <header class="preferences-header">
         <div>
           <p class="property-section-title">APPLICATION / CONFIGURATION</p>
           <h2 id="preferences-title">PREFERENCES</h2>
         </div>
-        <button id="preferences-close" class="quiet-button" type="button">CLOSE</button>
+        <button id="preferences-close" class="quiet-button" type="button">
+          CLOSE
+        </button>
       </header>
       <div class="preferences-body">
         <section class="preferences-section">
           <h3>APPEARANCE</h3>
-          <label class="preferences-field">INTERFACE THEME
+          <label class="preferences-field"
+            >INTERFACE THEME
             <select id="preference-theme" class="text-field">
               <option value="dark">DARK GRAPHITE</option>
               <option value="light">LIGHT PAPER</option>
@@ -919,7 +1298,8 @@
         </section>
         <section class="preferences-section">
           <h3>STARTUP</h3>
-          <label class="preferences-field">OPEN WORKSPACE
+          <label class="preferences-field"
+            >OPEN WORKSPACE
             <select id="preference-startup-workspace" class="text-field">
               <option value="scene">SCENE</option>
               <option value="scenes">SCENES</option>
@@ -929,25 +1309,63 @@
               <option value="output">OUTPUT</option>
             </select>
           </label>
-          <p class="preferences-note">Used the next time HENKEI starts. The current workspace is not changed.</p>
+          <p class="preferences-note">
+            Used the next time HENKEI starts. The current workspace is not
+            changed.
+          </p>
         </section>
         <section class="preferences-section">
           <h3>NEW PROJECT DEFAULTS</h3>
           <div class="preferences-project-grid">
-            <label class="preferences-field">WIDTH
-              <input id="preference-project-width" class="text-field" type="number" min="64" max="16384" step="1" />
+            <label class="preferences-field"
+              >WIDTH
+              <input
+                id="preference-project-width"
+                class="text-field"
+                type="number"
+                min="64"
+                max="16384"
+                step="1"
+              />
             </label>
-            <label class="preferences-field">HEIGHT
-              <input id="preference-project-height" class="text-field" type="number" min="64" max="16384" step="1" />
+            <label class="preferences-field"
+              >HEIGHT
+              <input
+                id="preference-project-height"
+                class="text-field"
+                type="number"
+                min="64"
+                max="16384"
+                step="1"
+              />
             </label>
-            <label class="preferences-field">FRAME RATE
-              <input id="preference-project-fps" class="text-field" type="number" min="1" max="120" step="1" />
+            <label class="preferences-field"
+              >FRAME RATE
+              <input
+                id="preference-project-fps"
+                class="text-field"
+                type="number"
+                min="1"
+                max="120"
+                step="1"
+              />
             </label>
-            <label class="preferences-field">DURATION / SECONDS
-              <input id="preference-project-duration" class="text-field" type="number" min="1" max="3600" step="0.5" />
+            <label class="preferences-field"
+              >DURATION / SECONDS
+              <input
+                id="preference-project-duration"
+                class="text-field"
+                type="number"
+                min="1"
+                max="3600"
+                step="0.5"
+              />
             </label>
           </div>
-          <p class="preferences-note">Applied only when creating a new project. Existing ELIHK project dimensions, FPS and duration are never changed by preferences.</p>
+          <p class="preferences-note">
+            Applied only when creating a new project. Existing ELIHK project
+            dimensions, FPS and duration are never changed by preferences.
+          </p>
         </section>
         <section class="preferences-section">
           <h3>CONFIRMATIONS</h3>
@@ -955,11 +1373,21 @@
             <input id="preference-confirm-replace" type="checkbox" />
             <span>Confirm before replacing the current project</span>
           </label>
-          <p class="preferences-note">Controls confirmation for NEW, OPEN and SAMPLE. Asset deletion keeps its own confirmation.</p>
+          <p class="preferences-note">
+            Controls confirmation for NEW, OPEN and SAMPLE. Asset deletion keeps
+            its own confirmation.
+          </p>
         </section>
         <footer class="preferences-footer">
-          <p id="preferences-status" class="preferences-status" role="status" aria-live="polite"></p>
-          <button id="preferences-reset" class="quiet-button" type="button">RESET DEFAULTS</button>
+          <p
+            id="preferences-status"
+            class="preferences-status"
+            role="status"
+            aria-live="polite"
+          ></p>
+          <button id="preferences-reset" class="quiet-button" type="button">
+            RESET DEFAULTS
+          </button>
         </footer>
       </div>
     </dialog>

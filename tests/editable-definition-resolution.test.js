@@ -174,15 +174,15 @@ test("resolving definitions is read-only and ELIHK v1 round-trips all three fami
 
     const restored = parseNativeProject(serializeNativeProject(project));
     const restoredInstance = restored.scenes[0].layers[0];
-    const restoredResult = resolveEditableDefinition(restored, restoredInstance);
+    const restoredResult = resolveEditableDefinition(
+      restored,
+      restoredInstance,
+    );
     assert.equal(restoredResult.status, "resolved");
     assert.equal(restoredResult.definitionId, result.definitionId);
     assert.deepEqual(restoredResult.settings, result.settings);
     assert.deepEqual(restoredResult.overrides, result.overrides);
-    assert.equal(
-      restoredResult.effectiveLayer.id,
-      result.effectiveLayer.id,
-    );
+    assert.equal(restoredResult.effectiveLayer.id, result.effectiveLayer.id);
     assert.equal(
       restoredResult.effectiveLayer.type,
       result.effectiveLayer.type,

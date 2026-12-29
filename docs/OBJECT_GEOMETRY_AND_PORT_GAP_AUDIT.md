@@ -143,8 +143,6 @@ The shared geometry contract has moved beyond its foundation stage: the resolver
 
 The “Open original” requirement is now defined across preset-backed source types. Test Hub scenes, native compositions and vector presets must share one editable-source model with linked instances and per-instance overrides. The current scene-only smart-object implementation is the first source adapter, not the final architecture.
 
-
-
 ## 9. Geometry-provider convergence — implementation update (2026-12-27)
 
 The competing geometry contracts have now been reconciled:
@@ -161,7 +159,6 @@ The competing geometry contracts have now been reconciled:
 **Verification:** the geometry convergence commit family culminated at `17a848634bb952a3d8c09fe53075422b6bc26f39`; GitHub Actions run [#789](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52030870905) passed the full unit suite, JavaScript syntax checks and the Chromium object-library smoke test. The subsequent browser test extension for vector and composition source editors is tracked separately in the continuation handoff.
 
 Remaining geometry limits: arc commands and more complex SVG transforms/filter/clip/mask interactions are not exact; provider measurement for imported SVG/raster must be scheduled/cached by the asset lifecycle before use; registered effect-specific expansion still needs a complete per-effect contract; nested group geometry is part of the upcoming C1 composition system.
-
 
 ## 10. Source-editor browser acceptance — complete (2026-12-27)
 

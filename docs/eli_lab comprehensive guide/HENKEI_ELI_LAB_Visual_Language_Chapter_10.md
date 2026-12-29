@@ -15,7 +15,7 @@ effects. It is a repeatable way to construct images, pages, shots, and
 narrative sequences using HENKEI's existing document, scene, object,
 asset, property, preset, rendering, and export systems.
 
-------------------------------------------------------------------------
+---
 
 ## 0. How to use this chapter
 
@@ -37,12 +37,12 @@ Each reference build contains:
 1. **Intent:** what the finished result should communicate.
 2. **Starting point:** the minimum project and source material needed.
 3. **Construction:** the order in which composition elements are
-    created and arranged.
+   created and arranged.
 4. **HENKEI model:** which existing native concepts own the content.
 5. **Variant decisions:** what should remain stable and what should
-    change.
+   change.
 6. **Review:** the checks that determine whether the build is
-    successful.
+   successful.
 7. **Acceptance:** observable conditions that can be tested.
 
 The recipes deliberately separate visual goals from implementation
@@ -54,12 +54,12 @@ scene system.
 ### 0.2 Priority vocabulary
 
 - **Required:** necessary for the recipe to work or for the visual
-    language to remain coherent.
+  language to remain coherent.
 - **Recommended:** the preferred production method; alternatives are
-    valid when they preserve the same result.
+  valid when they preserve the same result.
 - **Optional:** a deliberate variation, not a default requirement.
 - **Future capability:** an operation that may require implementation
-    work before it can be performed natively.
+  work before it can be performed natively.
 
 ### 0.3 Non-goals
 
@@ -72,7 +72,7 @@ synchronization, and final muxing where the current HENKEI build
 supports those operations. The image, typography, and edit rhythm remain
 narrative-led.
 
-------------------------------------------------------------------------
+---
 
 ## 1. Production principles
 
@@ -101,13 +101,13 @@ that distinction structurally.
 A useful ownership model is:
 
 - **Sequence-level continuity:** elements that remain consistent
-    across shots or pages.
+  across shots or pages.
 - **Scene-level composition:** the arrangement and relationships
-    specific to one scene.
+  specific to one scene.
 - **Instance-level variation:** values that differ when a reusable
-    source composition is placed into another scene.
+  source composition is placed into another scene.
 - **Asset-level source:** imported or generated media referenced by
-    the composition.
+  the composition.
 
 The same graphic should not be copied and manually adjusted in every
 shot when it is conceptually one persistent element. Conversely, two
@@ -122,14 +122,14 @@ central to this workflow.
 When a scene or assembly is reused:
 
 - retain a stable reference to its editable source where the current
-    architecture supports linked instances;
+  architecture supports linked instances;
 - keep instance-level overrides separate from source properties;
 - make it possible to identify which values belong to the source and
-    which belong to the instance;
+  which belong to the instance;
 - allow a user to edit the original composition through the
-    established **Open original** action;
+  established **Open original** action;
 - on return, restore the parent scene and the selected instance's
-    property context.
+  property context.
 
 Editing a source composition must not silently replace the current
 parent selection with the source's internal object selection. The
@@ -165,7 +165,7 @@ applied consistently; - the rendered output must match the preview's
 geometry; - SVG dimensions and viewBox data must be sanitized and
 interpreted consistently with the asset-import rules.
 
-------------------------------------------------------------------------
+---
 
 ## 2. Reference project suite
 
@@ -176,54 +176,57 @@ expose regressions in the native workflow.
 
 ### 2.1 Reference build index
 
-  -----------------------------------------------------------------------
-  ID                Reference build   Main system       Primary
-                                                        capability under
-                                                        test
-  ----------------- ----------------- ----------------- -----------------
-  RB-01             Technical Archive Technical Archive Frame, subject
-                    --- Character                       placement,
-                    Plate                               annotations,
-                                                        calibration
+---
 
-  RB-02             Technical Archive Technical Archive Reuse, scene
-                    --- Persistent                      continuity,
-                    Frame Sequence                      source/instance
-                                                        overrides
+ID Reference build Main system Primary
+capability under
+test
 
-  RB-03             Printed Memory    Printed Memory    Paper, border,
-                    --- Single Page                     illustration,
-                                                        typography
+---
 
-  RB-04             Printed Memory    Printed Memory    Page-to-page
-                    --- Sequential                      continuity and
-                    Pages                               montage
+RB-01 Technical Archive Technical Archive Frame, subject
+--- Character placement,
+Plate annotations,
+calibration
 
-  RB-05             Subtitle-led      Shared /          Subtitle timing,
-                    Narrative         narrative         reading rhythm,
-                                                        restrained motion
+RB-02 Technical Archive Technical Archive Reuse, scene
+--- Persistent continuity,
+Frame Sequence source/instance
+overrides
 
-  RB-06             Subtitle Bridge   Shared /          Text continuity
-                    Montage           editorial         across cuts
+RB-03 Printed Memory Printed Memory Paper, border,
+--- Single Page illustration,
+typography
 
-  RB-07             Multi-format      Shared /          4:3, 16:9, 9:16
-                    Composition       responsive        adaptation
+RB-04 Printed Memory Printed Memory Page-to-page
+--- Sequential continuity and
+Pages montage
 
-  RB-08             Material          Shared / material Deterministic
-                    Comparison Sheet                    recipes and
-                                                        visual comparison
+RB-05 Subtitle-led Shared / Subtitle timing,
+Narrative narrative reading rhythm,
+restrained motion
 
-  RB-09             Editable Scene    Shared / preset   Source editing,
-                    Preset                              instance
-                                                        overrides,
-                                                        inspector
-                                                        restoration
+RB-06 Subtitle Bridge Shared / Text continuity
+Montage editorial across cuts
 
-RB-10             Final Delivery    Shared / export   Preview/export
-                    Package                             parity and
-                                                        reproducible
-                                                        handoff
-  -----------------------------------------------------------------------
+RB-07 Multi-format Shared / 4:3, 16:9, 9:16
+Composition responsive adaptation
+
+RB-08 Material Shared / material Deterministic
+Comparison Sheet recipes and
+visual comparison
+
+RB-09 Editable Scene Shared / preset Source editing,
+Preset instance
+overrides,
+inspector
+restoration
+
+RB-10 Final Delivery Shared / export Preview/export
+Package parity and
+reproducible
+handoff
+-----------------------------------------------------------------------
 
 Each reference build should contain a clearly identified start state, a
 finished state, and---where relevant---one or more variants. Avoid using
@@ -262,7 +265,7 @@ A reference project should be reproducible from its declared assets. Do
 not rely on an undocumented local path, an ephemeral cache, or an asset
 that exists only in one developer's environment.
 
-------------------------------------------------------------------------
+---
 
 ## 3. RB-01 --- Technical Archive: Character Plate
 
@@ -294,27 +297,27 @@ with excessive graphics.
 
 1. Create or open a HENKEI composition using the intended profile.
 2. Confirm the visible composition bounds and the working coordinate
-    system.
+   system.
 3. Choose a dark neutral base surface.
 4. Keep the first pass free of texture and animation.
 
 **Step B --- Place the primary image**
 
 1. Import or select the subject asset through HENKEI's existing asset
-    workflow.
+   workflow.
 2. Verify intrinsic dimensions and bounds.
 3. Place the subject within the composition.
 4. Choose a crop that leaves a clear information margin.
 5. Preserve the subject's aspect ratio unless a deliberate crop or mask
-    is part of the composition.
+   is part of the composition.
 6. Inspect selection handles and rendered bounds at the same zoom
-    level.
+   level.
 
 **Step C --- Add the archive frame**
 
 1. Add the primary rectangular frame around the subject or image area.
 2. Add a secondary inset or offset frame only if it improves the
-    hierarchy.
+   hierarchy.
 3. Set stroke weight and spacing relative to the document scale.
 4. Keep frame edges crisp and stable.
 5. Confirm the frame does not collide with the subject's focal area.
@@ -325,18 +328,18 @@ with excessive graphics.
 2. Add only the required label, number, or short note.
 3. Introduce small calibration marks, ticks, crosses, or dashed guides.
 4. Group related marks as one conceptual assembly when their editing
-    and reuse should be shared.
+   and reuse should be shared.
 5. Do not let decorative marks become more prominent than the subject.
 
 **Step E --- Apply material character**
 
 1. Add a subtle grain or reproduction texture to the intended surface
-    or image layer.
+   or image layer.
 2. Use one deterministic seed for the reference version.
 3. Keep text and critical frame geometry legible.
 4. Compare the treated and untreated result.
 5. Reduce the effect if it attracts attention before the subject or
-    annotation.
+   annotation.
 
 **Step F --- Motion decision**
 
@@ -354,11 +357,11 @@ Recommended conceptual ownership:
 - subject media: canonical asset reference;
 - subject transform and crop: scene or instance, depending on reuse;
 - archive frame and calibration assembly: reusable object or assembly
-    preset;
+  preset;
 - annotation content: scene-level text object;
 - grain treatment: material assignment with a stable seed;
 - optional movement: animation attached to the appropriate object or
-    scene property.
+  scene property.
 
 Avoid baking the entire plate into a single flattened image. Flattening
 may be used for a final export derivative, not as the editable master.
@@ -366,14 +369,14 @@ may be used for a final export derivative, not as the editable master.
 ### 3.5 Quality checks
 
 - The subject remains the first or second most important visual
-    element.
+  element.
 - Frame alignment is consistent and intentional.
 - Annotation is readable at the expected delivery size.
 - Red is an accent, not a large decorative field.
 - Grain is visible on inspection but does not destroy detail.
 - The imported asset's intrinsic geometry is respected.
 - No selection handles, guides, or editor-only overlays appear in
-    export.
+  export.
 - The result remains visually coherent with no animation.
 
 ### 3.6 Acceptance
@@ -383,7 +386,7 @@ elements; the subject can be replaced without rebuilding the frame; text
 can be edited independently; the material treatment is reproducible; and
 the exported image matches the composition preview.
 
-------------------------------------------------------------------------
+---
 
 ## 4. RB-02 --- Technical Archive: Persistent Frame Sequence
 
@@ -408,13 +411,13 @@ should be authored, not accidental.
 
 1. Start from RB-01.
 2. Identify which elements represent the persistent system: frame,
-    calibration strip, annotation rail, and any stable identifier.
+   calibration strip, annotation rail, and any stable identifier.
 3. Move those elements into a reusable source composition or assembly
-    using HENKEI's existing native mechanisms.
+   using HENKEI's existing native mechanisms.
 4. Create the first scene instance.
 5. Set the subject media and shot-specific crop.
 6. Create subsequent scene instances from the same source where linkage
-    is supported.
+   is supported.
 7. Change only the values that should differ per instance.
 8. Confirm that source-level edits propagate as intended.
 9. Confirm that instance-level overrides remain local.
@@ -422,31 +425,34 @@ should be authored, not accidental.
 
 ### 4.4 Continuity matrix
 
-  ---------------------------------------------------------------------------
-  Element        Shot A         Shot B         Shot C         Ownership
-  -------------- -------------- -------------- -------------- ---------------
-  Main frame     Stable         Stable         Stable         Shared source
+---
 
-  Calibration    Stable         Stable         Stable         Shared source
-  rail
+Element Shot A Shot B Shot C Ownership
 
-  Subject image  A              B              C              Per-scene asset
-                                                              reference
+---
 
-  Subject crop   A crop         B crop         C crop         Per-instance or
-                                                              scene
+Main frame Stable Stable Stable Shared source
 
-  Annotation     A text         B text         C text         Scene content
-                                                              or explicit
-                                                              override
+Calibration Stable Stable Stable Shared source
+rail
 
-  Grain seed     Stable         Stable         Stable         Shared material
-                                                              or deliberate
-                                                              local variation
+Subject image A B C Per-scene asset
+reference
 
-Shot timing    A duration     B duration     C duration     Sequence/edit
-                                                              context
-  ---------------------------------------------------------------------------
+Subject crop A crop B crop C crop Per-instance or
+scene
+
+Annotation A text B text C text Scene content
+or explicit
+override
+
+Grain seed Stable Stable Stable Shared material
+or deliberate
+local variation
+
+Shot timing A duration B duration C duration Sequence/edit
+context
+---------------------------------------------------------------------------
 
 This matrix is a production decision. The correct data ownership depends
 on the current HENKEI model, but the result must be predictable and
@@ -464,7 +470,7 @@ Use this build to test the full source-editing interaction:
 6. Verify that the parent scene is restored.
 7. Verify that the same instance is selected.
 8. Verify that the instance-level inspector returns, rather than
-    remaining focused on an internal source child.
+   remaining focused on an internal source child.
 9. Verify that source changes appear on linked instances.
 10. Verify that instance overrides remain intact.
 
@@ -487,16 +493,16 @@ a broken link or missing asset.
 ### 4.7 Acceptance
 
 - A shared frame can be updated once and reflected across linked
-    instances.
+  instances.
 - Shot-specific subject assets and crops remain independent.
 - Parent context and instance inspector are restored after source
-    editing.
+  editing.
 - The sequence can be reordered or retimed without detaching unrelated
-    objects.
+  objects.
 - No duplicate scene architecture is introduced.
 - Each shot remains legible and visually coherent.
 
-------------------------------------------------------------------------
+---
 
 ## 5. RB-03 --- Printed Memory: Single Page
 
@@ -520,13 +526,13 @@ preferably 4:3 or a page-like landscape/portrait ratio.
 2. Add the principal printed border or page boundary.
 3. Place the main illustration within the intended image area.
 4. Choose whether the illustration is framed, unframed, masked, or
-    allowed to approach the page edge.
+   allowed to approach the page edge.
 5. Add the title or caption as an independent Japanese-capable text
-    object.
+   object.
 6. Add secondary copy only when the page needs it.
 7. Establish text hierarchy and reading order.
 8. Apply a paper material and a restrained ink or reproduction
-    treatment.
+   treatment.
 9. Inspect fine lines, punctuation, and small glyphs at delivery size.
 10. Keep the page static for the base reference.
 
@@ -564,7 +570,7 @@ proper vertical typesetting.
 - The image hierarchy is understandable without motion or sound.
 - Preview and export agree on text wrapping and object geometry.
 
-------------------------------------------------------------------------
+---
 
 ## 6. RB-04 --- Printed Memory: Sequential Pages
 
@@ -590,10 +596,10 @@ count.
 ### 6.3 Construction
 
 1. Create a page source composition only if the pages share enough
-    structure to justify it.
+   structure to justify it.
 2. Define common page boundaries, paper tone, and typography rules.
 3. Create page instances or scenes through the existing HENKEI
-    structure.
+   structure.
 4. Assign each page its image and text content.
 5. Decide which elements are shared and which are page-specific.
 6. Establish the sequence order and each page's display duration.
@@ -634,9 +640,9 @@ attention to itself more than the page content.
 - The sequence has an intentional rhythm.
 - Text and illustrations remain legible at the chosen output size.
 - The sequence can be adapted to another profile without losing its
-    editorial hierarchy.
+  editorial hierarchy.
 
-------------------------------------------------------------------------
+---
 
 ## 7. RB-05 --- Subtitle-led Narrative
 
@@ -651,29 +657,32 @@ the text and image, not a reactive visualizer.
 
 Before arranging objects, prepare a simple beat sheet:
 
-  -----------------------------------------------------------------------
-  Beat              Narrative         Image function    Subtitle function
-                    function
-  ----------------- ----------------- ----------------- -----------------
-  1                 Establish context Introduce the     Orient the viewer
-                                      scene or subject  
+---
 
-  2                 Add information   Hold or change    Extend the
-                                      the image         thought
+Beat Narrative Image function Subtitle function
+function
 
-  3                 Shift or          Change crop,      Reveal a turn
-                    contradiction     shot, or visual
-                                      emphasis
+---
 
-  4                 Pause             Hold a quiet      Allow reading and
-                                      image or negative reflection
-                                      space
+1 Establish context Introduce the Orient the viewer
+scene or subject
 
-5                 Resolve or open   Return, reframe,  Complete or
-                                      or move to a new  deliberately
-                                      scene             leave the thought
-                                                        open
-  -----------------------------------------------------------------------
+2 Add information Hold or change Extend the
+the image thought
+
+3 Shift or Change crop, Reveal a turn
+contradiction shot, or visual
+emphasis
+
+4 Pause Hold a quiet Allow reading and
+image or negative reflection
+space
+
+5 Resolve or open Return, reframe, Complete or
+or move to a new deliberately
+scene leave the thought
+open
+-----------------------------------------------------------------------
 
 The beat sheet is a planning aid. It does not require a separate
 narrative editor or a new timeline data model.
@@ -714,7 +723,7 @@ sufficient.
 - Use a controlled backing surface only when needed for legibility.
 - Preserve Japanese punctuation and line-breaking rules.
 - Avoid covering faces, significant objects, or the frame's key
-    annotations.
+  annotations.
 - Do not let decorative motion compete with the line being read.
 
 ### 7.6 Image and text relationship
@@ -751,7 +760,7 @@ authored or explicitly synchronized by the user.
 - The scene communicates without requiring audio-reactive graphics.
 - The export preserves the intended subtitle timing.
 
-------------------------------------------------------------------------
+---
 
 ## 8. RB-06 --- Subtitle Bridge Montage
 
@@ -792,7 +801,7 @@ subtitle behaviours.
 7. Review it again with the subtitle visible.
 8. Check that the line remains legible across both images.
 9. Adjust the cut or line timing rather than adding unnecessary
-    animation.
+   animation.
 10. Review the complete montage at normal playback speed.
 
 ### 8.4 Editorial checks
@@ -807,14 +816,14 @@ continuation feel intentional?
 ### 8.5 Acceptance
 
 - Text can bridge a cut without being duplicated as two unrelated
-    objects.
+  objects.
 - Timing can be inspected and changed.
 - The sequence preserves text continuity where intended.
 - A transition does not accidentally reset or hide a continuing
-    subtitle.
+  subtitle.
 - Preview and export show the same line timing.
 
-------------------------------------------------------------------------
+---
 
 ## 9. RB-07 --- Multi-format composition: 4:3, 16:9 and 9:16
 
@@ -828,18 +837,18 @@ intentional reframing and reflow.
 ### 9.2 Master-first method
 
 1. Select a master profile based on the source material and primary
-    delivery.
+   delivery.
 2. Build the composition with explicit hierarchy and anchors.
 3. Identify objects that should remain fixed, scale proportionally,
-    align to an edge, remain inside a frame, reflow, or be manually
-    reframed.
+   align to an edge, remain inside a frame, reflow, or be manually
+   reframed.
 4. Create the alternate profiles using HENKEI's responsive layout and
-    composition facilities.
+   composition facilities.
 5. Inspect each profile independently.
 6. Correct subject crops and text wrapping where needed.
 7. Compare the three outputs side by side.
 8. Save profile-specific overrides only where the differences are
-    deliberate.
+   deliberate.
 
 Do not make the 9:16 version by merely shrinking the 16:9 composition
 until everything fits. That preserves coordinates but often destroys
@@ -847,36 +856,39 @@ readability.
 
 ### 9.3 Profile-specific decisions
 
-  -----------------------------------------------------------------------
-  Element           4:3               16:9              9:16
-  ----------------- ----------------- ----------------- -----------------
-  Primary subject   Balanced central  Wider context     Reframe for
-                    or offset crop    where useful      vertical
-                                                        attention
+---
 
-  Archive frame     Strong            Wider field,      Recompose as a
-                    document-like     preserve margins  vertical frame
-                    boundary
+Element 4:3 16:9 9:16
 
-  Annotation rail   Vertical rail may May sit at a side Keep clear of
-                    remain            margin            subtitle and
-                                                        subject
+---
 
-  Calibration marks Sparse and        Can use extended  Avoid crowding
-                    aligned           horizontal field  the vertical axis
+Primary subject Balanced central Wider context Reframe for
+or offset crop where useful vertical
+attention
 
-  Japanese text     Maintain intended Reflow or         Check line length
-                    writing mode      reposition, not   and subtitle zone
-                                      stretch
+Archive frame Strong Wider field, Recompose as a
+document-like preserve margins vertical frame
+boundary
 
-  Paper page        Page hierarchy    Wider editorial   Rebuild page
-                    first             page              hierarchy for
-                                                        vertical reading
+Annotation rail Vertical rail may May sit at a side Keep clear of
+remain margin subtitle and
+subject
 
-Subtitle          Safe area and     Preserve line     Reflow and
-                    reading interval  width             reposition for
-                                                        vertical frame
-  -----------------------------------------------------------------------
+Calibration marks Sparse and Can use extended Avoid crowding
+aligned horizontal field the vertical axis
+
+Japanese text Maintain intended Reflow or Check line length
+writing mode reposition, not and subtitle zone
+stretch
+
+Paper page Page hierarchy Wider editorial Rebuild page
+first page hierarchy for
+vertical reading
+
+Subtitle Safe area and Preserve line Reflow and
+reading interval width reposition for
+vertical frame
+-----------------------------------------------------------------------
 
 The table describes editorial choices, not hard-coded layout values.
 
@@ -911,7 +923,7 @@ annotation, or a changed page arrangement.
 - Each profile feels composed rather than mechanically resized.
 - Profile-specific overrides do not corrupt the master layout.
 
-------------------------------------------------------------------------
+---
 
 ## 10. RB-08 --- Material Comparison Sheet
 
@@ -932,33 +944,36 @@ The same content must be used for every treatment.
 
 ### 10.3 Suggested variants
 
-  -----------------------------------------------------------------------
-  Variant                 Material concept        What to inspect
-  ----------------------- ----------------------- -----------------------
-  M-00                    Untreated               Baseline detail and
-                                                  contrast
+---
 
-  M-01                    Fine grain              Visibility, scale,
-                                                  stability
+Variant Material concept What to inspect
 
-  M-02                    Paper fibre             Surface character
-                                                  without noise overload
+---
 
-  M-03                    Halftone                Dot size, angle, tonal
-                                                  response
+M-00 Untreated Baseline detail and
+contrast
 
-  M-04                    Photocopy               Contrast, edge
-                                                  character, detail loss
+M-01 Fine grain Visibility, scale,
+stability
 
-  M-05                    Ink spread              Edge softness and glyph
-                                                  integrity
+M-02 Paper fibre Surface character
+without noise overload
 
-  M-06                    Registration offset     Intentional
-                                                  displacement and limits
+M-03 Halftone Dot size, angle, tonal
+response
 
-M-07                    Combined restrained     Interaction without
-                          print recipe            cumulative damage
-  -----------------------------------------------------------------------
+M-04 Photocopy Contrast, edge
+character, detail loss
+
+M-05 Ink spread Edge softness and glyph
+integrity
+
+M-06 Registration offset Intentional
+displacement and limits
+
+M-07 Combined restrained Interaction without
+print recipe cumulative damage
+-----------------------------------------------------------------------
 
 Each variant should change only the intended material variables. Keep
 the base content, scale, colour, and seed stable unless a test
@@ -986,7 +1001,7 @@ deterministic.
 - The combined recipe does not simply maximize every effect.
 - Preview and export preserve the same material characteristics.
 
-------------------------------------------------------------------------
+---
 
 ## 11. RB-09 --- Editable Scene Preset and smart-object workflow
 
@@ -1020,14 +1035,14 @@ decision, not merely because a property exists internally.
 ### 11.4 Create and place an instance
 
 1. Save or register the composition using HENKEI's existing preset
-    mechanism.
+   mechanism.
 2. Place it into a parent scene.
 3. Confirm the instance identity.
 4. Set a small number of instance-level parameters.
 5. Verify the object's bounds and selection behaviour.
 6. Duplicate or place another instance if the use case requires it.
 7. Change one instance's override and check that the other remains
-    unchanged.
+   unchanged.
 
 ### 11.5 Open original and restore context
 
@@ -1070,13 +1085,13 @@ override.
 
 - A source composition can be reopened and edited.
 - The parent instance can be identified before and after source
-    editing.
+  editing.
 - The instance-level inspector is restored.
 - Source changes and instance overrides resolve predictably.
 - Detachment, where supported, is deliberate and visible.
 - Saving and reopening the project preserves the relationship.
 
-------------------------------------------------------------------------
+---
 
 ## 12. Reusable production recipes
 
@@ -1100,11 +1115,11 @@ assignments remain intact while the subject changes.
 
 1. Add the annotation text as a Japanese-capable text object.
 2. Select the correct writing mode rather than rotating a horizontal
-    line of text.
+   line of text.
 3. Position the rail relative to the composition or frame edge.
 4. Set spacing and scale using the document's logical units.
 5. Add a small number of ticks or markers as separate or assembled
-    objects.
+   objects.
 6. Check the rail at every intended profile.
 
 Expected result: a clear secondary information system that does not
@@ -1113,12 +1128,12 @@ compete with the main subject.
 ### 12.3 Building a subtitle-safe image
 
 1. Identify the region where the image's important information is
-    concentrated.
+   concentrated.
 2. Establish a subtitle zone using the document's safe-area and anchor
-    rules.
+   rules.
 3. Test the zone against both dark and light image content.
 4. Add a backing surface only if contrast cannot otherwise be
-    maintained.
+   maintained.
 5. Confirm the subtitle remains editable and independently timed.
 6. Check 16:9 and 9:16 versions.
 
@@ -1139,11 +1154,11 @@ Expected result: stillness feels authored and meaningful.
 
 1. Establish the visual system clearly before the interruption.
 2. Choose one property to break: frame alignment, image stability,
-    annotation continuity, or page structure.
+   annotation continuity, or page structure.
 3. Keep other elements stable so the change is legible.
 4. Use a short, intentional duration.
 5. Return to the established system or make the interruption the basis
-    for a new section.
+   for a new section.
 
 Expected result: the interruption reads as an editorial event, not as
 random glitch decoration.
@@ -1155,12 +1170,12 @@ random glitch decoration.
 3. Remove annotations that no longer serve a purpose.
 4. Hold the final state long enough to be read.
 5. Use a hard cut or restrained fade according to the project's ending
-    grammar.
+   grammar.
 
 Expected result: closure belongs to the visual system of the project
 rather than to a generic end-screen template.
 
-------------------------------------------------------------------------
+---
 
 ## 13. From brief to finished sequence
 
@@ -1185,10 +1200,10 @@ and understand.
 3. Verify intrinsic dimensions and file integrity.
 4. Inspect imported bounds and visible crop.
 5. Confirm SVG geometry has been sanitized and extracted correctly
-    where applicable.
+   where applicable.
 6. Identify missing or unsupported formats early.
 7. Avoid duplicating assets simply to make them appear in different
-    scenes.
+   scenes.
 
 The asset library or overlay should support discovery and replacement
 without taking over the composition workspace. It remains part of
@@ -1221,7 +1236,7 @@ for something that is better represented by a simple object assembly.
 ### Phase 5 --- Build narrative order
 
 1. Establish scene or page order using the existing HENKEI project
-    structure.
+   structure.
 2. Define the purpose of each scene.
 3. Place media and text in their intended sequence.
 4. Set shot and page durations.
@@ -1232,7 +1247,7 @@ for something that is better represented by a simple object assembly.
 ### Phase 6 --- Add material and finish
 
 1. Apply the selected paper, grain, ink, halftone, or reproduction
-    treatment.
+   treatment.
 2. Use stable seeds for reproducible results.
 3. Check fine text and image detail.
 4. Compare against the untreated version.
@@ -1247,7 +1262,7 @@ for something that is better represented by a simple object assembly.
 4. Check transition overlap and subtitle continuity.
 5. Review at normal speed.
 6. Do not use audio-reactive graphics as a substitute for editorial
-    timing.
+   timing.
 
 ### Phase 8 --- Adapt output profiles
 
@@ -1268,7 +1283,7 @@ for something that is better represented by a simple object assembly.
 7. Reopen the saved project and verify editability.
 8. Record the final version and any known limitations.
 
-------------------------------------------------------------------------
+---
 
 ## 14. Scene and sequence planning templates
 
@@ -1276,7 +1291,7 @@ for something that is better represented by a simple object assembly.
 
 Use this template for every substantial scene:
 
-``` text
+```text
 Scene ID:
 Scene name:
 Narrative purpose:
@@ -1299,7 +1314,7 @@ Review status:
 
 ### 14.2 Sequence sheet
 
-``` text
+```text
 Project:
 Sequence:
 Master profile:
@@ -1323,7 +1338,7 @@ Final state:
 
 ### 14.3 Reusable preset record
 
-``` text
+```text
 Preset name:
 Preset category:
 Source identity:
@@ -1346,7 +1361,7 @@ These are planning and review templates. Their fields should map to the
 current project model where it is appropriate; they do not prescribe a
 new serialized format.
 
-------------------------------------------------------------------------
+---
 
 ## 15. Production organization and naming
 
@@ -1385,7 +1400,7 @@ scene relationships in the master project. A flattened output may be
 generated for delivery, but should not silently replace the editable
 source.
 
-------------------------------------------------------------------------
+---
 
 ## 16. Troubleshooting by visible symptom
 
@@ -1473,7 +1488,7 @@ Possible correction: keep the core system stable while varying shot
 scale, image content, page density, subtitle timing, or the amount of
 information shown.
 
-------------------------------------------------------------------------
+---
 
 ## 17. Review and quality-control checklist
 
@@ -1544,9 +1559,9 @@ should be completed against the actual output.
 - [ ] Text and media are present for the full intended duration.
 - [ ] The exported file can be opened and played.
 - [ ] The editable project is retained separately from flattened
-    delivery media.
+      delivery media.
 
-------------------------------------------------------------------------
+---
 
 ## 18. Acceptance test matrix
 
@@ -1554,83 +1569,86 @@ These tests translate the chapter into observable product behaviour.
 They should be automated where practical and supported by a manual
 visual review for artistic qualities.
 
-  -----------------------------------------------------------------------
-  Test ID           Area              Action            Expected result
-  ----------------- ----------------- ----------------- -----------------
-  AT-01             Reference project Open RB-01        All native
-                                                        objects and
-                                                        assets resolve
+---
 
-  AT-02             Geometry          Import image with Intrinsic
-                                      known dimensions  dimensions and
-                                                        bounds are
-                                                        correct
+Test ID Area Action Expected result
 
-  AT-03             Geometry          Resize subject    Aspect ratio and
-                                                        crop behaviour
-                                                        are correct
+---
 
-  AT-04             Reuse             Change shared     Linked instances
-                                      frame source      update
+AT-01 Reference project Open RB-01 All native
+objects and
+assets resolve
 
-  AT-05             Override          Change one        Other instances
-                                      instance's local  remain unchanged
-                                      value
+AT-02 Geometry Import image with Intrinsic
+known dimensions dimensions and
+bounds are
+correct
 
-  AT-06             Source editing    Open original and Parent and
-                                      return            originating
-                                                        instance are
-                                                        restored
+AT-03 Geometry Resize subject Aspect ratio and
+crop behaviour
+are correct
 
-  AT-07             Inspector         Return from       Instance-level
-                                      source editor     inspector is
-                                                        shown
+AT-04 Reuse Change shared Linked instances
+frame source update
 
-  AT-08             Detachment        Detach a linked   Detached item no
-                                      item where        longer receives
-                                      supported         source changes
+AT-05 Override Change one Other instances
+instance's local remain unchanged
+value
 
-  AT-09             Typography        Render Japanese   Shaping,
-                                      mixed-script      punctuation and
-                                      sample            writing mode are
-                                                        correct
+AT-06 Source editing Open original and Parent and
+return originating
+instance are
+restored
 
-  AT-10             Subtitle          Change line       Wording and
-                                      timing            timing remain
-                                                        independently
-                                                        editable
+AT-07 Inspector Return from Instance-level
+source editor inspector is
+shown
 
-  AT-11             Montage           Continue subtitle Text continuity
-                                      across cut        is preserved
+AT-08 Detachment Detach a linked Detached item no
+item where longer receives
+supported source changes
 
-  AT-12             Material          Render same seed  Results are
-                                      twice             deterministic
+AT-09 Typography Render Japanese Shaping,
+mixed-script punctuation and
+sample writing mode are
+correct
 
-  AT-13             Material          Change relevant   Cache invalidates
-                                      parameter         and output
-                                                        updates
+AT-10 Subtitle Change line Wording and
+timing timing remain
+independently
+editable
 
-  AT-14             Responsive        Generate 4:3,     No unintended
-                                      16:9, 9:16        distortion or
-                                                        clipping
+AT-11 Montage Continue subtitle Text continuity
+across cut is preserved
 
-  AT-15             Rendering         Compare preview   Geometry, text
-                                      and export        and materials
-                                                        match
+AT-12 Material Render same seed Results are
+twice deterministic
 
-  AT-16             Project integrity Save, close,      Source/instance
-                                      reopen            relationships
-                                                        persist
+AT-13 Material Change relevant Cache invalidates
+parameter and output
+updates
 
-  AT-17             Undo/redo         Edit source and   History does not
-                                      return            corrupt parent
-                                                        context
+AT-14 Responsive Generate 4:3, No unintended
+16:9, 9:16 distortion or
+clipping
 
-AT-18             Delivery          Export a complete File dimensions,
-                                      sequence          duration and
-                                                        playback are
-                                                        correct
-  -----------------------------------------------------------------------
+AT-15 Rendering Compare preview Geometry, text
+and export and materials
+match
+
+AT-16 Project integrity Save, close, Source/instance
+reopen relationships
+persist
+
+AT-17 Undo/redo Edit source and History does not
+return corrupt parent
+context
+
+AT-18 Delivery Export a complete File dimensions,
+sequence duration and
+playback are
+correct
+-----------------------------------------------------------------------
 
 ### 18.1 Visual regression fixtures
 
@@ -1656,7 +1674,7 @@ coherent; - whether subtitle timing supports reading and meaning.
 
 Automated tests validate the system. Human review validates the work.
 
-------------------------------------------------------------------------
+---
 
 ## 19. Suggested implementation sequence for the workflows
 
@@ -1714,7 +1732,7 @@ Do not prioritize large preset catalogues, elaborate transitions, or
 many decorative effects ahead of geometry, context restoration,
 typography, and output parity.
 
-------------------------------------------------------------------------
+---
 
 ## 20. Implementation mapping rules
 
@@ -1761,7 +1779,7 @@ smallest coherent implementation increment; - provide a manual workflow
 only when it is safe and does not undermine document integrity; - do not
 claim the feature exists until it is implemented and verified.
 
-------------------------------------------------------------------------
+---
 
 ## 21. Production handoff
 
@@ -1780,8 +1798,7 @@ short record of final review and export settings.
 
 ### 21.2 Handoff integrity
 
-Before declaring a project complete: 1. save the final editable project;
-2. close and reopen it; 3. verify that assets resolve; 4. verify that
+Before declaring a project complete: 1. save the final editable project; 2. close and reopen it; 3. verify that assets resolve; 4. verify that
 linked sources remain linked; 5. verify that the instance inspector
 works after source editing; 6. verify text and material rendering; 7.
 open the exported deliverable independently; 8. confirm that the export
@@ -1793,7 +1810,7 @@ Use a human-readable project version or delivery label. Do not rely only
 on a timestamp or filenames such as `final2_reallyfinal`. Version labels
 should identify a reviewed state, not merely an autosave.
 
-------------------------------------------------------------------------
+---
 
 ## 22. Final production philosophy
 
@@ -1827,11 +1844,11 @@ The practical standard is simple:
 That is the point at which the visual language becomes a usable part of
 HENKEI rather than a collection of disconnected visual ideas.
 
-------------------------------------------------------------------------
+---
 
 ## Appendix A --- Compact production checklist
 
-``` text
+```text
 BRIEF
 [ ] Narrative intent is clear
 [ ] Technical Archive / Printed Memory choice is deliberate
@@ -1873,57 +1890,60 @@ DELIVERY
 
 ## Appendix B --- Visual-language decision table
 
-  -----------------------------------------------------------------------
-  Production question     Technical Archive       Printed Memory tendency
-                          tendency
-  ----------------------- ----------------------- -----------------------
-  Main surface            Dark, near-black,       Warm cream or
-                          controlled              grey-white paper
+---
 
-  Main structure          Rectangular frame,      Page boundary, printed
-                          guides, calibration     border, panels
+Production question Technical Archive Printed Memory tendency
+tendency
 
-  Image character         Observed, measured,     Illustrated,
-                          documented              reproduced, remembered
+---
 
-  Text role               Annotation, identifier, Title, caption, printed
-                          technical note          narrative
+Main surface Dark, near-black, Warm cream or
+controlled grey-white paper
 
-  Colour                  Restrained accent,      Restrained print or
-                          often red               illustration accents
+Main structure Rectangular frame, Page boundary, printed
+guides, calibration border, panels
 
-  Texture                 Grain, photocopy,       Fibre, ink, halftone,
-                          controlled wear         paper irregularity
+Image character Observed, measured, Illustrated,
+documented reproduced, remembered
 
-  Motion                  Stable hold, restrained Page or panel change,
-                          framing, deliberate     quiet image movement
-                          interruption
+Text role Annotation, identifier, Title, caption, printed
+technical note narrative
 
-  Narrative device        Record, observation,    Memory, sequence,
-                          classification          printed fragment
+Colour Restrained accent, Restrained print or
+often red illustration accents
 
-Common failure          Generic HUD or          Generic vintage filter
-                          excessive technical     or excessive distress
-                          decoration
-  -----------------------------------------------------------------------
+Texture Grain, photocopy, Fibre, ink, halftone,
+controlled wear paper irregularity
+
+Motion Stable hold, restrained Page or panel change,
+framing, deliberate quiet image movement
+interruption
+
+Narrative device Record, observation, Memory, sequence,
+classification printed fragment
+
+Common failure Generic HUD or Generic vintage filter
+excessive technical or excessive distress
+decoration
+-----------------------------------------------------------------------
 
 ## Appendix C --- What must remain true across every recipe
 
 1. HENKEI's existing document and rendering architecture remains
-    authoritative.
+   authoritative.
 2. Current object, scene, asset, preset, property, and export contracts
-    are extended rather than duplicated.
+   are extended rather than duplicated.
 3. Scene presets remain editable source compositions where the
-    established model supports them.
+   established model supports them.
 4. **Open original** returns to the correct parent editing context and
-    restores the instance-level inspector.
+   restores the instance-level inspector.
 5. Imported media geometry is derived from real intrinsic dimensions
-    and sanitized vector geometry.
+   and sanitized vector geometry.
 6. Japanese text uses proper shaping, writing modes, and line-breaking
-    rules.
+   rules.
 7. No recipe requires audio-reactive graphics.
 8. Every composition remains useful as a still image before animation
-    is added.
+   is added.
 9. Profile adaptation is intentional and inspectable.
 10. Preview/export parity and project reopenability are part of
     completion, not optional polish.

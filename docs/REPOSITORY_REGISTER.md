@@ -4,10 +4,8 @@ This is the working register of repositories and creative tools mentioned across
 
 ## Web and creative tools — port candidates
 
-
 | [eli_lab-video_editor](https://github.com/ilyaminineli/eli_lab-video_editor) | Selective reference for shared immutable sources, independent realisations/A-B comparison, command transactions, typed processing graph, multitrack authoring and timeline interaction. Integrate selectively through HENKEI's ELIHK model under I3/I4 after H2 temporal contracts are ready; Video Editor continues its own M3+ roadmap. | Active companion development; I0/I1.1 audited / I3–I4 adoption |
 | [PhotoCraft](https://github.com/storytold/photocraft) | Engine-first pure-data document, typed command/transaction/history model, backend-neutral render plan, CPU reference composition, backend parity, immutable snapshots and bounded tile/cache strategies. | Architecture reference; no direct runtime/code port |
-
 
 | Repository                                                                                     | Intended HENKEI relationship                                                                                                                                                                                                      | Status                                            |
 | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
@@ -101,8 +99,6 @@ The register is a capability map, not a promise to copy whole applications. Ever
 - Character rigs and face rigs are out of HENKEI scope.
 - `eli_lab-kanji-animator` is excluded as an implementation reference because its final implementation did not work. Do not port its glyph pipeline.
 
-
 | [eli_lab-svg-composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | Active implementation home for the browser-native SVG Composer / VECTOR workflow. Develop and test the workflow in this repository; adapt its reusable engine into HENKEI's ELIHK, scene graph, command/history and canonical renderer contracts under I2. Do not import a competing project model or standalone product shell. SVG Composer continues its own vector-editor roadmap in parallel. | SCENE / VECTOR workflow | Active companion development; I0/I1.1 audited / I2 adoption |
-
 
 **I0 evidence:** see [INTEGRATION_CAPABILITY_MATRIX.md](INTEGRATION_CAPABILITY_MATRIX.md) for audited module paths, exact source revisions, test results and the I1–I4 reuse decisions. **I1.1 evidence:** [capability manifest and fixture baseline](I1_CONTRACT_BASELINE.md), [shared envelope](INTERCHANGE_FIXTURE_ENVELOPE.md) and versioned schemas in `schemas/`. **I1.2 evidence:** [source identity mapping contract](SOURCE_IDENTITY_MAPPING.md), [SVG map](../interchange/identity-maps/svg-composer-v1.json), [Video Editor map](../interchange/identity-maps/video-editor-v1.json) and identity round-trip tests. **I1.3 evidence:** [rational time conversion contract](INTERCHANGE_TIME_CONVERSION.md), `schemas/rational-time-conversion.v1.schema.json`, `interchange/fixtures/rational-time-conversion-v1.json` and `tests/rational-time-conversion.test.js`.

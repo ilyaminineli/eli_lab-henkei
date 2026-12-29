@@ -20,7 +20,11 @@ function legacyV1Project() {
   project.schemaVersion = 1;
   delete project.format;
   delete project.formatVersion;
-  const scene = createScene({ width: 1440, height: 1080, name: "Legacy Scene" });
+  const scene = createScene({
+    width: 1440,
+    height: 1080,
+    name: "Legacy Scene",
+  });
   const first = createLayer("rect", { name: "First" });
   first.id = "legacy-first";
   first.futureLayerField = { preserved: true };
@@ -118,10 +122,7 @@ test("validates and round-trips nested ordered group containers", () => {
   assert.equal(restored.schemaVersion, 2);
   assert.equal(restored.scenes[0].layers[0].type, "group");
   assert.equal(restored.scenes[0].layers[0].id, "printed-page-group");
-  assert.equal(
-    restored.scenes[0].layers[0].children[0].id,
-    "artwork-group",
-  );
+  assert.equal(restored.scenes[0].layers[0].children[0].id, "artwork-group");
   assert.deepEqual(
     restored.scenes[0].layers[0].children[0].children.map((layer) => layer.id),
     ["paper-layer", "illustration-layer"],
@@ -131,20 +132,25 @@ test("validates and round-trips nested ordered group containers", () => {
 test("recursively validates linked source layers inside groups", () => {
   const project = createProject();
   const scene = createScene({ width: 1920, height: 1080 });
-  scene.layers.push(createScenePlateLayer("winter-archive", {
-    width: 1920,
-    height: 1080,
-    fps: 30,
-  }));
+  scene.layers.push(
+    createScenePlateLayer("winter-archive", {
+      width: 1920,
+      height: 1080,
+      fps: 30,
+    }),
+  );
   project.scenes.push(scene);
   const linked = ensureProjectScene(project);
   const plate = linked.scenes[0].layers[0];
   const group = createLayer("group", { name: "Scene Assembly" });
   group.children = [plate];
-  const nested = { ...linked, scenes: linked.scenes.map((item) => ({
-    ...item,
-    layers: [group],
-  })) };
+  const nested = {
+    ...linked,
+    scenes: linked.scenes.map((item) => ({
+      ...item,
+      layers: [group],
+    })),
+  };
   assert.doesNotThrow(() => validateProject(nested));
 
   const missingSource = structuredClone(nested);

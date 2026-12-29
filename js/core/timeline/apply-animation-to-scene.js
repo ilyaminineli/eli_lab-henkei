@@ -5,7 +5,9 @@ export function applyAnimationToScene(scene, animatedLayers = []) {
   if (!Array.isArray(animatedLayers))
     throw new TypeError("Animated layer patches must be an array.");
   if (!animatedLayers.length) return scene;
-  const patches = new Map(animatedLayers.map((item) => [item.layerId, item.properties]));
+  const patches = new Map(
+    animatedLayers.map((item) => [item.layerId, item.properties]),
+  );
   const apply = (layers) => {
     let changed = false;
     const next = layers.map((layer) => {
@@ -15,7 +17,8 @@ export function applyAnimationToScene(scene, animatedLayers = []) {
         if (children !== layer.children) result = { ...result, children };
       }
       const patch = patches.get(layer.id);
-      if (patch) result = { ...result, ...patch, id: layer.id, type: layer.type };
+      if (patch)
+        result = { ...result, ...patch, id: layer.id, type: layer.type };
       if (result !== layer) changed = true;
       return result;
     });

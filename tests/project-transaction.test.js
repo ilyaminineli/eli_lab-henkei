@@ -35,7 +35,10 @@ test("adapter transaction previews without mutation and commits one undoable rev
 test("invalid candidates are rejected before the session or history changes", () => {
   const session = createSession();
   const transaction = session.beginTransaction({ id: "invalid-import-001" });
-  const candidate = { ...session.getProject(), settings: { ...session.getProject().settings, fps: 0 } };
+  const candidate = {
+    ...session.getProject(),
+    settings: { ...session.getProject().settings, fps: 0 },
+  };
 
   const preview = transaction.preview(candidate);
   assert.equal(preview.valid, false);
@@ -98,7 +101,11 @@ test("transaction IDs cannot be rebound to another base revision", () => {
   const session = createSession();
   session.beginTransaction({ id: "identity-import-001" });
   assert.throws(
-    () => session.beginTransaction({ id: "identity-import-001", expectedRevision: 7 }),
+    () =>
+      session.beginTransaction({
+        id: "identity-import-001",
+        expectedRevision: 7,
+      }),
     /TRANSACTION_ID_REUSED/,
   );
 });
@@ -109,7 +116,10 @@ test("observer failure after the session commit is reported as committed and rem
     if (fail) throw new Error("observer failed");
   });
   const transaction = session.beginTransaction({ id: "observer-import-001" });
-  const candidate = { ...session.getProject(), name: "Committed despite observer" };
+  const candidate = {
+    ...session.getProject(),
+    name: "Committed despite observer",
+  };
   transaction.preview(candidate);
   fail = true;
 
@@ -124,7 +134,8 @@ test("transactions reject a stale base revision at creation", () => {
   const session = createSession();
   session.commitProject({ ...session.getProject(), name: "Advanced revision" });
   assert.throws(
-    () => session.beginTransaction({ id: "stale-base-001", expectedRevision: 0 }),
+    () =>
+      session.beginTransaction({ id: "stale-base-001", expectedRevision: 0 }),
     /TRANSACTION_BASE_STALE/,
   );
 });

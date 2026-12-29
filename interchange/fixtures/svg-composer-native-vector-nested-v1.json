@@ -82,12 +82,7 @@
       "height": 360,
       "background": "#101010",
       "transparent": true,
-      "viewBox": [
-        0,
-        0,
-        640,
-        360
-      ]
+      "viewBox": [0, 0, 640, 360]
     },
     "seed": 22,
     "palette": "mono",
@@ -201,11 +196,7 @@
       "svg-composer-nested-path",
       "svg-composer-nested-circle"
     ],
-    "transforms": [
-      "translate(12 8)",
-      "rotate(4 320 180)",
-      "scale(1.1 0.9)"
-    ],
+    "transforms": ["translate(12 8)", "rotate(4 320 180)", "scale(1.1 0.9)"],
     "render": {
       "documentWidth": 640,
       "documentHeight": 360,

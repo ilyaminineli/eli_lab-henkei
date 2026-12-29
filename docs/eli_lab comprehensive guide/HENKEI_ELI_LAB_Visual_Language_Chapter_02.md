@@ -11,7 +11,7 @@ video editor\
 **Primary objective:** Define how the visual language becomes editable,
 reusable, serializable and renderable native objects.
 
-------------------------------------------------------------------------
+---
 
 # 0. Purpose and architectural position
 
@@ -58,23 +58,23 @@ depend on a hosted service or a mandatory server runtime.
 ## 0.1 Architectural principles
 
 1. **Native objects first.** Every meaningful visual element should be
-    represented as an object with editable properties.
+   represented as an object with editable properties.
 2. **Non-destructive processing.** Source media must remain intact.
-    Effects and material treatments are separate processing stages.
+   Effects and material treatments are separate processing stages.
 3. **Stable identity.** Objects need persistent IDs that survive
-    save/load, duplication rules and preset instantiation.
+   save/load, duplication rules and preset instantiation.
 4. **Explicit coordinate spaces.** A texture or mark must know whether
-    it follows an object, group, composition, source or output frame.
+   it follows an object, group, composition, source or output frame.
 5. **Deterministic rendering.** Procedural effects must be reproducible
-    from stored parameters and seeds.
+   from stored parameters and seeds.
 6. **Separation of content and presentation.** The data model describes
-    what an object is; the UI decides how to display its controls.
+   what an object is; the UI decides how to display its controls.
 7. **Separation of editor and renderer.** The same project document
-    should be evaluated by the preview renderer and final renderer.
+   should be evaluated by the preview renderer and final renderer.
 8. **Graceful degradation.** Missing fonts, assets or unsupported
-    effects should be reported, not silently discarded.
+   effects should be reported, not silently discarded.
 9. **Preset editability.** A preset instantiates a hierarchy of native
-    objects and materials.
+   objects and materials.
 10. **Compositional flexibility.** The system should not force every
     project into one fixed template or one fixed layer stack.
 
@@ -86,7 +86,7 @@ The words **must**, **should** and **may** are used deliberately:
 - **SHOULD**: strongly recommended; deviations need a reason.
 - **MAY**: optional extension.
 
-------------------------------------------------------------------------
+---
 
 # 1. System overview
 
@@ -128,7 +128,7 @@ where possible and migrates older document versions.
 
 A recommended data flow is:
 
-``` text
+```text
 Project Document
       |
       v
@@ -184,7 +184,7 @@ Avoid maintaining independent copies of object state in each panel. UI
 state may hold selection, expanded folders and temporary interaction
 state, but the document remains the source of truth for project content.
 
-------------------------------------------------------------------------
+---
 
 # 2. Project document model
 
@@ -206,7 +206,7 @@ A project document should contain:
 
 A conceptual JSON structure:
 
-``` json
+```json
 {
   "schemaVersion": 1,
   "project": {
@@ -238,18 +238,20 @@ field names, but the separation of concerns should remain.
 
 Composition properties should include:
 
-  Property             Meaning
-  -------------------- -----------------------------
-  `id`                 Stable composition identity
-  `width`              Logical output width
-  `height`             Logical output height
-  `frameRate`          Rational frame rate
-  `duration`           Composition duration
-  `pixelAspectRatio`   Pixel aspect ratio
-  `background`         Base surface or colour
-  `colorSpace`         Working/output colour space
-  `safeAreas`          Optional guide regions
-  `aspectProfile`      Optional responsive profile
+Property Meaning
+
+---
+
+`id` Stable composition identity
+`width` Logical output width
+`height` Logical output height
+`frameRate` Rational frame rate
+`duration` Composition duration
+`pixelAspectRatio` Pixel aspect ratio
+`background` Base surface or colour
+`colorSpace` Working/output colour space
+`safeAreas` Optional guide regions
+`aspectProfile` Optional responsive profile
 
 Frame rate should be stored as a rational numerator/denominator rather
 than a floating-point number alone. This avoids accumulated timing
@@ -269,7 +271,7 @@ animation; - editor metadata.
 
 A simple object hierarchy:
 
-``` text
+```text
 Composition
 ├── Background
 ├── Technical Archive Group
@@ -330,7 +332,7 @@ Do not use numeric z-index values as the only source of truth if a
 stable ordered child list can represent the same information. Numeric
 values can become difficult to maintain after repeated reordering.
 
-------------------------------------------------------------------------
+---
 
 # 3. Common object contract
 
@@ -339,22 +341,24 @@ extend it.
 
 ## 3.1 Common properties
 
-  Property      Type      Purpose
-  ------------- --------- ------------------------------------
-  `id`          string    Persistent identity
-  `type`        string    Registry type
-  `name`        string    User-facing label
-  `enabled`     boolean   Evaluation switch
-  `visible`     boolean   Compositing visibility
-  `locked`      boolean   Direct-edit protection
-  `transform`   object    Position, scale, rotation, anchor
-  `opacity`     number    Object opacity
-  `blendMode`   enum      Compositing operation
-  `children`    array     Ordered child objects
-  `masks`       array     Attached masks
-  `effects`     array     Ordered non-destructive processing
-  `animation`   object    Keyframes and behaviours
-  `editor`      object    Non-rendering editor metadata
+Property Type Purpose
+
+---
+
+`id` string Persistent identity
+`type` string Registry type
+`name` string User-facing label
+`enabled` boolean Evaluation switch
+`visible` boolean Compositing visibility
+`locked` boolean Direct-edit protection
+`transform` object Position, scale, rotation, anchor
+`opacity` number Object opacity
+`blendMode` enum Compositing operation
+`children` array Ordered child objects
+`masks` array Attached masks
+`effects` array Ordered non-destructive processing
+`animation` object Keyframes and behaviours
+`editor` object Non-rendering editor metadata
 
 A type may declare some properties unsupported. For example, a purely
 structural container may not have its own source media. Unsupported
@@ -364,7 +368,7 @@ properties should not be silently accepted and ignored.
 
 The common transform should contain:
 
-``` json
+```json
 {
   "position": { "x": 0, "y": 0 },
   "scale": { "x": 1, "y": 1 },
@@ -393,7 +397,7 @@ These are different concepts.
 
 Every renderable object should expose a bounds result:
 
-``` text
+```text
 getIntrinsicBounds()
 getLocalBounds()
 getWorldBounds()
@@ -403,7 +407,7 @@ getVisibleBounds()
 The conceptual meanings:
 
 - **Intrinsic bounds:** natural size of the source or generated
-    object.
+  object.
 - **Local bounds:** bounds in the object's own coordinate system.
 - **World bounds:** bounds after parent and object transforms.
 - **Visible bounds:** bounds after crop, mask and clipping.
@@ -448,7 +452,7 @@ behaviour is used.
 Static objects should not require animation data. Absence of animation
 means the object remains at its authored values.
 
-------------------------------------------------------------------------
+---
 
 # 4. Coordinate spaces and transform evaluation
 
@@ -504,7 +508,7 @@ should declare its space explicitly.
 
 Suggested enum:
 
-``` text
+```text
 object
 parent
 composition
@@ -523,7 +527,7 @@ transforms and its own local transform.
 
 Conceptually:
 
-``` text
+```text
 WorldTransform(child) =
     WorldTransform(parent) × LocalTransform(child)
 ```
@@ -598,7 +602,7 @@ The default for a user-initiated drag into a group should usually
 preserve the visible world position. The operation should be undoable
 and should not alter the source asset.
 
-------------------------------------------------------------------------
+---
 
 # 5. Object type specifications
 
@@ -614,19 +618,21 @@ compositions.
 
 ### Core properties
 
-  Property           Type                        Description
-  ------------------ --------------------------- -------------------------------
-  `bounds`           rectangle                   Outer frame bounds
-  `inset`            number or per-edge values   Inner frame offset
-  `strokeColor`      colour                      Frame line colour
-  `strokeWidth`      number                      Main line width
-  `secondaryFrame`   object                      Optional inner frame
-  `cornerStyle`      enum                        Square, rough, broken, custom
-  `edgeStyle`        enum                        Geometric or hand-worked
-  `roughness`        number                      Edge variation amount
-  `roughnessScale`   number                      Variation frequency
-  `seed`             integer                     Stable procedural seed
-  `opacity`          number                      Frame opacity
+Property Type Description
+
+---
+
+`bounds` rectangle Outer frame bounds
+`inset` number or per-edge values Inner frame offset
+`strokeColor` colour Frame line colour
+`strokeWidth` number Main line width
+`secondaryFrame` object Optional inner frame
+`cornerStyle` enum Square, rough, broken, custom
+`edgeStyle` enum Geometric or hand-worked
+`roughness` number Edge variation amount
+`roughnessScale` number Variation frequency
+`seed` integer Stable procedural seed
+`opacity` number Frame opacity
 
 ### Behaviour
 
@@ -635,9 +641,9 @@ compositions.
 - The inner frame is independently configurable.
 - Roughness is deterministic.
 - Resizing the frame should update its bounds without flattening its
-    geometry.
+  geometry.
 - Frame stroke thickness should have a clear scaling policy: scale
-    with object, remain composition-relative, or use a selectable mode.
+  with object, remain composition-relative, or use a selectable mode.
 
 ### Editor controls
 
@@ -1047,7 +1053,7 @@ time-based and has in/out timing.
 A subtitle should not inherit page-local positioning unless it is
 intentionally embedded in a page composition.
 
-------------------------------------------------------------------------
+---
 
 # 6. Asset references and source preservation
 
@@ -1103,7 +1109,7 @@ editor is local-first, project portability should be a major concern. A
 project package or collect-assets operation can be added later, but the
 object model should not assume all files are embedded.
 
-------------------------------------------------------------------------
+---
 
 # 7. Masks, clipping and compositing
 
@@ -1127,7 +1133,7 @@ the canvas.
 
 A typical object pipeline:
 
-``` text
+```text
 Source / Geometry
       |
       v
@@ -1173,7 +1179,7 @@ A child should not inherit a parent's blend mode unless the group mode
 explicitly defines that behaviour. Group blending should be evaluated at
 the group boundary.
 
-------------------------------------------------------------------------
+---
 
 # 8. Property schema and validation
 
@@ -1235,7 +1241,7 @@ it is not.
 This is important for a living project format and future chapters of the
 Visual Language system.
 
-------------------------------------------------------------------------
+---
 
 # 9. Animation and evaluated properties
 
@@ -1302,7 +1308,7 @@ samples.
 The signal object can consume those values while other objects may use
 the same analysis to drive opacity, scale or displacement.
 
-------------------------------------------------------------------------
+---
 
 # 10. Preset and reusable assembly architecture
 
@@ -1351,7 +1357,7 @@ materials; - include or declare required assets; - record external font
 dependencies; - identify exposed properties; - generate a preview; -
 allow a new name and category.
 
-------------------------------------------------------------------------
+---
 
 # 11. Editor UI and interaction contract
 
@@ -1426,7 +1432,7 @@ transaction; - group/ungroup = one transaction.
 
 Undo history should preserve stable object identities where possible.
 
-------------------------------------------------------------------------
+---
 
 # 12. Serialization, save/load and migration
 
@@ -1462,7 +1468,7 @@ asset and font dependency problems separately from document corruption.
 
 A core acceptance test is:
 
-``` text
+```text
 Create objects
   -> edit properties
   -> save
@@ -1480,7 +1486,7 @@ tolerances.
 
 A second acceptance test:
 
-``` text
+```text
 Create a group
   -> save as preset
   -> instantiate preset in another composition
@@ -1493,7 +1499,7 @@ The instance must remain independently editable and must not mutate the
 original preset definition unless the user explicitly edits the preset
 source.
 
-------------------------------------------------------------------------
+---
 
 # 13. Rendering and performance contracts
 
@@ -1540,10 +1546,10 @@ backend.
 - Avoid unbounded intermediate surfaces.
 - Use dirty-region or dependency-based invalidation where practical.
 - Keep source media decoding separate from visual-language object
-    evaluation.
+  evaluation.
 - Do not regenerate random texture placement on every UI repaint.
 
-------------------------------------------------------------------------
+---
 
 # 14. Suggested object registry
 
@@ -1552,7 +1558,7 @@ renderer.
 
 Conceptual structure:
 
-``` js
+```js
 {
   type: "archive-frame",
   version: 1,
@@ -1595,7 +1601,7 @@ input; - text; - source asset; - vector editing; - direct manipulation.
 
 The UI can use these capabilities to expose appropriate controls.
 
-------------------------------------------------------------------------
+---
 
 # 15. Initial implementation sequence
 
@@ -1672,7 +1678,7 @@ Acceptance: - presets instantiate native objects; - instances can be
 edited independently; - adaptation preserves proportions and
 hierarchy; - missing dependencies are reported.
 
-------------------------------------------------------------------------
+---
 
 # 16. Testing strategy
 
@@ -1713,7 +1719,7 @@ composition; 7. reopen it; 8. change aspect ratio; 9. render a test; 10.
 reopen the saved preset and confirm the source definition remains
 unchanged.
 
-------------------------------------------------------------------------
+---
 
 # 17. Risks and architectural decisions to avoid
 
@@ -1791,7 +1797,7 @@ poorly proportioned.
 
 **Decision:** Use explicit adaptation policies per object and group.
 
-------------------------------------------------------------------------
+---
 
 # 18. Decisions that should remain configurable
 
@@ -1799,7 +1805,7 @@ The following decisions should not be hard-coded into the visual
 language:
 
 - whether frame strokes scale with the object or remain
-    composition-relative;
+  composition-relative;
 - whether a texture is object-local or composition-local;
 - whether a group is isolated or pass-through;
 - whether a preset instance is linked or detached;
@@ -1809,12 +1815,12 @@ language:
 - whether page children scale proportionally or reflow;
 - whether a border is geometric or hand-worked;
 - whether the final texture pass affects the whole composition or
-    selected layers.
+  selected layers.
 
 These are creative and technical choices. The editor should provide
 sensible defaults but preserve user control.
 
-------------------------------------------------------------------------
+---
 
 # 19. Chapter 02 acceptance contract
 
@@ -1831,7 +1837,7 @@ following:
 ### Geometry
 
 - [ ] Local, parent, composition, source and output spaces are
-    distinct.
+      distinct.
 - [ ] Parent transforms compose correctly.
 - [ ] Intrinsic, local, world and visible bounds are available.
 - [ ] Hit testing agrees with rendered geometry.
@@ -1877,7 +1883,7 @@ following:
 - [ ] Cache invalidation is dependency-aware.
 - [ ] Fixed seeds produce reproducible output.
 
-------------------------------------------------------------------------
+---
 
 # 20. Chapter 02 summary and handoff to Chapter 03
 

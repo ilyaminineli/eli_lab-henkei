@@ -65,7 +65,12 @@ export function startApplication() {
     };
   }
 
-  let sceneWorkspace, motionWorkspace, outputWorkspace, materialWorkspace, assetManagement, editWorkspace;
+  let sceneWorkspace,
+    motionWorkspace,
+    outputWorkspace,
+    materialWorkspace,
+    assetManagement,
+    editWorkspace;
   let mediaRuntime;
   let timelinePlayback;
   const fileHandleStore = createBrowserFileHandleStore();
@@ -138,8 +143,10 @@ export function startApplication() {
       resolveSource: async (asset) =>
         assetManagement?.getResolvedExternalSource(asset.source.id) ?? null,
       resolveFrame: async (_locator, asset, frame) => {
-        const source = assetManagement?.getResolvedExternalSource(asset.source.id);
-        return source instanceof Map ? source.get(frame.name) ?? null : null;
+        const source = assetManagement?.getResolvedExternalSource(
+          asset.source.id,
+        );
+        return source instanceof Map ? (source.get(frame.name) ?? null) : null;
       },
     }),
   });
@@ -276,7 +283,8 @@ export function startApplication() {
       const image = new Image();
       await new Promise((resolve, reject) => {
         image.onload = resolve;
-        image.onerror = () => reject(new Error("Browser could not decode a rendered PNG frame."));
+        image.onerror = () =>
+          reject(new Error("Browser could not decode a rendered PNG frame."));
         image.src = url;
       });
       return image;
@@ -307,12 +315,15 @@ export function startApplication() {
     createCanvas,
     createImageBitmap: (blob) => globalThis.createImageBitmap(blob),
     store: renderQueueStore,
-    createMediaRecorder: typeof globalThis.MediaRecorder === "function"
-      ? (stream, options) => new globalThis.MediaRecorder(stream, options)
-      : null,
+    createMediaRecorder:
+      typeof globalThis.MediaRecorder === "function"
+        ? (stream, options) => new globalThis.MediaRecorder(stream, options)
+        : null,
     createAudioContext: () => {
-      const AudioContextConstructor = globalThis.AudioContext ?? globalThis.webkitAudioContext;
-      if (!AudioContextConstructor) throw new Error("Web Audio is unavailable in this browser.");
+      const AudioContextConstructor =
+        globalThis.AudioContext ?? globalThis.webkitAudioContext;
+      if (!AudioContextConstructor)
+        throw new Error("Web Audio is unavailable in this browser.");
       return new AudioContextConstructor();
     },
     download: downloadBlob,
@@ -328,7 +339,9 @@ export function startApplication() {
     renderQueueStore,
     inspectCapabilities: inspectOutputCapabilities,
   });
-  void renderQueueStore.recoverInterruptedJobs().then(() => outputWorkspace?.render());
+  void renderQueueStore
+    .recoverInterruptedJobs()
+    .then(() => outputWorkspace?.render());
 
   async function restore() {
     try {
@@ -341,7 +354,9 @@ export function startApplication() {
         query("#save-status").textContent = "UNSAVED";
         query("#save-status").dataset.state = "unsaved";
       }
-      await assetManagement?.restorePersistentSources({ requestPermission: false });
+      await assetManagement?.restorePersistentSources({
+        requestPermission: false,
+      });
     } catch (error) {
       query("#save-status").textContent = "LOCAL STORAGE ERROR";
       console.error(error);

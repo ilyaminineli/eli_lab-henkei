@@ -1,5 +1,8 @@
 import { measureVectorElements } from "../geometry/measure-vector-elements.js";
-import { resolveLayerTransform, transformBounds } from "./compose-layer-transform.js";
+import {
+  resolveLayerTransform,
+  transformBounds,
+} from "./compose-layer-transform.js";
 
 function finite(value, fallback = 0) {
   return Number.isFinite(Number(value)) ? Number(value) : fallback;
@@ -179,12 +182,13 @@ export function resolveLayerBounds(
     };
   }
 
-  if (isBounds(measurement?.sourceBounds)) source = rect(
-    measurement.sourceBounds.x,
-    measurement.sourceBounds.y,
-    measurement.sourceBounds.width,
-    measurement.sourceBounds.height,
-  );
+  if (isBounds(measurement?.sourceBounds))
+    source = rect(
+      measurement.sourceBounds.x,
+      measurement.sourceBounds.y,
+      measurement.sourceBounds.width,
+      measurement.sourceBounds.height,
+    );
   const sourceWidth = positive(source.width, intrinsicWidth),
     sourceHeight = positive(source.height, intrinsicHeight);
 
@@ -300,11 +304,10 @@ export function resolveLayerBounds(
     completeness: {
       visual: measurementVisualComplete,
       effects: effects.complete && measurement?.effectComplete !== false,
-      vectorGeometry: layer.type === "vector" ? measurementVisualComplete : null,
+      vectorGeometry:
+        layer.type === "vector" ? measurementVisualComplete : null,
       rasterAlpha:
-        layer.type === "image"
-          ? measurement?.visualComplete === true
-          : null,
+        layer.type === "image" ? measurement?.visualComplete === true : null,
       measurement: measurement?.complete ?? null,
       approximate: measurementApproximate,
       unsupported: measuredUnsupported,

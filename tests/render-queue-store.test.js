@@ -21,13 +21,35 @@ test("render queue store persists job history in session and safely retains reco
   let now = Date.parse("2026-12-01T00:00:00.000Z");
   const store = createRenderQueueStore({ indexedDB: null, now: () => now });
   for (const job of [
-    { id: "done-old", status: "completed", updatedAt: "2026-10-01T00:00:00.000Z" },
-    { id: "done-new", status: "completed", updatedAt: "2026-11-30T00:00:00.000Z" },
+    {
+      id: "done-old",
+      status: "completed",
+      updatedAt: "2026-10-01T00:00:00.000Z",
+    },
+    {
+      id: "done-new",
+      status: "completed",
+      updatedAt: "2026-11-30T00:00:00.000Z",
+    },
     { id: "paused", status: "paused", updatedAt: "2026-10-01T00:00:00.000Z" },
-    { id: "interrupted-webm", type: "webm-video", status: "interrupted", recoverable: true, updatedAt: "2026-10-01T00:00:00.000Z" },
-    { id: "rendering", status: "rendering", updatedAt: "2026-10-01T00:00:00.000Z" },
-  ]) await store.putJob(job);
-  const cleanup = await store.cleanup({ retentionMs: 7 * 24 * 60 * 60 * 1000, at: now });
+    {
+      id: "interrupted-webm",
+      type: "webm-video",
+      status: "interrupted",
+      recoverable: true,
+      updatedAt: "2026-10-01T00:00:00.000Z",
+    },
+    {
+      id: "rendering",
+      status: "rendering",
+      updatedAt: "2026-10-01T00:00:00.000Z",
+    },
+  ])
+    await store.putJob(job);
+  const cleanup = await store.cleanup({
+    retentionMs: 7 * 24 * 60 * 60 * 1000,
+    at: now,
+  });
   assert.deepEqual(cleanup.deleted.sort(), ["done-old"]);
   assert.ok(await store.getJob("paused"));
   assert.ok(await store.getJob("interrupted-webm"));
@@ -41,7 +63,10 @@ test("render queue store persists and recovers ordered WebM chunks", async () =>
   await store.putRecordingChunk("webm-a", 1, new Blob(["two"]));
   await store.putRecordingChunk("webm-a", 0, new Blob(["one"]));
   const chunks = await store.getRecordingChunks("webm-a");
-  assert.deepEqual(chunks.map((chunk) => chunk.index), [0, 1]);
+  assert.deepEqual(
+    chunks.map((chunk) => chunk.index),
+    [0, 1],
+  );
   const recovered = await store.recoverInterruptedJobs();
   assert.equal(recovered[0].status, "interrupted");
   assert.equal(recovered[0].recoverable, true);
@@ -53,9 +78,15 @@ test("render queue storage diagnostics report quota and persistence capability",
   const store = createRenderQueueStore({
     indexedDB: null,
     storage: {
-      async estimate() { return { usage: 400, quota: 1000 }; },
-      async persisted() { return true; },
-      async persist() { return true; },
+      async estimate() {
+        return { usage: 400, quota: 1000 };
+      },
+      async persisted() {
+        return true;
+      },
+      async persist() {
+        return true;
+      },
     },
   });
   const diagnostics = await store.getStorageDiagnostics();
@@ -68,7 +99,12 @@ test("render queue storage diagnostics report quota and persistence capability",
 
 test("render queue job deletion removes jobs, frame checkpoints and WebM chunks together", async () => {
   const store = createRenderQueueStore({ indexedDB: null });
-  await store.putJob({ id: "mixed-job", type: "webm-video", status: "interrupted", recoverable: true });
+  await store.putJob({
+    id: "mixed-job",
+    type: "webm-video",
+    status: "interrupted",
+    recoverable: true,
+  });
   await store.putFrame("mixed-job", 4, "frame-4.png", new Blob(["frame"]));
   await store.putRecordingChunk("mixed-job", 0, new Blob(["chunk"]));
   assert.ok(await store.getJob("mixed-job"));
@@ -85,12 +121,26 @@ test("render queue job deletion removes jobs, frame checkpoints and WebM chunks 
 test("render queue cleanup only removes terminal jobs and their associated payloads", async () => {
   let now = Date.parse("2026-12-01T00:00:00.000Z");
   const store = createRenderQueueStore({ indexedDB: null, now: () => now });
-  await store.putJob({ id: "old-complete", type: "png-sequence", status: "completed", updatedAt: "2026-10-01T00:00:00.000Z" });
+  await store.putJob({
+    id: "old-complete",
+    type: "png-sequence",
+    status: "completed",
+    updatedAt: "2026-10-01T00:00:00.000Z",
+  });
   await store.putFrame("old-complete", 1, "old.png", new Blob(["old"]));
-  await store.putJob({ id: "interrupted", type: "webm-video", status: "interrupted", recoverable: true, updatedAt: "2026-10-01T00:00:00.000Z" });
+  await store.putJob({
+    id: "interrupted",
+    type: "webm-video",
+    status: "interrupted",
+    recoverable: true,
+    updatedAt: "2026-10-01T00:00:00.000Z",
+  });
   await store.putRecordingChunk("interrupted", 0, new Blob(["recover-me"]));
 
-  const result = await store.cleanup({ retentionMs: 7 * 24 * 60 * 60 * 1000, at: now });
+  const result = await store.cleanup({
+    retentionMs: 7 * 24 * 60 * 60 * 1000,
+    at: now,
+  });
 
   assert.deepEqual(result.deleted, ["old-complete"]);
   assert.equal(await store.getJob("old-complete"), null);

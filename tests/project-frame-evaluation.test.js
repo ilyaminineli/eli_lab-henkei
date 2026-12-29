@@ -151,33 +151,61 @@ test("canonical project-frame renderer passes the same explicit context to scene
 test("canonical renderer applies evaluated keyframes without mutating source layers", () => {
   const project = projectFixture();
   project.scenes[0].layers.push({
-    id: "animated-rect", type: "rect", x: 10, y: 20,
-    width: 100, height: 80, fill: "#fff", opacity: 1, rotation: 0,
+    id: "animated-rect",
+    type: "rect",
+    x: 10,
+    y: 20,
+    width: 100,
+    height: 80,
+    fill: "#fff",
+    opacity: 1,
+    rotation: 0,
   });
-  project.timeline.animationTracks = [{
-    id: "track-x", version: 1, sceneId: project.scenes[0].id,
-    layerId: "animated-rect", property: "x",
-    keyframes: [
-      { id: "key-a", frame: 0, value: 10, interpolation: "linear" },
-      { id: "key-b", frame: 20, value: 50, interpolation: "linear" },
-    ],
-  }];
+  project.timeline.animationTracks = [
+    {
+      id: "track-x",
+      version: 1,
+      sceneId: project.scenes[0].id,
+      layerId: "animated-rect",
+      property: "x",
+      keyframes: [
+        { id: "key-a", frame: 0, value: 10, interpolation: "linear" },
+        { id: "key-b", frame: 20, value: 50, interpolation: "linear" },
+      ],
+    },
+  ];
   const previousDocument = globalThis.document;
   globalThis.document = {
     createElementNS(_namespace, tag) {
       return {
-        tag, attributes: {}, children: [], dataset: {},
-        setAttribute(key, value) { this.attributes[key] = String(value); },
-        append(child) { this.children.push(child); },
-        replaceChildren(...children) { this.children = children; },
+        tag,
+        attributes: {},
+        children: [],
+        dataset: {},
+        setAttribute(key, value) {
+          this.attributes[key] = String(value);
+        },
+        append(child) {
+          this.children.push(child);
+        },
+        replaceChildren(...children) {
+          this.children = children;
+        },
       };
     },
   };
   const svg = {
-    children: [], attributes: {},
-    replaceChildren(...children) { this.children = children; },
-    setAttribute(key, value) { this.attributes[key] = String(value); },
-    append(child) { this.children.push(child); },
+    children: [],
+    attributes: {},
+    replaceChildren(...children) {
+      this.children = children;
+    },
+    setAttribute(key, value) {
+      this.attributes[key] = String(value);
+    },
+    append(child) {
+      this.children.push(child);
+    },
   };
   try {
     const result = renderProjectFrame({ svg, project, frame: 10 });

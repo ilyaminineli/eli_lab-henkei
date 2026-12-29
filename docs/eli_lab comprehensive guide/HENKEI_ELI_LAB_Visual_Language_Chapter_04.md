@@ -15,7 +15,7 @@ LAB's Japanese editorial language while preserving correct Japanese
 composition, precise visual control, non-destructive material treatment
 and animation.
 
-------------------------------------------------------------------------
+---
 
 # 0. Purpose and scope
 
@@ -32,7 +32,7 @@ The references show several different text roles:
 - Japanese lyric or subtitle lines at the lower part of a frame;
 - sparse English text used as a dedication or closing statement;
 - lettering that appears stamped, printed, photocopied or embedded in
-    an illustration.
+  an illustration.
 
 These roles need different layout behaviour. A lyric subtitle should
 follow time. A vertical annotation should follow a graphic composition.
@@ -62,11 +62,11 @@ treatment and animation as independently editable information.
 This specification distinguishes:
 
 - **Observed:** visible in the supplied frames, such as vertical red
-    annotations and Japanese title lettering.
+  annotations and Japanese title lettering.
 - **Interpretation:** the likely editorial function of those text
-    elements.
+  elements.
 - **Implementation recommendation:** how the video editor should
-    reproduce and extend the behaviour.
+  reproduce and extend the behaviour.
 
 The exact fonts and typesetting software in the reference material
 cannot be identified reliably from still frames. Any typeface examples
@@ -81,23 +81,23 @@ rather than inventing Japanese rules independently.
 Useful references include:
 
 - [W3C Requirements for Japanese Text Layout
-    (JLReq)](https://w3c.github.io/jlreq/?lang=en), which describes
-    Japanese composition requirements for technologies including CSS,
-    SVG and XSL-FO, and includes page-design concerns such as headings,
-    illustrations and notes.
+  (JLReq)](https://w3c.github.io/jlreq/?lang=en), which describes
+  Japanese composition requirements for technologies including CSS,
+  SVG and XSL-FO, and includes page-design concerns such as headings,
+  illustrations and notes.
 - [CSS Writing Modes](https://www.w3.org/TR/css-writing-modes/), which
-    defines horizontal and vertical writing modes such as
-    `horizontal-tb`, `vertical-rl` and `vertical-lr`, as well as text
-    orientation.
+  defines horizontal and vertical writing modes such as
+  `horizontal-tb`, `vertical-rl` and `vertical-lr`, as well as text
+  orientation.
 - [Unicode Standard Annex #14 --- Unicode Line Breaking
-    Algorithm](https://unicode.org/reports/tr14/), which defines default
-    line-break behaviour and character classes, while allowing
-    language-specific tailoring.
+  Algorithm](https://unicode.org/reports/tr14/), which defines default
+  line-break behaviour and character classes, while allowing
+  language-specific tailoring.
 - [HarfBuzz
-    documentation](https://harfbuzz.github.io/what-is-harfbuzz.html),
-    which explains text shaping: mapping Unicode code points to
-    correctly selected and positioned glyphs using font and script
-    rules.
+  documentation](https://harfbuzz.github.io/what-is-harfbuzz.html),
+  which explains text shaping: mapping Unicode code points to
+  correctly selected and positioned glyphs using font and script
+  rules.
 
 These references are technical foundations, not a requirement to
 implement a specific library. A browser-native editor can rely on
@@ -105,10 +105,12 @@ browser shaping and layout for many cases, while still needing explicit
 tests and controls for its own vertical text, line fitting, export and
 animation behaviour. [JLReq](https://w3c.github.io/jlreq/?lang=en) [CSS
 Writing Modes](https://www.w3.org/TR/css-writing-modes/) [UAX
+
 # 14](https://unicode.org/reports/tr14/)
+
 [HarfBuzz](https://harfbuzz.github.io/what-is-harfbuzz.html)
 
-------------------------------------------------------------------------
+---
 
 # 1. Typography's role in the eli_lab visual language
 
@@ -142,9 +144,9 @@ A practical hierarchy:
 
 1. **Primary text:** title, dominant phrase or prominent annotation.
 2. **Secondary text:** subtitle, caption, explanatory line or
-    supporting title.
+   supporting title.
 3. **Tertiary text:** metadata, measurement labels, small notes or
-    decorative information.
+   decorative information.
 
 This hierarchy should be adjustable. Some compositions use only one
 level. Avoid adding metadata merely because the system supports it.
@@ -163,7 +165,7 @@ drawing may retain the source's original marks.
 Material effects should be applied per text object or group, not
 automatically to the entire typography system.
 
-------------------------------------------------------------------------
+---
 
 # 2. Text object taxonomy
 
@@ -258,7 +260,7 @@ A higher-level composition object that may contain title text, secondary
 text, metadata, border and surface. Its contents should remain
 independently editable as described in Chapter 02.
 
-------------------------------------------------------------------------
+---
 
 # 3. Japanese writing systems and text orientation
 
@@ -315,10 +317,10 @@ The typographic system should expose equivalent behaviour to the CSS
 text-orientation concepts:
 
 - `mixed`: upright vertical-script characters with horizontal-only
-    scripts turned sideways where appropriate;
+  scripts turned sideways where appropriate;
 - `upright`: keep typographic character units upright;
 - `sideways`: set text as horizontal text and rotate it as a vertical
-    line.
+  line.
 
 The final UI should use understandable names and provide previews. These
 modes should not be confused with rotating the whole text object. [CSS
@@ -340,7 +342,7 @@ word.
 
 ## 3.6 Tate-chu-yoko
 
-*Tate-chu-yoko* is a horizontal group of characters placed within a
+_Tate-chu-yoko_ is a horizontal group of characters placed within a
 vertical line, commonly used for short numerals or abbreviations.
 
 The editor should support: - automatic candidate grouping for short
@@ -382,7 +384,7 @@ collision/overlap handling.
 Do not emulate ruby by placing unrelated tiny text objects beside a
 title if a structured annotation is intended.
 
-------------------------------------------------------------------------
+---
 
 # 4. Japanese line breaking and kinsoku
 
@@ -405,10 +407,10 @@ behaviour. [UAX #14](https://unicode.org/reports/tr14/)
 Expose at least:
 
 - **Strict:** stricter kinsoku handling for formal or carefully
-    composed text.
+  composed text.
 - **Normal:** general Japanese document behaviour.
 - **Loose:** more permissive wrapping for short display lines where
-    space is limited.
+  space is limited.
 
 The exact rule profile must be documented and tested. These labels
 should not be a vague stylistic slider; they select distinct
@@ -457,7 +459,7 @@ ellipsis or custom ending.
 For titles and annotations, default to visible overflow or warning
 rather than silently shrinking the text.
 
-------------------------------------------------------------------------
+---
 
 # 5. Text shaping, glyphs and metrics
 
@@ -482,7 +484,7 @@ runs; - font fallback; - precise animation.
 
 Recommended logical pipeline:
 
-``` text
+```text
 Unicode Text
     |
     v
@@ -570,7 +572,7 @@ glyph-level animation and outline export demand more control.
 Do not build a custom shaping engine from scratch. Use an established
 shaping implementation if that level of control becomes necessary.
 
-------------------------------------------------------------------------
+---
 
 # 6. Font management and typography assets
 
@@ -624,8 +626,7 @@ inspector should make that understandable.
 ## 6.5 Font loading lifecycle
 
 For web-native rendering: 1. register the font source; 2. wait for font
-load; 3. measure and shape the text; 4. invalidate text-layout caches;
-5. repaint; 6. verify export uses the same loaded font.
+load; 3. measure and shape the text; 4. invalidate text-layout caches; 5. repaint; 6. verify export uses the same loaded font.
 
 Do not capture a preview or final render before required fonts are
 ready. A font-load failure should be shown as a project warning.
@@ -639,7 +640,7 @@ Variable axes should be exposed in advanced controls only when the
 selected font provides them. Do not show inactive controls for static
 fonts.
 
-------------------------------------------------------------------------
+---
 
 # 7. Typography object schema
 
@@ -650,7 +651,7 @@ style and layout.
 
 Conceptual structure:
 
-``` json
+```json
 {
   "id": "text_...",
   "type": "annotation-text",
@@ -734,7 +735,7 @@ Text appearance should use the same compositing and material system as
 other native objects, but it should have sensible defaults that protect
 legibility.
 
-------------------------------------------------------------------------
+---
 
 # 8. Text measurement, bounds and layout
 
@@ -800,7 +801,7 @@ onto expressive title cards or technical annotations.
 Support: - grid origin; - grid step; - snap; - visible guide; -
 per-object opt-in.
 
-------------------------------------------------------------------------
+---
 
 # 9. Typography styles and visual roles
 
@@ -861,7 +862,7 @@ precision.
 
 Subtitles should not inherit distressed title styling by default.
 
-------------------------------------------------------------------------
+---
 
 # 10. Layout and composition systems
 
@@ -869,7 +870,7 @@ Subtitles should not inherit distressed title styling by default.
 
 A recommended vertical annotation assembly:
 
-``` text
+```text
 Composition
 ├── AnnotationText (vertical)
 ├── CalibrationTicks (beside annotation)
@@ -930,7 +931,7 @@ explicit:
 A 4:3 vertical annotation should not automatically be stretched or
 repositioned in an arbitrary way when adapting to 9:16.
 
-------------------------------------------------------------------------
+---
 
 # 11. Japanese typography controls in the inspector
 
@@ -965,7 +966,7 @@ editor; - subtitle editor; - metadata editor.
 The same underlying text engine should power them. These modes are
 tailored interfaces, not separate rendering systems.
 
-------------------------------------------------------------------------
+---
 
 # 12. Text material integration
 
@@ -976,7 +977,7 @@ content.
 
 Recommended stages:
 
-``` text
+```text
 Unicode Text
     |
     v
@@ -1035,7 +1036,7 @@ if the user chooses a duplicate/bake workflow. Provide: -
 
 The default should preserve editable text.
 
-------------------------------------------------------------------------
+---
 
 # 13. Subtitle and lyric system
 
@@ -1099,7 +1100,7 @@ preservation of timing; - optional translation track.
 The editor should keep subtitle source events independent of the
 rendered video.
 
-------------------------------------------------------------------------
+---
 
 # 14. Typography animation
 
@@ -1194,7 +1195,7 @@ Text animation must not begin with fallback glyphs and then jump when
 the intended font loads. Font readiness is a prerequisite for stable
 glyph animation.
 
-------------------------------------------------------------------------
+---
 
 # 15. Accessibility, readability and editorial safety
 
@@ -1237,7 +1238,7 @@ lettering artwork may include optional transcription metadata for search
 and accessibility, but the transcription must not be treated as the
 original visual lettering.
 
-------------------------------------------------------------------------
+---
 
 # 16. Responsive typography and aspect-ratio adaptation
 
@@ -1247,7 +1248,7 @@ Each text object should choose one of these policies:
 
 - **Fixed size:** text size remains the same in output pixels.
 - **Proportional size:** size scales with a chosen composition
-    dimension.
+  dimension.
 - **Fixed box:** box dimensions remain relative to the canvas.
 - **Anchored:** object position follows a named anchor.
 - **Reflow:** text recomputes layout inside a new box.
@@ -1285,7 +1286,7 @@ scale; - line breaks; - font size; - safe-area placement.
 Keep profile-specific overrides visible and serializable. Do not create
 invisible duplicates.
 
-------------------------------------------------------------------------
+---
 
 # 17. Typography presets and style library
 
@@ -1357,7 +1358,7 @@ A text object may inherit a style and override selected properties. The
 inspector should distinguish: - inherited values; - local overrides; -
 reset-to-style action; - detach-style action.
 
-------------------------------------------------------------------------
+---
 
 # 18. Testing and verification
 
@@ -1415,67 +1416,69 @@ at frame boundaries.
 Maintain these fixed examples: 1. red vertical annotation beside a
 Technical Archive frame; 2. small white technical metadata around a
 subject; 3. large Japanese title on warm paper; 4. Japanese page caption
-beside an illustration; 5. clean lyric subtitle over textured footage;
-6. mixed Japanese/Latin vertical annotation; 7. vertical text with
+beside an illustration; 5. clean lyric subtitle over textured footage; 6. mixed Japanese/Latin vertical annotation; 7. vertical text with
 tate-chu-yoko; 8. printed title with restrained ink texture.
 
-------------------------------------------------------------------------
+---
 
 # 19. Failure modes and corrective actions
 
-  -----------------------------------------------------------------------
-  Failure                 Likely cause            Correction
-  ----------------------- ----------------------- -----------------------
-  Vertical Japanese looks Horizontal layout       Use a true vertical
-  like rotated text       rotated as one object   writing mode
+---
 
-  Punctuation is sideways Incorrect orientation   Use vertical text
-  or misplaced            or missing font glyph   orientation and inspect
-                                                  font coverage
+Failure Likely cause Correction
 
-  Lines start or end with Generic line wrapping   Use Japanese line-break
-  unsuitable punctuation                          policies and kinsoku
-                                                  handling
+---
 
-  Latin text appears      No per-run orientation  Support mixed, upright
-  awkward in vertical     policy                  and sideways runs
-  writing
+Vertical Japanese looks Horizontal layout Use a true vertical
+like rotated text rotated as one object writing mode
 
-  Numbers are too tall in No tate-chu-yoko        Add an explicit
-  a vertical column                               tate-chu-yoko grouping
-                                                  mode
+Punctuation is sideways Incorrect orientation Use vertical text
+or misplaced or missing font glyph orientation and inspect
+font coverage
 
-  Text jumps after font   Layout measured before  Wait for font load and
-  load                    fonts are ready         invalidate layout cache
+Lines start or end with Generic line wrapping Use Japanese line-break
+unsuitable punctuation policies and kinsoku
+handling
 
-  Text changes on another Font dependency is      Report font
-  machine                 unresolved              dependencies and
-                                                  fallback chain
+Latin text appears No per-run orientation Support mixed, upright
+awkward in vertical policy and sideways runs
+writing
 
-  Subtitle looks like a   Shared style system     Use separate
-  title card              without role            `SubtitleBlock`
-                          distinction             defaults
+Numbers are too tall in No tate-chu-yoko Add an explicit
+a vertical column tate-chu-yoko grouping
+mode
 
-  Texture makes text      Material applied        Apply text-safe
-  unreadable              globally                defaults and
-                                                  object-level effect
-                                                  scope
+Text jumps after font Layout measured before Wait for font load and
+load fonts are ready invalidate layout cache
 
-  Animation reveals       Code-point-based        Use grapheme/shaping
-  broken character pieces splitting               cluster-aware grouping
+Text changes on another Font dependency is Report font
+machine unresolved dependencies and
+fallback chain
 
-  Text shrinks            Automatic fit-to-box    Default to overflow
-  unexpectedly            enabled                 warning and explicit
-                                                  fitting
+Subtitle looks like a Shared style system Use separate
+title card without role `SubtitleBlock`
+distinction defaults
 
-  Title changes when      Uncontrolled text       Use per-profile layout
-  aspect ratio changes    reflow                  policies
+Texture makes text Material applied Apply text-safe
+unreadable globally defaults and
+object-level effect
+scope
 
-Outlined text loses     Destructive conversion  Preserve source text or
-  editability                                     create a duplicate
-  -----------------------------------------------------------------------
+Animation reveals Code-point-based Use grapheme/shaping
+broken character pieces splitting cluster-aware grouping
 
-------------------------------------------------------------------------
+Text shrinks Automatic fit-to-box Default to overflow
+unexpectedly enabled warning and explicit
+fitting
+
+Title changes when Uncontrolled text Use per-profile layout
+aspect ratio changes reflow policies
+
+Outlined text loses Destructive conversion Preserve source text or
+editability create a duplicate
+-----------------------------------------------------------------------
+
+---
 
 # 20. Implementation sequence
 
@@ -1562,7 +1565,7 @@ Acceptance: - typography adapts without unintended stretching; - 4:3,
 16:9 and 9:16 profiles are reviewable; - output is consistent with the
 preview.
 
-------------------------------------------------------------------------
+---
 
 # 21. Chapter 04 acceptance contract
 
@@ -1570,9 +1573,9 @@ preview.
 
 - [ ] Text content is stored as Unicode and remains editable.
 - [ ] Annotation, title, metadata, page text, caption and subtitle
-    roles are distinct.
+      roles are distinct.
 - [ ] Lettering artwork can be imported without pretending it is
-    editable text.
+      editable text.
 - [ ] Spans and language metadata are serialized.
 
 ### Japanese layout
@@ -1594,7 +1597,7 @@ preview.
 - [ ] Fallback is predictable and inspectable.
 - [ ] Text layout waits for font loading.
 - [ ] Glyph metrics and shaping are used rather than assumed fixed
-    character widths.
+      character widths.
 - [ ] Grapheme-aware operations are available.
 
 ### Appearance
@@ -1604,7 +1607,7 @@ preview.
 - [ ] Material scope can be limited to selected text objects or spans.
 - [ ] Subtitle-safe defaults exist.
 - [ ] Editable source survives outlining or rasterization through a
-    copy/bake workflow.
+      copy/bake workflow.
 
 ### Timing and animation
 
@@ -1621,7 +1624,7 @@ preview.
 - [ ] Per-profile line-break/position overrides are supported.
 - [ ] 4:3, 16:9 and 9:16 layouts can be reviewed independently.
 
-------------------------------------------------------------------------
+---
 
 # 22. Chapter 04 summary and handoff to Chapter 05
 
@@ -1631,17 +1634,17 @@ layout result and a visual object at the same time.
 The most important requirements are:
 
 1. Japanese vertical writing must be genuine vertical typesetting, not
-    rotated horizontal text.
+   rotated horizontal text.
 2. Japanese line breaking must account for kinsoku and offer strict,
-    normal and loose policies.
+   normal and loose policies.
 3. Font selection, shaping, fallback and loading must be explicit and
-    testable.
+   testable.
 4. Text roles must remain distinct: annotation, title, metadata, page
-    text, caption, subtitle and imported lettering artwork.
+   text, caption, subtitle and imported lettering artwork.
 5. Text material treatment must remain non-destructive and scoped.
 6. Subtitle timing must have its own data model.
 7. Text animation must operate on layout-aware clusters rather than
-    blindly splitting Unicode code points.
+   blindly splitting Unicode code points.
 8. Aspect-ratio adaptation must preserve editorial intent.
 
 The next chapter should define the temporal system that animates these
@@ -1661,7 +1664,7 @@ objects and connects them to music:
 
 **Chapter 05 --- Animation, Motion Curves and Audio Reactivity.**
 
-------------------------------------------------------------------------
+---
 
 # Appendix A. External references and implementation reading
 
@@ -1669,35 +1672,35 @@ The following references inform the Japanese layout and shaping
 requirements.
 
 1. **W3C --- Requirements for Japanese Text Layout (JLReq)**\
-    <https://w3c.github.io/jlreq/?lang=en\>
-    Use for Japanese page composition, character arrangement,
-    punctuation, headings, illustrations and broader layout
-    requirements.
+   <https://w3c.github.io/jlreq/?lang=en\>
+   Use for Japanese page composition, character arrangement,
+   punctuation, headings, illustrations and broader layout
+   requirements.
 
 2. **W3C --- CSS Writing Modes**\
-    <https://www.w3.org/TR/css-writing-modes/\>
-    Use for the distinction between horizontal and vertical block flow
-    and for text orientation behaviour.
+   <https://www.w3.org/TR/css-writing-modes/\>
+   Use for the distinction between horizontal and vertical block flow
+   and for text orientation behaviour.
 
 3. **Unicode --- UAX #14: Unicode Line Breaking Algorithm**\
-    <https://unicode.org/reports/tr14/\>
-    Use as the baseline line-break model, with Japanese tailoring where
-    required.
+   <https://unicode.org/reports/tr14/\>
+   Use as the baseline line-break model, with Japanese tailoring where
+   required.
 
 4. **HarfBuzz --- What is HarfBuzz?**\
-    <https://harfbuzz.github.io/what-is-harfbuzz.html\>
-    Use to understand shaping as the process of selecting and
-    positioning glyphs from Unicode text and font data.
+   <https://harfbuzz.github.io/what-is-harfbuzz.html\>
+   Use to understand shaping as the process of selecting and
+   positioning glyphs from Unicode text and font data.
 
 5. **HarfBuzz --- Shaping concepts**\
-    <https://harfbuzz.github.io/shaping-concepts.html\>
-    Use to understand script-specific shaping and the relationship
-    between input character sequences and output glyphs.
+   <https://harfbuzz.github.io/shaping-concepts.html\>
+   Use to understand script-specific shaping and the relationship
+   between input character sequences and output glyphs.
 
 6. **HarfBuzz --- Shaping and shape plans**\
-    <https://harfbuzz.github.io/shaping-and-shape-plans.html\>
-    Use for glyph positions, advances, offsets and mapping between
-    source text and shaped output.
+   <https://harfbuzz.github.io/shaping-and-shape-plans.html\>
+   Use for glyph positions, advances, offsets and mapping between
+   source text and shaped output.
 
 These sources describe general platform and text-layout behaviour. The
 editor's own tests remain authoritative for the actual supported output

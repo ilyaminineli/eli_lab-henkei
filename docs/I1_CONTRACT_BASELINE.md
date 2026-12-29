@@ -4,12 +4,12 @@
 **Shared envelope:** v1, owned by HENKEI.  
 **Source manifests:** SVG Composer 1.0.0 and Video Editor 1.0.0.
 
-| Contract | Owner | Location |
-|---|---|---|
-| Fixture envelope definition | HENKEI | `docs/INTERCHANGE_FIXTURE_ENVELOPE.md` |
-| JSON Schemas | HENKEI | `schemas/capability-manifest.v1.schema.json`, `schemas/cross-project-fixture-envelope.v1.schema.json` |
-| SVG manifest + fixture | SVG Composer | `interchange/capabilities.json`, `interchange/fixtures/vector-tree-v1.json` |
-| Video manifest + fixture | Video Editor | `interchange/capabilities.json`, `interchange/fixtures/temporal-remap-v1.json` |
+| Contract                    | Owner        | Location                                                                                              |
+| --------------------------- | ------------ | ----------------------------------------------------------------------------------------------------- |
+| Fixture envelope definition | HENKEI       | `docs/INTERCHANGE_FIXTURE_ENVELOPE.md`                                                                |
+| JSON Schemas                | HENKEI       | `schemas/capability-manifest.v1.schema.json`, `schemas/cross-project-fixture-envelope.v1.schema.json` |
+| SVG manifest + fixture      | SVG Composer | `interchange/capabilities.json`, `interchange/fixtures/vector-tree-v1.json`                           |
+| Video manifest + fixture    | Video Editor | `interchange/capabilities.json`, `interchange/fixtures/temporal-remap-v1.json`                        |
 
 Manifests use stable feature IDs and independent feature versions. A feature can be implemented in its source application yet remain excluded from HENKEI adoption. Unsupported semantics are classified explicitly. Fixtures pin source commits, use stable IDs and symbolic asset references, and do not require either application shell or HENKEI runtime.
 

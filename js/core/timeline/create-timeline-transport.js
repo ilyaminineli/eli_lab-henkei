@@ -85,8 +85,7 @@ export function createTimelineTransport({
       throw new TypeError("Playback advance must be a non-negative integer.");
     const length = range.endFrameExclusive - range.startFrame;
     currentFrame =
-      range.startFrame +
-      ((currentFrame - range.startFrame + amount) % length);
+      range.startFrame + ((currentFrame - range.startFrame + amount) % length);
     return publish();
   }
 

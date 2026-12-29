@@ -72,12 +72,7 @@
       "height": 360,
       "background": "#101010",
       "transparent": true,
-      "viewBox": [
-        0,
-        0,
-        640,
-        360
-      ]
+      "viewBox": [0, 0, 640, 360]
     },
     "seed": 17,
     "palette": "mono",
@@ -163,11 +158,7 @@
     }
   },
   "expected": {
-    "nativeElementTypes": [
-      "rect",
-      "ellipse",
-      "path"
-    ],
+    "nativeElementTypes": ["rect", "ellipse", "path"],
     "identityPreserved": [
       "svg-composer-basic-root",
       "svg-composer-basic-rect",

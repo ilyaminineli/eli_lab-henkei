@@ -30,10 +30,15 @@ export function createProjectTransactionCoordinator(
   session,
   { validate, cloneValue = clone } = {},
 ) {
-  if (!session || typeof session.getProject !== "function" ||
-      typeof session.getRevision !== "function" ||
-      typeof session.commitProject !== "function") {
-    throw new TypeError("A project session with getProject/getRevision/commitProject is required.");
+  if (
+    !session ||
+    typeof session.getProject !== "function" ||
+    typeof session.getRevision !== "function" ||
+    typeof session.commitProject !== "function"
+  ) {
+    throw new TypeError(
+      "A project session with getProject/getRevision/commitProject is required.",
+    );
   }
   if (typeof validate !== "function")
     throw new TypeError("A project validator is required.");
@@ -51,25 +56,33 @@ export function createProjectTransactionCoordinator(
       ? options.expectedRevision
       : session.getRevision();
     if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0)
-      throw new TypeError("Transaction expectedRevision must be a non-negative safe integer.");
+      throw new TypeError(
+        "Transaction expectedRevision must be a non-negative safe integer.",
+      );
 
     const existing = transactions.get(id);
     if (existing) {
       if (hasExpectedRevision && existing.baseRevision !== expectedRevision)
-        throw new Error("TRANSACTION_ID_REUSED: transaction id is already bound to another base revision.");
+        throw new Error(
+          "TRANSACTION_ID_REUSED: transaction id is already bound to another base revision.",
+        );
       return existing.api;
     }
 
     const record = records.get(id);
     if (record) {
       if (hasExpectedRevision && record.baseRevision !== expectedRevision)
-        throw new Error("TRANSACTION_ID_REUSED: transaction id is already bound to another base revision.");
+        throw new Error(
+          "TRANSACTION_ID_REUSED: transaction id is already bound to another base revision.",
+        );
       return createReplayHandle(id, record);
     }
 
     const currentRevision = session.getRevision();
     if (expectedRevision !== currentRevision)
-      throw new Error("TRANSACTION_BASE_STALE: expected revision does not match the current project session.");
+      throw new Error(
+        "TRANSACTION_BASE_STALE: expected revision does not match the current project session.",
+      );
     const baseRevision = expectedRevision;
     const baseProject = cloneValue(session.getProject());
     let candidate = null;
@@ -83,7 +96,9 @@ export function createProjectTransactionCoordinator(
       if (state === "committed") {
         const nextFingerprint = fingerprint(nextProject);
         if (nextFingerprint !== candidateFingerprint)
-          throw new Error("TRANSACTION_ID_REUSED: committed transaction payload differs from the original.");
+          throw new Error(
+            "TRANSACTION_ID_REUSED: committed transaction payload differs from the original.",
+          );
         return {
           status: "already-committed",
           valid: true,
@@ -92,12 +107,13 @@ export function createProjectTransactionCoordinator(
           committedRevision: commitResult.revision,
         };
       }
-      if (state !== "open")
-        return { status: state, valid: false, errors: [] };
+      if (state !== "open") return { status: state, valid: false, errors: [] };
       candidate = cloneValue(nextProject);
       hasCandidate = true;
       lastValidation = validateCandidate(validate, candidate);
-      candidateFingerprint = lastValidation.valid ? fingerprint(candidate) : null;
+      candidateFingerprint = lastValidation.valid
+        ? fingerprint(candidate)
+        : null;
       return {
         status: "previewed",
         ...cloneValue(lastValidation),
@@ -109,13 +125,17 @@ export function createProjectTransactionCoordinator(
     function commit() {
       if (state === "committed")
         return { ...cloneValue(commitResult), replayed: true };
-      if (state !== "open")
-        return { status: state, transactionId: id };
+      if (state !== "open") return { status: state, transactionId: id };
       if (!hasCandidate)
         return {
           status: "not-prepared",
           transactionId: id,
-          errors: [{ code: "missing-preview", message: "Preview a candidate project before committing." }],
+          errors: [
+            {
+              code: "missing-preview",
+              message: "Preview a candidate project before committing.",
+            },
+          ],
         };
       const currentRevision = session.getRevision();
       if (currentRevision !== baseRevision) {
@@ -130,7 +150,11 @@ export function createProjectTransactionCoordinator(
       }
       lastValidation = validateCandidate(validate, candidate);
       if (!lastValidation.valid)
-        return { status: "invalid", transactionId: id, ...cloneValue(lastValidation) };
+        return {
+          status: "invalid",
+          transactionId: id,
+          ...cloneValue(lastValidation),
+        };
 
       try {
         const committedProject = session.commitProject(candidate);
@@ -151,7 +175,8 @@ export function createProjectTransactionCoordinator(
             transactionId: id,
             revision: session.getRevision(),
             project: cloneValue(session.getProject()),
-            notificationError: error instanceof Error ? error.message : String(error),
+            notificationError:
+              error instanceof Error ? error.message : String(error),
           };
         } else {
           throw error;
@@ -199,10 +224,16 @@ export function createProjectTransactionCoordinator(
       getStatus: () => record.state,
       preview(nextProject) {
         replayFingerprint = fingerprint(nextProject);
-        if (record.state === "committed" && replayFingerprint !== record.fingerprint)
-          throw new Error("TRANSACTION_ID_REUSED: committed transaction payload differs from the original.");
+        if (
+          record.state === "committed" &&
+          replayFingerprint !== record.fingerprint
+        )
+          throw new Error(
+            "TRANSACTION_ID_REUSED: committed transaction payload differs from the original.",
+          );
         return {
-          status: record.state === "committed" ? "already-committed" : record.state,
+          status:
+            record.state === "committed" ? "already-committed" : record.state,
           valid: record.state === "committed",
           errors: [],
           baseRevision: record.baseRevision,
@@ -211,7 +242,10 @@ export function createProjectTransactionCoordinator(
       },
       validate: () => ({ valid: record.state === "committed", errors: [] }),
       commit() {
-        if (record.state === "committed" && replayFingerprint === record.fingerprint)
+        if (
+          record.state === "committed" &&
+          replayFingerprint === record.fingerprint
+        )
           return {
             status: "committed",
             transactionId: id,

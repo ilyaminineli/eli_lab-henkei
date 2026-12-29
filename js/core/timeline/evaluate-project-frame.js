@@ -44,9 +44,13 @@ export function evaluateProjectFrame(
       "Project frame scene dimensions must be positive integers",
     );
   }
-  const animatedLayers = evaluateAnimationTracks(project.timeline?.animationTracks ?? [], {
-    sceneId: scene.id, frame,
-  });
+  const animatedLayers = evaluateAnimationTracks(
+    project.timeline?.animationTracks ?? [],
+    {
+      sceneId: scene.id,
+      frame,
+    },
+  );
   return Object.freeze({
     projectId: project.id,
     sceneId: scene.id,

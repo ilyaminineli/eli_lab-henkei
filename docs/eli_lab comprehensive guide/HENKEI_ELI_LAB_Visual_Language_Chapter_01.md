@@ -12,7 +12,7 @@ for the eli_lab video editor\
 the visual grammar and the rules from which later chapters can define
 implementation details.
 
-------------------------------------------------------------------------
+---
 
 # 0. How to use this document
 
@@ -33,9 +33,9 @@ The document distinguishes three kinds of statements:
 
 - **Observed:** directly visible in the supplied frames.
 - **Interpretation:** a reasoned reading of how a visual decision
-    functions.
+  functions.
 - **Implementation recommendation:** a proposed way to reproduce or
-    extend the visual language in the editor.
+  extend the visual language in the editor.
 
 The distinction matters. A reverse-engineered style guide should
 preserve what is actually present while making uncertainty explicit. It
@@ -67,13 +67,13 @@ The editor must preserve both sides of this contrast.
 The supplied reference set includes two broad families:
 
 1. **Technical Archive:** dark compositions with white technical
-    borders and symbols, red vertical Japanese annotations, framed
-    character footage, waveform-like graphics, calibration marks and
-    granular surfaces.
+   borders and symbols, red vertical Japanese annotations, framed
+   character footage, waveform-like graphics, calibration marks and
+   granular surfaces.
 2. **Printed Memory:** cream or grey paper compositions, hand-drawn or
-    manga-like illustrations, printed borders, Japanese text, pencil and
-    ink marks, photocopy-like reproduction and restrained colour
-    accents.
+   manga-like illustrations, printed borders, Japanese text, pencil and
+   ink marks, photocopy-like reproduction and restrained colour
+   accents.
 
 Some frames bridge these families. A technical character presentation
 can use paper-like grain; a printed page can use a rigid frame; a title
@@ -81,7 +81,7 @@ card can sit between a clean editorial surface and a distressed archival
 border. These are not mutually exclusive themes. They are two
 compositional modes within one visual language.
 
-------------------------------------------------------------------------
+---
 
 # 1. Visual identity and art direction
 
@@ -111,16 +111,18 @@ shot represents a specific object.
 
 The most important recurring contrast is:
 
-  Controlled structure          Physical / emotional instability
-  ----------------------------- -----------------------------------
-  Rectangular frames            Uneven, distressed edges
-  Repeated measurement marks    Irregular hand-drawn strokes
-  Precise alignment             Slightly imperfect placement
-  Metadata and labels           Ambiguous or poetic imagery
-  Strong borders                Soft, grainy footage
-  Geometric tracking guides     Organic subject movement
-  Consistent graphic language   Different source-media textures
-  Deliberate negative space     Accumulated dust, grain and marks
+Controlled structure Physical / emotional instability
+
+---
+
+Rectangular frames Uneven, distressed edges
+Repeated measurement marks Irregular hand-drawn strokes
+Precise alignment Slightly imperfect placement
+Metadata and labels Ambiguous or poetic imagery
+Strong borders Soft, grainy footage
+Geometric tracking guides Organic subject movement
+Consistent graphic language Different source-media textures
+Deliberate negative space Accumulated dust, grain and marks
 
 Neither side should dominate completely. If everything is perfectly
 clean, the work loses its archival and handmade character. If everything
@@ -158,7 +160,7 @@ reproduce the compositional logic. The visual language depends on
 relationships between the subject, frame, annotations, material,
 typography, empty space and motion.
 
-------------------------------------------------------------------------
+---
 
 # 2. The two primary visual systems
 
@@ -185,20 +187,20 @@ video.
 A practical layer stack, from bottom to top:
 
 1. **Base surface:** near-black field, potentially with subtle
-    unevenness.
+   unevenness.
 2. **Surface texture:** fixed or slowly changing grain, dust, fibres or
-    scratches.
+   scratches.
 3. **Outer frame:** large rectangular border, sometimes with imperfect
-    or rough edges.
+   or rough edges.
 4. **Secondary frame:** a thinner inset rectangle or parallel border.
 5. **Footage / subject:** character, video, still image or animation.
 6. **Subject-specific mask:** crop, silhouette, matte or other
-    boundary.
+   boundary.
 7. **Tracking / crop guides:** dashed rectangles, corner brackets and
-    framing marks.
+   framing marks.
 8. **Annotations:** Japanese vertical text or other editorial labels.
 9. **Instrumentation:** waveform, ticks, crosses, measurement marks and
-    signal lines.
+   signal lines.
 10. **Decorative anchors:** circles, hatching, stars, small symbols or
     repeated marks.
 11. **Final integration:** subtle grain, edge interaction or
@@ -270,7 +272,7 @@ These layers have different meanings and should remain separate objects:
 - **Footage aperture:** defines the visible source image region.
 - **Tracking guide:** suggests a focus, scan or selection region.
 - **Corner brackets:** indicate a region without drawing a complete
-    rectangle.
+  rectangle.
 - **Dashed guide:** provides a lighter or more temporary boundary.
 
 The editor should not merge all these into a single "frame" object. Each
@@ -313,11 +315,11 @@ visual instrumentation, a rhythmic accent or a signal motif.
 The editor should support three modes:
 
 1. **Static authored waveform:** a manually drawn shape or imported
-    vector.
+   vector.
 2. **Audio-derived waveform:** generated from an audio signal using a
-    selected analysis window.
+   selected analysis window.
 3. **Keyframed signal:** manually animated through control points or a
-    curve.
+   curve.
 
 Do not assume that every waveform is intended to be an accurate audio
 meter. It may be symbolic or composed for visual rhythm. Preserve the
@@ -368,7 +370,7 @@ Requirements:
 - text box bounds;
 - manual glyph positioning where required;
 - rotation as a separate option, not a substitute for vertical
-    typesetting;
+  typesetting;
 - texture or ink treatment;
 - animation per block or per character.
 
@@ -391,7 +393,7 @@ the graphic composition still has a clear hierarchy. Then hide the
 graphics and check whether the subject remains readable. Both layers
 should work independently and together.
 
-------------------------------------------------------------------------
+---
 
 ## 2.2 System B --- Printed Memory
 
@@ -503,9 +505,9 @@ imperfect ink.
 Keep `PrintedBorder` separate from `ArchiveFrame`:
 
 - `ArchiveFrame` belongs to a technical composition and can behave
-    like a viewfinder or measurement boundary.
+  like a viewfinder or measurement boundary.
 - `PrintedBorder` belongs to a page or printed image and should behave
-    like ink on a physical surface.
+  like ink on a physical surface.
 
 A printed border may have ink spread, uneven density, slight
 registration offset, edge wear and paper interaction. A technical frame
@@ -523,7 +525,7 @@ illustration lettering; - title; - annotation; - caption.
 Do not force all text into a single subtitle system. Subtitle timing and
 safe-area behaviour differ from static page typography.
 
-------------------------------------------------------------------------
+---
 
 # 3. Shared graphic vocabulary
 
@@ -593,7 +595,7 @@ library should preserve useful distinctions. A user should be able to
 group marks into a reusable "calibration strip" or "archive frame
 assembly" while still editing individual members.
 
-------------------------------------------------------------------------
+---
 
 # 4. Colour and tonal behaviour
 
@@ -616,23 +618,27 @@ samples or authoritative brand tokens.
 
 ### Technical Archive
 
-  Role               Approximate colour Use
-  ---------------- -------------------- ------------------------
-  Deep black                  `#080808` Main background
-  Charcoal                    `#242424` Secondary dark surface
-  Warm off-white              `#D8D5CC` Frames and marks
-  Paper white                 `#F4F1E8` Bright graphic details
-  Annotation red              `#D94B4E` Japanese vertical text
+Role Approximate colour Use
+
+---
+
+Deep black `#080808` Main background
+Charcoal `#242424` Secondary dark surface
+Warm off-white `#D8D5CC` Frames and marks
+Paper white `#F4F1E8` Bright graphic details
+Annotation red `#D94B4E` Japanese vertical text
 
 ### Printed Memory
 
-  Role           Approximate colour Use
-  ------------ -------------------- ---------------------------------
-  Warm paper              `#D8D1BE` Archival page
-  Pale paper              `#ECEAE1` Cold or light page
-  Ink black               `#353431` Printed illustration and text
-  Muted red               `#A33C3C` Selective printed accent
-  Muted teal              `#7D9A99` Restrained hand-coloured detail
+Role Approximate colour Use
+
+---
+
+Warm paper `#D8D1BE` Archival page
+Pale paper `#ECEAE1` Cold or light page
+Ink black `#353431` Printed illustration and text
+Muted red `#A33C3C` Selective printed accent
+Muted teal `#7D9A99` Restrained hand-coloured detail
 
 ## 4.3 Selective colour
 
@@ -660,7 +666,7 @@ above a monochrome footage group.
 
 The editor should make processing order visible and editable.
 
-------------------------------------------------------------------------
+---
 
 # 5. Texture and material system
 
@@ -805,7 +811,7 @@ treatment.
 Blend modes should be available at layer and group level. Opacity and
 blend mode should not be hidden inside an effect.
 
-------------------------------------------------------------------------
+---
 
 # 6. Typography and text composition
 
@@ -886,7 +892,7 @@ or subtitle; 4. technical metadata; 5. minor decorative marks.
 Not every frame needs all five levels. Empty space is part of the
 design.
 
-------------------------------------------------------------------------
+---
 
 # 7. Composition grammar and layout rules
 
@@ -952,7 +958,7 @@ Use reusable assemblies with controlled variation: - stable core
 geometry; - optional alternate positions; - a small set of line-weight
 variants; - controlled roughness; - optional visibility changes.
 
-------------------------------------------------------------------------
+---
 
 # 8. Motion language and temporal behaviour
 
@@ -1026,11 +1032,11 @@ video.
 - Slow zoom: approximately 100% to 108% over a few seconds.
 - Subtle flicker: low amplitude, irregular or gently periodic.
 - Framing shift: small changes that preserve the subject's intended
-    relationship to the frame.
+  relationship to the frame.
 - Signal pulse: amplitude and frequency chosen to support the audio
-    rather than dominate it.
+  rather than dominate it.
 - Page transition: hard cut or restrained dissolve as the default;
-    more complex reveals only when compositionally justified.
+  more complex reveals only when compositionally justified.
 
 The exact values should remain user-controlled and should not be
 hard-coded into the style system.
@@ -1057,7 +1063,7 @@ Texture behaviour must be defined separately from object motion.
 
 This distinction is essential for convincing material simulation.
 
-------------------------------------------------------------------------
+---
 
 # 9. Editing and transition grammar
 
@@ -1111,7 +1117,7 @@ persists or resets.
 This is especially important when preserving a recurring frame across a
 sequence.
 
-------------------------------------------------------------------------
+---
 
 # 10. Production techniques: observed results and likely methods
 
@@ -1119,68 +1125,71 @@ The following table separates what can be seen from plausible production
 methods. Exact software and plugin attribution cannot be established
 from the still frames alone.
 
-  -----------------------------------------------------------------------
-  Visible result    What is           Plausible or      Confidence in
-                    observable        recommended       method
-                                      method
-  ----------------- ----------------- ----------------- -----------------
-  Rough rectangular Uneven white or   Hand-drawn        High
-  borders           dark lines        artwork,
-                                      distressed vector
-                                      strokes or
-                                      procedural edge
-                                      variation
+---
 
-  Grainy dark       Fine visible      Film-grain        High
-  surfaces          texture           overlay, scanned  
-                                      material or
-                                      generated noise
+Visible result What is Plausible or Confidence in
+observable recommended method
+method
 
-  Paper surfaces    Fibres, speckles  Scanned or        High
-                    and uneven tone   photographed
-                                      paper texture
+---
 
-  Halftone          Printed dot       Halftone screen   High
-  illustrations     structure         or scanned
-                                      printed source
+Rough rectangular Uneven white or Hand-drawn High
+borders dark lines artwork,
+distressed vector
+strokes or
+procedural edge
+variation
 
-  Character         Subject separated Alpha             High
-  compositing       from background   compositing,
-                    in some frames    masking or keyed  
-                                      source
+Grainy dark Fine visible Film-grain High
+surfaces texture overlay, scanned  
+material or
+generated noise
 
-  Waveform graphics Oscillating or    Audio             Medium
-                    pulse-like line   visualization,
-                                      vector artwork or
-                                      keyframed shape
+Paper surfaces Fibres, speckles Scanned or High
+and uneven tone photographed
+paper texture
 
-  Technical symbols Repeated crosses, Custom vector     High
-                    ticks and         assets or
-                    brackets          procedural shape  
-                                      objects
+Halftone Printed dot Halftone screen High
+illustrations structure or scanned
+printed source
 
-  Subject scale     Different subject Keyframed         Medium
-  changes           sizes across      transform or
-                    frames            different source  
-                                      crops
+Character Subject separated Alpha High
+compositing from background compositing,
+in some frames masking or keyed  
+source
 
-  Photocopy         High-contrast     Tonal adjustment, High
-  appearance        grainy            thresholding and  
-                    reproduction      noise
+Waveform graphics Oscillating or Audio Medium
+pulse-like line visualization,
+vector artwork or
+keyframed shape
 
-  Print             Possible small    Layer/channel     Medium
-  misregistration   offsets or rough  displacement or
-                    edges             scanned source
+Technical symbols Repeated crosses, Custom vector High
+ticks and assets or
+brackets procedural shape  
+objects
 
-  Japanese vertical Vertical          Native vertical   High
-  text              editorial layout  typesetting or
-                                      prepared artwork  
+Subject scale Different subject Keyframed Medium
+changes sizes across transform or
+frames different source  
+crops
 
-Pencil/ink        Visible line      Original drawing, High
-  drawing           quality and       scan or
-                    construction      photographed
-                                      artwork
-  -----------------------------------------------------------------------
+Photocopy High-contrast Tonal adjustment, High
+appearance grainy thresholding and  
+reproduction noise
+
+Print Possible small Layer/channel Medium
+misregistration offsets or rough displacement or
+edges scanned source
+
+Japanese vertical Vertical Native vertical High
+text editorial layout typesetting or
+prepared artwork
+
+Pencil/ink Visible line Original drawing, High
+drawing quality and scan or
+construction photographed
+artwork
+-----------------------------------------------------------------------
 
 ## 10.1 What cannot be inferred reliably
 
@@ -1196,7 +1205,7 @@ The editor should therefore reproduce the visible behaviour and expose
 the underlying controls, rather than attempt to imitate an unverified
 software pipeline.
 
-------------------------------------------------------------------------
+---
 
 # 11. Native editor architecture
 
@@ -1233,24 +1242,26 @@ same underlying object model.
 
 ## 11.2 Core native object types
 
-  Object                Responsibility
-  --------------------- -------------------------------------------
-  `ArchiveFrame`        Main technical border assembly
-  `CalibrationMarks`    Ticks, crosses and registration marks
-  `AnnotationText`      Vertical or horizontal editorial text
-  `SignalVisualizer`    Waveform and signal graphics
-  `PaperSurface`        Paper material and surface properties
-  `PrintedPage`         Page composition container
-  `IllustrationFrame`   Image placement, crop and bounds
-  `FilmTexture`         Grain, dust and scratches
-  `PrintTreatment`      Halftone, photocopy and ink processing
-  `EditorialCard`       Title and metadata composition
-  `FrameMask`           Dashed, rectangular or custom crop region
-  `HatchingPattern`     Repeating diagonal strokes
-  `PrintedBorder`       Ink-like page border
-  `TextBlock`           Editable page or editorial typography
-  `SubtitleBlock`       Time-based subtitle
-  `RegistrationMark`    Reusable cross or registration symbol
+Object Responsibility
+
+---
+
+`ArchiveFrame` Main technical border assembly
+`CalibrationMarks` Ticks, crosses and registration marks
+`AnnotationText` Vertical or horizontal editorial text
+`SignalVisualizer` Waveform and signal graphics
+`PaperSurface` Paper material and surface properties
+`PrintedPage` Page composition container
+`IllustrationFrame` Image placement, crop and bounds
+`FilmTexture` Grain, dust and scratches
+`PrintTreatment` Halftone, photocopy and ink processing
+`EditorialCard` Title and metadata composition
+`FrameMask` Dashed, rectangular or custom crop region
+`HatchingPattern` Repeating diagonal strokes
+`PrintedBorder` Ink-like page border
+`TextBlock` Editable page or editorial typography
+`SubtitleBlock` Time-based subtitle
+`RegistrationMark` Reusable cross or registration symbol
 
 ## 11.3 Object behaviour
 
@@ -1294,11 +1305,11 @@ The editor should make coordinate space explicit:
 - **Object-local:** texture or marks move with the object.
 - **Group-local:** material is shared across a group.
 - **Composition-local:** texture stays fixed relative to the overall
-    canvas.
+  canvas.
 - **Source-local:** treatment follows the source image before it is
-    transformed.
+  transformed.
 - **Output/frame-local:** treatment is applied to the final output
-    frame.
+  frame.
 
 This is especially important for grain, paper fibres and dust. A paper
 texture that slides independently of the page will look incorrect unless
@@ -1314,7 +1325,7 @@ The same project state should produce the same output. If temporal
 randomness is enabled, the random sequence should still be reproducible
 from the stored seed and frame/time.
 
-------------------------------------------------------------------------
+---
 
 # 12. Preset library
 
@@ -1360,10 +1371,10 @@ marks; - small metadata labels; - restrained grain.
 - Any imported artwork should retain its original asset reference.
 - The user should be able to save a modified preset as a new variant.
 - A preset should declare required fonts or assets and report missing
-    dependencies.
+  dependencies.
 - Presets should preserve their internal hierarchy when resized.
 
-------------------------------------------------------------------------
+---
 
 # 13. Aspect ratios and responsive composition
 
@@ -1398,7 +1409,7 @@ A profile should store: - target aspect ratio; - safe margins; - frame
 insets; - annotation anchor; - subject fit mode; - typography scaling
 behaviour; - pattern spacing behaviour; - crop policy.
 
-------------------------------------------------------------------------
+---
 
 # 14. Recommended production workflow
 
@@ -1454,7 +1465,7 @@ intentionally printed or annotated. A technical frame can contain an
 illustration, but its borders should still behave like a technical
 graphic rather than a page border.
 
-------------------------------------------------------------------------
+---
 
 # 15. Quality-control checklist
 
@@ -1463,9 +1474,9 @@ Use this checklist during composition review.
 ## 15.1 Identity
 
 - [ ] Does the composition have a clear dominant mode: Technical
-    Archive, Printed Memory or deliberate hybrid?
+      Archive, Printed Memory or deliberate hybrid?
 - [ ] Is the contrast between controlled structure and imperfect
-    material present?
+      material present?
 - [ ] Does the image feel composed rather than decorated?
 - [ ] Are the recurring graphic elements used with purpose?
 
@@ -1491,7 +1502,7 @@ Use this checklist during composition review.
 - [ ] Is Japanese vertical writing genuinely vertical?
 - [ ] Are punctuation and line breaks acceptable?
 - [ ] Is the text role clear: annotation, title, metadata, page text
-    or subtitle?
+      or subtitle?
 - [ ] Is the type readable at the final output size?
 - [ ] Does the text remain editable where expected?
 
@@ -1503,7 +1514,7 @@ Use this checklist during composition review.
 - [ ] Is temporal grain stable and reproducible?
 - [ ] Are transitions applied to the correct layers?
 - [ ] Does the animation support the music and composition rather than
-    distract from them?
+      distract from them?
 
 ## 15.6 Technical output
 
@@ -1513,64 +1524,67 @@ Use this checklist during composition review.
 - [ ] Are procedural effects deterministic?
 - [ ] Are missing fonts or assets reported?
 - [ ] Does the composition adapt correctly to the selected aspect
-    ratio?
+      ratio?
 
-------------------------------------------------------------------------
+---
 
 # 16. Implementation priorities
 
 The following order prioritizes the foundations that unlock the largest
 number of later capabilities.
 
-  -----------------------------------------------------------------------
-  Priority                Module                  Why it matters
-  ----------------------- ----------------------- -----------------------
-  P0                      Native editable object  Required for all
-                          and group model         reusable compositions
+---
 
-  P0                      Composition coordinate  Prevents texture and
-                          spaces                  layout behaviour from
-                                                  becoming inconsistent
+Priority Module Why it matters
 
-  P0                      Layered compositing and Required for both
-                          masks                   visual systems
+---
 
-  P0                      Texture/material        Central to the identity
-                          pipeline
+P0 Native editable object Required for all
+and group model reusable compositions
 
-  P1                      ArchiveFrame and        Establishes the two
-                          PrintedPage             primary composition
-                                                  structures
+P0 Composition coordinate Prevents texture and
+spaces layout behaviour from
+becoming inconsistent
 
-  P1                      Japanese vertical       Essential to the
-                          typography              editorial language
+P0 Layered compositing and Required for both
+masks visual systems
 
-  P1                      Paper and film texture  Reusable physical-media
-                          objects                 behaviour
+P0 Texture/material Central to the identity
+pipeline
 
-  P1                      Non-destructive image   Enables print and
-                          treatments              photocopy looks
+P1 ArchiveFrame and Establishes the two
+PrintedPage primary composition
+structures
 
-  P2                      Calibration and         Makes technical
-                          hatching objects        compositions efficient
+P1 Japanese vertical Essential to the
+typography editorial language
 
-  P2                      Waveform and signal     Supports
-                          objects                 instrumentation
-                                                  language
+P1 Paper and film texture Reusable physical-media
+objects behaviour
 
-  P2                      Keyframed object        Enables restrained
-                          behaviours              motion
+P1 Non-destructive image Enables print and
+treatments photocopy looks
 
-  P3                      Audio-reactive controls Useful extension, not a
-                                                  prerequisite
+P2 Calibration and Makes technical
+hatching objects compositions efficient
 
-  P3                      Advanced procedural     Adds variation after
-                          border generation       the core model works
+P2 Waveform and signal Supports
+objects instrumentation
+language
 
-P3                      Expanded transition     Should follow
-                          library                 composition and motion
-                                                  foundations
-  -----------------------------------------------------------------------
+P2 Keyframed object Enables restrained
+behaviours motion
+
+P3 Audio-reactive controls Useful extension, not a
+prerequisite
+
+P3 Advanced procedural Adds variation after
+border generation the core model works
+
+P3 Expanded transition Should follow
+library composition and motion
+foundations
+-----------------------------------------------------------------------
 
 ## 16.1 Avoid premature implementation
 
@@ -1582,7 +1596,7 @@ compositing; - material ownership; - text layout.
 Without these foundations, every new visual feature risks becoming an
 isolated filter or a flattened graphic.
 
-------------------------------------------------------------------------
+---
 
 # 17. Known limitations and open questions
 
@@ -1609,7 +1623,7 @@ render resolution, frame rate and codec.
 Where source evidence is unavailable, the editor should provide flexible
 controls rather than pretending the original process is known.
 
-------------------------------------------------------------------------
+---
 
 # 18. Glossary
 
@@ -1657,7 +1671,7 @@ in this guide.
 **Tracking guide** --- A dashed or bracketed region used to frame or
 indicate a subject.
 
-------------------------------------------------------------------------
+---
 
 # 19. Chapter 01 summary
 
@@ -1665,9 +1679,9 @@ eli_lab's visual language is not a preset. It is a compositional system
 built from two related modes:
 
 - **Technical Archive:** dark, framed, instrumented, annotated and
-    granular.
+  granular.
 - **Printed Memory:** paper-based, illustration-led, editorial and
-    imperfectly reproduced.
+  imperfectly reproduced.
 
 They share a controlled graphic vocabulary: rectangles, borders, ticks,
 crosses, hatching, Japanese text, negative space and restrained colour.

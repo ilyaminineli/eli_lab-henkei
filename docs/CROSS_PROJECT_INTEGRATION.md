@@ -9,12 +9,12 @@
 
 HENKEI is the destination workstation and owns the canonical project, scene graph, timeline, command/history system, render evaluation and OUTPUT delivery. The companion repositories remain independent creative tools and are the primary development homes for their respective specialist workflows.
 
-| Area | Primary development home | HENKEI destination |
-|---|---|---|
-| Editable vector construction, paths, SVG hierarchy, procedural vector generators and vector presets | SVG Composer | SCENE / internal VECTOR workflow, represented as native editable definitions and instances |
-| Timeline, multitrack editorial interaction, realisations, typed graph workflows, automation, motion paths and source-time remapping | Video Editor | EDIT / MOTION, translated into ELIHK's canonical timeline and evaluation model |
-| Media/source lifecycle, shared project persistence, canonical scene graph, frame renderer and delivery | HENKEI | HENKEI only |
-| Physical material processes, field operators and print/optical process foundation | ELI LAB FILTERS | FILTERS remains isolated; HENKEI adapter is a final-stage task after that foundation is coherent and validated |
+| Area                                                                                                                                | Primary development home | HENKEI destination                                                                                             |
+| ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------- |
+| Editable vector construction, paths, SVG hierarchy, procedural vector generators and vector presets                                 | SVG Composer             | SCENE / internal VECTOR workflow, represented as native editable definitions and instances                     |
+| Timeline, multitrack editorial interaction, realisations, typed graph workflows, automation, motion paths and source-time remapping | Video Editor             | EDIT / MOTION, translated into ELIHK's canonical timeline and evaluation model                                 |
+| Media/source lifecycle, shared project persistence, canonical scene graph, frame renderer and delivery                              | HENKEI                   | HENKEI only                                                                                                    |
+| Physical material processes, field operators and print/optical process foundation                                                   | ELI LAB FILTERS          | FILTERS remains isolated; HENKEI adapter is a final-stage task after that foundation is coherent and validated |
 
 The source repositories may keep their own project formats, UI state, local persistence and application shells. Those are legitimate standalone-product concerns, not things to transplant into HENKEI.
 
@@ -34,6 +34,7 @@ The source repositories may keep their own project formats, UI state, local pers
 ## 3. Integration milestones
 
 ### I0 — Capability and dependency audit
+
 **Status: complete — source and test audit committed in [INTEGRATION_CAPABILITY_MATRIX.md](INTEGRATION_CAPABILITY_MATRIX.md)**
 
 - [x] Inspect current main source, tests and runtime behavior in both companion repositories.
@@ -46,6 +47,7 @@ The source repositories may keep their own project formats, UI state, local pers
 **Exit achieved:** the capability matrix records source modules, ownership, reuse decisions, exact commits, CI evidence, limitations and open blockers. No source code was copied. The SVG CI issue recorded at the audit snapshot has since been corrected in the source repository and its full CI sequence is green; the missing license declarations remain a code/asset reuse gate.
 
 ### I1 — Shared adapter and interchange contract
+
 **Status: I1.4 complete.**
 **Depends on:** I0
 
@@ -70,7 +72,9 @@ The source repositories may keep their own project formats, UI state, local pers
 **I1.4 exit achieved:** [ADAPTER_TRANSACTION_CONTRACT.md](ADAPTER_TRANSACTION_CONTRACT.md) defines session-scoped optimistic transactions. The headless coordinator stages detached candidate ELIHK snapshots, validates them with the canonical project validator, commits once through `commitProject`, and leaves undo/redo with the existing session history. Cancellation discards staged data; stale revisions conflict without overwrite; repeated transaction IDs are idempotent within the live session and reject payload/base reuse. The shared fixture envelope and compatibility buckets remain authoritative for unknown fields, missing assets, fonts, unsupported operators and external references. No source-editor shell or parallel command/history/project system is introduced.
 
 **Verification:** HENKEI [CI #1200](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52422555594) passed the complete unit, syntax and browser acceptance workflow on `848ccfcc576a637bb46fffb03639c56b2695a9a1`. I1.4 is closed; I2 may proceed. Earlier browser runs #1192/#1196 exposed unrelated OUTPUT color/asset-browser acceptance failures, but the final #1200 run is green.
+
 ### I2 — SVG Composer → HENKEI VECTOR bridge
+
 **Status:** I2.1–I2.4 are closed and browser-verified; I2.5 masks is the next integration slice.  
 **Depends on:** I1 and HENKEI native object/definition contracts
 
@@ -95,6 +99,7 @@ The source repositories may keep their own project formats, UI state, local pers
 **Exit:** a real SVG Composer composition can be inserted, edited natively, saved/reopened as ELIHK and rendered/exported deterministically without the SVG Composer shell.
 
 ### I3 — Video Editor → HENKEI temporal bridge
+
 **Depends on:** I1 and HENKEI H2 frame/keyframe foundation
 
 - [ ] Reconcile automation target/value contracts with HENKEI's object/property animation tracks.
@@ -107,6 +112,7 @@ The source repositories may keep their own project formats, UI state, local pers
 **Exit:** representative automation, motion-path and time-remap fixtures evaluate identically within declared supported semantics after import/save/reopen.
 
 ### I4 — Video Editor → HENKEI editorial workflow bridge
+
 **Depends on:** I1, I3 and HENKEI M1 EDIT foundation
 
 - [ ] Compare source/clip/track/realisation contracts against HENKEI M1.1–M1.12 before adopting anything.
@@ -118,6 +124,7 @@ The source repositories may keep their own project formats, UI state, local pers
 **Exit:** one HENKEI project supports the selected editorial workflow from source import through edit and deterministic output, with no duplicated media/timeline model.
 
 ### I5 — Unified workflow acceptance and release
+
 **Depends on:** I2–I4
 
 - [ ] Run representative vector-only, motion-only, editorial and hybrid Eikyotan projects through the unified HENKEI workflow.

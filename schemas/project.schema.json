@@ -48,10 +48,7 @@
           "type": "integer"
         },
         "seed": {
-          "type": [
-            "integer",
-            "null"
-          ],
+          "type": ["integer", "null"],
           "minimum": 0,
           "maximum": 4294967295
         },
@@ -93,11 +90,7 @@
     },
     "settings": {
       "type": "object",
-      "required": [
-        "width",
-        "height",
-        "fps"
-      ],
+      "required": ["width", "height", "fps"],
       "properties": {
         "width": {
           "type": "integer",
@@ -113,10 +106,7 @@
         },
         "frameRate": {
           "type": "object",
-          "required": [
-            "numerator",
-            "denominator"
-          ],
+          "required": ["numerator", "denominator"],
           "properties": {
             "numerator": {
               "type": "integer",
@@ -143,37 +133,21 @@
           },
           "source": {
             "type": "object",
-            "required": [
-              "id",
-              "kind",
-              "availability",
-              "locator",
-              "provenance"
-            ],
+            "required": ["id", "kind", "availability", "locator", "provenance"],
             "properties": {
               "id": {
                 "type": "string",
                 "minLength": 1
               },
               "kind": {
-                "enum": [
-                  "embedded",
-                  "external",
-                  "generated"
-                ]
+                "enum": ["embedded", "external", "generated"]
               },
               "availability": {
-                "enum": [
-                  "available",
-                  "missing",
-                  "unresolved"
-                ]
+                "enum": ["available", "missing", "unresolved"]
               },
               "locator": {
                 "type": "object",
-                "required": [
-                  "type"
-                ],
+                "required": ["type"],
                 "properties": {
                   "type": {
                     "type": "string",
@@ -183,10 +157,7 @@
                 "additionalProperties": true
               },
               "mimeType": {
-                "type": [
-                  "string",
-                  "null"
-                ]
+                "type": ["string", "null"]
               },
               "size": {
                 "type": "integer",
@@ -201,16 +172,11 @@
               },
               "timebase": {
                 "type": "object",
-                "required": [
-                  "frameRate"
-                ],
+                "required": ["frameRate"],
                 "properties": {
                   "frameRate": {
                     "type": "object",
-                    "required": [
-                      "numerator",
-                      "denominator"
-                    ],
+                    "required": ["numerator", "denominator"],
                     "properties": {
                       "numerator": {
                         "type": "integer",
@@ -225,10 +191,7 @@
                   },
                   "duration": {
                     "type": "object",
-                    "required": [
-                      "numerator",
-                      "denominator"
-                    ],
+                    "required": ["numerator", "denominator"],
                     "properties": {
                       "numerator": {
                         "type": "integer",
@@ -267,10 +230,7 @@
                   },
                   "frameRate": {
                     "type": "object",
-                    "required": [
-                      "numerator",
-                      "denominator"
-                    ],
+                    "required": ["numerator", "denominator"],
                     "properties": {
                       "numerator": {
                         "type": "integer",
@@ -338,9 +298,7 @@
                         },
                         "locator": {
                           "type": "object",
-                          "required": [
-                            "type"
-                          ],
+                          "required": ["type"],
                           "properties": {
                             "type": {
                               "enum": [
@@ -427,10 +385,7 @@
     },
     "timeline": {
       "type": "object",
-      "required": [
-        "durationFrames",
-        "tracks"
-      ],
+      "required": ["durationFrames", "tracks"],
       "properties": {
         "durationFrames": {
           "type": "integer",
@@ -453,10 +408,7 @@
                 "minimum": 1
               },
               "kind": {
-                "enum": [
-                  "video",
-                  "audio"
-                ]
+                "enum": ["video", "audio"]
               },
               "name": {
                 "type": "string",
@@ -514,19 +466,11 @@
                     },
                     "sourceRange": {
                       "type": "object",
-                      "required": [
-                        "in",
-                        "out",
-                        "unit",
-                        "unitsPerSecond"
-                      ],
+                      "required": ["in", "out", "unit", "unitsPerSecond"],
                       "properties": {
                         "in": {
                           "type": "object",
-                          "required": [
-                            "numerator",
-                            "denominator"
-                          ],
+                          "required": ["numerator", "denominator"],
                           "properties": {
                             "numerator": {
                               "type": "integer",
@@ -541,10 +485,7 @@
                         },
                         "out": {
                           "type": "object",
-                          "required": [
-                            "numerator",
-                            "denominator"
-                          ],
+                          "required": ["numerator", "denominator"],
                           "properties": {
                             "numerator": {
                               "type": "integer",
@@ -558,18 +499,11 @@
                           "additionalProperties": false
                         },
                         "unit": {
-                          "enum": [
-                            "frames",
-                            "samples",
-                            "seconds"
-                          ]
+                          "enum": ["frames", "samples", "seconds"]
                         },
                         "unitsPerSecond": {
                           "type": "object",
-                          "required": [
-                            "numerator",
-                            "denominator"
-                          ],
+                          "required": ["numerator", "denominator"],
                           "properties": {
                             "numerator": {
                               "type": "integer",
@@ -587,10 +521,7 @@
                     },
                     "playbackRate": {
                       "type": "object",
-                      "required": [
-                        "numerator",
-                        "denominator"
-                      ],
+                      "required": ["numerator", "denominator"],
                       "properties": {
                         "numerator": {
                           "type": "integer",
@@ -625,9 +556,7 @@
                       "const": "media-track"
                     }
                   },
-                  "required": [
-                    "type"
-                  ]
+                  "required": ["type"]
                 },
                 "then": {
                   "required": [
@@ -648,10 +577,7 @@
         },
         "workRange": {
           "type": "object",
-          "required": [
-            "startFrame",
-            "endFrameExclusive"
-          ],
+          "required": ["startFrame", "endFrameExclusive"],
           "properties": {
             "startFrame": {
               "type": "integer",

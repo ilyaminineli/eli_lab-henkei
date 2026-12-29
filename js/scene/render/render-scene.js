@@ -12,12 +12,10 @@ export function renderScene(
   svg.setAttribute("aria-label", scene.name);
   svg.setAttribute("preserveAspectRatio", "xMidYMid meet");
   for (const layer of scene.layers) {
-    const node = renderLayer(
-      layer,
-      layer.id === selectedLayerId,
-      assets,
-      { ...renderOptions, selectedLayerId },
-    );
+    const node = renderLayer(layer, layer.id === selectedLayerId, assets, {
+      ...renderOptions,
+      selectedLayerId,
+    });
     if (node) svg.append(node);
   }
   if (

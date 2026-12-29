@@ -90,12 +90,7 @@
       "height": 360,
       "background": "#101010",
       "transparent": false,
-      "viewBox": [
-        0,
-        0,
-        640,
-        360
-      ]
+      "viewBox": [0, 0, 640, 360]
     },
     "seed": 17,
     "palette": "mono",

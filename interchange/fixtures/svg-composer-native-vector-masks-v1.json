@@ -91,12 +91,7 @@
       "height": 360,
       "background": "#101010",
       "transparent": true,
-      "viewBox": [
-        0,
-        0,
-        640,
-        360
-      ]
+      "viewBox": [0, 0, 640, 360]
     },
     "seed": 51,
     "palette": "mono",
@@ -233,9 +228,6 @@
       "maskCount": 2,
       "primitiveCount": 4
     },
-    "maskSemantics": [
-      "alpha",
-      "luminance"
-    ]
+    "maskSemantics": ["alpha", "luminance"]
   }
 }

@@ -28,7 +28,10 @@ test("relative path resolution uses an explicit adapter and returns an ephemeral
   const file = { name: "footage.mov", type: "video/quicktime", size: 128 };
   let received;
   const result = await resolveExternalAssetSource(externalAsset(), {
-    resolveFilePath: async (locator) => { received = locator; return file; },
+    resolveFilePath: async (locator) => {
+      received = locator;
+      return file;
+    },
   });
   assert.equal(received.path, "media/footage.mov");
   assert.equal(result.assetId, "asset-external");
@@ -37,32 +40,51 @@ test("relative path resolution uses an explicit adapter and returns an ephemeral
   assert.equal(result.availability, "available");
   assert.equal(result.resource, file);
   assert.deepEqual(result.metadata, {
-    name: "footage.mov", mimeType: "video/quicktime", size: 128, lastModified: null,
+    name: "footage.mov",
+    mimeType: "video/quicktime",
+    size: 128,
+    lastModified: null,
   });
 });
 
 test("missing files, denied permissions and unsupported locators have distinct results", async () => {
   const missing = await resolveExternalAssetSource(externalAsset(), {
-    resolveFilePath: async () => { const error = new Error("gone"); error.name = "NotFoundError"; throw error; },
+    resolveFilePath: async () => {
+      const error = new Error("gone");
+      error.name = "NotFoundError";
+      throw error;
+    },
   });
   assert.equal(missing.status, "missing");
   assert.equal(missing.availability, "missing");
 
   const denied = await resolveExternalAssetSource(externalAsset(), {
-    resolveFilePath: async () => { const error = new Error("denied"); error.name = "NotAllowedError"; throw error; },
+    resolveFilePath: async () => {
+      const error = new Error("denied");
+      error.name = "NotAllowedError";
+      throw error;
+    },
   });
   assert.equal(denied.status, "permission-denied");
   assert.equal(denied.availability, "unresolved");
 
-  const unsupported = await resolveExternalAssetSource(externalAsset({
-    source: { ...externalAsset().source, locator: { type: "device-path", path: "/dev/video0" } },
-  }));
+  const unsupported = await resolveExternalAssetSource(
+    externalAsset({
+      source: {
+        ...externalAsset().source,
+        locator: { type: "device-path", path: "/dev/video0" },
+      },
+    }),
+  );
   assert.equal(unsupported.status, "unsupported-locator");
 });
 
 test("URI resolution classifies HTTP missing, permission and successful responses", async () => {
   const asset = externalAsset({
-    source: { ...externalAsset().source, locator: { type: "uri", uri: "https://media.example/clip.mov" } },
+    source: {
+      ...externalAsset().source,
+      locator: { type: "uri", uri: "https://media.example/clip.mov" },
+    },
   });
   const missing = await resolveExternalAssetSource(asset, {
     fetchResource: async () => ({ ok: false, status: 404 }),
@@ -82,20 +104,43 @@ test("URI resolution classifies HTTP missing, permission and successful response
 
 test("unsupported schemes and path traversal are rejected before adapters run", async () => {
   let called = false;
-  const badUri = await resolveExternalAssetSource(externalAsset({
-    source: { ...externalAsset().source, locator: { type: "uri", uri: "file:///etc/passwd" } },
-  }), { fetchResource: async () => { called = true; } });
+  const badUri = await resolveExternalAssetSource(
+    externalAsset({
+      source: {
+        ...externalAsset().source,
+        locator: { type: "uri", uri: "file:///etc/passwd" },
+      },
+    }),
+    {
+      fetchResource: async () => {
+        called = true;
+      },
+    },
+  );
   assert.equal(badUri.reason, "unsupported-scheme");
-  const traversal = await resolveExternalAssetSource(externalAsset({
-    source: { ...externalAsset().source, locator: { type: "relative-path", path: "../secret.mov" } },
-  }), { resolveFilePath: async () => { called = true; } });
+  const traversal = await resolveExternalAssetSource(
+    externalAsset({
+      source: {
+        ...externalAsset().source,
+        locator: { type: "relative-path", path: "../secret.mov" },
+      },
+    }),
+    {
+      resolveFilePath: async () => {
+        called = true;
+      },
+    },
+  );
   assert.equal(traversal.reason, "path-escapes-project-root");
   assert.equal(called, false);
 });
 
 test("browser-file locator requires a fresh session resource after project reopen", async () => {
   const asset = externalAsset({
-    source: { ...externalAsset().source, locator: { type: "browser-file", name: "footage.mov", size: 128 } },
+    source: {
+      ...externalAsset().source,
+      locator: { type: "browser-file", name: "footage.mov", size: 128 },
+    },
   });
   const unavailable = await resolveExternalAssetSource(asset);
   assert.equal(unavailable.reason, "relink-required");
@@ -108,10 +153,22 @@ test("browser-file locator requires a fresh session resource after project reope
 
 test("external relinking preserves asset and source IDs and never persists a File object", () => {
   const asset = externalAsset();
-  const next = relinkExternalAssetSource(asset, {
-    locator: { type: "browser-file", name: "new-footage.mov", size: 1024, lastModified: 1234 },
-    name: "new-footage.mov", mimeType: "video/quicktime", size: 1024, lastModified: 1234,
-  }, { now: "2026-12-27T12:00:00.000Z" });
+  const next = relinkExternalAssetSource(
+    asset,
+    {
+      locator: {
+        type: "browser-file",
+        name: "new-footage.mov",
+        size: 1024,
+        lastModified: 1234,
+      },
+      name: "new-footage.mov",
+      mimeType: "video/quicktime",
+      size: 1024,
+      lastModified: 1234,
+    },
+    { now: "2026-12-27T12:00:00.000Z" },
+  );
   assert.equal(next.id, asset.id);
   assert.equal(next.source.id, asset.source.id);
   assert.equal(next.source.kind, "external");
@@ -126,13 +183,24 @@ test("project resolver processes only external assets and does not mutate projec
   const project = createProject();
   const external = externalAsset();
   project.assets.push(external, {
-    id: "embedded", name: "still.png", data: "data:image/png;base64,AA==",
-    source: { id: "source-embedded", kind: "embedded", availability: "available",
-      locator: { type: "embedded" }, provenance: {} },
+    id: "embedded",
+    name: "still.png",
+    data: "data:image/png;base64,AA==",
+    source: {
+      id: "source-embedded",
+      kind: "embedded",
+      availability: "available",
+      locator: { type: "embedded" },
+      provenance: {},
+    },
   });
   const before = structuredClone(project);
   const results = await resolveProjectExternalAssetSources(project, {
-    resolveFilePath: async () => ({ name: "footage.mov", type: "video/quicktime", size: 1 }),
+    resolveFilePath: async () => ({
+      name: "footage.mov",
+      type: "video/quicktime",
+      size: 1,
+    }),
   });
   assert.equal(results.length, 1);
   assert.equal(results[0].sourceId, "source-external");

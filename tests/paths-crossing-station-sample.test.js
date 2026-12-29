@@ -11,7 +11,13 @@ import {
 } from "../js/scene/samples/create-paths-crossing-station.js";
 
 const supportedVectorElements = new Set([
-  "rect", "line", "polygon", "circle", "ellipse", "path", "text",
+  "rect",
+  "line",
+  "polygon",
+  "circle",
+  "ellipse",
+  "path",
+  "text",
 ]);
 
 function walk(layers, result = []) {
@@ -30,9 +36,15 @@ function installSvgDocument() {
         attributes: {},
         children: [],
         dataset: {},
-        setAttribute(key, value) { this.attributes[key] = String(value); },
-        append(child) { this.children.push(child); },
-        set textContent(value) { this.text = value; },
+        setAttribute(key, value) {
+          this.attributes[key] = String(value);
+        },
+        append(child) {
+          this.children.push(child);
+        },
+        set textContent(value) {
+          this.text = value;
+        },
       };
     },
   };
@@ -106,28 +118,35 @@ test("uses only current vector element types and deterministic seeded variation"
   for (const layer of vectors) {
     assert.ok(Array.isArray(layer.elements), layer.name);
     for (const element of layer.elements) {
-      assert.ok(supportedVectorElements.has(element.type), layer.name + ": " + element.type);
+      assert.ok(
+        supportedVectorElements.has(element.type),
+        layer.name + ": " + element.type,
+      );
     }
   }
   const firstPaper = vectors.find((layer) => layer.id === "paper-grain");
-  const alternatePaper = alternateLayers.find((layer) => layer.id === "paper-grain");
+  const alternatePaper = alternateLayers.find(
+    (layer) => layer.id === "paper-grain",
+  );
   assert.notDeepEqual(firstPaper.elements, alternatePaper.elements);
-  assert.equal(
-    first.extensions["henkei.sample"].variationSeed,
-    240713,
-  );
-  assert.equal(
-    alternate.extensions["henkei.sample"].variationSeed,
-    240714,
-  );
+  assert.equal(first.extensions["henkei.sample"].variationSeed, 240713);
+  assert.equal(alternate.extensions["henkei.sample"].variationSeed, 240714);
 });
 
 test("native ELIHK round-trip preserves nested sample hierarchy and variation seed", () => {
   const project = createPathsCrossingStationProject({ seed: 8102 });
   const restored = parseNativeProject(serializeNativeProject(project));
   assert.deepEqual(
-    walk(restored.scenes[0].layers).map(({ id, type, name }) => ({ id, type, name })),
-    walk(project.scenes[0].layers).map(({ id, type, name }) => ({ id, type, name })),
+    walk(restored.scenes[0].layers).map(({ id, type, name }) => ({
+      id,
+      type,
+      name,
+    })),
+    walk(project.scenes[0].layers).map(({ id, type, name }) => ({
+      id,
+      type,
+      name,
+    })),
   );
   assert.deepEqual(
     restored.extensions["henkei.sample"],
@@ -169,17 +188,28 @@ test("recursive renderer produces the nested sample tree without unsupported nod
   }
 });
 
-
 test("Master Layer variation rerolls deterministic slots without replacing the scene tree", () => {
   const first = createPathsCrossingStationProject({ seed: 240713 });
   const rerolled = updatePathsCrossingStationVariation(first, { seed: 240714 });
   const repeated = updatePathsCrossingStationVariation(first, { seed: 240714 });
   const get = (project, id) =>
     walk(project.scenes[0].layers).find((layer) => layer.id === id);
-  assert.deepEqual(get(rerolled, "paper-grain").elements, get(repeated, "paper-grain").elements);
-  assert.deepEqual(get(rerolled, "rail-sleepers").elements, get(repeated, "rail-sleepers").elements);
-  assert.notDeepEqual(get(first, "paper-grain").elements, get(rerolled, "paper-grain").elements);
-  assert.notDeepEqual(get(first, "rail-sleepers").elements, get(rerolled, "rail-sleepers").elements);
+  assert.deepEqual(
+    get(rerolled, "paper-grain").elements,
+    get(repeated, "paper-grain").elements,
+  );
+  assert.deepEqual(
+    get(rerolled, "rail-sleepers").elements,
+    get(repeated, "rail-sleepers").elements,
+  );
+  assert.notDeepEqual(
+    get(first, "paper-grain").elements,
+    get(rerolled, "paper-grain").elements,
+  );
+  assert.notDeepEqual(
+    get(first, "rail-sleepers").elements,
+    get(rerolled, "rail-sleepers").elements,
+  );
   assert.equal(get(rerolled, "waiting-person").id, "waiting-person");
   assert.equal(rerolled.scenes[0].layers[0].masterLayer.variation.seed, 240714);
   assert.equal(rerolled.extensions["henkei.sample"].variationSeed, 240714);
@@ -187,15 +217,28 @@ test("Master Layer variation rerolls deterministic slots without replacing the s
 
 test("locked Master Layer variation slots remain unchanged while unlocked slots reroll", () => {
   const first = createPathsCrossingStationProject({ seed: 240713 });
-  const locked = setPathsCrossingStationVariationLock(first, "paper-speckle", true);
-  const rerolled = updatePathsCrossingStationVariation(locked, { seed: 240715 });
+  const locked = setPathsCrossingStationVariationLock(
+    first,
+    "paper-speckle",
+    true,
+  );
+  const rerolled = updatePathsCrossingStationVariation(locked, {
+    seed: 240715,
+  });
   const get = (project, id) =>
     walk(project.scenes[0].layers).find((layer) => layer.id === id);
-  assert.deepEqual(get(locked, "paper-grain").elements, get(rerolled, "paper-grain").elements);
-  assert.notDeepEqual(get(locked, "rail-sleepers").elements, get(rerolled, "rail-sleepers").elements);
-  const paperSlot = rerolled.scenes[0].layers[0].masterLayer.variation.slots.find(
-    (slot) => slot.id === "paper-speckle",
+  assert.deepEqual(
+    get(locked, "paper-grain").elements,
+    get(rerolled, "paper-grain").elements,
   );
+  assert.notDeepEqual(
+    get(locked, "rail-sleepers").elements,
+    get(rerolled, "rail-sleepers").elements,
+  );
+  const paperSlot =
+    rerolled.scenes[0].layers[0].masterLayer.variation.slots.find(
+      (slot) => slot.id === "paper-speckle",
+    );
   assert.equal(paperSlot.locked, true);
 });
 

@@ -93,7 +93,8 @@ export function removeLayerNode(scene, layerId) {
     if (index >= 0) return layers.filter((layer) => layer.id !== layerId);
     let changed = false;
     const next = layers.map((layer) => {
-      if (layer.type !== "group" || !Array.isArray(layer.children)) return layer;
+      if (layer.type !== "group" || !Array.isArray(layer.children))
+        return layer;
       const children = remove(layer.children);
       if (children !== layer.children) {
         changed = true;
@@ -123,7 +124,8 @@ export function reorderLayerNode(scene, layerId, direction) {
     if (layers === context.siblings) return siblings;
     let changed = false;
     const next = layers.map((layer) => {
-      if (layer.type !== "group" || !Array.isArray(layer.children)) return layer;
+      if (layer.type !== "group" || !Array.isArray(layer.children))
+        return layer;
       const children = replace(layer.children);
       if (children !== layer.children) {
         changed = true;
@@ -174,7 +176,11 @@ export function groupLayers(scene, layerIds, { name = "Group" } = {}) {
   const first = contexts[0];
   if (contexts.some((context) => context.siblings !== first.siblings))
     throw new Error("Only sibling layers can be grouped together.");
-  if (contexts.some((context) => context.effectiveLocked || !context.effectiveVisible))
+  if (
+    contexts.some(
+      (context) => context.effectiveLocked || !context.effectiveVisible,
+    )
+  )
     throw new Error("Hidden or locked layers cannot be grouped.");
   const selected = new Set(uniqueIds);
   const members = first.siblings.filter((layer) => selected.has(layer.id));
@@ -259,15 +265,21 @@ export function reparentLayer(
 ) {
   const source = resolveLayerNode(scene, layerId);
   if (!source) throw new Error("Layer not found: " + layerId);
-  if (!source.editable) throw new Error("Hidden or locked ancestry prevents reparenting.");
+  if (!source.editable)
+    throw new Error("Hidden or locked ancestry prevents reparenting.");
   let targetParent = null;
   let targetParentTransform = IDENTITY;
   if (targetParentId) {
     targetParent = resolveLayerNode(scene, targetParentId);
     if (!targetParent || targetParent.layer.type !== "group")
       throw new Error("The reparent target must be an existing group.");
-    if (targetParentId === layerId || targetParent.ancestors.some((item) => item.id === layerId))
-      throw new Error("A group cannot be reparented into itself or its descendants.");
+    if (
+      targetParentId === layerId ||
+      targetParent.ancestors.some((item) => item.id === layerId)
+    )
+      throw new Error(
+        "A group cannot be reparented into itself or its descendants.",
+      );
     if (!targetParent.editable)
       throw new Error("A hidden or locked target group cannot receive layers.");
     targetParentTransform = targetParent.documentTransform;
@@ -292,22 +304,22 @@ export function reparentLayer(
   };
 }
 
-
 /** Reorder a layer relative to another sibling, or move it beside another parent. */
-export function moveLayerRelative(scene, layerId, targetId, position = "before") {
+export function moveLayerRelative(
+  scene,
+  layerId,
+  targetId,
+  position = "before",
+) {
   if (layerId === targetId) return scene;
   const source = resolveLayerNode(scene, layerId);
   const target = resolveLayerNode(scene, targetId);
-  if (!source || !target) throw new Error("Both source and target layers must exist.");
+  if (!source || !target)
+    throw new Error("Both source and target layers must exist.");
   if (!source.editable || !target.editable)
     throw new Error("Hidden or locked ancestry prevents layer reordering.");
   const sameSiblings = source.siblings === target.siblings;
   let index = target.index + (position === "after" ? 1 : 0);
   if (sameSiblings && source.index < index) index -= 1;
-  return reparentLayer(
-    scene,
-    layerId,
-    target.parent?.id ?? null,
-    index,
-  );
+  return reparentLayer(scene, layerId, target.parent?.id ?? null, index);
 }

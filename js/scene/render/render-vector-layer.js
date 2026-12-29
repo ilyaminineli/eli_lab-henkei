@@ -42,7 +42,8 @@ function rewriteLocalPaint(value, definitionIds) {
 
 function renderDefinitions(definitions, layer) {
   const ids = new Map();
-  const prefix = "henkei-" + String(layer.id).replace(/[^A-Za-z0-9_-]/g, "-") + "-";
+  const prefix =
+    "henkei-" + String(layer.id).replace(/[^A-Za-z0-9_-]/g, "-") + "-";
   for (const definition of definitions ?? [])
     ids.set(definition.sourceId, prefix + definition.id);
   if (!ids.size) return { node: null, ids };
@@ -57,11 +58,13 @@ function renderDefinitions(definitions, layer) {
         node.append(renderElement(child, layer, ids));
     } else {
       for (const stop of definition.stops ?? [])
-        node.append(createSvgNode("stop", {
-          offset: stop.offset,
-          "stop-color": stop.stopColor,
-          "stop-opacity": stop.stopOpacity,
-        }));
+        node.append(
+          createSvgNode("stop", {
+            offset: stop.offset,
+            "stop-color": stop.stopColor,
+            "stop-opacity": stop.stopOpacity,
+          }),
+        );
     }
     defs.append(node);
   }
@@ -69,7 +72,12 @@ function renderDefinitions(definitions, layer) {
 }
 
 function renderElement(element, layer, definitionIds = new Map()) {
-  const tag = element.type === "circle" ? "circle" : element.type === "group" ? "g" : element.type,
+  const tag =
+      element.type === "circle"
+        ? "circle"
+        : element.type === "group"
+          ? "g"
+          : element.type,
     attributes = {};
   for (const [key, value] of Object.entries(element)) {
     if (["type", "text", "points", "role", "children"].includes(key)) continue;
@@ -79,7 +87,10 @@ function renderElement(element, layer, definitionIds = new Map()) {
     );
     if (allowedAttributes.has(attribute))
       attributes[attribute] =
-        attribute === "fill" || attribute === "stroke" || attribute === "clip-path" || attribute === "mask"
+        attribute === "fill" ||
+        attribute === "stroke" ||
+        attribute === "clip-path" ||
+        attribute === "mask"
           ? rewriteLocalPaint(value, definitionIds)
           : value;
   }

@@ -1,4 +1,7 @@
-import { relinkAssetSource, resolveAssetSource } from "./create-asset-source.js";
+import {
+  relinkAssetSource,
+  resolveAssetSource,
+} from "./create-asset-source.js";
 import { validateProject } from "../project/validate-project.js";
 
 const MAX_SAFE_BYTES = 64 * 1024 * 1024;
@@ -52,7 +55,10 @@ function collectReferences(project) {
  * stored data URL; differently encoded but byte-equivalent files are not
  * conflated. Group traversal follows the canonical nested scene hierarchy.
  */
-export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES } = {}) {
+export function inspectProjectAssets(
+  project,
+  { maxAssetBytes = MAX_SAFE_BYTES } = {},
+) {
   if (!Number.isSafeInteger(maxAssetBytes) || maxAssetBytes < 1)
     throw new RangeError("maxAssetBytes must be a positive safe integer.");
   validateProject(project);
@@ -61,7 +67,8 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
   const contentGroups = new Map();
   for (const asset of project.assets ?? []) {
     idCounts.set(asset.id, (idCounts.get(asset.id) ?? 0) + 1);
-    if (typeof asset.data !== "string" || !asset.data.startsWith("data:")) continue;
+    if (typeof asset.data !== "string" || !asset.data.startsWith("data:"))
+      continue;
     const group = contentGroups.get(asset.data) ?? [];
     group.push(asset.id);
     contentGroups.set(asset.data, group);
@@ -72,10 +79,15 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
   for (const asset of project.assets ?? []) {
     const issues = [];
     const source = resolveAssetSource(asset);
-    if (source.kind !== "embedded" && source.availability !== "available") issues.push({ code: "source-" + source.availability, severity: source.availability === "missing" ? "error" : "warning" });
+    if (source.kind !== "embedded" && source.availability !== "available")
+      issues.push({
+        code: "source-" + source.availability,
+        severity: source.availability === "missing" ? "error" : "warning",
+      });
     if ((idCounts.get(asset.id) ?? 0) > 1)
       issues.push({ code: "duplicate-id", severity: "error" });
-    const bytes = source.kind === "embedded" ? estimateDataUrlBytes(asset.data) : null;
+    const bytes =
+      source.kind === "embedded" ? estimateDataUrlBytes(asset.data) : null;
     if (source.kind === "embedded" && bytes == null)
       issues.push({ code: "invalid-data-url", severity: "error" });
     if (
@@ -102,9 +114,10 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
         actualBytes: bytes,
       });
 
-    const duplicateIds = bytes == null
-      ? []
-      : (contentGroups.get(asset.data) ?? []).filter((id) => id !== asset.id);
+    const duplicateIds =
+      bytes == null
+        ? []
+        : (contentGroups.get(asset.data) ?? []).filter((id) => id !== asset.id);
     if (duplicateIds.length)
       issues.push({
         code: "duplicate-content",
@@ -134,7 +147,8 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
       declaredBytes: Number.isFinite(asset.size) ? asset.size : null,
       actualBytes: bytes,
       duplicateIds,
-      recoverable: ["image", "vector"].includes(asset.kind) &&
+      recoverable:
+        ["image", "vector"].includes(asset.kind) &&
         typeof asset.mimeType === "string" &&
         asset.mimeType.startsWith("image/"),
       status: issues.some((issue) => issue.severity === "error")
@@ -146,8 +160,7 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
             : "unused",
     };
     assets.push(record);
-    for (const issue of issues)
-      warnings.push({ assetId: asset.id, ...issue });
+    for (const issue of issues) warnings.push({ assetId: asset.id, ...issue });
   }
 
   const knownIds = new Set((project.assets ?? []).map((asset) => asset.id));
@@ -168,12 +181,22 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
     assetCount: assets.length,
     referencedAssets: assets.filter((asset) => asset.referenceCount > 0).length,
     unusedAssets: assets.filter((asset) => asset.referenceCount === 0).length,
-    totalEmbeddedBytes: assets.reduce((sum, asset) => sum + (asset.bytes ?? 0), 0),
+    totalEmbeddedBytes: assets.reduce(
+      (sum, asset) => sum + (asset.bytes ?? 0),
+      0,
+    ),
     errors: warnings.filter((item) => item.severity === "error").length,
     warnings: warnings.filter((item) => item.severity === "warning").length,
-    duplicateRecords: assets.filter((asset) => asset.duplicateIds.length).length,
-    missingSources: assets.filter((asset) => asset.availability !== "available" || asset.issues.some((issue) => issue.code === "invalid-data-url")).length,
-    oversized: assets.filter((asset) => asset.issues.some((issue) => issue.code === "asset-too-large")).length,
+    duplicateRecords: assets.filter((asset) => asset.duplicateIds.length)
+      .length,
+    missingSources: assets.filter(
+      (asset) =>
+        asset.availability !== "available" ||
+        asset.issues.some((issue) => issue.code === "invalid-data-url"),
+    ).length,
+    oversized: assets.filter((asset) =>
+      asset.issues.some((issue) => issue.code === "asset-too-large"),
+    ).length,
     brokenReferences: missingReferences.length,
   };
   const summary = {
@@ -197,7 +220,9 @@ export function inspectProjectAssets(project, { maxAssetBytes = MAX_SAFE_BYTES }
     ),
     warnings: Object.freeze(warnings),
     missingReferences: Object.freeze(
-      missingReferences.map((item) => Object.freeze({ ...item, layerIds: Object.freeze([...item.layerIds]) })),
+      missingReferences.map((item) =>
+        Object.freeze({ ...item, layerIds: Object.freeze([...item.layerIds]) }),
+      ),
     ),
   });
 }
@@ -211,28 +236,35 @@ export function removeUnusedProjectAssets(project) {
     return keep;
   });
   return {
-    project: assets.length === (project.assets ?? []).length
-      ? project
-      : { ...project, assets },
+    project:
+      assets.length === (project.assets ?? []).length
+        ? project
+        : { ...project, assets },
     removedIds,
   };
 }
 
 export function restoreMissingProjectAssetSource(project, assetId, source) {
   if (typeof assetId !== "string" || !assetId.trim())
-    throw new TypeError("A missing asset reference requires a stable asset ID.");
+    throw new TypeError(
+      "A missing asset reference requires a stable asset ID.",
+    );
   if ((project.assets ?? []).some((asset) => asset.id === assetId))
     throw new Error("Asset source already exists: " + assetId);
   if (
     !source ||
     typeof source.data !== "string" ||
     !source.data.startsWith("data:") ||
-    !["image/png", "image/jpeg", "image/webp", "image/svg+xml"].includes(source.mimeType) ||
+    !["image/png", "image/jpeg", "image/webp", "image/svg+xml"].includes(
+      source.mimeType,
+    ) ||
     !Number.isSafeInteger(source.size) ||
     source.size < 0 ||
     source.size > MAX_IMAGE_ASSET_BYTES
   )
-    throw new TypeError("Replacement must be a valid image source no larger than 64 MiB.");
+    throw new TypeError(
+      "Replacement must be a valid image source no larger than 64 MiB.",
+    );
   const now = new Date().toISOString();
   const asset = {
     id: assetId,
@@ -246,24 +278,45 @@ export function restoreMissingProjectAssetSource(project, assetId, source) {
     createdAt: now,
     recoveredAt: now,
   };
-  asset.source = { id: "source:" + assetId, kind: "embedded", availability: "available", locator: { type: "embedded" }, mimeType: source.mimeType, size: source.size, provenance: { originalName: asset.sourceName, importedAt: now, revision: 1 } };
+  asset.source = {
+    id: "source:" + assetId,
+    kind: "embedded",
+    availability: "available",
+    locator: { type: "embedded" },
+    mimeType: source.mimeType,
+    size: source.size,
+    provenance: {
+      originalName: asset.sourceName,
+      importedAt: now,
+      revision: 1,
+    },
+  };
   return { ...project, assets: [...(project.assets ?? []), asset] };
 }
 
 export function replaceProjectAssetSource(project, assetId, source) {
-  const index = (project.assets ?? []).findIndex((asset) => asset.id === assetId);
+  const index = (project.assets ?? []).findIndex(
+    (asset) => asset.id === assetId,
+  );
   if (index < 0) throw new Error("Asset source not found: " + assetId);
   if (
     !source ||
     typeof source.data !== "string" ||
     !source.data.startsWith("data:") ||
-    !["image/png", "image/jpeg", "image/webp", "image/svg+xml"].includes(source.mimeType) ||
+    !["image/png", "image/jpeg", "image/webp", "image/svg+xml"].includes(
+      source.mimeType,
+    ) ||
     !Number.isSafeInteger(source.size) ||
     source.size < 0 ||
     source.size > MAX_IMAGE_ASSET_BYTES
   )
-    throw new TypeError("Replacement must be a valid image source no larger than 64 MiB.");
+    throw new TypeError(
+      "Replacement must be a valid image source no larger than 64 MiB.",
+    );
   const assets = [...project.assets];
-  assets[index] = relinkAssetSource(assets[index], { ...source, kind: source.mimeType === "image/svg+xml" ? "vector" : "image" });
+  assets[index] = relinkAssetSource(assets[index], {
+    ...source,
+    kind: source.mimeType === "image/svg+xml" ? "vector" : "image",
+  });
   return { ...project, assets };
 }

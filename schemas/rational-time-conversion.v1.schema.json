@@ -138,10 +138,7 @@
             "$ref": "#/$defs/rational"
           },
           "exactFrame": {
-            "type": [
-              "integer",
-              "null"
-            ],
+            "type": ["integer", "null"],
             "minimum": 0
           }
         }
@@ -169,11 +166,7 @@
             "minimum": 0
           },
           "unit": {
-            "enum": [
-              "frames",
-              "samples",
-              "seconds"
-            ]
+            "enum": ["frames", "samples", "seconds"]
           },
           "unitsPerSecond": {
             "$ref": "#/$defs/positiveRational"
@@ -187,11 +180,7 @@
     "timeRemap": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "sourceUnitsPerSecond",
-        "points",
-        "expected"
-      ],
+      "required": ["sourceUnitsPerSecond", "points", "expected"],
       "properties": {
         "sourceUnitsPerSecond": {
           "$ref": "#/$defs/positiveRational"
@@ -201,12 +190,7 @@
           "minItems": 2,
           "items": {
             "type": "object",
-            "required": [
-              "id",
-              "localTicks",
-              "sourceTicks",
-              "interpolation"
-            ],
+            "required": ["id", "localTicks", "sourceTicks", "interpolation"],
             "properties": {
               "id": {
                 "type": "string"
@@ -220,10 +204,7 @@
                 "minimum": 0
               },
               "interpolation": {
-                "enum": [
-                  "linear",
-                  "hold"
-                ]
+                "enum": ["linear", "hold"]
               }
             }
           }
@@ -232,11 +213,7 @@
           "type": "array",
           "items": {
             "type": "object",
-            "required": [
-              "id",
-              "localFramePosition",
-              "sourcePosition"
-            ],
+            "required": ["id", "localFramePosition", "sourcePosition"],
             "properties": {
               "id": {
                 "type": "string"
@@ -255,10 +232,7 @@
     "nonIntegralFrameRate": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "frameRate",
-        "exactFrameDurationExpectedToReject"
-      ],
+      "required": ["frameRate", "exactFrameDurationExpectedToReject"],
       "properties": {
         "frameRate": {
           "$ref": "#/$defs/positiveRational"
@@ -273,10 +247,7 @@
     "rational": {
       "type": "object",
       "additionalProperties": false,
-      "required": [
-        "numerator",
-        "denominator"
-      ],
+      "required": ["numerator", "denominator"],
       "properties": {
         "numerator": {
           "type": "integer",
@@ -299,9 +270,7 @@
               "minimum": 1
             }
           },
-          "required": [
-            "numerator"
-          ]
+          "required": ["numerator"]
         }
       ]
     }

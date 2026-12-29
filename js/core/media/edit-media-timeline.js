@@ -1,23 +1,34 @@
-import { createMediaClip, mapClipProjectFrameToSourcePosition } from "./create-media-clip.js";
+import {
+  createMediaClip,
+  mapClipProjectFrameToSourcePosition,
+} from "./create-media-clip.js";
 import { rationalFromDecimal } from "./rational-time-conversion.js";
 
 function multiply(a, b) {
   const numerator = BigInt(a.numerator) * BigInt(b.numerator);
   const denominator = BigInt(a.denominator) * BigInt(b.denominator);
-  const gcd = (x, y) => y ? gcd(y, x % y) : x || 1n;
+  const gcd = (x, y) => (y ? gcd(y, x % y) : x || 1n);
   const divisor = gcd(numerator, denominator);
-  const n = numerator / divisor, d = denominator / divisor;
-  if (n > BigInt(Number.MAX_SAFE_INTEGER) || d > BigInt(Number.MAX_SAFE_INTEGER))
+  const n = numerator / divisor,
+    d = denominator / divisor;
+  if (
+    n > BigInt(Number.MAX_SAFE_INTEGER) ||
+    d > BigInt(Number.MAX_SAFE_INTEGER)
+  )
     throw new RangeError("Timeline edit source position exceeds safe bounds.");
   return { numerator: Number(n), denominator: Number(d) };
 }
 function add(a, b) {
-  const numerator = BigInt(a.numerator) * BigInt(b.denominator) +
+  const numerator =
+    BigInt(a.numerator) * BigInt(b.denominator) +
     BigInt(b.numerator) * BigInt(a.denominator);
   const denominator = BigInt(a.denominator) * BigInt(b.denominator);
-  const gcd = (x, y) => y ? gcd(y, x % y) : x || 1n;
+  const gcd = (x, y) => (y ? gcd(y, x % y) : x || 1n);
   const divisor = gcd(numerator, denominator);
-  return { numerator: Number(numerator / divisor), denominator: Number(denominator / divisor) };
+  return {
+    numerator: Number(numerator / divisor),
+    denominator: Number(denominator / divisor),
+  };
 }
 function projectRate(value) {
   return typeof value === "number"
@@ -25,13 +36,24 @@ function projectRate(value) {
     : value;
 }
 
-export function splitClipAtProjectFrame({ clip, asset, projectFrame, projectFrameRate }) {
-  if (!clip || !asset || !Number.isSafeInteger(projectFrame) ||
-      projectFrame <= clip.startFrame ||
-      projectFrame >= clip.startFrame + clip.durationFrames)
+export function splitClipAtProjectFrame({
+  clip,
+  asset,
+  projectFrame,
+  projectFrameRate,
+}) {
+  if (
+    !clip ||
+    !asset ||
+    !Number.isSafeInteger(projectFrame) ||
+    projectFrame <= clip.startFrame ||
+    projectFrame >= clip.startFrame + clip.durationFrames
+  )
     return null;
   const mapped = mapClipProjectFrameToSourcePosition({
-    clip, projectFrame, projectFrameRate,
+    clip,
+    projectFrame,
+    projectFrameRate,
   });
   if (!mapped?.inSourceRange)
     throw new RangeError("Cannot split a clip outside its source range.");
@@ -51,42 +73,75 @@ export function splitClipAtProjectFrame({ clip, asset, projectFrame, projectFram
     ? { ...clip.sourceRange, in: clip.sourceRange.in, out: boundary }
     : { ...clip.sourceRange, in: boundary, out: clip.sourceRange.out };
   const left = createMediaClip({
-    asset, id: clip.id, startFrame: clip.startFrame,
-    durationFrames: leftDuration, sourceRange: leftRange,
-    playbackRate: clip.playbackRate, reverse: clip.reverse, projectFrameRate,
+    asset,
+    id: clip.id,
+    startFrame: clip.startFrame,
+    durationFrames: leftDuration,
+    sourceRange: leftRange,
+    playbackRate: clip.playbackRate,
+    reverse: clip.reverse,
+    projectFrameRate,
   });
   const right = createMediaClip({
-    asset, startFrame: projectFrame, durationFrames: rightDuration,
-    sourceRange: rightRange, playbackRate: clip.playbackRate,
-    reverse: clip.reverse, projectFrameRate,
+    asset,
+    startFrame: projectFrame,
+    durationFrames: rightDuration,
+    sourceRange: rightRange,
+    playbackRate: clip.playbackRate,
+    reverse: clip.reverse,
+    projectFrameRate,
   });
   return Object.freeze({ left, right });
 }
 
-export function duplicateMediaClip({ clip, asset, startFrame, projectFrameRate }) {
-  if (!clip || !asset) throw new TypeError("Clip duplication requires a clip and its asset.");
+export function duplicateMediaClip({
+  clip,
+  asset,
+  startFrame,
+  projectFrameRate,
+}) {
+  if (!clip || !asset)
+    throw new TypeError("Clip duplication requires a clip and its asset.");
   return createMediaClip({
-    asset, startFrame, durationFrames: clip.durationFrames,
-    sourceRange: clip.sourceRange, playbackRate: clip.playbackRate,
-    reverse: clip.reverse, projectFrameRate,
+    asset,
+    startFrame,
+    durationFrames: clip.durationFrames,
+    sourceRange: clip.sourceRange,
+    playbackRate: clip.playbackRate,
+    reverse: clip.reverse,
+    projectFrameRate,
   });
 }
 
 export function snapProjectFrameToClipEdges({
-  frame, tracks, threshold = 3, excludeClipId = null,
+  frame,
+  tracks,
+  threshold = 3,
+  excludeClipId = null,
 }) {
-  if (!Number.isSafeInteger(frame) || frame < 0 ||
-      !Number.isSafeInteger(threshold) || threshold < 0)
-    throw new RangeError("Snap frame and threshold must be non-negative safe integers.");
+  if (
+    !Number.isSafeInteger(frame) ||
+    frame < 0 ||
+    !Number.isSafeInteger(threshold) ||
+    threshold < 0
+  )
+    throw new RangeError(
+      "Snap frame and threshold must be non-negative safe integers.",
+    );
   let nearest = frame;
   let nearestDistance = threshold + 1;
   for (const track of tracks ?? []) {
     for (const clip of track?.clips ?? []) {
       if (clip.id === excludeClipId) continue;
-      for (const edge of [clip.startFrame, clip.startFrame + clip.durationFrames]) {
+      for (const edge of [
+        clip.startFrame,
+        clip.startFrame + clip.durationFrames,
+      ]) {
         const distance = Math.abs(frame - edge);
-        if (distance < nearestDistance ||
-            (distance === nearestDistance && edge < nearest)) {
+        if (
+          distance < nearestDistance ||
+          (distance === nearestDistance && edge < nearest)
+        ) {
           nearest = edge;
           nearestDistance = distance;
         }
@@ -110,10 +165,16 @@ export function moveMediaClips({
 
   const tracks = project?.timeline?.tracks;
   const durationFrames = project?.timeline?.durationFrames;
-  if (!Array.isArray(tracks) || !Number.isSafeInteger(durationFrames) || durationFrames < 1)
+  if (
+    !Array.isArray(tracks) ||
+    !Number.isSafeInteger(durationFrames) ||
+    durationFrames < 1
+  )
     throw new TypeError("Clip movement requires a valid project timeline.");
 
-  const track = tracks.find((item) => item.id === trackId && item.type === "media-track");
+  const track = tracks.find(
+    (item) => item.id === trackId && item.type === "media-track",
+  );
   if (!track) throw new Error("Media track does not exist.");
   if (track.locked) throw new Error("Cannot move clips on a locked track.");
 
@@ -124,10 +185,13 @@ export function moveMediaClips({
     throw new Error("Every selected clip must belong to the active track.");
 
   for (const clip of moving) {
-    if (!Number.isSafeInteger(clip.startFrame) ||
-        !Number.isSafeInteger(clip.durationFrames) ||
-        clip.startFrame < 0 || clip.durationFrames < 1 ||
-        clip.startFrame + clip.durationFrames > durationFrames)
+    if (
+      !Number.isSafeInteger(clip.startFrame) ||
+      !Number.isSafeInteger(clip.durationFrames) ||
+      clip.startFrame < 0 ||
+      clip.durationFrames < 1 ||
+      clip.startFrame + clip.durationFrames > durationFrames
+    )
       throw new RangeError("Selected clip has an invalid project-frame range.");
   }
 
@@ -136,12 +200,18 @@ export function moveMediaClips({
     let bestCorrection = 0;
     let bestDistance = snapThreshold + 1;
     for (const clip of moving) {
-      for (const edge of [clip.startFrame, clip.startFrame + clip.durationFrames]) {
+      for (const edge of [
+        clip.startFrame,
+        clip.startFrame + clip.durationFrames,
+      ]) {
         const proposedEdge = edge + deltaFrames;
         for (const peerTrack of tracks) {
           for (const peer of peerTrack?.clips ?? []) {
             if (movingIds.has(peer.id)) continue;
-            for (const peerEdge of [peer.startFrame, peer.startFrame + peer.durationFrames]) {
+            for (const peerEdge of [
+              peer.startFrame,
+              peer.startFrame + peer.durationFrames,
+            ]) {
               const correction = peerEdge - proposedEdge;
               const distance = Math.abs(correction);
               if (
@@ -161,20 +231,34 @@ export function moveMediaClips({
   }
 
   const minimumDelta = Math.max(...moving.map((clip) => -clip.startFrame));
-  const maximumDelta = Math.min(...moving.map(
-    (clip) => durationFrames - clip.startFrame - clip.durationFrames,
-  ));
-  const appliedDelta = Math.max(minimumDelta, Math.min(maximumDelta, resolvedDelta));
+  const maximumDelta = Math.min(
+    ...moving.map(
+      (clip) => durationFrames - clip.startFrame - clip.durationFrames,
+    ),
+  );
+  const appliedDelta = Math.max(
+    minimumDelta,
+    Math.min(maximumDelta, resolvedDelta),
+  );
   if (appliedDelta === 0) return Object.freeze({ project, appliedDelta });
 
-  const nextTracks = tracks.map((item) => item.id !== trackId ? item : {
-    ...item,
-    clips: item.clips.map((clip) => movingIds.has(clip.id)
-      ? { ...clip, startFrame: clip.startFrame + appliedDelta }
-      : clip),
-  });
+  const nextTracks = tracks.map((item) =>
+    item.id !== trackId
+      ? item
+      : {
+          ...item,
+          clips: item.clips.map((clip) =>
+            movingIds.has(clip.id)
+              ? { ...clip, startFrame: clip.startFrame + appliedDelta }
+              : clip,
+          ),
+        },
+  );
   return Object.freeze({
-    project: { ...project, timeline: { ...project.timeline, tracks: nextTracks } },
+    project: {
+      ...project,
+      timeline: { ...project.timeline, tracks: nextTracks },
+    },
     appliedDelta,
   });
 }
@@ -183,7 +267,9 @@ export function reorderMediaTrack(project, trackId, direction) {
   if (!Number.isInteger(direction) || ![-1, 1].includes(direction))
     throw new RangeError("Track direction must be -1 or 1.");
   const tracks = [...(project.timeline?.tracks ?? [])];
-  const index = tracks.findIndex((track) => track.id === trackId && track.type === "media-track");
+  const index = tracks.findIndex(
+    (track) => track.id === trackId && track.type === "media-track",
+  );
   if (index < 0) throw new Error("Media track does not exist.");
   const nextIndex = index + direction;
   if (nextIndex < 0 || nextIndex >= tracks.length) return project;
@@ -198,14 +284,22 @@ export function updateMediaTrack(project, trackId, patch) {
   const tracks = (project.timeline?.tracks ?? []).map((track) => {
     if (track.id !== trackId || track.type !== "media-track") return track;
     const next = { ...track, ...patch };
-    if (typeof next.name !== "string" || !next.name.trim() ||
-        typeof next.muted !== "boolean" || typeof next.hidden !== "boolean" ||
-        typeof next.locked !== "boolean")
+    if (
+      typeof next.name !== "string" ||
+      !next.name.trim() ||
+      typeof next.muted !== "boolean" ||
+      typeof next.hidden !== "boolean" ||
+      typeof next.locked !== "boolean"
+    )
       throw new TypeError("Media track update is invalid.");
     next.name = next.name.trim();
     return next;
   });
-  if (!tracks.some((track) => track.id === trackId && track.type === "media-track"))
+  if (
+    !tracks.some(
+      (track) => track.id === trackId && track.type === "media-track",
+    )
+  )
     throw new Error("Media track does not exist.");
   return { ...project, timeline: { ...project.timeline, tracks } };
 }

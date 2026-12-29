@@ -16,7 +16,10 @@ function makeProject() {
               id: "a",
               startFrame: 10,
               durationFrames: 20,
-              sourceRange: { in: { numerator: 2, denominator: 1 }, out: { numerator: 6, denominator: 1 } },
+              sourceRange: {
+                in: { numerator: 2, denominator: 1 },
+                out: { numerator: 6, denominator: 1 },
+              },
               playbackRate: { numerator: 1, denominator: 1 },
               reverse: false,
             },
@@ -24,7 +27,10 @@ function makeProject() {
               id: "b",
               startFrame: 60,
               durationFrames: 10,
-              sourceRange: { in: { numerator: 0, denominator: 1 }, out: { numerator: 2, denominator: 1 } },
+              sourceRange: {
+                in: { numerator: 0, denominator: 1 },
+                out: { numerator: 2, denominator: 1 },
+              },
               playbackRate: { numerator: 1, denominator: 1 },
               reverse: false,
             },
@@ -90,9 +96,13 @@ test("rejects moves on locked tracks", () => {
   const project = makeProject();
   project.timeline.tracks[0].locked = true;
   assert.throws(
-    () => moveMediaClips({
-      project, trackId: "video-1", clipIds: ["a"], deltaFrames: 1,
-    }),
+    () =>
+      moveMediaClips({
+        project,
+        trackId: "video-1",
+        clipIds: ["a"],
+        deltaFrames: 1,
+      }),
     /locked track/,
   );
 });

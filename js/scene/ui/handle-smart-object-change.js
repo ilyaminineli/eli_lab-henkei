@@ -83,12 +83,17 @@ function updateSvgComposerVectorSource(source, key, value) {
         ? "definitions"
         : null;
   if (!property)
-    throw new RangeError("Unsupported SVG Composer vector source property: " + key);
+    throw new RangeError(
+      "Unsupported SVG Composer vector source property: " + key,
+    );
   let parsed;
   try {
-    parsed = typeof value === "string" ? JSON.parse(value) : structuredClone(value);
+    parsed =
+      typeof value === "string" ? JSON.parse(value) : structuredClone(value);
   } catch (error) {
-    throw new SyntaxError("Source " + property + " must be valid JSON: " + error.message);
+    throw new SyntaxError(
+      "Source " + property + " must be valid JSON: " + error.message,
+    );
   }
   const candidate = {
     ...source,

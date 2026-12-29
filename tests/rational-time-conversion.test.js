@@ -27,7 +27,12 @@ import {
 } from "../js/core/media/create-media-clip.js";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const fixture = JSON.parse(fs.readFileSync(path.join(root, "../interchange/fixtures/rational-time-conversion-v1.json"), "utf8"));
+const fixture = JSON.parse(
+  fs.readFileSync(
+    path.join(root, "../interchange/fixtures/rational-time-conversion-v1.json"),
+    "utf8",
+  ),
+);
 const RATE_2997 = { numerator: 30000, denominator: 1001 };
 const RATE_23976 = { numerator: 24000, denominator: 1001 };
 const RATE_48K = { numerator: 48000, denominator: 1 };
@@ -55,10 +60,16 @@ function sourceVideo() {
 
 test("Video Editor tick clock has exact common fractional frame durations", () => {
   assert.equal(VIDEO_EDITOR_TICKS_PER_SECOND, 141120000);
-  assert.equal(frameDurationTicksExact({ numerator: 30, denominator: 1 }), 4704000);
+  assert.equal(
+    frameDurationTicksExact({ numerator: 30, denominator: 1 }),
+    4704000,
+  );
   assert.equal(frameDurationTicksExact(RATE_2997), 4708704);
   assert.equal(frameDurationTicksExact(RATE_23976), 5885880);
-  assert.equal(frameDurationTicksExact({ numerator: 24, denominator: 1 }), 5880000);
+  assert.equal(
+    frameDurationTicksExact({ numerator: 24, denominator: 1 }),
+    5880000,
+  );
   assert.throws(
     () => frameDurationTicksExact({ numerator: 29, denominator: 1 }),
     /no integral frame duration/,
@@ -67,24 +78,27 @@ test("Video Editor tick clock has exact common fractional frame durations", () =
 
 test("tick to project-frame and frame to tick conversions are exact inverses", () => {
   const frame120Ticks = 565044480;
-  assert.deepEqual(
-    ticksToProjectFramePosition(frame120Ticks, RATE_2997),
-    { numerator: 120, denominator: 1 },
-  );
+  assert.deepEqual(ticksToProjectFramePosition(frame120Ticks, RATE_2997), {
+    numerator: 120,
+    denominator: 1,
+  });
   assert.equal(ticksToExactProjectFrame(frame120Ticks, RATE_2997), 120);
   assert.equal(projectFrameToExactTicks(120, RATE_2997), frame120Ticks);
-  assert.deepEqual(
-    ticksToProjectFramePosition(frame120Ticks / 2, RATE_2997),
-    { numerator: 60, denominator: 1 },
+  assert.deepEqual(ticksToProjectFramePosition(frame120Ticks / 2, RATE_2997), {
+    numerator: 60,
+    denominator: 1,
+  });
+  assert.equal(
+    projectFrameToExactTicks(29, { numerator: 29, denominator: 1 }),
+    141120000,
   );
-  assert.equal(projectFrameToExactTicks(29, { numerator: 29, denominator: 1 }), 141120000);
 });
 
 test("sub-frame tick coordinates remain rational and are never silently rounded", () => {
-  assert.deepEqual(
-    ticksToProjectFramePosition(4708705, RATE_2997),
-    { numerator: 4708705, denominator: 4708704 },
-  );
+  assert.deepEqual(ticksToProjectFramePosition(4708705, RATE_2997), {
+    numerator: 4708705,
+    denominator: 4708704,
+  });
   assert.throws(
     () => ticksToExactProjectFrame(4708705, RATE_2997),
     /rounding is not permitted/,
@@ -96,19 +110,22 @@ test("sub-frame tick coordinates remain rational and are never silently rounded"
 });
 
 test("source frames and audio samples map through rational units-per-second", () => {
-  assert.deepEqual(
-    ticksToSourcePosition(4708704, RATE_23976),
-    { numerator: 4, denominator: 5 },
+  assert.deepEqual(ticksToSourcePosition(4708704, RATE_23976), {
+    numerator: 4,
+    denominator: 5,
+  });
+  assert.deepEqual(ticksToSourcePosition(5885880, RATE_23976), {
+    numerator: 1,
+    denominator: 1,
+  });
+  assert.equal(
+    sourcePositionToExactTicks({ numerator: 1, denominator: 1 }, RATE_23976),
+    5885880,
   );
-  assert.deepEqual(
-    ticksToSourcePosition(5885880, RATE_23976),
-    { numerator: 1, denominator: 1 },
-  );
-  assert.equal(sourcePositionToExactTicks({ numerator: 1, denominator: 1 }, RATE_23976), 5885880);
-  assert.deepEqual(
-    ticksToSourcePosition(2940, RATE_48K),
-    { numerator: 1, denominator: 1 },
-  );
+  assert.deepEqual(ticksToSourcePosition(2940, RATE_48K), {
+    numerator: 1,
+    denominator: 1,
+  });
   assert.equal(
     sourcePositionToExactTicks({ numerator: 1, denominator: 1 }, RATE_48K),
     2940,
@@ -120,10 +137,10 @@ test("source frames and audio samples map through rational units-per-second", ()
 });
 
 test("seconds stay rational and conversion rejects sub-tick boundaries", () => {
-  assert.deepEqual(
-    ticksToSecondsRational(70560000),
-    { numerator: 1, denominator: 2 },
-  );
+  assert.deepEqual(ticksToSecondsRational(70560000), {
+    numerator: 1,
+    denominator: 2,
+  });
   assert.equal(secondsToExactTicks({ numerator: 1, denominator: 3 }), 47040000);
   assert.throws(
     () => secondsToExactTicks({ numerator: 1, denominator: 1000000000 }),
@@ -154,8 +171,18 @@ test("automation and motion point times map to frame positions without changing 
 test("piecewise reverse time-remap points map to exact frame and source positions and remain extension data", () => {
   const result = mapTimeRemapPointsToHENKEI(
     [
-      { id: "remap-a", localTicks: 0, sourceTicks: 565044479, interpolation: "linear" },
-      { id: "remap-b", localTicks: 565044480, sourceTicks: 0, interpolation: "linear" },
+      {
+        id: "remap-a",
+        localTicks: 0,
+        sourceTicks: 565044479,
+        interpolation: "linear",
+      },
+      {
+        id: "remap-b",
+        localTicks: 565044480,
+        sourceTicks: 0,
+        interpolation: "linear",
+      },
     ],
     {
       projectFrameRate: RATE_2997,
@@ -192,20 +219,45 @@ test("project settings retain an exact rational rate while keeping numeric FPS c
   assert.doesNotThrow(() => validateProject(project));
   const invalid = structuredClone(project);
   invalid.settings.fps = 29.97;
-  assert.throws(() => validateProject(invalid), /must match its exact rational frameRate/);
+  assert.throws(
+    () => validateProject(invalid),
+    /must match its exact rational frameRate/,
+  );
 });
 
 test("legacy numeric FPS is interpreted as its exact decimal spelling, not rounded to thousandths", () => {
-  assert.deepEqual(rationalFromDecimal(29.97), { numerator: 2997, denominator: 100 });
-  assert.deepEqual(rationalFromDecimal(23.976), { numerator: 2997, denominator: 125 });
-  assert.deepEqual(resolveHENKEIProjectFrameRate({ fps: 29.97 }), { numerator: 2997, denominator: 100 });
+  assert.deepEqual(rationalFromDecimal(29.97), {
+    numerator: 2997,
+    denominator: 100,
+  });
+  assert.deepEqual(rationalFromDecimal(23.976), {
+    numerator: 2997,
+    denominator: 125,
+  });
+  assert.deepEqual(resolveHENKEIProjectFrameRate({ fps: 29.97 }), {
+    numerator: 2997,
+    denominator: 100,
+  });
 });
 
 test("rational normalization is deterministic and invalid inputs fail closed", () => {
-  assert.deepEqual(normalizeRational({ numerator: 60000, denominator: 2002 }), RATE_2997);
-  assert.throws(() => normalizeRational({ numerator: 1, denominator: 0 }), /positive denominator/);
-  assert.throws(() => ticksToProjectFramePosition(-1, RATE_2997), /non-negative safe integer/);
-  assert.throws(() => sourcePositionToExactTicks({ numerator: 1, denominator: 0 }, RATE_23976), /positive denominator/);
+  assert.deepEqual(
+    normalizeRational({ numerator: 60000, denominator: 2002 }),
+    RATE_2997,
+  );
+  assert.throws(
+    () => normalizeRational({ numerator: 1, denominator: 0 }),
+    /positive denominator/,
+  );
+  assert.throws(
+    () => ticksToProjectFramePosition(-1, RATE_2997),
+    /non-negative safe integer/,
+  );
+  assert.throws(
+    () =>
+      sourcePositionToExactTicks({ numerator: 1, denominator: 0 }, RATE_23976),
+    /positive denominator/,
+  );
 });
 
 test("HENKEI media-track validation receives the exact rational project rate", () => {
@@ -213,11 +265,13 @@ test("HENKEI media-track validation receives the exact rational project rate", (
   const asset = sourceVideo();
   project.assets.push(asset);
   const track = createMediaTrack({ kind: "video" });
-  track.clips.push(createMediaClip({
-    asset,
-    projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
-    startFrame: 0,
-  }));
+  track.clips.push(
+    createMediaClip({
+      asset,
+      projectFrameRate: resolveHENKEIProjectFrameRate(project.settings),
+      startFrame: 0,
+    }),
+  );
   project.timeline.tracks.push(track);
   assert.doesNotThrow(() => validateProject(project));
 });
@@ -229,23 +283,40 @@ test("source-pinned I1.3 fixture agrees with every exact project and source vect
   assert.equal(fixture.target.format, "ELIHK");
   for (const vector of fixture.projectVectors) {
     assert.deepEqual(
-      ticksToProjectFramePosition(vector.ticks, vector.frameRate, fixture.source.ticksPerSecond),
+      ticksToProjectFramePosition(
+        vector.ticks,
+        vector.frameRate,
+        fixture.source.ticksPerSecond,
+      ),
       vector.expectedFramePosition,
       vector.id,
     );
     if (vector.exactFrame === null) {
       assert.throws(
-        () => ticksToExactProjectFrame(vector.ticks, vector.frameRate, fixture.source.ticksPerSecond),
+        () =>
+          ticksToExactProjectFrame(
+            vector.ticks,
+            vector.frameRate,
+            fixture.source.ticksPerSecond,
+          ),
         /rounding is not permitted/,
       );
     } else {
       assert.equal(
-        ticksToExactProjectFrame(vector.ticks, vector.frameRate, fixture.source.ticksPerSecond),
+        ticksToExactProjectFrame(
+          vector.ticks,
+          vector.frameRate,
+          fixture.source.ticksPerSecond,
+        ),
         vector.exactFrame,
         vector.id,
       );
       assert.equal(
-        projectFrameToExactTicks(vector.exactFrame, vector.frameRate, fixture.source.ticksPerSecond),
+        projectFrameToExactTicks(
+          vector.exactFrame,
+          vector.frameRate,
+          fixture.source.ticksPerSecond,
+        ),
         vector.ticks,
         vector.id,
       );
@@ -253,7 +324,11 @@ test("source-pinned I1.3 fixture agrees with every exact project and source vect
   }
   for (const vector of fixture.sourceVectors) {
     assert.deepEqual(
-      ticksToSourcePosition(vector.ticks, vector.unitsPerSecond, fixture.source.ticksPerSecond),
+      ticksToSourcePosition(
+        vector.ticks,
+        vector.unitsPerSecond,
+        fixture.source.ticksPerSecond,
+      ),
       vector.expectedPosition,
       vector.id,
     );
@@ -265,13 +340,19 @@ test("source-pinned I1.3 fixture agrees with every exact project and source vect
   });
   assert.deepEqual(
     remap.points.map(({ id, localFramePosition, sourcePosition }) => ({
-      id, localFramePosition, sourcePosition,
+      id,
+      localFramePosition,
+      sourcePosition,
     })),
     fixture.timeRemap.expected,
   );
   assert.equal(remap.requiresExtension, true);
   assert.throws(
-    () => frameDurationTicksExact(fixture.nonIntegralFrameRate.frameRate, fixture.source.ticksPerSecond),
+    () =>
+      frameDurationTicksExact(
+        fixture.nonIntegralFrameRate.frameRate,
+        fixture.source.ticksPerSecond,
+      ),
     /no integral frame duration/,
   );
 });

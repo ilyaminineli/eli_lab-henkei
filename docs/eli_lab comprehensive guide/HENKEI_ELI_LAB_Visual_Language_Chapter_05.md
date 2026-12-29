@@ -13,7 +13,7 @@ editing and subtitle-led video production in the eli_lab video editor\
 time, with particular emphasis on narrative progression, visual
 restraint, image framing, page/scene changes and subtitle choreography.
 
-------------------------------------------------------------------------
+---
 
 # 0. Scope correction and creative direction
 
@@ -101,7 +101,7 @@ keyframes, source animation or editing between alternate images. This
 chapter specifies reproducible approaches, not unverifiable production
 history.
 
-------------------------------------------------------------------------
+---
 
 # 1. Motion language of eli_lab
 
@@ -204,7 +204,7 @@ A two-percent change may be enough for one shot. A larger movement may
 be justified for a deliberate reveal. The editor should support both
 without automatic easing or movement being imposed.
 
-------------------------------------------------------------------------
+---
 
 # 2. Narrative timing model
 
@@ -217,7 +217,7 @@ event** and an **animation clip**.
 - A **scene** groups one or more shots into a narrative unit.
 - A **subtitle event** contains text with a start and end time.
 - An **animation clip** applies a time-based property change to an
-    object or group.
+  object or group.
 
 These entities can overlap, but they have different responsibilities.
 
@@ -238,17 +238,19 @@ appearing over a static image may be a complete beat.
 
 Suggested beat labels:
 
-  Beat        Function
-  ----------- ----------------------------------------------------
-  Establish   Introduce a place, subject or visual condition
-  Reveal      Show information not previously visible
-  Hold        Allow the viewer to observe or read
-  Emphasize   Direct attention to a detail or phrase
-  Contrast    Place a new image or line against the previous one
-  Interrupt   Break an established visual pattern
-  Return      Revisit a prior image, page or composition
-  Resolve     Close a narrative unit or visual question
-  Pause       Deliberately withhold new information
+Beat Function
+
+---
+
+Establish Introduce a place, subject or visual condition
+Reveal Show information not previously visible
+Hold Allow the viewer to observe or read
+Emphasize Direct attention to a detail or phrase
+Contrast Place a new image or line against the previous one
+Interrupt Break an established visual pattern
+Return Revisit a prior image, page or composition
+Resolve Close a narrative unit or visual question
+Pause Deliberately withhold new information
 
 Beat labels are editorial metadata. They should help organise a project
 without changing render output by themselves.
@@ -267,7 +269,7 @@ a scene merely because a transition requires it.
 
 A narrative sequence may be represented as:
 
-``` text
+```text
 Sequence
 ├── Scene 01 — Establishing image
 │   ├── Shot 01A
@@ -287,7 +289,7 @@ The user should be free to place subtitle events across shot boundaries.
 A sentence may continue over multiple shots, or a new line may appear
 before the next visual cut.
 
-------------------------------------------------------------------------
+---
 
 # 3. Timeline architecture
 
@@ -298,15 +300,15 @@ The editor should support clearly separated track types.
 Recommended initial tracks:
 
 1. **Video / Source:** source footage, still images and rendered
-    compositions.
+   compositions.
 2. **Composition:** native page/frame groups and visual assemblies.
 3. **Text / Editorial:** static title, annotation and metadata objects.
 4. **Subtitles:** timed subtitle events and language tracks.
 5. **Animation:** property animation clips or behaviours.
 6. **Material:** optional time-based material layers such as moving
-    dust or flicker.
+   dust or flicker.
 7. **Audio:** soundtrack, dialogue or sound effects for playback and
-    manual reference.
+   manual reference.
 
 Audio is included as a conventional editing track only. This chapter
 does not define audio-reactive visual connections.
@@ -340,7 +342,7 @@ timeline. The system must map timeline time to source time explicitly.
 
 For normal playback:
 
-``` text
+```text
 sourceTime = sourceIn + (timelineTime - timelineStart) × playbackRate
 ```
 
@@ -383,7 +385,7 @@ category; - optional notes.
 Markers are editing aids and should not render unless explicitly
 converted into visible graphics.
 
-------------------------------------------------------------------------
+---
 
 # 4. Keyframe architecture
 
@@ -458,7 +460,7 @@ value; - convert animation clip to keyframes where appropriate.
 
 All operations should preserve values and object references.
 
-------------------------------------------------------------------------
+---
 
 # 5. Animation clips and behaviours
 
@@ -523,7 +525,7 @@ frame.
 
 A hold should be possible without generating repeated source files.
 
-------------------------------------------------------------------------
+---
 
 # 6. Subject framing and camera-like movement
 
@@ -564,7 +566,7 @@ fixed.
 - **Subject zoom:** source image scales inside its aperture.
 - **Composition zoom:** entire selected composition/group scales.
 - **Camera zoom:** view changes while layer relationships remain in
-    composition space.
+  composition space.
 - **Crop zoom:** crop region changes without scaling the frame.
 
 The UI should use clear names and preview the affected layer scope.
@@ -590,7 +592,7 @@ optional tracking point.
 Automatic object tracking is not required for the first version. Manual
 keyframes are sufficient and more predictable for designed compositions.
 
-------------------------------------------------------------------------
+---
 
 # 7. Motion patterns for the two visual systems
 
@@ -628,7 +630,7 @@ This is a primary pattern for character framing.
 ### Pattern E --- Technical interruption
 
 - A brief change in visibility, position or exposure interrupts the
-    established composition.
+  established composition.
 - Return to the stable frame.
 - Use sparingly; do not make it a generic glitch effect.
 
@@ -658,7 +660,7 @@ This is a primary pattern for character framing.
 - Direct cut between two pages.
 - Optional short dissolve.
 - Avoid forced page-turn animation unless the source material or
-    narrative specifically calls for it.
+  narrative specifically calls for it.
 
 ### Pattern J --- Text-first reveal
 
@@ -685,7 +687,7 @@ A subtitle or annotation continues across two shots. It should be
 represented as one continuous event or as explicitly linked events, not
 accidentally duplicated.
 
-------------------------------------------------------------------------
+---
 
 # 8. Subtitle-led narrative choreography
 
@@ -814,7 +816,7 @@ text:** belongs to a page or object in the scene.
 
 These may look similar but have different semantic and timing roles.
 
-------------------------------------------------------------------------
+---
 
 # 9. Text animation and timing
 
@@ -896,7 +898,7 @@ optionally overlap or crossfade; - allow the second line to begin before
 the first fully exits only when deliberately authored; - prevent
 accidental overlap warnings from being hidden.
 
-------------------------------------------------------------------------
+---
 
 # 10. Transition system
 
@@ -975,7 +977,7 @@ calibration marks; - metadata; - subtitles.
 The editor should support a transition that changes only the inner
 footage or page contents.
 
-------------------------------------------------------------------------
+---
 
 # 11. Timing and editing grammar
 
@@ -1022,7 +1024,7 @@ surface; - a subtitle-free hold; - a held title; - a freeze frame.
 
 The editor should make these easy to create and extend.
 
-------------------------------------------------------------------------
+---
 
 # 12. Audio tracks: editing support only
 
@@ -1045,7 +1047,7 @@ instrument, it should be a separate module with explicit opt-in and its
 own specification. It must not be a hidden default in the eli_lab
 narrative editor.
 
-------------------------------------------------------------------------
+---
 
 # 13. Motion data model
 
@@ -1053,7 +1055,7 @@ narrative editor.
 
 Conceptual structure:
 
-``` json
+```json
 {
   "id": "animation_...",
   "type": "property-animation",
@@ -1088,7 +1090,7 @@ object conventions defined in Chapter 02.
 
 Conceptual structure:
 
-``` json
+```json
 {
   "id": "subtitle_...",
   "trackId": "subtitle_ja",
@@ -1116,7 +1118,7 @@ style and animation.
 
 Conceptual structure:
 
-``` json
+```json
 {
   "id": "beat_...",
   "time": 8.4,
@@ -1135,7 +1137,7 @@ reference a scene, a shot or neither.
 Do not require every subtitle to belong to one shot. Cross-shot
 subtitles are a valid narrative structure.
 
-------------------------------------------------------------------------
+---
 
 # 14. Timeline UI and authoring workflow
 
@@ -1143,7 +1145,7 @@ subtitles are a valid narrative structure.
 
 Recommended visual arrangement:
 
-``` text
+```text
 Sequence Ruler  |  0s       5s       10s      15s
 Scene Markers   |  [Scene 01]        [Scene 02]
 Video Track     |  [Shot A] [Shot B] [Shot C]
@@ -1192,7 +1194,7 @@ marking of timing issues.
 A review render should not silently substitute lower-quality motion
 semantics.
 
-------------------------------------------------------------------------
+---
 
 # 15. Practical motion and narrative recipes
 
@@ -1272,7 +1274,7 @@ of the supplied source video's timing.
 5. Cut back without flattening the earlier shot.
 6. Adjust subtitle context independently.
 
-------------------------------------------------------------------------
+---
 
 # 16. Testing and verification
 
@@ -1312,8 +1314,7 @@ timing.
 
 Maintain representative sequences: 1. still image with subtitle; 2. slow
 subject reframe inside fixed technical frame; 3. printed page with slow
-camera movement; 4. subtitle bridge across a cut; 5. text-first reveal;
-6. page-to-page hard cut; 7. long pause without text; 8. repeated return
+camera movement; 4. subtitle bridge across a cut; 5. text-first reveal; 6. page-to-page hard cut; 7. long pause without text; 8. repeated return
 to an earlier image.
 
 ## 16.6 Playback and performance tests
@@ -1323,62 +1324,65 @@ subtitle redraw; - nested keyframe evaluation; - multiple concurrent
 text events; - multiple animation clips targeting different
 properties; - long sequences; - export/render stability.
 
-------------------------------------------------------------------------
+---
 
 # 17. Failure patterns and corrections
 
-  -----------------------------------------------------------------------
-  Failure                 Likely cause            Correction
-  ----------------------- ----------------------- -----------------------
-  Everything moves        Motion is treated as a  Make stillness the
-  constantly              default decoration      default state
+---
 
-  Frame zooms with        Frame and source share  Separate subject, frame
-  footage unintentionally a transform             and camera transforms
+Failure Likely cause Correction
 
-  Subtitle restarts at    Subtitle tied to shot   Use a continuous
-  every cut               rather than sequence    subtitle event
-                          time
+---
 
-  Subtitle disappears too Duration based only on  Separate entrance, hold
-  quickly                 entrance animation      and exit
+Everything moves Motion is treated as a Make stillness the
+constantly default decoration default state
 
-  All text uses the same  One generic text        Add role-aware reveal
-  reveal                  animation preset        modes and manual
-                                                  overrides
+Frame zooms with Frame and source share Separate subject, frame
+footage unintentionally a transform and camera transforms
 
-  Slow zoom feels         Incorrect interpolation Adjust curve, amount
-  mechanical              or excessive distance   and duration
+Subtitle restarts at Subtitle tied to shot Use a continuous
+every cut rather than sequence subtitle event
+time
 
-  Page texture slides     Texture uses the wrong  Use page-local material
-  during pan              coordinate space        coordinates
+Subtitle disappears too Duration based only on Separate entrance, hold
+quickly entrance animation and exit
 
-  Transition affects the  Scope is implicit       Specify affected
-  whole composition                               tracks/groups
-  accidentally
+All text uses the same One generic text Add role-aware reveal
+reveal animation preset modes and manual
+overrides
 
-  Automatic beat cuts     Audio analysis is wired Keep narrative timing
-  appear                  into editing            manually authored
+Slow zoom feels Incorrect interpolation Adjust curve, amount
+mechanical or excessive distance and duration
 
-  Text reflows after      No profile-specific     Preserve manual breaks
-  aspect change           layout policy           and add responsive
-                                                  overrides
+Page texture slides Texture uses the wrong Use page-local material
+during pan coordinate space coordinates
 
-  Animation breaks after  Code-point-based text   Use
-  text edit               splitting               grapheme/layout-aware
-                                                  animation
+Transition affects the Scope is implicit Specify affected
+whole composition tracks/groups
+accidentally
 
-  Preview differs at      Different time          Share timeline
-  export                  evaluation or           evaluation logic
-                          interpolation path
+Automatic beat cuts Audio analysis is wired Keep narrative timing
+appear into editing manually authored
 
-Too many decorative     Transition library      Keep hard cut as the
-  transitions             drives editing          default and author
-                          decisions               transitions
-                                                  intentionally
-  -----------------------------------------------------------------------
+Text reflows after No profile-specific Preserve manual breaks
+aspect change layout policy and add responsive
+overrides
 
-------------------------------------------------------------------------
+Animation breaks after Code-point-based text Use
+text edit splitting grapheme/layout-aware
+animation
+
+Preview differs at Different time Share timeline
+export evaluation or evaluation logic
+interpolation path
+
+Too many decorative Transition library Keep hard cut as the
+transitions drives editing default and author
+decisions transitions
+intentionally
+-----------------------------------------------------------------------
+
+---
 
 # 18. Implementation sequence
 
@@ -1450,7 +1454,7 @@ sequence set.
 Acceptance: - selected layers transition independently; - persistent
 overlays remain stable; - preview/export timing matches.
 
-------------------------------------------------------------------------
+---
 
 # 19. Chapter 05 acceptance contract
 
@@ -1474,7 +1478,7 @@ overlays remain stable; - preview/export timing matches.
 
 - [ ] Keyframes support hold, linear, easing and Bézier interpolation.
 - [ ] Position, scale, rotation, opacity and other exposed properties
-    are animatable.
+      are animatable.
 - [ ] Behaviour presets create editable motion.
 - [ ] Parent/child transforms evaluate correctly.
 - [ ] Subject and frame transforms are independent.
@@ -1496,14 +1500,14 @@ overlays remain stable; - preview/export timing matches.
 - [ ] Hard cut is the default.
 - [ ] Transitions declare their affected scope.
 - [ ] Outer frames and page structures can persist across content
-    changes.
+      changes.
 - [ ] Text can persist over a shot change.
 - [ ] Page changes do not require a page-turn effect.
 
 ### Audio scope
 
 - [ ] Audio playback/editing may exist as conventional timeline
-    functionality.
+      functionality.
 - [ ] No audio-reactive animation is required.
 - [ ] No automatic beat-based cut logic is required.
 - [ ] No waveform-to-visual-property mapping is enabled by default.
@@ -1515,7 +1519,7 @@ overlays remain stable; - preview/export timing matches.
 - [ ] Motion is reproducible after save/reload.
 - [ ] Timeline playback remains usable for narrative review.
 
-------------------------------------------------------------------------
+---
 
 # 20. Chapter 05 summary and handoff to Chapter 06
 

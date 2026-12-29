@@ -39,7 +39,6 @@ See [Architecture & Production Compliance Audit](ARCHITECTURE_PRODUCTION_COMPLIA
 
 Boundary: this milestone establishes metadata and resolution contracts, not codecs, waveform generation, font activation or an EDIT/montage implementation.
 
-
 ## M1.2 — External Source Resolution
 
 **Status:** Resolver and session-only relink slice implemented and CI-verified. Commit `2a3bda753870ca56949408e8c9b1342b4b31f824`; CI #1043 passed (371/371 unit tests, JavaScript syntax and existing Chromium smoke). Dedicated external relink/reopen browser acceptance remains open.
@@ -55,7 +54,6 @@ Boundary: this milestone establishes metadata and resolution contracts, not code
 - [x] Add content fingerprint verification and media metadata mismatch diagnostics when importer contracts are defined (implemented in M1.4).
 
 **Boundary:** resolution does not imply decoding or playback. Video/audio/font importers, image-sequence manifests, waveform generation and timeline clip instances remain subsequent tasks.
-
 
 ## M1.3 — Image Sequence Sources
 
@@ -434,7 +432,6 @@ The provider-based geometry package is an opt-in measurement layer. Reconcile it
 - [ ] Decide whether project readiness/media diagnostics should remain callable audit APIs or gain a project-open UI. Do not imply a repair workflow exists.
 - [ ] Reconcile the generic effect-stack, renderer/media registries and rational-time helpers with existing production contracts before adopting them in render/timeline paths.
 
-
 ## HENKEI product direction — Eikyotan composition and post-production
 
 Research baseline: [Eikyotan Production System Research](EIKYOTAN_PRODUCTION_SYSTEM_RESEARCH.md). This document is the evidence and design rationale behind the phased plan below.
@@ -479,7 +476,6 @@ As of 2026-12-27, do not expand HENKEI's effect-processing or vector/geometry-au
 ### Definition of completion
 
 A capability is not complete because a registry, schema or draft UI exists. It must be connected to the canonical project/session, survive ELIHK save/load, keep source/instance semantics intact, have deterministic render/evaluation tests, pass relevant browser workflow acceptance, and be documented with real limitations. Every milestone must include an Eikyotan example proving its creative usefulness.
-
 
 ## VECTOR / UNFIXED — proposed workflow integration
 
@@ -526,11 +522,9 @@ A browser-native procedural vector composition environment for Eikyotan assets, 
 
 The first future atomic task, after roadmap priority permits, is a code/test audit of existing vector preset definitions, composition source records, renderer adapters, generic registry/effect-stack contracts and SCENE command APIs; only then define the minimal VECTOR generator/preset schema. Do not start a duplicate app or replace the C1.5 active track.
 
-
 ## Cross-project integration execution
 
 The former deferred-integration boundary is replaced by the staged I0–I5 plan in [docs/CROSS_PROJECT_INTEGRATION.md](CROSS_PROJECT_INTEGRATION.md). I0 is the next integration milestone and runs in parallel with H2. I1 defines shared contracts; I2 adopts SVG Composer's vector capabilities; I3 adopts Video Editor temporal capabilities; I4 selectively adopts missing editorial workflows; I5 validates the unified experience. The source repositories continue their own core milestones throughout. FILTERS remains excluded from I0–I4 and receives a separate final-stage adapter gate only after its standalone foundation is validated.
-
 
 ## I0 audit result and I1 next step
 

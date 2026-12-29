@@ -12,7 +12,7 @@ visual-language objects, assemblies, materials, typography styles, scene
 compositions and narrative editing patterns inside HENKEI's existing
 preset and asset workflows.
 
-------------------------------------------------------------------------
+---
 
 # 0. Purpose and HENKEI integration rules
 
@@ -37,20 +37,20 @@ source-editing architecture.
 ## 0.1 Binding integration rules
 
 1. Reuse HENKEI's existing preset and scene storage mechanisms where
-    available.
+   available.
 2. Do not create a second asset browser, scene library or preset
-    registry if HENKEI already has those systems.
+   registry if HENKEI already has those systems.
 3. Do not create a disconnected "eli_lab editor" or separate project
-    format.
+   format.
 4. A preset must instantiate editable native objects or an editable
-    scene source, not a flattened image by default.
+   scene source, not a flattened image by default.
 5. Scene presets must preserve HENKEI's source/instance relationship.
 6. "Open original" must remain available for reusable scene sources and
-    scene presets.
+   scene presets.
 7. Returning from original-source editing must restore the
-    instance-level inspector and parent editing context.
+   instance-level inspector and parent editing context.
 8. Source changes, instance overrides and local variations must remain
-    distinguishable.
+   distinguishable.
 9. Use HENKEI's canonical asset records and dependency mechanisms.
 10. Use HENKEI's existing property-inspector and object-selection model.
 11. Do not silently fork or duplicate a source scene when the user only
@@ -68,23 +68,23 @@ The word "preset" is often overloaded. HENKEI's visual-language toolkit
 needs several distinct reusable content types:
 
 - **Object preset:** defaults for one native object, such as an
-    ArchiveFrame.
+  ArchiveFrame.
 - **Assembly preset:** a reusable group of native objects, such as a
-    calibration strip or a complete ArchiveFrame assembly.
+  calibration strip or a complete ArchiveFrame assembly.
 - **Material preset:** a reusable surface/effect configuration, such
-    as Warm Archival Paper.
+  as Warm Archival Paper.
 - **Typography style:** reusable text formatting and layout
-    properties.
+  properties.
 - **Motion behaviour preset:** a reusable, editable behaviour such as
-    Slow Zoom or Column Reveal.
+  Slow Zoom or Column Reveal.
 - **Transition preset:** a reusable relationship/transition
-    configuration between visual states.
+  configuration between visual states.
 - **Layout/profile preset:** output-format or composition-adaptation
-    rules.
+  rules.
 - **Scene preset:** a complete editable scene/composition with its own
-    hierarchy and source identity.
+  hierarchy and source identity.
 - **Workflow/recipe preset:** a guided starting arrangement for a
-    specific production task.
+  specific production task.
 
 These types may share HENKEI's preset infrastructure, but they must
 retain different semantics. A material preset should not be treated like
@@ -101,13 +101,13 @@ it create an instance linked to an original source?**
 Both behaviours are useful, but they must be explicit.
 
 - An **independent assembly** creates new object IDs and a local
-    editable copy.
+  editable copy.
 - A **scene instance** references an editable source scene and can
-    carry instance-level overrides.
+  carry instance-level overrides.
 - A **linked material instance** references a reusable material
-    definition with optional local overrides.
+  definition with optional local overrides.
 - A **style application** applies typography properties to an existing
-    text object.
+  text object.
 - A **detached copy** breaks the link and becomes locally editable.
 
 Do not implement these as indistinguishable copy/paste operations.
@@ -125,7 +125,7 @@ unless explicitly detached.
 This behaviour is a core feature of the preset architecture, not an
 optional enhancement.
 
-------------------------------------------------------------------------
+---
 
 # 1. Preset taxonomy and library structure
 
@@ -134,7 +134,7 @@ optional enhancement.
 The HENKEI preset browser should organize the visual-language toolkit by
 practical use.
 
-``` text
+```text
 eli_lab Visual Language
 ├── 01 — Technical Archive
 │   ├── Frames
@@ -228,7 +228,7 @@ Avoid a preview image that looks attractive but hides important
 limitations. For a scene preset, show both a visual thumbnail and a
 compact object/dependency summary.
 
-------------------------------------------------------------------------
+---
 
 # 2. Preset data contract
 
@@ -252,7 +252,7 @@ Preset identity must not depend on its display name.
 - Updating a preset version must preserve the logical preset identity.
 - Duplicating a preset as a new definition must create a new ID.
 - Instantiating a preset must create or reference the appropriate
-    object/instance IDs.
+  object/instance IDs.
 - Imported preset IDs must be namespaced or collision-checked.
 
 ## 2.3 Versioning
@@ -290,7 +290,7 @@ assemblies.
 If the preview is missing, HENKEI should still be able to display the
 preset name and metadata.
 
-------------------------------------------------------------------------
+---
 
 # 3. Reusable object presets
 
@@ -381,7 +381,7 @@ roughness; - seed.
 Expose: - source; - crop; - fit; - focal point; - bounds; - border; -
 mask; - optional print treatment.
 
-------------------------------------------------------------------------
+---
 
 # 4. Reusable assemblies
 
@@ -486,7 +486,7 @@ linked to a reusable source.
 
 These operations are different and should have different labels.
 
-------------------------------------------------------------------------
+---
 
 # 5. Complete scene presets
 
@@ -509,7 +509,7 @@ content.
 
 Suggested hierarchy:
 
-``` text
+```text
 Technical Archive / Character
 ├── Background Surface
 ├── ArchiveFrame
@@ -552,7 +552,7 @@ surrounding graphic system remains stable.
 
 Suggested hierarchy:
 
-``` text
+```text
 Printed Memory / Single Page
 ├── PaperSurface
 ├── PrintedPage
@@ -613,7 +613,7 @@ negative space; - optional fade/hold behaviour.
 Avoid automatic logo, social handle or metadata insertion unless the
 user explicitly configures it.
 
-------------------------------------------------------------------------
+---
 
 # 6. Material preset library
 
@@ -690,7 +690,7 @@ selected object or group.
 Applying a material must not unexpectedly affect every object in the
 project unless the user chooses a shared material definition.
 
-------------------------------------------------------------------------
+---
 
 # 7. Typography style library
 
@@ -752,7 +752,7 @@ hold.
 Applying a style should preserve editable text content. The object
 should show which values are inherited and which have local overrides.
 
-------------------------------------------------------------------------
+---
 
 # 8. Motion behaviour and transition preset library
 
@@ -835,7 +835,7 @@ audio-onset transitions.
 The intended system is narrative/video-led. Conventional audio tracks
 may still exist for playback and manual editing.
 
-------------------------------------------------------------------------
+---
 
 # 9. Composition and profile presets
 
@@ -892,7 +892,7 @@ Composition profile presets define the layout rules from Chapter 06.
 - profile-specific line breaks;
 - shared sequence timing.
 
-------------------------------------------------------------------------
+---
 
 # 10. Production recipe presets
 
@@ -946,7 +946,7 @@ Creates: - blank archive or paper surface; - title/closing text; -
 optional small symbol; - static hold or explicit fade; - generous
 negative space.
 
-------------------------------------------------------------------------
+---
 
 # 11. Exposed parameters and safe customization
 
@@ -1015,7 +1015,7 @@ overrides; - reset to source defaults; - detach from source.
 
 These actions should be distinct and undoable.
 
-------------------------------------------------------------------------
+---
 
 # 12. Linked, detached and independent preset behaviour
 
@@ -1080,7 +1080,7 @@ version/diff summary should be available.
 A safe default is to notify the user that a newer source version exists
 and allow an explicit update.
 
-------------------------------------------------------------------------
+---
 
 # 13. Preset dependency management
 
@@ -1096,7 +1096,7 @@ Dependencies should be declared and validated.
 
 Conceptual example:
 
-``` json
+```json
 {
   "presetId": "eli-archive-character",
   "version": "1.0.0",
@@ -1107,9 +1107,7 @@ Conceptual example:
       "calibration-marks",
       "illustration-frame"
     ],
-    "materials": [
-      "film-fine-monochrome"
-    ],
+    "materials": ["film-fine-monochrome"],
     "fonts": [
       {
         "family": "Example Japanese Font",
@@ -1154,7 +1152,7 @@ licensing constraints.
 A preset should not silently copy licensed fonts or external media into
 a portable package.
 
-------------------------------------------------------------------------
+---
 
 # 14. Preset browser and insertion workflow
 
@@ -1206,7 +1204,7 @@ annotations; - preserve instance transform where compatible; -
 recalculate intrinsic dimensions; - update crop/fit; - keep other child
 objects unchanged.
 
-------------------------------------------------------------------------
+---
 
 # 15. Creating and maintaining user presets
 
@@ -1270,7 +1268,7 @@ existing linked instances.
 
 Do not silently update project content.
 
-------------------------------------------------------------------------
+---
 
 # 16. Naming, metadata and organization
 
@@ -1307,7 +1305,7 @@ presets; - user library; - built-in library.
 Do not force users to maintain a rigid folder structure if the existing
 HENKEI browser supports tags or collections.
 
-------------------------------------------------------------------------
+---
 
 # 17. Quality and consistency standards
 
@@ -1353,7 +1351,7 @@ automatic transitions; - constant movement; - arbitrary extra text.
 
 Users can increase complexity intentionally.
 
-------------------------------------------------------------------------
+---
 
 # 18. Test strategy
 
@@ -1410,7 +1408,7 @@ Use rendered screenshots and object hierarchy checks. Visual-only
 regression is not sufficient: editability and dependency correctness
 must also be tested.
 
-------------------------------------------------------------------------
+---
 
 # 19. Implementation sequence for HENKEI
 
@@ -1498,70 +1496,73 @@ Acceptance: - all built-in presets are valid; - no preset is silently
 flattened; - source/instance and "Open original" flows pass regression
 tests.
 
-------------------------------------------------------------------------
+---
 
 # 20. Failure patterns and corrections
 
-  --------------------------------------------------------------------------
-  Failure                 Likely cause               Correction
-  ----------------------- -------------------------- -----------------------
-  Preset inserts a        Preset stores only a       Store native object
-  flattened picture       preview render             hierarchy or editable
-                                                     scene source
+---
 
-  Every preset creates a  Instance/source semantics  Support linked scene
-  new scene copy          are not distinguished      instances and
-                                                     independent assemblies
-                                                     as separate operations
+Failure Likely cause Correction
 
-  "Open original" is      Scene preset has no        Preserve the source
-  unavailable             editable source identity   scene reference
+---
 
-  Returning loses         Navigation context is not  Persist parent
-  instance inspector      restored                   selection/instance
-                                                     context
+Preset inserts a Preset stores only a Store native object
+flattened picture preview render hierarchy or editable
+scene source
 
-  Editing one instance    Local overrides write into Separate source
-  changes all instances   the source                 properties from
-                                                     instance overrides
+Every preset creates a Instance/source semantics Support linked scene
+new scene copy are not distinguished instances and
+independent assemblies
+as separate operations
 
-  Editing the source      Update merge is            Preserve compatible
-  destroys instance       destructive                local overrides and
-  values                                             show version
-                                                     differences
+"Open original" is Scene preset has no Preserve the source
+unavailable editable source identity scene reference
 
-  Material preset changes Shared material scope is   Make linked/local
-  unrelated objects       implicit                   material assignment
-                                                     explicit
+Returning loses Navigation context is not Persist parent
+instance inspector restored selection/instance
+context
 
-  Typography preset       Style and content are      Apply style properties
-  replaces text           conflated                  without replacing
-                                                     content
+Editing one instance Local overrides write into Separate source
+changes all instances the source properties from
+instance overrides
 
-  Assembly is hard to     Children are hidden or     Expose hierarchy and
-  edit                    flattened                  edit-contents mode
+Editing the source Update merge is Preserve compatible
+destroys instance destructive local overrides and
+values show version
+differences
 
-  Browser preview hides   Thumbnail treated as       Show object type,
-  dependencies            complete metadata          editability and
-                                                     dependency status
+Material preset changes Shared material scope is Make linked/local
+unrelated objects implicit material assignment
+explicit
 
-  Preset breaks in        No profile                 Declare profile support
-  portrait output         compatibility/adaptation   and review overrides
-                          rules
+Typography preset Style and content are Apply style properties
+replaces text conflated without replacing
+content
 
-  User cannot share a     Dependencies are not       Add dependency manifest
-  preset                  collected                  and validation
+Assembly is hard to Children are hidden or Expose hierarchy and
+edit flattened edit-contents mode
 
-  Built-in update changes Linked update is automatic Use explicit
-  old projects            and destructive            update/version
-  unexpectedly                                       migration workflow
+Browser preview hides Thumbnail treated as Show object type,
+dependencies complete metadata editability and
+dependency status
 
-Too many similar        No functional              Use narrow
-  presets                 categorization             task-oriented variants
-                                                     and consistent naming
-  --------------------------------------------------------------------------
+Preset breaks in No profile Declare profile support
+portrait output compatibility/adaptation and review overrides
+rules
 
-------------------------------------------------------------------------
+User cannot share a Dependencies are not Add dependency manifest
+preset collected and validation
+
+Built-in update changes Linked update is automatic Use explicit
+old projects and destructive update/version
+unexpectedly migration workflow
+
+Too many similar No functional Use narrow
+presets categorization task-oriented variants
+and consistent naming
+--------------------------------------------------------------------------
+
+---
 
 # 21. Chapter 09 acceptance contract
 
@@ -1577,7 +1578,7 @@ Too many similar        No functional              Use narrow
 ## Preset taxonomy
 
 - [ ] Object, assembly, material, typography, motion, transition,
-    profile, scene and recipe presets are distinct.
+      profile, scene and recipe presets are distinct.
 - [ ] Preset identity is stable and versioned.
 - [ ] Categories/search/tags are available.
 - [ ] Dependencies and compatibility are declared.
@@ -1623,7 +1624,7 @@ Too many similar        No functional              Use narrow
 - [ ] Save/load and migration tests pass.
 - [ ] No preset depends on flattening for basic functionality.
 
-------------------------------------------------------------------------
+---
 
 # 22. Chapter 09 summary and handoff to Chapter 10
 

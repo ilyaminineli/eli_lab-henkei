@@ -172,7 +172,6 @@ test("composition renderer may supply visual bounds without replacing stable fra
   assert.equal(b.completeness.visual, true);
 });
 
-
 test("production bounds resolver uses native vector geometry provider for paths and strokes", () => {
   const layer = {
     id: "vector-measured",

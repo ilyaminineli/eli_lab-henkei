@@ -16,7 +16,10 @@ import { validateSvgComposerVectorSmartObject } from "../../scene/model/create-s
 import { validateImageSequenceManifest } from "../assets/create-image-sequence-manifest.js";
 import { validateMediaMetadata } from "../assets/media-importers.js";
 import { validateMediaTrack } from "../media/create-media-clip.js";
-import { ANIMATABLE_LAYER_PROPERTIES, KEYFRAME_INTERPOLATIONS } from "../timeline/evaluate-animation-tracks.js";
+import {
+  ANIMATABLE_LAYER_PROPERTIES,
+  KEYFRAME_INTERPOLATIONS,
+} from "../timeline/evaluate-animation-tracks.js";
 import { resolveHENKEIProjectFrameRate } from "../media/rational-time-conversion.js";
 
 function isRecord(value) {
@@ -108,7 +111,10 @@ function validateSmartObject(object) {
     }
     return;
   }
-  if (object.kind === "svg-composer-vector" && object.sourceLibrary === "svg-composer") {
+  if (
+    object.kind === "svg-composer-vector" &&
+    object.sourceLibrary === "svg-composer"
+  ) {
     validateSvgComposerVectorSmartObject(object);
     return;
   }
@@ -344,11 +350,7 @@ function validateGroupLayer(layer) {
   }
   if (layer.width <= 0 || layer.height <= 0)
     throw new Error("Group dimensions must be positive.");
-  if (
-    !Number.isFinite(layer.opacity) ||
-    layer.opacity < 0 ||
-    layer.opacity > 1
-  )
+  if (!Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1)
     throw new Error("Group opacity must be between 0 and 1.");
   if (typeof layer.visible !== "boolean" || typeof layer.locked !== "boolean")
     throw new Error("Group visibility and lock state must be boolean.");
@@ -366,15 +368,25 @@ function validateGroupLayer(layer) {
         throw new Error(label + " path requires non-empty path data.");
     } else {
       for (const key of ["x", "y", "width", "height"]) {
-        if (!Number.isFinite(shape[key])) throw new Error(label + " " + key + " must be finite.");
+        if (!Number.isFinite(shape[key]))
+          throw new Error(label + " " + key + " must be finite.");
       }
-      if (shape.width <= 0 || shape.height <= 0) throw new Error(label + " dimensions must be positive.");
+      if (shape.width <= 0 || shape.height <= 0)
+        throw new Error(label + " dimensions must be positive.");
       if (shape.rx != null && (!Number.isFinite(shape.rx) || shape.rx < 0))
         throw new Error(label + " rx must be non-negative and finite.");
     }
-    if (shape.fill != null && (typeof shape.fill !== "string" || !shape.fill.trim()))
+    if (
+      shape.fill != null &&
+      (typeof shape.fill !== "string" || !shape.fill.trim())
+    )
       throw new Error(label + " fill must be a non-empty color string.");
-    if (shape.opacity != null && (!Number.isFinite(shape.opacity) || shape.opacity < 0 || shape.opacity > 1))
+    if (
+      shape.opacity != null &&
+      (!Number.isFinite(shape.opacity) ||
+        shape.opacity < 0 ||
+        shape.opacity > 1)
+    )
       throw new Error(label + " opacity must be between 0 and 1.");
   };
   if (layer.clip != null) {
@@ -383,25 +395,41 @@ function validateGroupLayer(layer) {
     validateShape(layer.clip.shape, "Group clip");
   }
   if (layer.mask != null) {
-    if (!isRecord(layer.mask) || layer.mask.version !== 1 ||
-        !["alpha", "luminance"].includes(layer.mask.mode))
-      throw new Error("Group mask descriptor must use version 1 and alpha/luminance mode.");
+    if (
+      !isRecord(layer.mask) ||
+      layer.mask.version !== 1 ||
+      !["alpha", "luminance"].includes(layer.mask.mode)
+    )
+      throw new Error(
+        "Group mask descriptor must use version 1 and alpha/luminance mode.",
+      );
     validateShape(layer.mask.shape, "Group mask");
   }
   if (layer.effects != null) {
     let effects;
-    try { effects = normalizeRenderEffectStack(layer.effects); }
-    catch (error) { throw new Error("Group effect stack is invalid: " + error.message); }
+    try {
+      effects = normalizeRenderEffectStack(layer.effects);
+    } catch (error) {
+      throw new Error("Group effect stack is invalid: " + error.message);
+    }
     for (const effect of effects) {
       const p = effect.parameters;
       if (effect.type === "blur") {
         if (!Number.isFinite(p.radius) || p.radius < 0 || p.radius > 128)
           throw new Error("Group blur radius must be between 0 and 128.");
       } else if (effect.type === "drop-shadow") {
-        if (!Number.isFinite(p.dx) || !Number.isFinite(p.dy) ||
-            !Number.isFinite(p.radius) || p.radius < 0 || p.radius > 128 ||
-            typeof p.color !== "string" || !p.color.trim() ||
-            !Number.isFinite(p.opacity) || p.opacity < 0 || p.opacity > 1)
+        if (
+          !Number.isFinite(p.dx) ||
+          !Number.isFinite(p.dy) ||
+          !Number.isFinite(p.radius) ||
+          p.radius < 0 ||
+          p.radius > 128 ||
+          typeof p.color !== "string" ||
+          !p.color.trim() ||
+          !Number.isFinite(p.opacity) ||
+          p.opacity < 0 ||
+          p.opacity > 1
+        )
           throw new Error("Group drop-shadow parameters are invalid.");
       } else throw new Error("Unsupported group effect type: " + effect.type);
     }
@@ -419,7 +447,9 @@ function validateGroupLayer(layer) {
       master.variation.seed > 0xffffffff ||
       !Array.isArray(master.variation.slots)
     ) {
-      throw new Error("Master Layer descriptor must use the version 1 scene-master contract.");
+      throw new Error(
+        "Master Layer descriptor must use the version 1 scene-master contract.",
+      );
     }
     const slotIds = new Set();
     for (const slot of master.variation.slots) {
@@ -436,7 +466,9 @@ function validateGroupLayer(layer) {
         typeof slot.enabled !== "boolean" ||
         typeof slot.locked !== "boolean"
       ) {
-        throw new Error("Master Layer variation slots require unique IDs and valid typed targets.");
+        throw new Error(
+          "Master Layer variation slots require unique IDs and valid typed targets.",
+        );
       }
       slotIds.add(slot.id);
     }
@@ -566,36 +598,95 @@ export function validateProject(project) {
     throw new Error("Project name must be a non-empty string.");
   if (!Array.isArray(project.assets) || !Array.isArray(project.scenes))
     throw new Error("Project assets and scenes must be arrays.");
-  if (!isRecord(project.settings) ||
-      !Number.isFinite(project.settings.fps) || project.settings.fps <= 0)
+  if (
+    !isRecord(project.settings) ||
+    !Number.isFinite(project.settings.fps) ||
+    project.settings.fps <= 0
+  )
     throw new Error("Project settings require a positive numeric FPS.");
   const projectFrameRate = resolveHENKEIProjectFrameRate(project.settings);
-  if (project.settings.frameRate != null &&
-      project.settings.fps !== projectFrameRate.numerator / projectFrameRate.denominator)
-    throw new Error("Project settings fps must match its exact rational frameRate.");
+  if (
+    project.settings.frameRate != null &&
+    project.settings.fps !==
+      projectFrameRate.numerator / projectFrameRate.denominator
+  )
+    throw new Error(
+      "Project settings fps must match its exact rational frameRate.",
+    );
   const sourceIds = new Set();
   for (const asset of project.assets) {
-    if (!isRecord(asset) || typeof asset.id !== "string" || !asset.id.trim()) throw new Error("Every project asset requires a stable ID.");
+    if (!isRecord(asset) || typeof asset.id !== "string" || !asset.id.trim())
+      throw new Error("Every project asset requires a stable ID.");
     if (asset.source != null) {
       const source = asset.source;
-      if (!isRecord(source) || typeof source.id !== "string" || !source.id.trim() || !["embedded", "external", "generated"].includes(source.kind) || !["available", "missing", "unresolved"].includes(source.availability) || !isRecord(source.locator) || typeof source.locator.type !== "string" || !isRecord(source.provenance ?? {})) throw new Error("Asset source lifecycle metadata is invalid: " + asset.id);
-      if (sourceIds.has(source.id)) throw new Error("Asset source IDs must be unique: " + source.id);
+      if (
+        !isRecord(source) ||
+        typeof source.id !== "string" ||
+        !source.id.trim() ||
+        !["embedded", "external", "generated"].includes(source.kind) ||
+        !["available", "missing", "unresolved"].includes(source.availability) ||
+        !isRecord(source.locator) ||
+        typeof source.locator.type !== "string" ||
+        !isRecord(source.provenance ?? {})
+      )
+        throw new Error(
+          "Asset source lifecycle metadata is invalid: " + asset.id,
+        );
+      if (sourceIds.has(source.id))
+        throw new Error("Asset source IDs must be unique: " + source.id);
       sourceIds.add(source.id);
-      if (source.size != null && (!Number.isSafeInteger(source.size) || source.size < 0)) throw new Error("Asset source size must be a non-negative safe integer.");
-      if (source.checksum != null && (typeof source.checksum !== "string" || !/^[a-f0-9]{64}$/i.test(source.checksum))) throw new Error("Asset source checksum must be a SHA-256 hex digest.");
-      if (source.timebase != null && (!isRecord(source.timebase) || !isRecord(source.timebase.frameRate) || !Number.isSafeInteger(source.timebase.frameRate.numerator) || !Number.isSafeInteger(source.timebase.frameRate.denominator) || source.timebase.frameRate.numerator <= 0 || source.timebase.frameRate.denominator <= 0)) throw new Error("Asset source timebase must use a positive rational frame rate.");
+      if (
+        source.size != null &&
+        (!Number.isSafeInteger(source.size) || source.size < 0)
+      )
+        throw new Error(
+          "Asset source size must be a non-negative safe integer.",
+        );
+      if (
+        source.checksum != null &&
+        (typeof source.checksum !== "string" ||
+          !/^[a-f0-9]{64}$/i.test(source.checksum))
+      )
+        throw new Error("Asset source checksum must be a SHA-256 hex digest.");
+      if (
+        source.timebase != null &&
+        (!isRecord(source.timebase) ||
+          !isRecord(source.timebase.frameRate) ||
+          !Number.isSafeInteger(source.timebase.frameRate.numerator) ||
+          !Number.isSafeInteger(source.timebase.frameRate.denominator) ||
+          source.timebase.frameRate.numerator <= 0 ||
+          source.timebase.frameRate.denominator <= 0)
+      )
+        throw new Error(
+          "Asset source timebase must use a positive rational frame rate.",
+        );
       if (source.imageSequence != null) {
-        try { validateImageSequenceManifest(source.imageSequence); }
-        catch (error) { throw new Error("Asset image sequence manifest is invalid: " + error.message); }
+        try {
+          validateImageSequenceManifest(source.imageSequence);
+        } catch (error) {
+          throw new Error(
+            "Asset image sequence manifest is invalid: " + error.message,
+          );
+        }
         if (source.locator.type !== "image-sequence")
-          throw new Error("Image sequence source requires an image-sequence locator.");
+          throw new Error(
+            "Image sequence source requires an image-sequence locator.",
+          );
       } else if (source.locator.type === "image-sequence") {
         throw new Error("Image sequence locator requires a manifest.");
       }
     }
     if (asset.mediaMetadata != null) {
-      try { validateMediaMetadata(asset.mediaMetadata, asset.kind); }
-      catch (error) { throw new Error("Asset media metadata is invalid: " + asset.id + " / " + error.message); }
+      try {
+        validateMediaMetadata(asset.mediaMetadata, asset.kind);
+      } catch (error) {
+        throw new Error(
+          "Asset media metadata is invalid: " +
+            asset.id +
+            " / " +
+            error.message,
+        );
+      }
     }
     if (asset.intrinsic == null) continue;
     const dimensions = asset.intrinsic;
@@ -638,13 +729,16 @@ export function validateProject(project) {
     !Number.isSafeInteger(project.timeline.durationFrames) ||
     project.timeline.durationFrames < 1
   )
-    throw new Error("Project timeline.durationFrames must be a positive safe integer.");
+    throw new Error(
+      "Project timeline.durationFrames must be a positive safe integer.",
+    );
   const mediaTrackIds = new Set();
   const mediaClipIds = new Set();
   for (const track of project.timeline.tracks) {
     if (track?.type === "media-track") {
       try {
-        if (!isJsonCompatible(track)) throw new TypeError("Media track must contain JSON-compatible data.");
+        if (!isJsonCompatible(track))
+          throw new TypeError("Media track must contain JSON-compatible data.");
         validateMediaTrack(track, {
           assets: project.assets,
           timelineDurationFrames: project.timeline.durationFrames,
@@ -653,11 +747,16 @@ export function validateProject(project) {
           clipIds: mediaClipIds,
         });
       } catch (error) {
-        throw new Error("Project timeline media track is invalid: " + error.message);
+        throw new Error(
+          "Project timeline media track is invalid: " + error.message,
+        );
       }
     }
   }
-  if (project.timeline.animationTracks != null && !Array.isArray(project.timeline.animationTracks))
+  if (
+    project.timeline.animationTracks != null &&
+    !Array.isArray(project.timeline.animationTracks)
+  )
     throw new Error("Project timeline.animationTracks must be an array.");
   if (project.timeline.workRange != null) {
     const range = project.timeline.workRange;
@@ -669,7 +768,9 @@ export function validateProject(project) {
       range.endFrameExclusive <= range.startFrame ||
       range.endFrameExclusive > project.timeline.durationFrames
     )
-      throw new Error("Project timeline.workRange must be a valid half-open interval inside durationFrames.");
+      throw new Error(
+        "Project timeline.workRange must be a valid half-open interval inside durationFrames.",
+      );
   }
   const profileIds = new Set();
   for (const profile of project.outputProfiles ?? []) {
@@ -739,9 +840,11 @@ export function validateProject(project) {
         const source = (project.smartObjects ?? []).find(
           (item) => item.id === layer.smartObjectId,
         );
-        const compatiblePreset = source?.kind === "vector-preset" &&
+        const compatiblePreset =
+          source?.kind === "vector-preset" &&
           source.sourcePresetId === layer.presetId;
-        const compatibleSvgComposer = source?.kind === "svg-composer-vector" &&
+        const compatibleSvgComposer =
+          source?.kind === "svg-composer-vector" &&
           source.sourceLibrary === "svg-composer" &&
           source.sourcePresetId === layer.presetId;
         if (!compatiblePreset && !compatibleSvgComposer)
@@ -766,7 +869,8 @@ export function validateProject(project) {
     const collect = (layers, map) => {
       for (const layer of layers) {
         map.set(layer.id, layer);
-        if (layer.type === "group" && Array.isArray(layer.children)) collect(layer.children, map);
+        if (layer.type === "group" && Array.isArray(layer.children))
+          collect(layer.children, map);
       }
     };
     const map = new Map();
@@ -777,44 +881,88 @@ export function validateProject(project) {
   const animationTargets = new Set();
   const animationKeyframeIds = new Set();
   for (const track of project.timeline.animationTracks ?? []) {
-    if (!isRecord(track) || track.version !== 1 ||
-        typeof track.id !== "string" || !track.id.trim() ||
-        typeof track.sceneId !== "string" || !track.sceneId.trim() ||
-        typeof track.layerId !== "string" || !track.layerId.trim() ||
-        !ANIMATABLE_LAYER_PROPERTIES.includes(track.property) ||
-        !Array.isArray(track.keyframes) || track.keyframes.length < 1 ||
-        !isJsonCompatible(track))
-      throw new Error("Project animation track must use the version 1 object-property contract.");
-    if (animationTrackIds.has(track.id)) throw new Error("Animation track IDs must be unique: " + track.id);
+    if (
+      !isRecord(track) ||
+      track.version !== 1 ||
+      typeof track.id !== "string" ||
+      !track.id.trim() ||
+      typeof track.sceneId !== "string" ||
+      !track.sceneId.trim() ||
+      typeof track.layerId !== "string" ||
+      !track.layerId.trim() ||
+      !ANIMATABLE_LAYER_PROPERTIES.includes(track.property) ||
+      !Array.isArray(track.keyframes) ||
+      track.keyframes.length < 1 ||
+      !isJsonCompatible(track)
+    )
+      throw new Error(
+        "Project animation track must use the version 1 object-property contract.",
+      );
+    if (animationTrackIds.has(track.id))
+      throw new Error("Animation track IDs must be unique: " + track.id);
     animationTrackIds.add(track.id);
-    const identity = [track.sceneId, track.layerId, track.property].join("\u0000");
+    const identity = [track.sceneId, track.layerId, track.property].join(
+      "\u0000",
+    );
     if (animationTargets.has(identity))
-      throw new Error("Only one animation track is allowed per scene/layer/property target.");
+      throw new Error(
+        "Only one animation track is allowed per scene/layer/property target.",
+      );
     animationTargets.add(identity);
     const layer = sceneLayerMaps.get(track.sceneId)?.get(track.layerId);
-    if (!layer) throw new Error("Animation track target layer was not found in its scene: " + track.layerId);
-    const baseValue = layer[track.property] ??
-      (track.property === "rotation" ? 0 : track.property === "opacity" ? 1 : null);
+    if (!layer)
+      throw new Error(
+        "Animation track target layer was not found in its scene: " +
+          track.layerId,
+      );
+    const baseValue =
+      layer[track.property] ??
+      (track.property === "rotation"
+        ? 0
+        : track.property === "opacity"
+          ? 1
+          : null);
     if (!Number.isFinite(baseValue))
-      throw new Error("Animation track target property must have a finite base value: " + track.property);
+      throw new Error(
+        "Animation track target property must have a finite base value: " +
+          track.property,
+      );
     let previousFrame = -1;
     const seenFrames = new Set();
     for (const keyframe of track.keyframes) {
-      if (!isRecord(keyframe) || typeof keyframe.id !== "string" || !keyframe.id.trim() ||
-          !Number.isSafeInteger(keyframe.frame) || keyframe.frame < 0 ||
-          keyframe.frame >= project.timeline.durationFrames || !Number.isFinite(keyframe.value) ||
-          !KEYFRAME_INTERPOLATIONS.includes(keyframe.interpolation))
-        throw new Error("Animation keyframes require stable IDs, in-range integer frames, finite values and supported interpolation.");
+      if (
+        !isRecord(keyframe) ||
+        typeof keyframe.id !== "string" ||
+        !keyframe.id.trim() ||
+        !Number.isSafeInteger(keyframe.frame) ||
+        keyframe.frame < 0 ||
+        keyframe.frame >= project.timeline.durationFrames ||
+        !Number.isFinite(keyframe.value) ||
+        !KEYFRAME_INTERPOLATIONS.includes(keyframe.interpolation)
+      )
+        throw new Error(
+          "Animation keyframes require stable IDs, in-range integer frames, finite values and supported interpolation.",
+        );
       if (animationKeyframeIds.has(keyframe.id))
-        throw new Error("Animation keyframe IDs must be unique: " + keyframe.id);
+        throw new Error(
+          "Animation keyframe IDs must be unique: " + keyframe.id,
+        );
       animationKeyframeIds.add(keyframe.id);
       if (seenFrames.has(keyframe.frame) || keyframe.frame <= previousFrame)
-        throw new Error("Animation keyframes must have unique, ascending frame positions.");
+        throw new Error(
+          "Animation keyframes must have unique, ascending frame positions.",
+        );
       seenFrames.add(keyframe.frame);
       previousFrame = keyframe.frame;
-      if ((track.property === "width" || track.property === "height") && keyframe.value <= 0)
+      if (
+        (track.property === "width" || track.property === "height") &&
+        keyframe.value <= 0
+      )
         throw new Error(track.property + " keyframe values must be positive.");
-      if (track.property === "opacity" && (keyframe.value < 0 || keyframe.value > 1))
+      if (
+        track.property === "opacity" &&
+        (keyframe.value < 0 || keyframe.value > 1)
+      )
         throw new Error("Opacity keyframe values must be between 0 and 1.");
     }
   }
