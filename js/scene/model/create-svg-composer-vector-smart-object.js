@@ -201,6 +201,8 @@ export function validateSvgComposerVectorSmartObject(object) {
   const ids = new Set();
   const sourceIds = new Set();
   const definitions = defaults.definitions ?? [];
+  if (object.rendererVersion === 3 && !Array.isArray(defaults.definitions))
+    throw new Error("SVG Composer renderer v3 requires an explicit definitions array.");
   if (!Array.isArray(definitions))
     throw new Error("SVG Composer native definitions must be an array.");
   const definitionIds = new Set();
@@ -224,7 +226,7 @@ export function validateSvgComposerVectorSmartObject(object) {
     if (defaults.elements.length !== 1 || defaults.elements[0].type !== "group" ||
         defaults.elements[0].id !== object.id ||
         defaults.elements[0].sourceNodeId !== object.sourceRootNodeId)
-      throw new Error("SVG Composer v2 requires one root group bound to the editable definition identity.");
+      throw new Error("SVG Composer v2/v3 requires one root group bound to the editable definition identity.");
     validateSourceTreeParity(defaults.sourceTree, defaults.elements[0], 2);
     validateElement(defaults.elements[0], ids, sourceIds, object.rendererVersion, definitionIds);
   }
