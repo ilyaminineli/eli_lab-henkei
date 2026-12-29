@@ -30,7 +30,7 @@ const allowedAttributes = new Set([
 function rewriteLocalPaint(value, definitionIds) {
   if (typeof value !== "string") return value;
   return value.replace(
-    /url\\(\\s*(['"]?)#([^)'"\\s]+)\\1\\s*\\)/g,
+    /url\(\s*(['"]?)#([^)'"\s]+)\1\s*\)/g,
     (match, _quote, sourceId) => {
       const targetId = definitionIds.get(sourceId);
       return targetId ? "url(#" + targetId + ")" : match;
