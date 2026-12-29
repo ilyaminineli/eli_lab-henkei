@@ -1,0 +1,241 @@
+{
+  "format": "ELI-LAB-CROSS-PROJECT-FIXTURE",
+  "formatVersion": 1,
+  "fixtureId": "svg-composer.native-vector-masks.v1",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-svg-composer",
+    "revision": "ec622c5ef87c09a5499f3b0e4b47e633e83244ad",
+    "projectFormat": "ELI-LAB-SVG-COMPOSER",
+    "projectSchemaVersion": 1,
+    "adapterContractVersion": "1.2.0",
+    "adapterCapabilitySchemaVersion": 1
+  },
+  "capabilities": [
+    {
+      "id": "svg.editable-tree",
+      "version": 1
+    },
+    {
+      "id": "svg.layers",
+      "version": 1
+    },
+    {
+      "id": "svg.path-editing",
+      "version": 1
+    },
+    {
+      "id": "svg.definitions-references",
+      "version": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "project",
+      "sourceId": "svg-composer-mask-project-001"
+    },
+    {
+      "kind": "layer",
+      "sourceId": "svg-composer-mask-layer-001",
+      "ownerSourceId": "svg-composer-mask-project-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-mask-root",
+      "ownerSourceId": "svg-composer-mask-layer-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-mask-alpha-path",
+      "ownerSourceId": "svg-composer-mask-root"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-mask-luminance-path",
+      "ownerSourceId": "svg-composer-mask-root"
+    },
+    {
+      "kind": "svg-definition",
+      "sourceId": "svg-composer-mask-alpha-001",
+      "ownerSourceId": "svg-composer-mask-project-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-mask-alpha-rect",
+      "ownerSourceId": "svg-composer-mask-alpha-001"
+    },
+    {
+      "kind": "svg-definition",
+      "sourceId": "svg-composer-mask-luminance-001",
+      "ownerSourceId": "svg-composer-mask-project-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-mask-luminance-circle",
+      "ownerSourceId": "svg-composer-mask-luminance-001"
+    }
+  ],
+  "assets": [],
+  "unsupported": {
+    "preserved": [],
+    "lossy": [],
+    "rejected": []
+  },
+  "payload": {
+    "format": "ELI-LAB-SVG-COMPOSER",
+    "formatVersion": 1,
+    "schemaVersion": 1,
+    "id": "svg-composer-mask-project-001",
+    "name": "Native Alpha and Luminance Masks",
+    "document": {
+      "width": 640,
+      "height": 360,
+      "background": "#101010",
+      "transparent": true,
+      "viewBox": [
+        0,
+        0,
+        640,
+        360
+      ]
+    },
+    "seed": 51,
+    "palette": "mono",
+    "generatorSettings": {
+      "density": 5,
+      "complexity": 6
+    },
+    "layers": [
+      {
+        "id": "svg-composer-mask-layer-001",
+        "name": "Masked Vector",
+        "kind": "vector",
+        "visible": true,
+        "locked": false,
+        "opacity": 1,
+        "transform": {
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 360
+        },
+        "tree": {
+          "tag": "g",
+          "nodeId": "svg-composer-mask-root",
+          "attrs": {},
+          "children": [
+            {
+              "tag": "path",
+              "nodeId": "svg-composer-mask-alpha-path",
+              "attrs": {
+                "d": "M 40 40 H 300 V 320 H 40 Z",
+                "fill": "#b5ce82",
+                "mask": "url(#svg-composer-mask-alpha-001)"
+              },
+              "children": []
+            },
+            {
+              "tag": "path",
+              "nodeId": "svg-composer-mask-luminance-path",
+              "attrs": {
+                "d": "M 340 40 H 600 V 320 H 340 Z",
+                "fill": "#d0a46d",
+                "mask": "url(#svg-composer-mask-luminance-001)"
+              },
+              "children": []
+            }
+          ]
+        }
+      }
+    ],
+    "pipeline": [],
+    "definitions": [
+      {
+        "tag": "mask",
+        "attrs": {
+          "id": "svg-composer-mask-alpha-001",
+          "mask-type": "alpha",
+          "maskUnits": "userSpaceOnUse",
+          "maskContentUnits": "userSpaceOnUse",
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 360
+        },
+        "children": [
+          {
+            "tag": "rect",
+            "nodeId": "svg-composer-mask-alpha-rect",
+            "attrs": {
+              "x": 40,
+              "y": 40,
+              "width": 260,
+              "height": 280,
+              "fill": "#ffffff",
+              "opacity": 0.72
+            },
+            "children": []
+          }
+        ]
+      },
+      {
+        "tag": "mask",
+        "attrs": {
+          "id": "svg-composer-mask-luminance-001",
+          "mask-type": "luminance",
+          "maskUnits": "userSpaceOnUse",
+          "maskContentUnits": "userSpaceOnUse",
+          "x": 340,
+          "y": 40,
+          "width": 260,
+          "height": 280
+        },
+        "children": [
+          {
+            "tag": "circle",
+            "nodeId": "svg-composer-mask-luminance-circle",
+            "attrs": {
+              "cx": 470,
+              "cy": 180,
+              "r": 120,
+              "fill": "#ffffff"
+            },
+            "children": []
+          }
+        ]
+      }
+    ],
+    "metadata": {
+      "createdAt": "2026-12-29T00:00:00.000Z",
+      "modifiedAt": "2026-12-29T00:00:00.000Z",
+      "provenance": "I2.5 alpha and luminance mask fixture"
+    }
+  },
+  "expected": {
+    "identityPreserved": [
+      "svg-composer-mask-root",
+      "svg-composer-mask-alpha-path",
+      "svg-composer-mask-luminance-path",
+      "svg-composer-mask-alpha-001",
+      "svg-composer-mask-alpha-rect",
+      "svg-composer-mask-luminance-001",
+      "svg-composer-mask-luminance-circle"
+    ],
+    "render": {
+      "documentWidth": 640,
+      "documentHeight": 360,
+      "maskCount": 2,
+      "primitiveCount": 4
+    },
+    "maskSemantics": [
+      "alpha",
+      "luminance"
+    ]
+  }
+}
