@@ -1,6 +1,6 @@
 # I0 — Cross-Project Capability and Dependency Audit
 
-**Status:** I0 and I1.1–I1.4 complete; I2.1 flat native VECTOR and I2.2 recursive groups/transforms are verified; I2.3 local definitions/references is next.  
+**Status:** I0/I1 and I2.1–I2.3 are complete and browser-verified; I2.4 clip paths/masks is next.  
 **Destination:** HENKEI / ELIHK  
 **Audit date:** 2026-12-29  
 **Scope:** current `main` source, project models, adapter surfaces, tests and latest push CI for HENKEI, SVG Composer and Video Editor.
@@ -9,7 +9,7 @@
 
 | Repository | Audited `main` commit | Relevant implementation | Verification at audited commit |
 |---|---|---|---|
-| [HENKEI](https://github.com/ilyaminineli/eli_lab-henkei) | `d991181eea6a978e38d9d9a216fe8ef528fba150` | ELIHK v2/session/history; I1.4 transaction coordinator; I2.1 source-linked `svg-composer-vector` definitions and inspector editing; I2.2 recursive group renderer v2 and transform validation | [CI #1230](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52424990310): 491/491 unit tests and all browser acceptance jobs passed on implementation commit `604ba13482e36982b2c191f2f4d2a1352183c4f0`; later changes are documentation |
+| [HENKEI](https://github.com/ilyaminineli/eli_lab-henkei) | `c554e10e916b8092a643e2a5fba281093b3b2cb9` | ELIHK v2/session/history; I1.4 transaction coordinator; I2.1 source-linked vector definitions and inspector editing; I2.2 recursive group renderer v2; I2.3 namespaced local gradient definitions/references in renderer v3 | [CI #1256](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52426213787): 496/496 unit tests, syntax checks and all browser acceptance jobs passed on implementation commit `d07289e5fd4c80f8e85278eec9a7020aeb6be307`; later changes are documentation |
 | [Video Editor](https://github.com/ilyaminineli/eli_lab-video_editor) | `a106f285cdda96ff340c07bc74cad6d827fd76eb` | `js/core.js`, automation/motion/time-remap evaluators, graph, realisations, browser viewer | [CI #403](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516): passed |
 | [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | `f6809f09fae5a09add682a7265059a28b8a84a12` | `js/engine.js`, `js/object-model.js`, `js/app.js`, adapter contract 1.2.0, subtree regeneration preflight/dispatch, compatibility report and portable fixtures | [CI #148](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52418317383): passed |
 
@@ -30,7 +30,7 @@ HENKEI already owns the following capabilities. They are integration targets/con
 | History / commands | HENKEI session and history APIs | Adapters must submit validated HENKEI commands; no direct ELIHK mutation |
 | Output | Existing OUTPUT frame/sequence/video delivery | Companion export is interchange or reference, not HENKEI's final renderer |
 
-**Known gap:** I2.1–I2.2 now provide source-linked native vector definitions and instances for a transparent full-artboard layer with allowlisted primitives, recursive groups and validated node-level transforms. Original source trees and recursive identity ledgers are retained in ELIHK. This is not yet a complete SVG implementation: definitions/references, text, filters, external resources, multiple source layers, non-identity layer transforms and procedural scene grammar remain open I2 work. SVG Composer's editable geometry is a genuine I2 contribution, not a replacement for HENKEI's existing group hierarchy.
+**Known gap:** I2.1–I2.3 provide source-linked native vector definitions and instances for a transparent full-artboard layer with allowlisted primitives, recursive groups, validated node-level transforms, linear/radial gradients and local fill/stroke references. Original source trees and recursive identity ledgers are retained in ELIHK. Gradient IDs are namespaced per instance. This is not yet a complete SVG implementation: clip paths, masks, patterns, markers, symbols/use, text, filters, external resources, multiple source layers, non-identity layer transforms and procedural scene grammar remain open I2 work. SVG Composer's editable geometry is a genuine I2 contribution, not a replacement for HENKEI's existing group hierarchy.
 
 ## 3. SVG Composer capability matrix
 
@@ -95,7 +95,7 @@ Source modules: `js/core.js` (2,545-line IIFE core), `docs/automation-model.md`,
 
 1. **SVG Composer adapter is a foundation, not a complete production adapter.** Contract 1.2.0 provides stable feature IDs, capability manifests, regeneration inspection/dispatch, compatibility reporting and portable fixtures. HENKEI I1.4 adds a session-scoped atomic transaction boundary; source-side change subscriptions and full consumer parity remain future work.
 2. **SVG definitions/references are the next I2 dependency.** I2.1 and I2.2 establish native source-linked primitives, recursive groups and node-level transforms. I2.3 must define safe local gradient/reference semantics with per-instance ID namespacing; clip paths, masks, symbols/use and filters remain later gates.
-3. **HENKEI I2.2 CI is green.** [CI #1230](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52424990310) passed 491/491 tests, syntax checks, asset browser smoke, SVG bridge browser acceptance and both OUTPUT browser acceptance jobs. SVG Composer C0.23 CI #148 and I1.4 CI #1200 are also green.
+3. **HENKEI I2.3 CI is green.** [CI #1256](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52426213787) passed 496/496 tests, syntax checks, asset browser smoke, SVG bridge browser acceptance and both OUTPUT browser acceptance jobs. Chromium verified gradient definition namespacing and reference rewriting across two instances. SVG Composer C0.23 CI #148 and I1.4 CI #1200 are also green.
 4. **Video temporal contracts are more mature at the model layer than at the browser-acceptance layer.** Its M3 direct path-handle authoring still needs dedicated Chromium coverage.
 5. **Rational time conversion is a cross-repository contract, not a convenience utility.** Specify it and test it before importing motion/time-remap data.
 6. **No root LICENSE/COPYING file was found in any of the three audited repositories.** Before copying code or bundled resources, record authorship/provenance and confirm the intended reuse terms; separately audit fonts, sample artwork and third-party assets.
@@ -105,12 +105,13 @@ Source modules: `js/core.js` (2,545-line IIFE core), `docs/automation-model.md`,
 
 **I0 is complete as an architecture and source audit.** The matrix identifies the source modules, HENKEI destinations, reuse strategy, existing overlap, test evidence and blockers. It does not claim the companion applications are ready to merge or that every feature is ready to port.
 
-I0 and I1.1–I1.4 are complete. I2.1 and I2.2 are closed and browser-verified: native source-linked vector definitions, recursive groups, node-level transforms, source identity maps, original-source editing, ELIHK save/reopen and undo/redo all pass in CI #1230.
+I0 and I1.1–I1.4 are complete. I2.1–I2.3 are closed and browser-verified: native source-linked vector definitions, recursive groups/transforms, namespaced local linear/radial gradients, source identity maps, original-source editing, ELIHK save/reopen and undo/redo all pass in CI #1256.
 
 **Next order:**
-1. **I2.3 — gradients and local references:** inspect the actual source definition schema, add safe local gradient definitions and namespace definition IDs per vector instance. Keep unsupported definitions explicit.
-2. **I2.4 — clip paths, masks, patterns and symbols/use:** handle each as a separate semantic mapping with reference graph validation; do not flatten unsupported effects.
-3. **I2.5 — native path editing and source/instance parity:** expose path anchors/handles and safe per-instance overrides without forking the source model.
-4. Continue I3 Video temporal bridge independently after its adapter fixtures are pinned.
+1. **I2.4 — clip paths:** inspect source child-node identity and add native clipPath definitions plus local clip-path references without flattening.
+2. **I2.5 — masks:** define alpha/luminance semantics and reference behavior explicitly before implementation.
+3. **I2.6 — patterns, markers and symbols/use:** separate semantic mappings and per-instance reference handling.
+4. **I2.7 — native path editing and source/instance parity:** expose path anchors/handles and safe per-instance overrides without forking the source model.
+5. Continue I3 Video temporal bridge independently after its adapter fixtures are pinned.
 
 Do not import UI shells or copy either standalone project model.
