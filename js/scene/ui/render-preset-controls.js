@@ -59,7 +59,7 @@ function createElementsEditor(container, elements) {
 }
 
 function createDefinitionsEditor(container, definitions) {
-  container.append(createFieldLabel("Local gradient definitions / JSON"));
+  container.append(createFieldLabel("Local SVG definitions / JSON"));
   const textarea = document.createElement("textarea");
   textarea.className = "text-field smart-object-source-json";
   textarea.rows = 10;
@@ -70,7 +70,7 @@ function createDefinitionsEditor(container, definitions) {
   const note = document.createElement("p");
   note.className = "smart-object-link-note";
   note.textContent =
-    "Linear/radial gradients only. Local fill/stroke references are namespaced per instance at render time.";
+    "Linear/radial gradients and clip paths. Local paint/clip references are namespaced per instance at render time.";
   container.append(note);
 }
 
@@ -155,7 +155,7 @@ export function renderPresetControls(
       note.textContent =
         "NATIVE SVG VECTOR · " + smartObject.defaults.elements.length +
         " ROOT ELEMENT(S) · " + (smartObject.defaults.definitions ?? []).length +
-        " LOCAL GRADIENT(S) · SOURCE TREE AND IDENTITY ARE RETAINED.";
+        " LOCAL DEFINITION(S) · SOURCE TREE AND IDENTITY ARE RETAINED.";
       container.append(note);
     }
     return;
