@@ -11,10 +11,10 @@ const SUPPORTED_CAPABILITIES = new Set([
   "svg.path-editing:1",
   "svg.definitions-references:1",
 ]);
-const GROUP_ATTRIBUTES = new Set(["transform", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "clip-path"]);
+const GROUP_ATTRIBUTES = new Set(["transform", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "clip-path", "mask"]);
 const TAG_ATTRIBUTES = Object.freeze({
   g: GROUP_ATTRIBUTES,
-  rect: new Set(["x", "y", "width", "height", "rx", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path"]),
+  rect: new Set(["x", "y", "width", "height", "rx", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path", "mask"]),
   circle: new Set(["cx", "cy", "r", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path"]),
   ellipse: new Set(["cx", "cy", "rx", "ry", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path"]),
   line: new Set(["x1", "y1", "x2", "y2", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path"]),
@@ -149,8 +149,51 @@ function mapClipPathDefinition(source, definitionIds) {
   };
 }
 
+function mapMaskDefinition(source) {
+  const attrs = { ...(source.attrs ?? {}) };
+  const sourceId = source.id ?? attrs.id;
+  delete attrs.id;
+  if (typeof sourceId !== "string" || !sourceId.trim())
+    fail("missing-mask-id", "Every mask definition requires a stable source id.");
+  const allowed = new Set(["maskUnits", "maskContentUnits", "mask-type", "x", "y", "width", "height"]);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (!allowed.has(key) || (typeof value !== "string" && typeof value !== "number"))
+      fail("unsupported-mask-attribute", "Unsupported mask attribute: " + key);
+  }
+  attrs.maskUnits ??= "objectBoundingBox";
+  attrs.maskContentUnits ??= "userSpaceOnUse";
+  attrs["mask-type"] ??= "luminance";
+  attrs.x ??= "-10%";
+  attrs.y ??= "-10%";
+  attrs.width ??= "120%";
+  attrs.height ??= "120%";
+  if (!["userSpaceOnUse", "objectBoundingBox"].includes(attrs.maskUnits) ||
+      !["userSpaceOnUse", "objectBoundingBox"].includes(attrs.maskContentUnits))
+    fail("unsupported-mask-units", "maskUnits and maskContentUnits must be userSpaceOnUse or objectBoundingBox.");
+  if (!["alpha", "luminance"].includes(attrs["mask-type"]))
+    fail("unsupported-mask-type", "mask-type must explicitly be alpha or luminance.");
+  for (const key of ["x", "y", "width", "height"]) {
+    const value = attrs[key];
+    if (typeof value === "string" && !/^-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)%?$/.test(value))
+      fail("invalid-mask-geometry", "Mask geometry must be a finite number or percentage.");
+    const numeric = typeof value === "number" ? value : Number.parseFloat(value);
+    if (!Number.isFinite(numeric) || (["width", "height"].includes(key) && numeric <= 0))
+      fail("invalid-mask-geometry", "Mask dimensions must be finite and width/height positive.");
+  }
+  if (!Array.isArray(source.children) || !source.children.length)
+    fail("invalid-mask-children", "A native mask requires at least one geometry node.");
+  return {
+    id: createId("vector-definition"),
+    sourceId,
+    type: "mask",
+    attrs,
+    children: source.children.map((child, index) => mapElement(child, index, new Set())),
+  };
+}
+
 function mapNativeDefinition(source, definitionIds) {
   if (source?.tag === "clipPath") return mapClipPathDefinition(source, definitionIds);
+  if (source?.tag === "mask") return mapMaskDefinition(source);
   return mapGradientDefinition(source);
 }
 
@@ -278,7 +321,7 @@ function createIdentityMap({ fixture, project, scene, layer, definition, element
         appendDefinitionNodes(child, childEntryId, [...path, childIndex]);
       }
     }
-    if (item.type === "clipPath") appendDefinitionNodes(item, entryId);
+    if (item.type === "clipPath" || item.type === "mask") appendDefinitionNodes(item, entryId);
   }
   return {
     format: "ELI-LAB-SOURCE-IDENTITY-MAP",
@@ -305,7 +348,7 @@ function createIdentityMap({ fixture, project, scene, layer, definition, element
       idGeneration: "allocate-once-and-persist-in-map; never-regenerate-on-reopen",
     },
     entries,
-    notes: ["Native VECTOR v4 preserves recursive group nodes, validated transforms, namespaced local gradients and clipPath definitions; the original sourceTree remains attached to the editable definition."],
+    notes: ["Native VECTOR v5 preserves recursive group nodes, validated transforms, namespaced local gradients, clipPath definitions and alpha/luminance masks; the original sourceTree remains attached to the editable definition."],
     provenance: {
       mappingMethod: "adapter-generated",
       sourceRevision: fixture.source.revision,
@@ -409,7 +452,7 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
     sourceRootNodeId: sourceLayer.tree.nodeId,
     sourcePresetId,
     rendererId: "henkei-svg-composer-vector",
-    rendererVersion: 4,
+    rendererVersion: 5,
     defaults: {
       width: document.width,
       height: document.height,
@@ -477,14 +520,14 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
     identityMap,
     report: {
       status: "prepared",
-      native: ["svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient", "svg.clipPath"],
+      native: ["svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient", "svg.clipPath", "svg.mask"],
       preserved: clone(compatibility.preserved),
       lossy: clone(compatibility.lossy),
       rejected: clone(compatibility.rejected),
       limitations: [
         "One source vector layer per operation; the source layer transform itself must be identity.",
         "Nested SVG groups and validated translate/rotate/scale/matrix/skew transforms are preserved as recursive native vector elements.",
-        "Linear/radial gradients, clipPath geometry and local fill/stroke/clip-path references are supported; masks, patterns, markers, symbol/use, text, filters and external resources remain unsupported.",
+        "Linear/radial gradients, clipPath geometry, alpha/luminance masks and local paint/clip/mask references are supported; patterns, markers, symbol/use, text, filters and external resources remain unsupported.",
         "Original sourceTree and recursive source-node identity are retained in the native editable definition.",
       ],
     },
