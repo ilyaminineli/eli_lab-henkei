@@ -64,7 +64,7 @@ The exact setting now flows through media-track validation, clip creation, editi
 
 ### Verification
 
-- **HENKEI:** [CI #52418051440](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52418051440) passed 471/471 tests, JavaScript syntax checks, object-library browser smoke and both OUTPUT browser acceptance suites.
+- **HENKEI:** [CI  #52418519066](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52418051440) passed 471/471 tests, JavaScript syntax checks, object-library browser smoke and both OUTPUT browser acceptance suites.
 - **Video Editor:** [CI #52417824516](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516) passed standalone script/model checks and viewer browser acceptance, including the new integral-frame-tick and 29 fps rejection assertions.
 
 **Next:** I1.4 — transaction/command boundaries for future adapters. I2/I3 remain blocked until the complete I1 contract is closed.
