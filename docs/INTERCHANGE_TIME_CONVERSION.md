@@ -1,6 +1,6 @@
 # I1.3 — Rational time conversion contract v1
 
-**Status:** implementation and fixture landed; HENKEI CI verification pending.  
+**Status:** complete; HENKEI and Video Editor CI verified.  
 **Owner:** HENKEI.  
 **Source clock:** Video Editor `141,120,000` integer ticks per second.  
 **Schema:** [rational-time-conversion.v1.schema.json](../schemas/rational-time-conversion.v1.schema.json).  
