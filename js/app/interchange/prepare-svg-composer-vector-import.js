@@ -62,7 +62,7 @@ function validateTransform(value) {
   }
 }
 
-function mapElement(node, index) {
+function mapElement(node, index, definitionIds = new Set()) {
   if (!node || !TAG_ATTRIBUTES[node.tag])
     fail("unsupported-svg-node", "Unsupported SVG node in the native-vector bridge: " + String(node?.tag));
   if (!node.nodeId || typeof node.nodeId !== "string")
@@ -76,8 +76,11 @@ function mapElement(node, index) {
       fail("unsupported-svg-attribute", "Unsupported " + node.tag + " attribute: " + key);
     if (typeof value !== "string" && typeof value !== "number")
       fail("invalid-svg-attribute", "SVG attribute values must be strings or numbers: " + key);
-    if (typeof value === "string" && /url\s*\(/i.test(value))
-      fail("external-or-referenced-paint", "Referenced paint and external resources are outside the native-vector bridge.");
+    if (typeof value === "string" && /url\s*\(/i.test(value)) {
+      const reference = value.match(/^url\(#([A-Za-z0-9_.:-]+)\)$/);
+      if (!reference || !definitionIds.has(reference[1]))
+        fail("external-or-unknown-reference", "Only local references to imported gradient definitions are supported.");
+    }
     if (key === "transform") validateTransform(value);
   }
   const element = {
@@ -88,7 +91,7 @@ function mapElement(node, index) {
   if (node.tag === "g") {
     if (!Array.isArray(node.children))
       fail("invalid-svg-group", "SVG groups require a children array.");
-    element.children = node.children.map(mapElement);
+    element.children = node.children.map((child, childIndex) => mapElement(child, childIndex, definitionIds));
   } else {
     if (!Array.isArray(node.children) || node.children.length)
       fail("nested-svg-content-unsupported", "Primitive SVG nodes cannot contain child nodes.");
@@ -116,6 +119,57 @@ function mapElement(node, index) {
     }
   }
   return element;
+}
+
+function mapGradientDefinition(source) {
+  if (!source || !["linearGradient", "radialGradient"].includes(source.tag))
+    fail("unsupported-svg-definition", "Only linearGradient and radialGradient definitions are supported in this slice.");
+  const sourceId = source.id ?? source.attrs?.id;
+  if (typeof sourceId !== "string" || !sourceId.trim())
+    fail("missing-gradient-id", "Every gradient definition requires a stable source id.");
+  const attrs = { ...(source.attrs ?? {}) };
+  delete attrs.id;
+  const allowed = source.tag === "linearGradient"
+    ? new Set(["x1", "y1", "x2", "y2", "gradientUnits", "gradientTransform", "spreadMethod"])
+    : new Set(["cx", "cy", "r", "fx", "fy", "gradientUnits", "gradientTransform", "spreadMethod"]);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (!allowed.has(key) || (typeof value !== "string" && typeof value !== "number"))
+      fail("unsupported-gradient-attribute", "Unsupported gradient attribute: " + key);
+    if (typeof value === "string" && /url\s*\(/i.test(value))
+      fail("external-gradient-reference", "Gradient attributes cannot reference external resources.");
+    if (key === "gradientTransform") validateTransform(value);
+  }
+  if (attrs.gradientUnits != null &&
+      !["objectBoundingBox", "userSpaceOnUse"].includes(attrs.gradientUnits))
+    fail("unsupported-gradient-units", "Unsupported gradientUnits value.");
+  if (attrs.spreadMethod != null && !["pad", "reflect", "repeat"].includes(attrs.spreadMethod))
+    fail("unsupported-gradient-spread", "Unsupported gradient spreadMethod.");
+  if (!Array.isArray(source.children) || source.children.length < 2)
+    fail("invalid-gradient-stops", "A native gradient requires at least two stop nodes.");
+  const stops = source.children.map((child) => {
+    if (child?.tag !== "stop" || !Array.isArray(child.children) || child.children.length)
+      fail("unsupported-gradient-child", "Gradient children must be leaf stop nodes.");
+    const stopAttrs = child.attrs ?? {};
+    const allowedStop = new Set(["offset", "stop-color", "stop-opacity"]);
+    for (const [key, value] of Object.entries(stopAttrs))
+      if (!allowedStop.has(key) || (typeof value !== "string" && typeof value !== "number"))
+        fail("unsupported-gradient-stop-attribute", "Unsupported gradient stop attribute: " + key);
+    const offset = stopAttrs.offset ?? "0%";
+    const stopColor = stopAttrs["stop-color"] ?? "#000000";
+    const stopOpacity = stopAttrs["stop-opacity"] == null ? 1 : Number(stopAttrs["stop-opacity"]);
+    if (!(typeof offset === "string" || Number.isFinite(offset)) ||
+        typeof stopColor !== "string" || !stopColor.trim() ||
+        !Number.isFinite(stopOpacity) || stopOpacity < 0 || stopOpacity > 1)
+      fail("invalid-gradient-stop", "Gradient stop values are invalid.");
+    return { offset, stopColor, stopOpacity };
+  });
+  return {
+    id: createId("vector-definition"),
+    sourceId,
+    type: source.tag,
+    attrs,
+    stops,
+  };
 }
 
 function collectNodeIds(node, ids) {
@@ -169,6 +223,15 @@ function createIdentityMap({ fixture, project, scene, layer, definition, element
     }
   }
   appendDescendants(elements[0], "svg-root");
+  for (let index = 0; index < definitions.length; index += 1) {
+    const item = definitions[index];
+    entries.push({
+      entryId: "svg-definition-" + index,
+      source: { kind: "svg-definition", id: item.sourceId, scopeKind: "project", scopeId: sourceProjectId, identityStrength: "stable-id" },
+      target: { kind: "vector-definition", id: item.id, scopeKind: "definition", scopeId: definition.id },
+      disposition: "native", identityPolicy: "allocate", materialization: "existing-native", ownerEntryId: "svg-project",
+    });
+  }
   return {
     format: "ELI-LAB-SOURCE-IDENTITY-MAP",
     formatVersion: 1,
@@ -228,8 +291,15 @@ function validateFixture(fixture, { allowLossy = false } = {}) {
   if (!payload || payload.format !== "ELI-LAB-SVG-COMPOSER" || payload.schemaVersion !== 1 ||
       !payload.document || !Array.isArray(payload.layers) || !payload.layers.length)
     fail("invalid-source-project", "SVG Composer payload is incomplete.");
-  if (payload.pipeline?.length || payload.definitions?.length)
-    fail("unsupported-svg-extensions", "SVG definitions and the standalone filter pipeline are not part of native VECTOR v2.");
+  if (payload.pipeline?.length)
+    fail("unsupported-svg-pipeline", "The standalone SVG Composer filter pipeline is not part of the native VECTOR bridge.");
+  const sourceDefinitions = payload.definitions ?? [];
+  if (!Array.isArray(sourceDefinitions))
+    fail("invalid-svg-definitions", "SVG definitions must be an array.");
+  const definitions = sourceDefinitions.map(mapGradientDefinition);
+  const definitionIds = new Set(definitions.map((item) => item.sourceId));
+  if (definitionIds.size !== definitions.length)
+    fail("duplicate-gradient-id", "SVG gradient definition IDs must be unique.");
   const document = payload.document;
   if (!Number.isFinite(document.width) || document.width <= 0 ||
       !Number.isFinite(document.height) || document.height <= 0 ||
@@ -252,14 +322,14 @@ function validateFixture(fixture, { allowLossy = false } = {}) {
       bounds.width !== document.width || bounds.height !== document.height)
     fail("unsupported-source-bounds", "Native VECTOR v2 requires full-artboard layer bounds.");
   collectNodeIds(sourceLayer.tree, new Set());
-  const elements = [mapElement(sourceLayer.tree, 0)];
-  return { sourceLayer, elements, document };
+  const elements = [mapElement(sourceLayer.tree, 0, definitionIds)];
+  return { sourceLayer, elements, document, definitions };
 }
 
 export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
   if (!session || typeof session.getProject !== "function" || typeof session.getRevision !== "function")
     throw new TypeError("A HENKEI project session is required.");
-  const { sourceLayer, elements, document } = validateFixture(fixture, options);
+  const { sourceLayer, elements, document, definitions } = validateFixture(fixture, options);
   const project = session.getProject();
   const baseRevision = session.getRevision();
   const sceneId = options.sceneId ?? project.scenes[0]?.id;
@@ -285,11 +355,12 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
     sourceRootNodeId: sourceLayer.tree.nodeId,
     sourcePresetId,
     rendererId: "henkei-svg-composer-vector",
-    rendererVersion: 2,
+    rendererVersion: 3,
     defaults: {
       width: document.width,
       height: document.height,
       elements,
+      definitions,
       sourceTree: clone(sourceLayer.tree),
       sourceDocument: {
         width: document.width,
@@ -350,14 +421,14 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
     identityMap,
     report: {
       status: "prepared",
-      native: ["svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon"],
+      native: ["svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient"],
       preserved: clone(compatibility.preserved),
       lossy: clone(compatibility.lossy),
       rejected: clone(compatibility.rejected),
       limitations: [
         "One source vector layer per operation; the source layer transform itself must be identity.",
         "Nested SVG groups and validated translate/rotate/scale/matrix/skew transforms are preserved as recursive native vector elements.",
-        "No SVG definitions/references, text, filters, external resources or multi-layer imports.",
+        "Linear/radial gradients and local fill/stroke URL references are supported; clipPath, mask, pattern, marker, symbol/use, text, filters and external resources remain unsupported.",
         "Original sourceTree and recursive source-node identity are retained in the native editable definition.",
       ],
     },
