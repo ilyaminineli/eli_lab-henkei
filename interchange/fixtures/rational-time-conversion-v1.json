@@ -1,0 +1,226 @@
+{
+  "format": "ELI-LAB-RATIONAL-TIME-CONVERSION",
+  "formatVersion": 1,
+  "fixtureId": "video-editor-to-elihk-rational-time-v1",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-video_editor",
+    "revision": "8b22ea46f1e23b4e11dd76007a3ba8e87750d536",
+    "projectFormat": "ELI-LAB-VIDEO-EDITOR",
+    "projectSchemaVersion": 2,
+    "ticksPerSecond": 141120000
+  },
+  "target": {
+    "format": "ELIHK",
+    "formatVersion": 2,
+    "schemaVersion": 2,
+    "projectFrameRate": {
+      "numerator": 30000,
+      "denominator": 1001
+    }
+  },
+  "policy": {
+    "arithmetic": "integer-and-rational-bigint",
+    "frameBoundary": "exact-integral-ticks-only",
+    "rounding": "forbidden",
+    "sourcePosition": "rational-units-per-second",
+    "timeRemap": "preserve-piecewise-points"
+  },
+  "projectVectors": [
+    {
+      "id": "zero",
+      "ticks": 0,
+      "frameRate": {
+        "numerator": 30000,
+        "denominator": 1001
+      },
+      "expectedFramePosition": {
+        "numerator": 0,
+        "denominator": 1
+      },
+      "exactFrame": 0
+    },
+    {
+      "id": "one-frame",
+      "ticks": 4708704,
+      "frameRate": {
+        "numerator": 30000,
+        "denominator": 1001
+      },
+      "expectedFramePosition": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "exactFrame": 1
+    },
+    {
+      "id": "sixty-frames",
+      "ticks": 282522240,
+      "frameRate": {
+        "numerator": 30000,
+        "denominator": 1001
+      },
+      "expectedFramePosition": {
+        "numerator": 60,
+        "denominator": 1
+      },
+      "exactFrame": 60
+    },
+    {
+      "id": "one-hundred-twenty-frames",
+      "ticks": 565044480,
+      "frameRate": {
+        "numerator": 30000,
+        "denominator": 1001
+      },
+      "expectedFramePosition": {
+        "numerator": 120,
+        "denominator": 1
+      },
+      "exactFrame": 120
+    },
+    {
+      "id": "one-tick-after-frame",
+      "ticks": 4708705,
+      "frameRate": {
+        "numerator": 30000,
+        "denominator": 1001
+      },
+      "expectedFramePosition": {
+        "numerator": 4708705,
+        "denominator": 4708704
+      },
+      "exactFrame": null
+    },
+    {
+      "id": "one-second-at-29fps",
+      "ticks": 141120000,
+      "frameRate": {
+        "numerator": 29,
+        "denominator": 1
+      },
+      "expectedFramePosition": {
+        "numerator": 29,
+        "denominator": 1
+      },
+      "exactFrame": 29
+    }
+  ],
+  "sourceVectors": [
+    {
+      "id": "video-0p8-frame",
+      "ticks": 4708704,
+      "unit": "frames",
+      "unitsPerSecond": {
+        "numerator": 24000,
+        "denominator": 1001
+      },
+      "expectedPosition": {
+        "numerator": 4,
+        "denominator": 5
+      }
+    },
+    {
+      "id": "video-one-frame",
+      "ticks": 5885880,
+      "unit": "frames",
+      "unitsPerSecond": {
+        "numerator": 24000,
+        "denominator": 1001
+      },
+      "expectedPosition": {
+        "numerator": 1,
+        "denominator": 1
+      }
+    },
+    {
+      "id": "audio-48khz-one-sample",
+      "ticks": 2940,
+      "unit": "samples",
+      "unitsPerSecond": {
+        "numerator": 48000,
+        "denominator": 1
+      },
+      "expectedPosition": {
+        "numerator": 1,
+        "denominator": 1
+      }
+    },
+    {
+      "id": "audio-44khz-one-sample",
+      "ticks": 3200,
+      "unit": "samples",
+      "unitsPerSecond": {
+        "numerator": 44100,
+        "denominator": 1
+      },
+      "expectedPosition": {
+        "numerator": 1,
+        "denominator": 1
+      }
+    },
+    {
+      "id": "half-second",
+      "ticks": 70560000,
+      "unit": "seconds",
+      "unitsPerSecond": {
+        "numerator": 1,
+        "denominator": 1
+      },
+      "expectedPosition": {
+        "numerator": 1,
+        "denominator": 2
+      }
+    }
+  ],
+  "timeRemap": {
+    "sourceUnitsPerSecond": {
+      "numerator": 24000,
+      "denominator": 1001
+    },
+    "points": [
+      {
+        "id": "remap-a",
+        "localTicks": 0,
+        "sourceTicks": 565044479,
+        "interpolation": "linear"
+      },
+      {
+        "id": "remap-b",
+        "localTicks": 565044480,
+        "sourceTicks": 0,
+        "interpolation": "linear"
+      }
+    ],
+    "expected": [
+      {
+        "id": "remap-a",
+        "localFramePosition": {
+          "numerator": 0,
+          "denominator": 1
+        },
+        "sourcePosition": {
+          "numerator": 565044479,
+          "denominator": 5885880
+        }
+      },
+      {
+        "id": "remap-b",
+        "localFramePosition": {
+          "numerator": 120,
+          "denominator": 1
+        },
+        "sourcePosition": {
+          "numerator": 0,
+          "denominator": 1
+        }
+      }
+    ]
+  },
+  "nonIntegralFrameRate": {
+    "frameRate": {
+      "numerator": 29,
+      "denominator": 1
+    },
+    "exactFrameDurationExpectedToReject": true
+  }
+}
