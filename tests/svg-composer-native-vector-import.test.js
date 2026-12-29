@@ -77,7 +77,7 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
   assert.equal(definition.sourceRevision, fixture.source.revision);
   assert.deepEqual(definition.defaults.elements.map((element) => element.type), ["group"]);
   assert.deepEqual(definition.defaults.elements[0].children.map((element) => element.type), ["rect", "ellipse", "path"]);
-  assert.equal(definition.rendererVersion, 3);
+  assert.equal(definition.rendererVersion, 4);
   assert.equal(definition.defaults.sourceTree.nodeId, "svg-composer-basic-root");
 
   const registry = imported.extensions["org.eli-lab.interchange.identity.v1"];
@@ -275,7 +275,7 @@ test("nested SVG groups and affine transforms remain recursive native elements",
   const prepared = prepareSvgComposerVectorImport(session, nestedFixture);
   const definition = prepared.project.smartObjects[0];
   const rootGroup = definition.defaults.elements[0];
-  assert.equal(definition.rendererVersion, 3);
+  assert.equal(definition.rendererVersion, 4);
   assert.equal(rootGroup.type, "group");
   assert.equal(rootGroup.transform, "translate(12 8)");
   assert.equal(rootGroup.children[0].transform, "rotate(4 320 180)");
@@ -358,7 +358,7 @@ test("local linear gradients are imported, identity-mapped and namespaced per ve
   validateProject(project);
   const definition = project.smartObjects[0];
   const layer = project.scenes[0].layers[0];
-  assert.equal(definition.rendererVersion, 3);
+  assert.equal(definition.rendererVersion, 4);
   assert.equal(definition.defaults.definitions.length, 1);
   assert.equal(definition.defaults.definitions[0].type, "linearGradient");
   assert.equal(definition.defaults.definitions[0].sourceId, "svg-composer-gradient-001");
