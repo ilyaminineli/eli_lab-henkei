@@ -73,6 +73,7 @@ export function createProjectTransactionCoordinator(
     const baseRevision = expectedRevision;
     const baseProject = cloneValue(session.getProject());
     let candidate = null;
+    let hasCandidate = false;
     let candidateFingerprint = null;
     let state = "open";
     let lastValidation = { valid: false, errors: [] };
@@ -94,6 +95,7 @@ export function createProjectTransactionCoordinator(
       if (state !== "open")
         return { status: state, valid: false, errors: [] };
       candidate = cloneValue(nextProject);
+      hasCandidate = true;
       lastValidation = validateCandidate(validate, candidate);
       candidateFingerprint = lastValidation.valid ? fingerprint(candidate) : null;
       return {
@@ -109,7 +111,7 @@ export function createProjectTransactionCoordinator(
         return { ...cloneValue(commitResult), replayed: true };
       if (state !== "open")
         return { status: state, transactionId: id };
-      if (candidate === null)
+      if (!hasCandidate)
         return {
           status: "not-prepared",
           transactionId: id,
@@ -167,6 +169,7 @@ export function createProjectTransactionCoordinator(
     function cancel() {
       if (state !== "open") return false;
       candidate = null;
+      hasCandidate = false;
       candidateFingerprint = null;
       state = "cancelled";
       records.set(id, { baseRevision, state });
