@@ -56,7 +56,7 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
 
   assert.equal(prepared.report.status, "prepared");
   assert.deepEqual(prepared.report.native, [
-    "svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon",
+    "svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient",
   ]);
   assert.equal(session.getRevision(), 0);
   assert.deepEqual(session.getProject(), before);
@@ -77,7 +77,7 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
   assert.equal(definition.sourceRevision, fixture.source.revision);
   assert.deepEqual(definition.defaults.elements.map((element) => element.type), ["group"]);
   assert.deepEqual(definition.defaults.elements[0].children.map((element) => element.type), ["rect", "ellipse", "path"]);
-  assert.equal(definition.rendererVersion, 2);
+  assert.equal(definition.rendererVersion, 3);
   assert.equal(definition.defaults.sourceTree.nodeId, "svg-composer-basic-root");
 
   const registry = imported.extensions["org.eli-lab.interchange.identity.v1"];
