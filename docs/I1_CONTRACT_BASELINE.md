@@ -71,7 +71,7 @@ The exact setting now flows through media-track validation, clip creation, editi
 
 ## I1.4 — Adapter transaction boundaries
 
-**Status:** implementation committed; CI verification pending.  
+**Status:** complete; verified by HENKEI [CI #1200](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52422555594) on `848ccfcc576a637bb46fffb03639c56b2695a9a1`.  
 **Contract:** [ADAPTER_TRANSACTION_CONTRACT.md](ADAPTER_TRANSACTION_CONTRACT.md)  
 **Coordinator:** `js/app/project/create-project-transaction-coordinator.js`  
 **Session integration:** `js/app/project/create-project-session.js`  
@@ -81,4 +81,6 @@ The project session now exposes `beginTransaction({ id, expectedRevision? })`. A
 
 The transaction coordinator is headless and does not introduce a second project model, command bus, history stack or persistence store. Undo/redo remain owned by the session. The shared fixture envelope continues to define pass-through handling for unknown compatible fields, preserved/lossy/rejected semantics, missing assets and unsafe external content. Cross-reload exactly-once guarantees are explicitly out of scope.
 
-**Next:** I2 — inspect the current SVG Composer source snapshot and HENKEI native object/definition contracts, then implement the smallest real VECTOR bridge slice only after I1.4 CI passes.
+**Verification:** CI #1200 passed the full unit suite, JavaScript syntax checks, object-library browser smoke and both OUTPUT browser acceptance jobs. The transaction contract is closed.
+
+**Next:** I2.1 — basic native primitive import from the pinned SVG Composer 1.2.0 source contract; see the I2 section in `docs/CROSS_PROJECT_INTEGRATION.md`.
