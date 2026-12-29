@@ -26,6 +26,7 @@ const allowedAttributes = new Set([
   "stroke-linecap",
   "stroke-linejoin",
   "transform",
+  "clip-path",
 ]);
 function rewriteLocalPaint(value, definitionIds) {
   if (typeof value !== "string") return value;
@@ -46,17 +47,22 @@ function renderDefinitions(definitions, layer) {
   if (!ids.size) return { node: null, ids };
   const defs = createSvgNode("defs", {});
   for (const definition of definitions) {
-    const gradient = createSvgNode(definition.type, {
+    const node = createSvgNode(definition.type, {
       ...definition.attrs,
       id: ids.get(definition.sourceId),
     });
-    for (const stop of definition.stops ?? [])
-      gradient.append(createSvgNode("stop", {
-        offset: stop.offset,
-        "stop-color": stop.stopColor,
-        "stop-opacity": stop.stopOpacity,
-      }));
-    defs.append(gradient);
+    if (definition.type === "clipPath") {
+      for (const child of definition.children ?? [])
+        node.append(renderElement(child, layer, ids));
+    } else {
+      for (const stop of definition.stops ?? [])
+        node.append(createSvgNode("stop", {
+          offset: stop.offset,
+          "stop-color": stop.stopColor,
+          "stop-opacity": stop.stopOpacity,
+        }));
+    }
+    defs.append(node);
   }
   return { node: defs, ids };
 }
@@ -72,7 +78,7 @@ function renderElement(element, layer, definitionIds = new Map()) {
     );
     if (allowedAttributes.has(attribute))
       attributes[attribute] =
-        attribute === "fill" || attribute === "stroke"
+        attribute === "fill" || attribute === "stroke" || attribute === "clip-path"
           ? rewriteLocalPaint(value, definitionIds)
           : value;
   }
