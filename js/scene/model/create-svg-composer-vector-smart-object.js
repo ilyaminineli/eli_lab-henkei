@@ -124,14 +124,14 @@ function validateElement(element, ids, sourceIds, rendererVersion, definitionIds
     throw new Error("SVG strokeLinejoin is unsupported.");
 }
 
-function validateGradientDefinition(definition, ids, sourceIds) {
+function validateGradientDefinition(definition, ids, sourceDefinitionIds) {
   if (!isRecord(definition) || !["linearGradient", "radialGradient"].includes(definition.type) ||
       typeof definition.id !== "string" || !definition.id.trim() || ids.has(definition.id) ||
       typeof definition.sourceId !== "string" || !definition.sourceId.trim() || sourceDefinitionIds.has(definition.sourceId) ||
       !isRecord(definition.attrs) || !Array.isArray(definition.stops) || definition.stops.length < 2)
     throw new Error("SVG gradient definition identity or structure is invalid.");
   ids.add(definition.id);
-  sourceIds.add(definition.sourceId);
+  sourceDefinitionIds.add(definition.sourceId);
   const allowed = definition.type === "linearGradient"
     ? new Set(["x1", "y1", "x2", "y2", "gradientUnits", "gradientTransform", "spreadMethod"])
     : new Set(["cx", "cy", "r", "fx", "fy", "gradientUnits", "gradientTransform", "spreadMethod"]);
