@@ -42,10 +42,11 @@ def main() -> None:
             page.goto(BASE_URL, wait_until="networkidle")
             result = page.evaluate(
                 """async () => {
-                  const [fixture, nestedFixture, gradientFixture] = await Promise.all([
+                  const [fixture, nestedFixture, gradientFixture, clipFixture] = await Promise.all([
                     fetch("./interchange/fixtures/svg-composer-native-vector-basic-v1.json"),
                     fetch("./interchange/fixtures/svg-composer-native-vector-nested-v1.json"),
-                    fetch("./interchange/fixtures/svg-composer-native-vector-gradient-v1.json")
+                    fetch("./interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
+                    fetch("./interchange/fixtures/svg-composer-native-vector-clip-path-v1.json")
                   ]).then(async (responses) => {
                     if (responses.some((response) => !response.ok))
                       throw new Error("SVG compatibility fixture could not be loaded.");
@@ -177,6 +178,46 @@ def main() -> None:
                   const gradientReopened = parseNativeProject(serializeNativeProject(gradientInstancesProject));
                   if (gradientReopened.smartObjects[0].defaults.definitions.length !== 1)
                     throw new Error("Gradient definition did not survive ELIHK save/reopen.");
+
+                  const clipSession = createProjectSession(createProject({ name: "Browser SVG clipPath bridge acceptance" }));
+                  const clipPrepared = adapter.prepareSvgComposerVectorImport(clipSession, clipFixture);
+                  const clipImport = adapter.commitPreparedSvgComposerVectorImport(clipSession, clipPrepared, {
+                    transactionId: "browser-svg-clip-import-001"
+                  });
+                  if (clipImport.status !== "committed") throw new Error("clipPath SVG import did not commit.");
+                  const clipProject = clipSession.getProject();
+                  const firstClipLayer = clipProject.scenes[0].layers[0];
+                  const secondClipLayer = {
+                    ...firstClipLayer,
+                    id: "browser-clip-instance-2",
+                    name: "Clip Vector Instance 2"
+                  };
+                  const duplicatedClipProject = structuredClone(clipProject);
+                  duplicatedClipProject.scenes[0].layers.push(secondClipLayer);
+                  clipSession.commitProject(duplicatedClipProject);
+                  const clipInstancesProject = clipSession.getProject();
+                  const firstClipSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                  const secondClipSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                  firstClipSvg.append(renderLayer(clipInstancesProject.scenes[0].layers[0], false, [], {
+                    project: clipInstancesProject
+                  }));
+                  secondClipSvg.append(renderLayer(clipInstancesProject.scenes[0].layers[1], false, [], {
+                    project: clipInstancesProject
+                  }));
+                  const firstClip = firstClipSvg.querySelector("clipPath");
+                  const secondClip = secondClipSvg.querySelector("clipPath");
+                  const firstClippedPath = firstClipSvg.querySelector("path");
+                  const secondClippedPath = secondClipSvg.querySelector("path");
+                  if (!firstClip || !secondClip || firstClip.id === secondClip.id)
+                    throw new Error("clipPath definition IDs were not namespaced per instance.");
+                  if (firstClippedPath.getAttribute("clip-path") !== "url(#" + firstClip.id + ")" ||
+                      secondClippedPath.getAttribute("clip-path") !== "url(#" + secondClip.id + ")")
+                    throw new Error("Local clipPath references were not rewritten to their instance definitions.");
+                  if (firstClip.querySelectorAll("circle").length !== 1)
+                    throw new Error("clipPath child geometry did not render.");
+                  const clipReopened = parseNativeProject(serializeNativeProject(clipInstancesProject));
+                  if (clipReopened.smartObjects[0].defaults.definitions[0].type !== "clipPath")
+                    throw new Error("clipPath definition did not survive ELIHK save/reopen.");
                   session.undo();
                   const undoRestored = session.getProject().smartObjects[0].defaults.elements[0].children[0].x === 40;
                   session.redo();
@@ -195,7 +236,11 @@ def main() -> None:
                     gradientIdsAreUnique: firstGradient.id !== secondGradient.id,
                     gradientReferencesResolve: firstGradientPath.getAttribute("stroke") === "url(#" + firstGradient.id + ")" &&
                       secondGradientPath.getAttribute("stroke") === "url(#" + secondGradient.id + ")",
-                    gradientIdentityEntries: gradientInstancesProject.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries.length
+                    gradientIdentityEntries: gradientInstancesProject.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries.length,
+                    clipIdsAreUnique: firstClip.id !== secondClip.id,
+                    clipReferencesResolve: firstClippedPath.getAttribute("clip-path") === "url(#" + firstClip.id + ")" &&
+                      secondClippedPath.getAttribute("clip-path") === "url(#" + secondClip.id + ")",
+                    clipIdentityEntries: clipInstancesProject.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries.length
                   };
                 }"""
             )
@@ -212,6 +257,9 @@ def main() -> None:
             assert result["gradientIdsAreUnique"] is True
             assert result["gradientReferencesResolve"] is True
             assert result["gradientIdentityEntries"] == 5
+            assert result["clipIdsAreUnique"] is True
+            assert result["clipReferencesResolve"] is True
+            assert result["clipIdentityEntries"] == 6
             assert not errors, "Browser page errors: " + " | ".join(errors)
             print("SVG Composer native VECTOR browser acceptance passed:", result)
             browser.close()
