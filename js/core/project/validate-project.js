@@ -16,6 +16,7 @@ import { validateImageSequenceManifest } from "../assets/create-image-sequence-m
 import { validateMediaMetadata } from "../assets/media-importers.js";
 import { validateMediaTrack } from "../media/create-media-clip.js";
 import { ANIMATABLE_LAYER_PROPERTIES, KEYFRAME_INTERPOLATIONS } from "../timeline/evaluate-animation-tracks.js";
+import { resolveHENKEIProjectFrameRate } from "./media/rational-time-conversion.js";
 
 function isRecord(value) {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
@@ -560,6 +561,13 @@ export function validateProject(project) {
     throw new Error("Project name must be a non-empty string.");
   if (!Array.isArray(project.assets) || !Array.isArray(project.scenes))
     throw new Error("Project assets and scenes must be arrays.");
+  if (!isRecord(project.settings) ||
+      !Number.isFinite(project.settings.fps) || project.settings.fps <= 0)
+    throw new Error("Project settings require a positive numeric FPS.");
+  const projectFrameRate = resolveHENKEIProjectFrameRate(project.settings);
+  if (project.settings.frameRate != null &&
+      project.settings.fps !== projectFrameRate.numerator / projectFrameRate.denominator)
+    throw new Error("Project settings fps must match its exact rational frameRate.");
   const sourceIds = new Set();
   for (const asset of project.assets) {
     if (!isRecord(asset) || typeof asset.id !== "string" || !asset.id.trim()) throw new Error("Every project asset requires a stable ID.");
@@ -635,7 +643,7 @@ export function validateProject(project) {
         validateMediaTrack(track, {
           assets: project.assets,
           timelineDurationFrames: project.timeline.durationFrames,
-          projectFrameRate: project.settings.fps,
+          projectFrameRate,
           trackIds: mediaTrackIds,
           clipIds: mediaClipIds,
         });
