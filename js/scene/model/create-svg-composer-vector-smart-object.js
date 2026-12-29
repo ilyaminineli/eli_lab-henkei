@@ -212,7 +212,7 @@ function validateMaskDefinition(definition, ids, sourceIds, sourceDefinitionIds,
     if (!allowed.has(key) || (typeof value !== "string" && typeof value !== "number"))
       throw new Error("Unsupported SVG mask attribute: " + key);
     if (["x", "y", "width", "height"].includes(key)) {
-      if (typeof value === "string" && !/^-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)%?$/.test(value))
+      if (typeof value === "string" && !/^-?(?:\d+(?:\.\d+)?|\.\d+)%?$/.test(value))
         throw new Error("SVG mask geometry must be a finite number or percentage.");
       const numeric = typeof value === "number" ? value : Number.parseFloat(value);
       if (!Number.isFinite(numeric) || (["width", "height"].includes(key) && numeric <= 0))
