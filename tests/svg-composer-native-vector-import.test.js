@@ -346,3 +346,165 @@ test("previous flat SVG Composer vector definitions remain readable after render
   assert.equal(resolved.status, "resolved");
   assert.deepEqual(resolved.effectiveLayer.elements.map((element) => element.type), ["rect", "ellipse", "path"]);
 });
+
+test("local linear gradients are imported, identity-mapped and namespaced per vector instance", () => {
+  const gradientFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
+    "utf8",
+  ));
+  const session = createSession();
+  const prepared = prepareSvgComposerVectorImport(session, gradientFixture);
+  const project = prepared.project;
+  validateProject(project);
+  const definition = project.smartObjects[0];
+  const layer = project.scenes[0].layers[0];
+  assert.equal(definition.rendererVersion, 3);
+  assert.equal(definition.defaults.definitions.length, 1);
+  assert.equal(definition.defaults.definitions[0].type, "linearGradient");
+  assert.equal(definition.defaults.definitions[0].sourceId, "svg-composer-gradient-001");
+  assert.equal(prepared.identityMap.entries.length, 5);
+  assert.equal(prepared.identityMap.entries[4].target.kind, "vector-definition");
+
+  const resolved = resolveEditableDefinition(project, layer);
+  assert.equal(resolved.status, "resolved");
+  assert.equal(resolved.effectiveLayer.definitions.length, 1);
+  const firstRendered = withFakeSvgDocument(() => renderLayer(layer, false, [], { project }));
+  const firstDefs = firstRendered.children[0];
+  const firstGradient = firstDefs.children[0];
+  const firstPath = firstRendered.children[1].children[0].children[0];
+  assert.equal(firstDefs.tagName, "defs");
+  assert.equal(firstGradient.tagName, "linearGradient");
+  assert.equal(firstGradient.children.length, 2);
+  assert.equal(firstPath.attributes.stroke, "url(#" + firstGradient.attributes.id + ")");
+  assert.match(firstGradient.attributes.id, new RegExp("^henkei-" + layer.id + "-"));
+
+  const duplicate = structuredClone(project);
+  const duplicateLayer = {
+    ...structuredClone(layer),
+    id: "second-gradient-instance",
+    name: "Second Gradient Instance",
+  };
+  duplicate.scenes[0].layers.push(duplicateLayer);
+  validateProject(duplicate);
+  const secondRendered = withFakeSvgDocument(() =>
+    renderLayer(duplicateLayer, false, [], { project: duplicate }),
+  );
+  const secondGradientId = secondRendered.children[0].children[0].attributes.id;
+  assert.notEqual(secondGradientId, firstGradient.attributes.id);
+  assert.equal(
+    secondRendered.children[1].children[0].children[0].attributes.stroke,
+    "url(#" + secondGradientId + ")",
+  );
+
+  const reopened = parseNativeProject(serializeNativeProject(project));
+  assert.equal(reopened.smartObjects[0].defaults.definitions[0].sourceId, "svg-composer-gradient-001");
+  assert.equal(resolveEditableDefinition(reopened, reopened.scenes[0].layers[0]).status, "resolved");
+});
+
+test("gradient definitions are editable through the original-source inspector", () => {
+  const gradientFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
+    "utf8",
+  ));
+  const session = createSession();
+  const prepared = prepareSvgComposerVectorImport(session, gradientFixture);
+  const project = prepared.project;
+  const layer = project.scenes[0].layers[0];
+  const source = project.smartObjects[0];
+  const previous = globalThis.document;
+  globalThis.document = {
+    createElement(tagName) {
+      return {
+        tagName,
+        dataset: {},
+        children: [],
+        append(...children) { this.children.push(...children); },
+        addEventListener() {},
+        setAttribute() {},
+      };
+    },
+  };
+  try {
+    const container = {
+      hidden: true,
+      children: [],
+      replaceChildren() { this.children = []; },
+      append(...children) { this.children.push(...children); },
+    };
+    renderPresetControls(container, layer, {
+      project,
+      editingSmartObjectId: source.id,
+    });
+    const definitionsEditor = container.children.find((child) =>
+      child.tagName === "textarea" &&
+      child.dataset.smartObjectKey === "definition.definitions"
+    );
+    assert.ok(definitionsEditor);
+    const definitions = JSON.parse(definitionsEditor.value);
+    definitions[0].stops[0].stopColor = "#ffffff";
+    let updatedProject = null;
+    handleSmartObjectChange({
+      project,
+      setProject: (next) => { updatedProject = next; },
+      smartObjectId: source.id,
+      key: definitionsEditor.dataset.smartObjectKey,
+      value: JSON.stringify(definitions),
+    });
+    assert.equal(
+      updatedProject.smartObjects[0].defaults.definitions[0].stops[0].stopColor,
+      "#ffffff",
+    );
+    assert.equal(
+      resolveEditableDefinition(updatedProject, layer).effectiveLayer.definitions[0].stops[0].stopColor,
+      "#ffffff",
+    );
+  } finally {
+    if (previous === undefined) delete globalThis.document;
+    else globalThis.document = previous;
+  }
+});
+
+test("gradient import rejects unresolved/external references and unsupported definition families", () => {
+  const gradientFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
+    "utf8",
+  ));
+  const session = createSession();
+  const unknown = structuredClone(gradientFixture);
+  unknown.payload.layers[0].tree.children[0].attrs.stroke = "url(#missing-gradient)";
+  assert.throws(
+    () => prepareSvgComposerVectorImport(session, unknown),
+    (error) => error.code === "external-or-unknown-reference",
+  );
+  const external = structuredClone(gradientFixture);
+  external.payload.layers[0].tree.children[0].attrs.stroke = "url(https://example.com/gradient.svg#paint)";
+  assert.throws(
+    () => prepareSvgComposerVectorImport(session, external),
+    (error) => error.code === "external-or-unknown-reference",
+  );
+  const unsupported = structuredClone(gradientFixture);
+  unsupported.payload.definitions[0].tag = "symbol";
+  assert.throws(
+    () => prepareSvgComposerVectorImport(session, unsupported),
+    (error) => error.code === "unsupported-svg-definition",
+  );
+  assert.equal(session.getRevision(), 0);
+});
+
+test("radial gradients use the same validated local definition contract", () => {
+  const gradientFixture = JSON.parse(fs.readFileSync(
+    path.join(root, "../interchange/fixtures/svg-composer-native-vector-gradient-v1.json"),
+    "utf8",
+  ));
+  gradientFixture.payload.definitions[0].tag = "radialGradient";
+  gradientFixture.payload.definitions[0].attrs = {
+    cx: "50%", cy: "50%", r: "50%", gradientUnits: "objectBoundingBox",
+  };
+  const prepared = prepareSvgComposerVectorImport(createSession(), gradientFixture);
+  assert.equal(prepared.project.smartObjects[0].defaults.definitions[0].type, "radialGradient");
+  const layer = prepared.project.scenes[0].layers[0];
+  const rendered = withFakeSvgDocument(() =>
+    renderLayer(layer, false, [], { project: prepared.project }),
+  );
+  assert.equal(rendered.children[0].children[0].tagName, "radialGradient");
+});
