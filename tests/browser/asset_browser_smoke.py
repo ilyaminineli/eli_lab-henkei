@@ -348,6 +348,9 @@ def main() -> None:
                     "buffer": png,
                 }
             )
+            page.wait_for_function(
+                "document.querySelectorAll('#layer-list .layer-row').length === 6"
+            )
             assert page.locator("#layer-list .layer-row").count() == 6
             page.locator("#manage-assets").click()
             asset_dialog = page.locator("#asset-management-dialog")
