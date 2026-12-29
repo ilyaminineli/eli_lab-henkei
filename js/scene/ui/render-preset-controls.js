@@ -1,5 +1,6 @@
 import { getSceneDefinition } from "../objects/get-scene-definition.js";
 import { resolveVectorPresetSmartObject } from "../model/create-vector-preset-smart-object.js";
+import { resolveEditableDefinition } from "../model/resolve-editable-definition.js";
 
 function createFieldLabel(text) {
   const label = document.createElement("label");
@@ -70,8 +71,16 @@ export function renderPresetControls(
   container.hidden = layer?.type !== "vector";
   if (!layer || layer.type !== "vector") return;
 
-  const linked = resolveVectorPresetSmartObject(project, layer);
-  const smartObject = linked?.smartObject ?? null;
+  const editable = resolveEditableDefinition(project, layer);
+  const resolvedSmartObject =
+    editable?.status === "resolved" ? editable.definition : null;
+  const smartObject = ["vector-preset", "svg-composer-vector"].includes(
+    resolvedSmartObject?.kind,
+  ) ? resolvedSmartObject : null;
+  const svgComposerSource = smartObject?.kind === "svg-composer-vector";
+  const linked = svgComposerSource
+    ? { smartObject, settings: { elements: smartObject.defaults.elements } }
+    : resolveVectorPresetSmartObject(project, layer);
   const sourceEditing = Boolean(
     smartObject && editingSmartObjectId === smartObject.id,
   );
@@ -79,8 +88,8 @@ export function renderPresetControls(
   const definition = sourceEditing ? smartObject.defaults : registered;
   const settings = sourceEditing
     ? {
-        parameters: smartObject.defaults.defaults,
-        palette: smartObject.defaults.palette,
+        parameters: smartObject.defaults.defaults ?? {},
+        palette: smartObject.defaults.palette ?? {},
       }
     : (linked?.settings ?? {
         parameters: layer.parameters ?? {},
@@ -117,6 +126,19 @@ export function renderPresetControls(
   if (sourceEditing) {
     container.append(createFieldLabel("Source name"));
     container.append(createInput("text", smartObject.name, "name", true));
+  }
+
+  if (svgComposerSource) {
+    if (sourceEditing) createElementsEditor(container, smartObject.defaults.elements);
+    else {
+      const note = document.createElement("p");
+      note.className = "smart-object-link-note";
+      note.textContent =
+        "NATIVE SVG VECTOR · " + smartObject.defaults.elements.length +
+        " EDITABLE PRIMITIVES · SOURCE TREE AND IDENTITY ARE RETAINED.";
+      container.append(note);
+    }
+    return;
   }
 
   for (const [key, field] of Object.entries(definition?.parameters ?? {})) {
