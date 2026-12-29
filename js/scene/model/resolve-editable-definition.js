@@ -1,6 +1,7 @@
 import { resolveTestHubSceneSmartObject } from "./create-test-hub-smart-object.js";
 import { resolveVectorPresetSmartObject } from "./create-vector-preset-smart-object.js";
 import { resolveCompositionSmartObject } from "./create-composition-smart-object.js";
+import { resolveSvgComposerVectorSmartObject } from "./create-svg-composer-vector-smart-object.js";
 
 const SOURCE_ADAPTERS = Object.freeze({
   "test-hub-scene": Object.freeze({
@@ -10,6 +11,10 @@ const SOURCE_ADAPTERS = Object.freeze({
   "vector-preset": Object.freeze({
     instanceType: "vector",
     resolve: resolveVectorPresetSmartObject,
+  }),
+  "svg-composer-vector": Object.freeze({
+    instanceType: "vector",
+    resolve: resolveSvgComposerVectorSmartObject,
   }),
   "composition-preset": Object.freeze({
     instanceType: "composition",
