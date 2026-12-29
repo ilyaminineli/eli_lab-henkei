@@ -1,4 +1,5 @@
 import { createId } from "../../shared/id/create-id.js";
+import { rationalFromDecimal } from "./rational-time-conversion.js";
 
 function rational(value, label, allowZero = false) {
   if (!value || !Number.isSafeInteger(value.numerator) ||
@@ -45,7 +46,7 @@ function compare(a, b) {
 function projectRate(value) {
   if (typeof value === "number") {
     if (!Number.isFinite(value) || value <= 0) throw new TypeError("Project FPS must be positive.");
-    return rational({ numerator: Math.round(value * 1000), denominator: 1000 }, "Project FPS");
+    return rationalFromDecimal(value, "Project FPS");
   }
   return rational(value, "Project frame rate");
 }
