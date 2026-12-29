@@ -56,7 +56,7 @@ test("SVG Composer basic fixture maps to a native HENKEI vector definition and i
 
   assert.equal(prepared.report.status, "prepared");
   assert.deepEqual(prepared.report.native, [
-    "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon",
+    "svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon",
   ]);
   assert.equal(session.getRevision(), 0);
   assert.deepEqual(session.getProject(), before);
@@ -150,13 +150,12 @@ test("prepared SVG Composer import commits as one undoable session transaction a
   assert.equal(session.getProject().scenes[0].layers.length, 1);
 });
 
-test("unsupported definitions, nested groups, transforms and pipeline stages are rejected without mutation", () => {
+test("unsupported definitions, non-identity layer transforms and pipeline stages are rejected without mutation", () => {
   const session = createSession();
   const cases = [
     ["definitions", (value) => { value.payload.definitions = [{ tag: "linearGradient" }]; }],
     ["pipeline", (value) => { value.payload.pipeline = [{ id: "stage", type: "grain" }]; }],
-    ["nested", (value) => { value.payload.layers[0].tree.children[0].children = [{ tag: "path" }]; }],
-    ["transform", (value) => { value.payload.layers[0].tree.attrs.transform = "translate(4 8)"; }],
+    ["layer-transform", (value) => { value.payload.layers[0].transform.x = 4; }],
     ["url", (value) => { value.payload.layers[0].tree.children[0].attrs.fill = "url(#gradient)"; }],
   ];
   for (const [label, mutate] of cases) {
