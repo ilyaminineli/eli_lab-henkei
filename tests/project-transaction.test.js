@@ -128,3 +128,11 @@ test("transactions reject a stale base revision at creation", () => {
     /TRANSACTION_BASE_STALE/,
   );
 });
+
+test("a null preview is treated as an invalid candidate rather than an absent preview", () => {
+  const session = createSession();
+  const transaction = session.beginTransaction({ id: "null-candidate-001" });
+  assert.equal(transaction.preview(null).valid, false);
+  assert.equal(transaction.commit().status, "invalid");
+  assert.equal(session.getRevision(), 0);
+});
