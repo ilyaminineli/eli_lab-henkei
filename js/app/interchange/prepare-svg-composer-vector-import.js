@@ -174,7 +174,7 @@ function mapMaskDefinition(source) {
     fail("unsupported-mask-type", "mask-type must explicitly be alpha or luminance.");
   for (const key of ["x", "y", "width", "height"]) {
     const value = attrs[key];
-    if (typeof value === "string" && !/^-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)%?$/.test(value))
+    if (typeof value === "string" && !/^-?(?:\d+(?:\.\d+)?|\.\d+)%?$/.test(value))
       fail("invalid-mask-geometry", "Mask geometry must be a finite number or percentage.");
     const numeric = typeof value === "number" ? value : Number.parseFloat(value);
     if (!Number.isFinite(numeric) || (["width", "height"].includes(key) && numeric <= 0))
