@@ -1,6 +1,7 @@
 import { clone } from "../../shared/clone.js";
 import { createId } from "../../shared/id/create-id.js";
 import { addLayer } from "../../scene/model/add-layer.js";
+import { validateProject } from "../../core/project/validate-project.js";
 
 const SOURCE_REPOSITORY = "https://github.com/ilyaminineli/eli_lab-svg-composer";
 const IDENTITY_NAMESPACE = "org.eli-lab.interchange.identity.v1";
@@ -417,6 +418,7 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
       maps: [...(existingRegistry.maps ?? []), identityMap],
     },
   };
+  validateProject(nextProject);
   return {
     transactionId: options.transactionId ?? null,
     baseRevision,
