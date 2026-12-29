@@ -27,6 +27,7 @@ const allowedAttributes = new Set([
   "stroke-linejoin",
   "transform",
   "clip-path",
+  "mask",
 ]);
 function rewriteLocalPaint(value, definitionIds) {
   if (typeof value !== "string") return value;
@@ -51,7 +52,7 @@ function renderDefinitions(definitions, layer) {
       ...definition.attrs,
       id: ids.get(definition.sourceId),
     });
-    if (definition.type === "clipPath") {
+    if (definition.type === "clipPath" || definition.type === "mask") {
       for (const child of definition.children ?? [])
         node.append(renderElement(child, layer, ids));
     } else {
@@ -78,7 +79,7 @@ function renderElement(element, layer, definitionIds = new Map()) {
     );
     if (allowedAttributes.has(attribute))
       attributes[attribute] =
-        attribute === "fill" || attribute === "stroke" || attribute === "clip-path"
+        attribute === "fill" || attribute === "stroke" || attribute === "clip-path" || attribute === "mask"
           ? rewriteLocalPaint(value, definitionIds)
           : value;
   }
