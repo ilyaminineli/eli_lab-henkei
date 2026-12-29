@@ -1011,7 +1011,7 @@ I0 is complete. The source-level capability, dependency, ownership and test audi
 
 ## I2.1–I2.2 native SVG VECTOR bridge handoff — 2026-12-29
 
-- Pinned source: SVG Composer `main` at `f6809f09fae5a09add682a7265059a28b8a84a12`, adapter contract 1.2.0. HENKEI remains the only project/session/history owner.
+- Source repo `main` was inspected at `f6809f09fae5a09add682a7265059a28b8a84a12`; fixtures pin the adapter implementation revision `ec622c5ef87c09a5499f3b0e4b47e633e83244ad` declared by `interchange/capabilities.json` (contract 1.2.0). HENKEI remains the only project/session/history owner.
 - I2.1 adds a transactional importer for a transparent, zero-origin, full-artboard vector layer with allowlisted flat primitives. It creates a source-linked `svg-composer-vector` smart-object definition, a native `vector` instance, and a persisted identity map under `org.eli-lab.interchange.identity.v1`.
 - I2.1 source elements are editable through the existing original-source inspector. Edits validate against the native definition contract and commit through the session transaction API.
 - I2.2 renderer v2 adds recursive group elements and a strict transform grammar for translate, rotate, scale, matrix, skewX and skewY. Source node identities map recursively to vector groups/elements. Source-layer transforms remain identity-only.
