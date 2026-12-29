@@ -15,11 +15,11 @@ const GROUP_ATTRIBUTES = new Set(["transform", "fill", "stroke", "stroke-width",
 const TAG_ATTRIBUTES = Object.freeze({
   g: GROUP_ATTRIBUTES,
   rect: new Set(["x", "y", "width", "height", "rx", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path", "mask"]),
-  circle: new Set(["cx", "cy", "r", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path"]),
-  ellipse: new Set(["cx", "cy", "rx", "ry", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path"]),
-  line: new Set(["x1", "y1", "x2", "y2", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path"]),
-  path: new Set(["d", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path"]),
-  polygon: new Set(["points", "fill", "stroke", "stroke-width", "opacity", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path"]),
+  circle: new Set(["cx", "cy", "r", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path", "mask"]),
+  ellipse: new Set(["cx", "cy", "rx", "ry", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path", "mask"]),
+  line: new Set(["x1", "y1", "x2", "y2", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path", "mask"]),
+  path: new Set(["d", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path", "mask"]),
+  polygon: new Set(["points", "fill", "stroke", "stroke-width", "opacity", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path", "mask"]),
 });
 const NUMERIC_ATTRIBUTES = new Set([
   "x", "y", "width", "height", "rx", "cx", "cy", "r", "ry",
