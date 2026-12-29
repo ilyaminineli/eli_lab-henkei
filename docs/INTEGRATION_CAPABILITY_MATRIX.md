@@ -11,9 +11,9 @@
 |---|---|---|---|
 | [HENKEI](https://github.com/ilyaminineli/eli_lab-henkei) | `d991181eea6a978e38d9d9a216fe8ef528fba150` | ELIHK v2/session/history; I1.4 transaction coordinator; I2.1 source-linked `svg-composer-vector` definitions and inspector editing; I2.2 recursive group renderer v2 and transform validation | [CI #1230](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52424990310): 491/491 unit tests and all browser acceptance jobs passed on implementation commit `604ba13482e36982b2c191f2f4d2a1352183c4f0`; later changes are documentation |
 | [Video Editor](https://github.com/ilyaminineli/eli_lab-video_editor) | `a106f285cdda96ff340c07bc74cad6d827fd76eb` | `js/core.js`, automation/motion/time-remap evaluators, graph, realisations, browser viewer | [CI #403](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516): passed |
-| [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | `ec622c5ef87c09a5499f3b0e4b47e633e83244ad` | `js/engine.js`, `js/object-model.js`, `js/app.js`, adapter contract 1.2.0, subtree regeneration preflight/dispatch, compatibility report and portable fixtures | [CI #148](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52418317383): passed |
+| [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | `f6809f09fae5a09add682a7265059a28b8a84a12` | `js/engine.js`, `js/object-model.js`, `js/app.js`, adapter contract 1.2.0, subtree regeneration preflight/dispatch, compatibility report and portable fixtures | [CI #148](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52418317383): passed |
 
-The source snapshots above are the exact revisions checked for this update. HENKEI and both companion repositories continue to advance; recheck branch heads before every subsequent integration slice.
+The SVG Composer repository HEAD was inspected at `f6809f09fae5a09add682a7265059a28b8a84a12`; its capability manifest intentionally pins adapter implementation revision `ec622c5ef87c09a5499f3b0e4b47e633e83244ad`. HENKEI interchange fixtures use the manifest-declared adapter revision, while this table records repository HEAD. Recheck branch heads before every subsequent integration slice.
 
 ## 2. HENKEI destination baseline
 
