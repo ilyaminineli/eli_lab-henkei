@@ -19,7 +19,7 @@ const TAG_ATTRIBUTES = Object.freeze({
   ellipse: new Set(["cx", "cy", "rx", "ry", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path"]),
   line: new Set(["x1", "y1", "x2", "y2", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path"]),
   path: new Set(["d", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path"]),
-  polygon: new Set(["points", "fill", "stroke", "stroke-width", "opacity", "stroke-linejoin", "stroke-dasharray", "transform"]),
+  polygon: new Set(["points", "fill", "stroke", "stroke-width", "opacity", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path"]),
 });
 const NUMERIC_ATTRIBUTES = new Set([
   "x", "y", "width", "height", "rx", "cx", "cy", "r", "ry",
