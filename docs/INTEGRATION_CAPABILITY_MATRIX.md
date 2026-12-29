@@ -1,6 +1,6 @@
 # I0 — Cross-Project Capability and Dependency Audit
 
-**Status:** I0 and I1.1–I1.4 complete; I2.1 native SVG Composer vector import is implemented and undergoing full browser acceptance.  
+**Status:** I0 and I1.1–I1.4 complete; I2.1 flat native VECTOR and I2.2 recursive groups/transforms are verified; I2.3 local definitions/references is next.  
 **Destination:** HENKEI / ELIHK  
 **Audit date:** 2026-12-29  
 **Scope:** current `main` source, project models, adapter surfaces, tests and latest push CI for HENKEI, SVG Composer and Video Editor.
@@ -9,7 +9,7 @@
 
 | Repository | Audited `main` commit | Relevant implementation | Verification at audited commit |
 |---|---|---|---|
-| [HENKEI](https://github.com/ilyaminineli/eli_lab-henkei) | `0a7d4be19f774dec8cbdef9367e373044e1f3780` | ELIHK v2/session/history; I1.4 transaction coordinator; I2.1 source-linked `svg-composer-vector` definition, importer, resolver, inspector source editing and canonical vector renderer | [CI #1216](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52423954226): running at matrix update |
+| [HENKEI](https://github.com/ilyaminineli/eli_lab-henkei) | `d991181eea6a978e38d9d9a216fe8ef528fba150` | ELIHK v2/session/history; I1.4 transaction coordinator; I2.1 source-linked `svg-composer-vector` definitions and inspector editing; I2.2 recursive group renderer v2 and transform validation | [CI #1230](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52424990310): 491/491 unit tests and all browser acceptance jobs passed on implementation commit `604ba13482e36982b2c191f2f4d2a1352183c4f0`; later changes are documentation |
 | [Video Editor](https://github.com/ilyaminineli/eli_lab-video_editor) | `a106f285cdda96ff340c07bc74cad6d827fd76eb` | `js/core.js`, automation/motion/time-remap evaluators, graph, realisations, browser viewer | [CI #403](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516): passed |
 | [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | `f6809f09fae5a09add682a7265059a28b8a84a12` | `js/engine.js`, `js/object-model.js`, `js/app.js`, adapter contract 1.2.0, subtree regeneration preflight/dispatch, compatibility report and portable fixtures | [CI #148](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52418317383): passed |
 
@@ -30,7 +30,7 @@ HENKEI already owns the following capabilities. They are integration targets/con
 | History / commands | HENKEI session and history APIs | Adapters must submit validated HENKEI commands; no direct ELIHK mutation |
 | Output | Existing OUTPUT frame/sequence/video delivery | Companion export is interchange or reference, not HENKEI's final renderer |
 
-**Known gap:** I2.1 now introduces a source-linked native vector definition and instance for one transparent full-artboard layer containing flat allowlisted primitives, with original source tree and identity ledger retained in ELIHK. This is a constrained first slice, not a general editable SVG node tree. Nested groups/transforms, text, definitions/references, multiple layers and procedural scene grammar remain open I2 work. SVG Composer's editable geometry is a genuine I2 contribution, not a replacement for the existing HENKEI group hierarchy.
+**Known gap:** I2.1–I2.2 now provide source-linked native vector definitions and instances for a transparent full-artboard layer with allowlisted primitives, recursive groups and validated node-level transforms. Original source trees and recursive identity ledgers are retained in ELIHK. This is not yet a complete SVG implementation: definitions/references, text, filters, external resources, multiple source layers, non-identity layer transforms and procedural scene grammar remain open I2 work. SVG Composer's editable geometry is a genuine I2 contribution, not a replacement for HENKEI's existing group hierarchy.
 
 ## 3. SVG Composer capability matrix
 
@@ -48,14 +48,13 @@ Source modules: `js/engine.js`, `js/object-model.js`, `js/app.js`; tests: `tests
 | SVG/PNG export | Clean artboard snapshot; editor overlays removed; browser-backed PNG rasterization | **KEEP STANDALONE / INTERCHANGE** | SVG may be an explicit import/export boundary. HENKEI preview and delivery must still use the canonical HENKEI renderer and OUTPUT. |
 | Optical/print preset pipeline | Seven versioned stages (halation, softness, grain, displacement, registration, contour, contrast) evaluated as SVG filter primitives | **KEEP IN COMPOSER; DEFER HENKEI PORT** | Overlaps the dedicated FILTERS process foundation and HENKEI effect boundaries. Do not port these operators during I0–I4 or create a parallel HENKEI effect registry. Preserve stage descriptors as explicit unsupported extensions where needed. |
 | Standalone application/project model | Global classic-script engine, `.elisc` schema v1, localStorage recovery, independent history and app shell | **KEEP STANDALONE** | No application-shell merge, no Composer store in ELIHK. |
-| Adapter facade | Contract 1.1.0; detached project/layer snapshots, validation, capability list, selection and dispatch for undo/redo/nudge/duplicate/delete/group/ungroup | **EXTEND IN I1** | Useful starting boundary, not yet a complete interchange protocol. It has no stable portable feature manifest, typed export of editable definitions, command transaction handshake, change subscription or explicit loss report. Do not call it a ready HENKEI adapter. |
+| Adapter facade | Contract 1.1.0; detached project/layer snapshots, validation, capability list, selection and dispatch for undo/redo/nudge/duplicate/delete/group/ungroup | **EXTEND IN I1/I2** | Contract 1.2.0 now provides stable portable feature manifests, regeneration preflight/dispatch, compatibility reporting and fixture envelopes; HENKEI adds a session transaction handshake and native VECTOR consumer. Change subscriptions and full consumer parity remain open. Do not call the overall cross-project adapter complete. |
 
 ### SVG test and risk assessment
 
-- `npm test` contains 57 unit/model tests: 35 engine/application tests and 22 object-model tests.
-- Latest CI passed 56 and failed one new arc-handle test because it uses strict equality for a floating-point result (`25.000000000000007` versus `25`). The value is within normal floating-point tolerance; the assertion should use an epsilon comparison.
-- Since `npm test` is the first CI step and failed, `npm run check` and `npm run test:browser` were skipped on this audited commit. The browser acceptance script exists, but current C0.21 arc-handle browser behavior is not CI-verified at this SHA.
-- Next source-repository action: repair the numeric assertion and rerun the full sequence. This is a source-repository quality gate, not a reason to copy or rewrite the geometry engine in HENKEI.
+- SVG Composer C0.23 contract 1.2.0 is verified by [CI #148](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52418317383): 82 unit tests, syntax checks and browser acceptance passed.
+- The C0.23 fixture set pins source revision `f6809f09fae5a09add682a7265059a28b8a84a12`; HENKEI's I2 fixtures use this pinned contract revision.
+- The adapter contract and fixtures are a source boundary, not proof that every SVG feature is natively supported in HENKEI. Native support is gated by the I2 capability slices below.
 
 ## 4. Video Editor capability matrix
 
@@ -94,9 +93,9 @@ Source modules: `js/core.js` (2,545-line IIFE core), `docs/automation-model.md`,
 
 ## 6. Integration readiness and blockers
 
-1. **SVG Composer adapter is a foundation, not a complete production adapter.** Contract 1.2.0 now provides stable feature IDs, capability manifests, regeneration inspection/dispatch, compatibility reporting and portable fixtures. HENKEI I1.4 adds a session-scoped atomic transaction boundary. Source-side change subscriptions and complete consumer parity remain future work.
-2. **SVG vector schema is the largest remaining I2 dependency.** I2.1 proves the source-linked `svg-composer-vector` definition and flat primitive instance path. I2.2 must extend this into nested groups and transform semantics; definitions/references and editable path controls remain later gates.
-3. **SVG Composer CI is green on C0.23.** HENKEI I1.4 is green on CI #1200; current I2.1 full workflow #1216 is running.
+1. **SVG Composer adapter is a foundation, not a complete production adapter.** Contract 1.2.0 provides stable feature IDs, capability manifests, regeneration inspection/dispatch, compatibility reporting and portable fixtures. HENKEI I1.4 adds a session-scoped atomic transaction boundary; source-side change subscriptions and full consumer parity remain future work.
+2. **SVG definitions/references are the next I2 dependency.** I2.1 and I2.2 establish native source-linked primitives, recursive groups and node-level transforms. I2.3 must define safe local gradient/reference semantics with per-instance ID namespacing; clip paths, masks, symbols/use and filters remain later gates.
+3. **HENKEI I2.2 CI is green.** [CI #1230](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52424990310) passed 491/491 tests, syntax checks, asset browser smoke, SVG bridge browser acceptance and both OUTPUT browser acceptance jobs. SVG Composer C0.23 CI #148 and I1.4 CI #1200 are also green.
 4. **Video temporal contracts are more mature at the model layer than at the browser-acceptance layer.** Its M3 direct path-handle authoring still needs dedicated Chromium coverage.
 5. **Rational time conversion is a cross-repository contract, not a convenience utility.** Specify it and test it before importing motion/time-remap data.
 6. **No root LICENSE/COPYING file was found in any of the three audited repositories.** Before copying code or bundled resources, record authorship/provenance and confirm the intended reuse terms; separately audit fonts, sample artwork and third-party assets.
@@ -106,13 +105,12 @@ Source modules: `js/core.js` (2,545-line IIFE core), `docs/automation-model.md`,
 
 **I0 is complete as an architecture and source audit.** The matrix identifies the source modules, HENKEI destinations, reuse strategy, existing overlap, test evidence and blockers. It does not claim the companion applications are ready to merge or that every feature is ready to port.
 
-I0 and I1.1–I1.4 are complete. I2.1 is the first materialized native VECTOR slice: one source-linked definition and instance for a flat primitive set, editable through HENKEI's existing original-source inspector, validated and committed through the session transaction API, saved/reopened in ELIHK, and rendered by the canonical vector renderer. A dedicated Chromium browser acceptance test now exercises this path.
+I0 and I1.1–I1.4 are complete. I2.1 and I2.2 are closed and browser-verified: native source-linked vector definitions, recursive groups, node-level transforms, source identity maps, original-source editing, ELIHK save/reopen and undo/redo all pass in CI #1230.
 
 **Next order:**
-1. Close I2.1 after CI #1216 passes, including the new Chromium acceptance step.
-2. **I2.2 — nested SVG groups and transforms:** preserve recursive source-node identity and render hierarchy using HENKEI's existing vector renderer/scene graph; do not flatten transforms.
-3. **I2.3 — definitions and local references:** decide native mapping for gradients, patterns, clip paths, masks, symbols/use; preserve unsupported semantics explicitly until native contracts exist.
-4. **I2.4 — path editing and source/instance parity:** expose path anchors/handles and safe per-instance overrides without forking the source model.
-5. Continue I3 Video temporal bridge independently after its adapter fixtures are pinned.
+1. **I2.3 — gradients and local references:** inspect the actual source definition schema, add safe local gradient definitions and namespace definition IDs per vector instance. Keep unsupported definitions explicit.
+2. **I2.4 — clip paths, masks, patterns and symbols/use:** handle each as a separate semantic mapping with reference graph validation; do not flatten unsupported effects.
+3. **I2.5 — native path editing and source/instance parity:** expose path anchors/handles and safe per-instance overrides without forking the source model.
+4. Continue I3 Video temporal bridge independently after its adapter fixtures are pinned.
 
 Do not import UI shells or copy either standalone project model.
