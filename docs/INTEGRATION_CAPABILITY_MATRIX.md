@@ -11,7 +11,7 @@
 |---|---|---|---|
 | [HENKEI](https://github.com/ilyaminineli/eli_lab-henkei) | `d991181eea6a978e38d9d9a216fe8ef528fba150` | ELIHK v2/session/history; I1.4 transaction coordinator; I2.1 source-linked `svg-composer-vector` definitions and inspector editing; I2.2 recursive group renderer v2 and transform validation | [CI #1230](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52424990310): 491/491 unit tests and all browser acceptance jobs passed on implementation commit `604ba13482e36982b2c191f2f4d2a1352183c4f0`; later changes are documentation |
 | [Video Editor](https://github.com/ilyaminineli/eli_lab-video_editor) | `a106f285cdda96ff340c07bc74cad6d827fd76eb` | `js/core.js`, automation/motion/time-remap evaluators, graph, realisations, browser viewer | [CI #403](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516): passed |
-| [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | `f6809f09fae5a09add682a7265059a28b8a84a12` | `js/engine.js`, `js/object-model.js`, `js/app.js`, adapter contract 1.2.0, subtree regeneration preflight/dispatch, compatibility report and portable fixtures | [CI #148](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52418317383): passed |
+| [SVG Composer](https://github.com/ilyaminineli/eli_lab-svg-composer) | `ec622c5ef87c09a5499f3b0e4b47e633e83244ad` | `js/engine.js`, `js/object-model.js`, `js/app.js`, adapter contract 1.2.0, subtree regeneration preflight/dispatch, compatibility report and portable fixtures | [CI #148](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52418317383): passed |
 
 The source snapshots above are the exact revisions checked for this update. HENKEI and both companion repositories continue to advance; recheck branch heads before every subsequent integration slice.
 
@@ -53,7 +53,7 @@ Source modules: `js/engine.js`, `js/object-model.js`, `js/app.js`; tests: `tests
 ### SVG test and risk assessment
 
 - SVG Composer C0.23 contract 1.2.0 is verified by [CI #148](https://github.com/ilyaminineli/eli_lab-svg-composer/actions/runs/52418317383): 82 unit tests, syntax checks and browser acceptance passed.
-- The C0.23 fixture set pins source revision `f6809f09fae5a09add682a7265059a28b8a84a12`; HENKEI's I2 fixtures use this pinned contract revision.
+- The C0.23 fixture set pins source revision `ec622c5ef87c09a5499f3b0e4b47e633e83244ad`; HENKEI's I2 fixtures use this pinned contract revision.
 - The adapter contract and fixtures are a source boundary, not proof that every SVG feature is natively supported in HENKEI. Native support is gated by the I2 capability slices below.
 
 ## 4. Video Editor capability matrix
