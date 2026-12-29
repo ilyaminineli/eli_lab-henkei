@@ -1,12 +1,12 @@
 const SVG_COMPOSER_SOURCE = "https://github.com/ilyaminineli/eli_lab-svg-composer";
 const RENDERER_ID = "henkei-svg-composer-vector";
-const RENDERER_VERSION = 1;
-const ELEMENT_TYPES = new Set(["rect", "circle", "ellipse", "line", "path", "polygon"]);
+const RENDERER_VERSION = 2;
+const ELEMENT_TYPES = new Set(["group", "rect", "circle", "ellipse", "line", "path", "polygon"]);
 const ELEMENT_KEYS = new Set([
   "id", "sourceNodeId", "type", "x", "y", "width", "height", "rx",
   "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2", "y2", "d",
   "points", "fill", "stroke", "strokeWidth", "opacity", "strokeLinecap",
-  "strokeLinejoin", "strokeDasharray",
+  "strokeLinejoin", "strokeDasharray", "transform", "children",
 ]);
 
 function isRecord(value) {
@@ -31,7 +31,32 @@ function finite(element, keys, label) {
     if (!Number.isFinite(element[key])) throw new Error(label + " requires finite " + key + ".");
 }
 
-function validateElement(element, ids, sourceIds) {
+function validateTransform(value) {
+  if (typeof value !== "string" || !value.trim())
+    throw new Error("SVG transform must be a non-empty string.");
+  const pattern = /([A-Za-z]+)\\s*\\(([^()]*)\\)/g;
+  const matches = [...value.matchAll(pattern)];
+  if (!matches.length || value.replace(pattern, "").replace(/[\\s,]+/g, ""))
+    throw new Error("SVG transform contains unsupported syntax.");
+  for (const match of matches) {
+    const name = match[1];
+    const argsText = match[2].trim();
+    const args = argsText ? argsText.split(/[\\s,]+/).map(Number) : [];
+    if (!args.length || !args.every(Number.isFinite))
+      throw new Error("SVG transform arguments must be finite numbers.");
+    const validCount =
+      (name === "translate" && [1, 2].includes(args.length)) ||
+      (name === "scale" && [1, 2].includes(args.length)) ||
+      (name === "rotate" && [1, 3].includes(args.length)) ||
+      (name === "matrix" && args.length === 6) ||
+      ((name === "skewX" || name === "skewY") && args.length === 1);
+    if (!validCount)
+      throw new Error("SVG transform operation is unsupported: " + name);
+  }
+  return true;
+}
+
+function validateElement(element, ids, sourceIds, rendererVersion) {
   if (!isRecord(element) || !ELEMENT_TYPES.has(element.type))
     throw new Error("SVG Composer vector element type is unsupported.");
   if (typeof element.id !== "string" || !element.id.trim() || ids.has(element.id))
@@ -42,7 +67,17 @@ function validateElement(element, ids, sourceIds) {
   sourceIds.add(element.sourceNodeId);
   for (const key of Object.keys(element))
     if (!ELEMENT_KEYS.has(key)) throw new Error("Unsupported SVG Composer native element field: " + key);
-  if (element.type === "rect") {
+  if (element.transform != null) {
+    if (rendererVersion < 2) throw new Error("SVG transforms require vector renderer version 2.");
+    validateTransform(element.transform);
+  }
+  if (element.type === "group") {
+    if (rendererVersion < 2 || !Array.isArray(element.children))
+      throw new Error("Nested SVG groups require vector renderer version 2 and a children array.");
+    for (const key of ["x", "y", "width", "height", "rx", "cx", "cy", "r", "ry", "x1", "y1", "x2", "y2", "d", "points"])
+      if (Object.hasOwn(element, key)) throw new Error("SVG group cannot contain primitive geometry: " + key);
+    for (const child of element.children) validateElement(child, ids, sourceIds, rendererVersion);
+  } else if (element.type === "rect") {
     finite(element, ["x", "y", "width", "height"], "SVG rect");
     if (element.width <= 0 || element.height <= 0) throw new Error("SVG rect dimensions must be positive.");
     if (element.rx != null && (!Number.isFinite(element.rx) || element.rx < 0)) throw new Error("SVG rect rx must be non-negative.");
@@ -55,7 +90,7 @@ function validateElement(element, ids, sourceIds) {
   } else if (element.type === "line") {
     finite(element, ["x1", "y1", "x2", "y2"], "SVG line");
   } else if (element.type === "path") {
-    if (typeof element.d !== "string" || !element.d.trim() || /[^MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]/.test(element.d))
+    if (typeof element.d !== "string" || !element.d.trim() || /[^MmLlHhVvCcSsQqTtAaZz0-9eE+.,\\s-]/.test(element.d))
       throw new Error("SVG path data contains unsupported commands or characters.");
   } else if (element.type === "polygon") {
     if (!Array.isArray(element.points) || element.points.length < 3 ||
@@ -63,7 +98,7 @@ function validateElement(element, ids, sourceIds) {
       throw new Error("SVG polygon requires at least three finite points.");
   }
   for (const key of ["fill", "stroke"])
-    if (element[key] != null && (typeof element[key] !== "string" || !element[key].trim() || /url\s*\(/i.test(element[key])))
+    if (element[key] != null && (typeof element[key] !== "string" || !element[key].trim() || /url\\s*\\(/i.test(element[key])))
       throw new Error("SVG " + key + " must be a non-empty local paint value.");
   if (element.strokeWidth != null && (!Number.isFinite(element.strokeWidth) || element.strokeWidth < 0))
     throw new Error("SVG strokeWidth must be non-negative and finite.");
@@ -75,10 +110,19 @@ function validateElement(element, ids, sourceIds) {
     throw new Error("SVG strokeLinejoin is unsupported.");
 }
 
+function validateSourceTreeParity(sourceNode, element, rendererVersion) {
+  const expectedTag = element.type === "group" ? "g" : element.type;
+  if (!isRecord(sourceNode) || sourceNode.nodeId !== element.sourceNodeId ||
+      sourceNode.tag !== expectedTag || !Array.isArray(sourceNode.children) ||
+      sourceNode.children.length !== (element.children?.length ?? 0))
+    throw new Error("SVG Composer source node identity or hierarchy does not match its native element.");
+  for (let index = 0; index < sourceNode.children.length; index += 1)
+    validateSourceTreeParity(sourceNode.children[index], element.children[index], rendererVersion);
+}
 export function validateSvgComposerVectorSmartObject(object) {
   if (!isRecord(object) || object.kind !== "svg-composer-vector" ||
       object.sourceLibrary !== "svg-composer" ||
-      object.rendererId !== RENDERER_ID || object.rendererVersion !== RENDERER_VERSION ||
+      object.rendererId !== RENDERER_ID || ![1, RENDERER_VERSION].includes(object.rendererVersion) ||
       typeof object.sourcePresetId !== "string" || !object.sourcePresetId.trim() ||
       object.sourceRepository !== SVG_COMPOSER_SOURCE ||
       typeof object.sourceRevision !== "string" || !/^[0-9a-f]{40}$/.test(object.sourceRevision) ||
@@ -104,23 +148,29 @@ export function validateSvgComposerVectorSmartObject(object) {
   if (defaults.sourceTree.tag !== "g" ||
       defaults.sourceTree.nodeId !== object.sourceRootNodeId ||
       !isRecord(defaults.sourceTree.attrs) ||
-      Object.keys(defaults.sourceTree.attrs).length ||
-      !Array.isArray(defaults.sourceTree.children) ||
-      defaults.sourceTree.children.length !== defaults.elements.length)
-    throw new Error("SVG Composer source tree and native element structure are inconsistent.");
+      !Array.isArray(defaults.sourceTree.children))
+    throw new Error("SVG Composer source tree is invalid.");
   for (const bucket of ["preserved", "lossy", "rejected"])
     if (!Array.isArray(defaults.compatibility[bucket]))
       throw new Error("SVG Composer compatibility report requires " + bucket + " entries.");
   const ids = new Set();
   const sourceIds = new Set();
-  for (let index = 0; index < defaults.elements.length; index += 1) {
-    const element = defaults.elements[index];
-    const sourceNode = defaults.sourceTree.children[index];
-    if (!isRecord(sourceNode) || sourceNode.nodeId !== element.sourceNodeId ||
-        sourceNode.tag !== element.type || !Array.isArray(sourceNode.children) ||
-        sourceNode.children.length)
-      throw new Error("SVG Composer source node identity does not match its native element.");
-    validateElement(element, ids, sourceIds);
+  if (object.rendererVersion === 1) {
+    if (Object.keys(defaults.sourceTree.attrs).length ||
+        defaults.sourceTree.children.length !== defaults.elements.length)
+      throw new Error("SVG Composer v1 source tree and flat element list are inconsistent.");
+    for (let index = 0; index < defaults.elements.length; index += 1) {
+      const element = defaults.elements[index];
+      validateSourceTreeParity(defaults.sourceTree.children[index], element, 1);
+      validateElement(element, ids, sourceIds, 1);
+    }
+  } else {
+    if (defaults.elements.length !== 1 || defaults.elements[0].type !== "group" ||
+        defaults.elements[0].id !== object.id ||
+        defaults.elements[0].sourceNodeId !== object.sourceRootNodeId)
+      throw new Error("SVG Composer v2 requires one root group bound to the editable definition identity.");
+    validateSourceTreeParity(defaults.sourceTree, defaults.elements[0], 2);
+    validateElement(defaults.elements[0], ids, sourceIds, 2);
   }
   return true;
 }
@@ -130,7 +180,7 @@ export function resolveSvgComposerVectorSmartObject(project, layer) {
   const smartObject = (project?.smartObjects ?? []).find((item) =>
     item.id === layer.smartObjectId && item.kind === "svg-composer-vector");
   if (!smartObject || smartObject.sourcePresetId !== layer.presetId ||
-      smartObject.rendererId !== RENDERER_ID || smartObject.rendererVersion !== RENDERER_VERSION)
+      smartObject.rendererId !== RENDERER_ID || ![1, RENDERER_VERSION].includes(smartObject.rendererVersion))
     return null;
   const elements = structuredClone(
     Array.isArray(layer.instanceOverrides?.elements)
