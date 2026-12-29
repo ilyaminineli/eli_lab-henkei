@@ -2,7 +2,7 @@
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
 **Working branch:** `main` only
-**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration is at I1.4 (I0/I1.1/I1.2/I1.3 complete; identity and exact rational time conversion contracts passed CI). Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
+**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration has implemented I1.4 transaction semantics after I0/I1.1/I1.2/I1.3. I1.4 CI verification is pending; I2 SVG Composer → HENKEI VECTOR is next only after that gate passes. Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -988,3 +988,19 @@ Next exact implementation task remains: converge geometry providers behind the p
 I0 is complete. The source-level capability, dependency, ownership and test audit is recorded in `docs/INTEGRATION_CAPABILITY_MATRIX.md`. The exact audited companion commits and CI evidence are embedded there. Known open risks: SVG Composer's latest CI has one strict floating-point assertion failure (56/57 tests); its syntax/browser steps were skipped. Video Editor's latest CI passes 64 model/runtime tests and its existing M2.5 browser acceptance, but newly added M3 path-handle interactions do not yet have dedicated browser acceptance. None of the three audited repositories has a root LICENSE/COPYING file; record intended reuse terms and audit bundled resources before copying code/assets.
 
 **Next atomic task:** I1.1 — define the versioned capability-manifest and fixture envelope for SVG Composer and Video Editor. Do not begin by importing app UI or project models.
+
+
+## I1.4 transaction contract handoff — 2026-12-29
+
+**Implementation commits:** transaction coordinator `31f577d98b995d28a539acba10e0bbc4c7c2cd1d`; session integration `9101fe982feee502b5aeba214b4d8d75418e0615`; coordinator hardening `996fad8f6e296bfc988cee97d4e21055e522fd9d`; transaction tests `d1fa605c47e37fcd5a32cd411b54f33a4ef39a1e` and `9e6170f381ea0148346c32990ccc42c8b3d1d83d`; contract/roadmap docs `456f55a5208810566a711d0eccc8592a91480a5d`, `79d806726c36b901c9b60e4ae328dedac375b531`, `383a9cdfbe417be279da9a6f2658b3224ed4d3ac`, `677b027f36843b9a479d3ab5fddd1529003ad310`.
+
+- Added headless `createProjectTransactionCoordinator`, exposed as `session.beginTransaction`.
+- Transactions capture a detached base project/revision, preview and validate a detached candidate with canonical `validateProject`, then commit once through existing `commitProject`.
+- Cancellation leaves the session untouched; stale revisions conflict; committed IDs are idempotent within the live session; a reused ID with a different payload/base is rejected.
+- One successful transaction produces one existing history entry; undo/redo remain session-owned. Observer failure after a completed commit is reported without allowing a duplicate retry.
+- Added `tests/project-transaction.test.js` for preview, validation failure, cancellation, stale conflicts, idempotent retries, ID reuse, observer failure and stale-base rejection.
+- No parallel project model, command bus, history, persistence layer or source-editor dependency was introduced.
+
+**Verification status:** GitHub Actions has not yet been checked for the final I1.4 commit set. Do not mark I1.4 closed or start I2 materialization until the current push workflow passes. Run the unit suite, JavaScript syntax checks, object-library browser smoke and both OUTPUT browser acceptance jobs.
+
+**Next atomic task after green CI:** I2.1 — re-inspect the latest SVG Composer `main` and HENKEI native vector-preset/object contracts, then specify a narrow first import slice that preserves SVG source identity and uses the existing project session/history and canonical renderer. Do not import the SVG Composer shell, its project model or its filter pipeline.
