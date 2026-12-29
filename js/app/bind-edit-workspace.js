@@ -5,6 +5,7 @@ import {
   getAssetSourceTimebase,
 } from "../core/media/create-media-clip.js";
 import { evaluateMediaTimelineAtFrame } from "../core/media/evaluate-media-timeline.js";
+import { resolveHENKEIProjectFrameRate } from "../core/media/rational-time-conversion.js";
 import {
   splitClipAtProjectFrame,
   duplicateMediaClip,
