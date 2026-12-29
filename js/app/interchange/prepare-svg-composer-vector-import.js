@@ -54,7 +54,7 @@ function mapElement(node, index) {
       fail("unsupported-svg-attribute", "Unsupported " + node.tag + " attribute: " + key);
     if (typeof value !== "string" && typeof value !== "number")
       fail("invalid-svg-attribute", "SVG attribute values must be strings or numbers: " + key);
-    if (typeof value === "string" && /url\s*\(|^\s*#/.test(value))
+    if (typeof value === "string" && /url\s*\(/i.test(value))
       fail("external-or-referenced-paint", "Referenced paint and external resources are outside the initial native-vector bridge.");
   }
   const element = {
