@@ -2,7 +2,7 @@
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
 **Working branch:** `main` only
-**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration I1.4 transaction semantics is complete and verified by CI #1200; I2 SVG Composer → HENKEI VECTOR is now in progress. Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
+**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration I1.4 is complete; I2.1 flat native VECTOR and I2.2 recursive groups/transforms are closed and browser-verified (CI #1216 and #1229); I2.3 local definitions/references is next. Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -1001,6 +1001,23 @@ I0 is complete. The source-level capability, dependency, ownership and test audi
 - Added `tests/project-transaction.test.js` for preview, validation failure, cancellation, stale conflicts, idempotent retries, ID reuse, observer failure and stale-base rejection.
 - No parallel project model, command bus, history, persistence layer or source-editor dependency was introduced.
 
-**Verification status:** GitHub Actions has not yet been checked for the final I1.4 commit set. Do not mark I1.4 closed or start I2 materialization until the current push workflow passes. Run the unit suite, JavaScript syntax checks, object-library browser smoke and both OUTPUT browser acceptance jobs.
+**Verification:** HENKEI CI #1200 passed the full unit, syntax and browser acceptance workflow. I1.4 is closed.
 
-**Next atomic task after green CI:** I2.1 — re-inspect the latest SVG Composer `main` and HENKEI native vector-preset/object contracts, then specify a narrow first import slice that preserves SVG source identity and uses the existing project session/history and canonical renderer. Do not import the SVG Composer shell, its project model or its filter pipeline.
+**I2.1:** CI #1216 passed 488/488 unit tests, syntax checks, and all browser acceptance jobs including the dedicated SVG import/edit/save/reopen/undo/redo Chromium test.
+
+**I2.2:** CI #1229 passed 491/491 unit tests, syntax checks, and all browser acceptance jobs. The dedicated Chromium test verified nested `translate` → `rotate` → `scale` transforms, three nested primitives, eight identity-map entries, source editing, save/reopen, undo and redo. Renderer v1 flat definitions remain readable; renderer v2 supports recursive groups and validated transforms.
+
+**Next atomic task:** I2.3 — inspect SVG Composer's real gradient/definition schema and HENKEI SVG reference rendering before adding namespaced native gradient definitions. Do not claim clip-path, mask, symbol/use or filter support until each has a safe reference graph and tests. Do not import the SVG Composer shell, standalone project model or filter pipeline.
+
+## I2.1–I2.2 native SVG VECTOR bridge handoff — 2026-12-29
+
+- Pinned source: SVG Composer `main` at `f6809f09fae5a09add682a7265059a28b8a84a12`, adapter contract 1.2.0. HENKEI remains the only project/session/history owner.
+- I2.1 adds a transactional importer for a transparent, zero-origin, full-artboard vector layer with allowlisted flat primitives. It creates a source-linked `svg-composer-vector` smart-object definition, a native `vector` instance, and a persisted identity map under `org.eli-lab.interchange.identity.v1`.
+- I2.1 source elements are editable through the existing original-source inspector. Edits validate against the native definition contract and commit through the session transaction API.
+- I2.2 renderer v2 adds recursive group elements and a strict transform grammar for translate, rotate, scale, matrix, skewX and skewY. Source node identities map recursively to vector groups/elements. Source-layer transforms remain identity-only.
+- Existing renderer v1 flat definitions remain readable. Source definitions/references, text, filters, external resources, multi-layer import and non-identity source-layer transforms remain unsupported and must not be silently approximated.
+- Fixtures: `interchange/fixtures/svg-composer-native-vector-basic-v1.json`, `interchange/fixtures/svg-composer-native-vector-nested-v1.json`.
+- Tests: `tests/svg-composer-native-vector-import.test.js`, `tests/browser/svg_composer_vector_import_acceptance.py`.
+- Verification: [CI #1216](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52423954226) and [CI #1229](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52424898481) both passed. #1229 reports 491/491 unit tests and browser acceptance for both flat and nested imports.
+
+**Next:** I2.3 — gradient definitions and namespaced local references. First inspect the pinned source representation and the renderer's SVG `<defs>` ownership. Prefix definition IDs per vector instance at render time so multiple instances cannot collide. Keep clip paths, masks, patterns, symbols/use and filters rejected until implemented separately.
