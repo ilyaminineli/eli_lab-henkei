@@ -1,12 +1,12 @@
 const SVG_COMPOSER_SOURCE = "https://github.com/ilyaminineli/eli_lab-svg-composer";
 const RENDERER_ID = "henkei-svg-composer-vector";
-const RENDERER_VERSION = 4;
+const RENDERER_VERSION = 5;
 const ELEMENT_TYPES = new Set(["group", "rect", "circle", "ellipse", "line", "path", "polygon"]);
 const ELEMENT_KEYS = new Set([
   "id", "sourceNodeId", "type", "x", "y", "width", "height", "rx",
   "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2", "y2", "d",
   "points", "fill", "stroke", "strokeWidth", "opacity", "strokeLinecap",
-  "strokeLinejoin", "strokeDasharray", "transform", "children", "clipPath",
+  "strokeLinejoin", "strokeDasharray", "transform", "children", "clipPath", "mask",
 ]);
 
 function isRecord(value) {
@@ -114,6 +114,13 @@ function validateElement(element, ids, sourceIds, rendererVersion, definitionIds
     if (rendererVersion < 4 || !reference || !definitionIds.has(reference[1]))
       throw new Error("SVG clipPath reference is not a supported local definition.");
   }
+  if (element.mask != null) {
+    const reference = typeof element.mask === "string"
+      ? element.mask.match(/^url\(#([A-Za-z0-9_.:-]+)\)$/)
+      : null;
+    if (rendererVersion < 5 || !reference || !definitionIds.has(reference[1]))
+      throw new Error("SVG mask reference is not a supported local definition.");
+  }
   if (element.strokeWidth != null && (!Number.isFinite(element.strokeWidth) || element.strokeWidth < 0))
     throw new Error("SVG strokeWidth must be non-negative and finite.");
   if (element.opacity != null && (!Number.isFinite(element.opacity) || element.opacity < 0 || element.opacity > 1))
@@ -190,6 +197,37 @@ function validateClipPathDefinition(definition, ids, sourceIds, sourceDefinition
     validateElement(child, ids, sourceIds, rendererVersion, new Set());
 }
 
+function validateMaskDefinition(definition, ids, sourceIds, sourceDefinitionIds, rendererVersion) {
+  if (rendererVersion < 5)
+    throw new Error("SVG mask definitions require renderer version 5.");
+  if (!isRecord(definition) || definition.type !== "mask" ||
+      typeof definition.id !== "string" || !definition.id.trim() || ids.has(definition.id) ||
+      typeof definition.sourceId !== "string" || !definition.sourceId.trim() || sourceDefinitionIds.has(definition.sourceId) ||
+      !isRecord(definition.attrs) || !Array.isArray(definition.children) || !definition.children.length)
+    throw new Error("SVG mask definition identity or structure is invalid.");
+  ids.add(definition.id);
+  sourceDefinitionIds.add(definition.sourceId);
+  const allowed = new Set(["maskUnits", "maskContentUnits", "mask-type", "x", "y", "width", "height"]);
+  for (const [key, value] of Object.entries(definition.attrs)) {
+    if (!allowed.has(key) || (typeof value !== "string" && typeof value !== "number"))
+      throw new Error("Unsupported SVG mask attribute: " + key);
+    if (["x", "y", "width", "height"].includes(key)) {
+      if (typeof value === "string" && !/^-?(?:\\d+(?:\\.\\d+)?|\\.\\d+)%?$/.test(value))
+        throw new Error("SVG mask geometry must be a finite number or percentage.");
+      const numeric = typeof value === "number" ? value : Number.parseFloat(value);
+      if (!Number.isFinite(numeric) || (["width", "height"].includes(key) && numeric <= 0))
+        throw new Error("SVG mask dimensions must be finite and width/height positive.");
+    }
+  }
+  for (const key of ["maskUnits", "maskContentUnits"])
+    if (!["userSpaceOnUse", "objectBoundingBox"].includes(definition.attrs[key]))
+      throw new Error("SVG " + key + " is unsupported.");
+  if (!["alpha", "luminance"].includes(definition.attrs["mask-type"]))
+    throw new Error("SVG mask-type must explicitly be alpha or luminance.");
+  for (const child of definition.children)
+    validateElement(child, ids, sourceIds, rendererVersion, new Set());
+}
+
 function validateSourceTreeParity(sourceNode, element, rendererVersion) {
   const expectedTag = element.type === "group" ? "g" : element.type;
   if (!isRecord(sourceNode) || sourceNode.nodeId !== element.sourceNodeId ||
@@ -202,7 +240,7 @@ function validateSourceTreeParity(sourceNode, element, rendererVersion) {
 export function validateSvgComposerVectorSmartObject(object) {
   if (!isRecord(object) || object.kind !== "svg-composer-vector" ||
       object.sourceLibrary !== "svg-composer" ||
-      object.rendererId !== RENDERER_ID || ![1, 2, 3, RENDERER_VERSION].includes(object.rendererVersion) ||
+      object.rendererId !== RENDERER_ID || ![1, 2, 3, 4, RENDERER_VERSION].includes(object.rendererVersion) ||
       typeof object.sourcePresetId !== "string" || !object.sourcePresetId.trim() ||
       object.sourceRepository !== SVG_COMPOSER_SOURCE ||
       typeof object.sourceRevision !== "string" || !/^[0-9a-f]{40}$/.test(object.sourceRevision) ||
@@ -248,6 +286,8 @@ export function validateSvgComposerVectorSmartObject(object) {
         validateGradientDefinition(definition, definitionIds, sourceDefinitionIds);
       else if (definition?.type === "clipPath")
         validateClipPathDefinition(definition, definitionIds, sourceIds, sourceDefinitionIds, object.rendererVersion);
+      else if (definition?.type === "mask")
+        validateMaskDefinition(definition, definitionIds, sourceIds, sourceDefinitionIds, object.rendererVersion);
       else
         throw new Error("Unsupported native SVG definition family: " + String(definition?.type));
     }
@@ -279,7 +319,7 @@ export function resolveSvgComposerVectorSmartObject(project, layer) {
   const smartObject = (project?.smartObjects ?? []).find((item) =>
     item.id === layer.smartObjectId && item.kind === "svg-composer-vector");
   if (!smartObject || smartObject.sourcePresetId !== layer.presetId ||
-      smartObject.rendererId !== RENDERER_ID || ![1, 2, 3, RENDERER_VERSION].includes(smartObject.rendererVersion))
+      smartObject.rendererId !== RENDERER_ID || ![1, 2, 3, 4, RENDERER_VERSION].includes(smartObject.rendererVersion))
     return null;
   const elements = structuredClone(
     Array.isArray(layer.instanceOverrides?.elements)
