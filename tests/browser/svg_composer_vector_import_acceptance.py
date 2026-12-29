@@ -81,7 +81,7 @@ def main() -> None:
                   );
                   if (!textarea) throw new Error("Original-source inspector did not expose native vector elements.");
                   const elements = JSON.parse(textarea.value);
-                  elements[0].x = 52;
+                  elements[0].children[0].x = 52;
                   textarea.value = JSON.stringify(elements);
                   const nextProject = (() => {
                     let value = null;
@@ -113,9 +113,9 @@ def main() -> None:
                   if (shapes.length !== 3) throw new Error("Canonical renderer did not render all three imported primitives.");
                   if (shapes[0].getAttribute("x") !== "52") throw new Error("Source edit did not reach the canonical renderer.");
                   session.undo();
-                  const undoRestored = session.getProject().smartObjects[0].defaults.elements[0].x === 40;
+                  const undoRestored = session.getProject().smartObjects[0].defaults.elements[0].children[0].x === 40;
                   session.redo();
-                  const redoRestored = session.getProject().smartObjects[0].defaults.elements[0].x === 52;
+                  const redoRestored = session.getProject().smartObjects[0].defaults.elements[0].children[0].x === 52;
                   return {
                     importStatus: imported.status,
                     sourceInspector: Boolean(textarea),
