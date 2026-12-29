@@ -11,13 +11,13 @@ const SUPPORTED_CAPABILITIES = new Set([
   "svg.path-editing:1",
   "svg.definitions-references:1",
 ]);
-const GROUP_ATTRIBUTES = new Set(["transform", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin"]);
+const GROUP_ATTRIBUTES = new Set(["transform", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "clip-path"]);
 const TAG_ATTRIBUTES = Object.freeze({
   g: GROUP_ATTRIBUTES,
-  rect: new Set(["x", "y", "width", "height", "rx", "fill", "stroke", "stroke-width", "opacity", "transform"]),
+  rect: new Set(["x", "y", "width", "height", "rx", "fill", "stroke", "stroke-width", "opacity", "transform", "clip-path"]),
   circle: new Set(["cx", "cy", "r", "fill", "stroke", "stroke-width", "opacity", "transform"]),
   ellipse: new Set(["cx", "cy", "rx", "ry", "fill", "stroke", "stroke-width", "opacity", "transform"]),
-  line: new Set(["x1", "y1", "x2", "y2", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform"]),
+  line: new Set(["x1", "y1", "x2", "y2", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform", "clip-path"]),
   path: new Set(["d", "fill", "stroke", "stroke-width", "opacity", "stroke-linecap", "stroke-linejoin", "stroke-dasharray", "transform"]),
   polygon: new Set(["points", "fill", "stroke", "stroke-width", "opacity", "stroke-linejoin", "stroke-dasharray", "transform"]),
 });
@@ -121,6 +121,37 @@ function mapElement(node, index, definitionIds = new Set()) {
     }
   }
   return element;
+}
+
+function mapClipPathDefinition(source, definitionIds) {
+  const attrs = { ...(source.attrs ?? {}) };
+  const sourceId = source.id ?? attrs.id;
+  delete attrs.id;
+  if (typeof sourceId !== "string" || !sourceId.trim())
+    fail("missing-clip-path-id", "Every clipPath definition requires a stable source id.");
+  const allowed = new Set(["clipPathUnits", "transform"]);
+  for (const [key, value] of Object.entries(attrs)) {
+    if (!allowed.has(key) || (typeof value !== "string" && typeof value !== "number"))
+      fail("unsupported-clip-path-attribute", "Unsupported clipPath attribute: " + key);
+    if (key === "transform") validateTransform(value);
+  }
+  if (attrs.clipPathUnits != null &&
+      !["userSpaceOnUse", "objectBoundingBox"].includes(attrs.clipPathUnits))
+    fail("unsupported-clip-path-units", "Unsupported clipPathUnits value.");
+  if (!Array.isArray(source.children) || !source.children.length)
+    fail("invalid-clip-path-children", "A native clipPath requires at least one geometry node.");
+  return {
+    id: createId("vector-definition"),
+    sourceId,
+    type: "clipPath",
+    attrs,
+    children: source.children.map((child, index) => mapElement(child, index, new Set())),
+  };
+}
+
+function mapNativeDefinition(source, definitionIds) {
+  if (source?.tag === "clipPath") return mapClipPathDefinition(source, definitionIds);
+  return mapGradientDefinition(source);
 }
 
 function mapGradientDefinition(source) {
@@ -227,12 +258,27 @@ function createIdentityMap({ fixture, project, scene, layer, definition, element
   appendDescendants(elements[0], "svg-root");
   for (let index = 0; index < definitions.length; index += 1) {
     const item = definitions[index];
+    const entryId = "svg-definition-" + index;
     entries.push({
-      entryId: "svg-definition-" + index,
+      entryId,
       source: { kind: "svg-definition", id: item.sourceId, scopeKind: "project", scopeId: sourceProjectId, identityStrength: "stable-id" },
       target: { kind: "vector-definition", id: item.id, scopeKind: "definition", scopeId: definition.id },
       disposition: "native", identityPolicy: "allocate", materialization: "existing-native", ownerEntryId: "svg-project",
     });
+    function appendDefinitionNodes(parent, parentEntryId, path = []) {
+      for (let childIndex = 0; childIndex < (parent.children ?? []).length; childIndex += 1) {
+        const child = parent.children[childIndex];
+        const childEntryId = entryId + "-node-" + [...path, childIndex].join("-");
+        entries.push({
+          entryId: childEntryId,
+          source: { kind: "svg-node", id: child.sourceNodeId, scopeKind: "definition", scopeId: item.sourceId, identityStrength: "stable-id" },
+          target: { kind: child.type === "group" ? "vector-definition-group" : "vector-definition-element", id: child.id, scopeKind: "definition", scopeId: item.id },
+          disposition: "native", identityPolicy: "allocate", materialization: "existing-native", ownerEntryId: parentEntryId,
+        });
+        appendDefinitionNodes(child, childEntryId, [...path, childIndex]);
+      }
+    }
+    if (item.type === "clipPath") appendDefinitionNodes(item, entryId);
   }
   return {
     format: "ELI-LAB-SOURCE-IDENTITY-MAP",
@@ -298,10 +344,13 @@ function validateFixture(fixture, { allowLossy = false } = {}) {
   const sourceDefinitions = payload.definitions ?? [];
   if (!Array.isArray(sourceDefinitions))
     fail("invalid-svg-definitions", "SVG definitions must be an array.");
-  const definitions = sourceDefinitions.map(mapGradientDefinition);
+  const sourceDefinitionIds = new Set(sourceDefinitions.map((item) => item.id ?? item.attrs?.id).filter(Boolean));
+  if (sourceDefinitionIds.size !== sourceDefinitions.length)
+    fail("duplicate-svg-definition-id", "SVG definition IDs must be present and unique.");
+  const definitions = sourceDefinitions.map((item) => mapNativeDefinition(item, sourceDefinitionIds));
   const definitionIds = new Set(definitions.map((item) => item.sourceId));
   if (definitionIds.size !== definitions.length)
-    fail("duplicate-gradient-id", "SVG gradient definition IDs must be unique.");
+    fail("duplicate-svg-definition-id", "SVG definition IDs must be unique.");
   if (definitions.length && !fixture.capabilities.some((item) =>
     item.id === "svg.definitions-references" && item.version === 1))
     fail("missing-definition-capability", "Gradient import requires the svg.definitions-references v1 capability.");
@@ -428,14 +477,14 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
     identityMap,
     report: {
       status: "prepared",
-      native: ["svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient"],
+      native: ["svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon", "svg.linearGradient", "svg.radialGradient", "svg.clipPath"],
       preserved: clone(compatibility.preserved),
       lossy: clone(compatibility.lossy),
       rejected: clone(compatibility.rejected),
       limitations: [
         "One source vector layer per operation; the source layer transform itself must be identity.",
         "Nested SVG groups and validated translate/rotate/scale/matrix/skew transforms are preserved as recursive native vector elements.",
-        "Linear/radial gradients and local fill/stroke URL references are supported; clipPath, mask, pattern, marker, symbol/use, text, filters and external resources remain unsupported.",
+        "Linear/radial gradients, clipPath geometry and local fill/stroke/clip-path references are supported; masks, patterns, markers, symbol/use, text, filters and external resources remain unsupported.",
         "Original sourceTree and recursive source-node identity are retained in the native editable definition.",
       ],
     },
