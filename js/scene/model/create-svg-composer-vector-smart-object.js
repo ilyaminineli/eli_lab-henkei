@@ -1,12 +1,12 @@
 const SVG_COMPOSER_SOURCE = "https://github.com/ilyaminineli/eli_lab-svg-composer";
 const RENDERER_ID = "henkei-svg-composer-vector";
-const RENDERER_VERSION = 3;
+const RENDERER_VERSION = 4;
 const ELEMENT_TYPES = new Set(["group", "rect", "circle", "ellipse", "line", "path", "polygon"]);
 const ELEMENT_KEYS = new Set([
   "id", "sourceNodeId", "type", "x", "y", "width", "height", "rx",
   "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2", "y2", "d",
   "points", "fill", "stroke", "strokeWidth", "opacity", "strokeLinecap",
-  "strokeLinejoin", "strokeDasharray", "transform", "children",
+  "strokeLinejoin", "strokeDasharray", "transform", "children", "clipPath",
 ]);
 
 function isRecord(value) {
@@ -107,6 +107,13 @@ function validateElement(element, ids, sourceIds, rendererVersion, definitionIds
         throw new Error("SVG paint reference is not a supported local definition: " + element[key]);
     }
   }
+  if (element.clipPath != null) {
+    const reference = typeof element.clipPath === "string"
+      ? element.clipPath.match(/^url\(#([A-Za-z0-9_.:-]+)\)$/)
+      : null;
+    if (rendererVersion < 4 || !reference || !definitionIds.has(reference[1]))
+      throw new Error("SVG clipPath reference is not a supported local definition.");
+  }
   if (element.strokeWidth != null && (!Number.isFinite(element.strokeWidth) || element.strokeWidth < 0))
     throw new Error("SVG strokeWidth must be non-negative and finite.");
   if (element.opacity != null && (!Number.isFinite(element.opacity) || element.opacity < 0 || element.opacity > 1))
@@ -160,6 +167,29 @@ function validateGradientDefinition(definition, ids, sourceIds) {
   }
 }
 
+function validateClipPathDefinition(definition, ids, sourceIds, rendererVersion, definitionIds) {
+  if (rendererVersion < 4)
+    throw new Error("SVG clipPath definitions require renderer version 4.");
+  if (!isRecord(definition) || definition.type !== "clipPath" ||
+      typeof definition.id !== "string" || !definition.id.trim() || ids.has(definition.id) ||
+      typeof definition.sourceId !== "string" || !definition.sourceId.trim() || sourceIds.has(definition.sourceId) ||
+      !isRecord(definition.attrs) || !Array.isArray(definition.children) || !definition.children.length)
+    throw new Error("SVG clipPath definition identity or structure is invalid.");
+  ids.add(definition.id);
+  sourceIds.add(definition.sourceId);
+  const allowed = new Set(["clipPathUnits", "transform"]);
+  for (const [key, value] of Object.entries(definition.attrs)) {
+    if (!allowed.has(key) || (typeof value !== "string" && typeof value !== "number"))
+      throw new Error("Unsupported SVG clipPath attribute: " + key);
+    if (key === "transform") validateTransform(value);
+  }
+  if (definition.attrs.clipPathUnits != null &&
+      !["userSpaceOnUse", "objectBoundingBox"].includes(definition.attrs.clipPathUnits))
+    throw new Error("SVG clipPathUnits is unsupported.");
+  for (const child of definition.children)
+    validateElement(child, ids, sourceIds, rendererVersion, new Set());
+}
+
 function validateSourceTreeParity(sourceNode, element, rendererVersion) {
   const expectedTag = element.type === "group" ? "g" : element.type;
   if (!isRecord(sourceNode) || sourceNode.nodeId !== element.sourceNodeId ||
@@ -172,7 +202,7 @@ function validateSourceTreeParity(sourceNode, element, rendererVersion) {
 export function validateSvgComposerVectorSmartObject(object) {
   if (!isRecord(object) || object.kind !== "svg-composer-vector" ||
       object.sourceLibrary !== "svg-composer" ||
-      object.rendererId !== RENDERER_ID || ![1, 2, RENDERER_VERSION].includes(object.rendererVersion) ||
+      object.rendererId !== RENDERER_ID || ![1, 2, 3, RENDERER_VERSION].includes(object.rendererVersion) ||
       typeof object.sourcePresetId !== "string" || !object.sourcePresetId.trim() ||
       object.sourceRepository !== SVG_COMPOSER_SOURCE ||
       typeof object.sourceRevision !== "string" || !/^[0-9a-f]{40}$/.test(object.sourceRevision) ||
@@ -206,17 +236,23 @@ export function validateSvgComposerVectorSmartObject(object) {
   const ids = new Set();
   const sourceIds = new Set();
   const definitions = defaults.definitions ?? [];
-  if (object.rendererVersion === 3 && !Array.isArray(defaults.definitions))
+  if (object.rendererVersion >= 3 && !Array.isArray(defaults.definitions))
     throw new Error("SVG Composer renderer v3 requires an explicit definitions array.");
   if (!Array.isArray(definitions))
     throw new Error("SVG Composer native definitions must be an array.");
   const definitionIds = new Set();
   const sourceDefinitionIds = new Set();
-  if (object.rendererVersion === 3) {
-    for (const definition of definitions)
-      validateGradientDefinition(definition, definitionIds, sourceDefinitionIds);
+  if (object.rendererVersion >= 3) {
+    for (const definition of definitions) {
+      if (["linearGradient", "radialGradient"].includes(definition?.type))
+        validateGradientDefinition(definition, definitionIds, sourceDefinitionIds);
+      else if (definition?.type === "clipPath")
+        validateClipPathDefinition(definition, definitionIds, sourceDefinitionIds, object.rendererVersion, sourceDefinitionIds);
+      else
+        throw new Error("Unsupported native SVG definition family: " + String(definition?.type));
+    }
   } else if (definitions.length) {
-    throw new Error("SVG definitions require renderer version 3.");
+    throw new Error("SVG definitions require renderer version 3 or later.");
   }
   if (object.rendererVersion === 1) {
     if (Object.keys(defaults.sourceTree.attrs).length ||
@@ -232,7 +268,7 @@ export function validateSvgComposerVectorSmartObject(object) {
         defaults.elements[0].id !== object.id ||
         defaults.elements[0].sourceNodeId !== object.sourceRootNodeId)
       throw new Error("SVG Composer v2/v3 requires one root group bound to the editable definition identity.");
-    validateSourceTreeParity(defaults.sourceTree, defaults.elements[0], 2);
+    validateSourceTreeParity(defaults.sourceTree, defaults.elements[0], object.rendererVersion);
     validateElement(defaults.elements[0], ids, sourceIds, object.rendererVersion, sourceDefinitionIds);
   }
   return true;
@@ -243,7 +279,7 @@ export function resolveSvgComposerVectorSmartObject(project, layer) {
   const smartObject = (project?.smartObjects ?? []).find((item) =>
     item.id === layer.smartObjectId && item.kind === "svg-composer-vector");
   if (!smartObject || smartObject.sourcePresetId !== layer.presetId ||
-      smartObject.rendererId !== RENDERER_ID || ![1, 2, RENDERER_VERSION].includes(smartObject.rendererVersion))
+      smartObject.rendererId !== RENDERER_ID || ![1, 2, 3, RENDERER_VERSION].includes(smartObject.rendererVersion))
     return null;
   const elements = structuredClone(
     Array.isArray(layer.instanceOverrides?.elements)
