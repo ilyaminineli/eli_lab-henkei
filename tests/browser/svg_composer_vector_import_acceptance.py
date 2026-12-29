@@ -42,11 +42,13 @@ def main() -> None:
             page.goto(BASE_URL, wait_until="networkidle")
             result = page.evaluate(
                 """async () => {
-                  const fixture = await fetch(
-                    "./interchange/fixtures/svg-composer-native-vector-basic-v1.json"
-                  ).then((response) => {
-                    if (!response.ok) throw new Error("SVG fixture could not be loaded.");
-                    return response.json();
+                  const [fixture, nestedFixture] = await Promise.all([
+                    fetch("./interchange/fixtures/svg-composer-native-vector-basic-v1.json"),
+                    fetch("./interchange/fixtures/svg-composer-native-vector-nested-v1.json")
+                  ]).then(async (responses) => {
+                    if (responses.some((response) => !response.ok))
+                      throw new Error("SVG compatibility fixture could not be loaded.");
+                    return Promise.all(responses.map((response) => response.json()));
                   });
                   const [{ createProject }, { createProjectSession }, adapter,
                     { renderPresetControls }, { handleSmartObjectChange },
@@ -112,6 +114,30 @@ def main() -> None:
                   const shapes = Array.from(svg.querySelectorAll("rect,ellipse,path"));
                   if (shapes.length !== 3) throw new Error("Canonical renderer did not render all three imported primitives.");
                   if (shapes[0].getAttribute("x") !== "52") throw new Error("Source edit did not reach the canonical renderer.");
+
+                  const nestedSession = createProjectSession(createProject({ name: "Browser nested SVG bridge acceptance" }));
+                  const nestedPrepared = adapter.prepareSvgComposerVectorImport(nestedSession, nestedFixture);
+                  const nestedImport = adapter.commitPreparedSvgComposerVectorImport(nestedSession, nestedPrepared, {
+                    transactionId: "browser-svg-nested-import-001"
+                  });
+                  if (nestedImport.status !== "committed") throw new Error("Nested SVG import did not commit.");
+                  const nestedProject = nestedSession.getProject();
+                  const nestedLayer = nestedProject.scenes[0].layers[0];
+                  const nestedSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                  const nestedFrame = renderLayer(nestedLayer, false, [], { project: nestedProject });
+                  nestedSvg.append(nestedFrame);
+                  const rootGroup = nestedFrame.children[0].children[0];
+                  const outerGroup = rootGroup.children[0];
+                  const innerGroup = outerGroup.children[0];
+                  const nestedTransforms = [
+                    rootGroup.getAttribute("transform"),
+                    outerGroup.getAttribute("transform"),
+                    innerGroup.getAttribute("transform")
+                  ];
+                  if (nestedTransforms.join("|") !== "translate(12 8)|rotate(4 320 180)|scale(1.1 0.9)")
+                    throw new Error("Nested SVG group transforms were not preserved by the canonical renderer.");
+                  const nestedPrimitiveCount = nestedSvg.querySelectorAll("rect,path,circle").length;
+                  if (nestedPrimitiveCount !== 3) throw new Error("Nested native vector primitives did not render.");
                   session.undo();
                   const undoRestored = session.getProject().smartObjects[0].defaults.elements[0].children[0].x === 40;
                   session.redo();
@@ -123,7 +149,10 @@ def main() -> None:
                     editedX: shapes[0].getAttribute("x"),
                     identityEntries: reopened.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries.length,
                     undoRestored,
-                    redoRestored
+                    redoRestored,
+                    nestedPrimitiveCount,
+                    nestedTransforms,
+                    nestedIdentityEntries: nestedProject.extensions["org.eli-lab.interchange.identity.v1"].maps[0].entries.length
                   };
                 }"""
             )
@@ -134,6 +163,9 @@ def main() -> None:
             assert result["identityEntries"] == 6
             assert result["undoRestored"] is True
             assert result["redoRestored"] is True
+            assert result["nestedPrimitiveCount"] == 3
+            assert result["nestedTransforms"] == ["translate(12 8)", "rotate(4 320 180)", "scale(1.1 0.9)"]
+            assert result["nestedIdentityEntries"] == 8
             assert not errors, "Browser page errors: " + " | ".join(errors)
             print("SVG Composer native VECTOR browser acceptance passed:", result)
             browser.close()
