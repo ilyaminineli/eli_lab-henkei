@@ -30,6 +30,8 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Run object library browser smoke test
         run: python tests/browser/asset_browser_smoke.py
+      - name: Run SVG Composer native VECTOR browser acceptance
+        run: python tests/browser/svg_composer_vector_import_acceptance.py
       - name: Run OUTPUT IndexedDB rollback and history browser acceptance
         run: python tests/browser/output_queue_storage_smoke.py
       - name: Run OUTPUT PNG/WebM alpha and color-space browser acceptance
