@@ -1,0 +1,215 @@
+{
+  "format": "ELI-LAB-CROSS-PROJECT-FIXTURE",
+  "formatVersion": 1,
+  "fixtureId": "svg-composer.native-vector-nested-transform.v1",
+  "source": {
+    "repository": "https://github.com/ilyaminineli/eli_lab-svg-composer",
+    "revision": "f6809f09fae5a09add682a7265059a28b8a84a12",
+    "projectFormat": "ELI-LAB-SVG-COMPOSER",
+    "projectSchemaVersion": 1,
+    "adapterContractVersion": "1.2.0",
+    "adapterCapabilitySchemaVersion": 1
+  },
+  "capabilities": [
+    {
+      "id": "svg.editable-tree",
+      "version": 1
+    },
+    {
+      "id": "svg.layers",
+      "version": 1
+    },
+    {
+      "id": "svg.path-editing",
+      "version": 1
+    }
+  ],
+  "entities": [
+    {
+      "kind": "project",
+      "sourceId": "svg-composer-nested-project-001"
+    },
+    {
+      "kind": "layer",
+      "sourceId": "svg-composer-nested-layer-001",
+      "ownerSourceId": "svg-composer-nested-project-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-nested-root",
+      "ownerSourceId": "svg-composer-nested-layer-001"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-nested-outer",
+      "ownerSourceId": "svg-composer-nested-root"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-nested-inner",
+      "ownerSourceId": "svg-composer-nested-outer"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-nested-rect",
+      "ownerSourceId": "svg-composer-nested-inner"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-nested-path",
+      "ownerSourceId": "svg-composer-nested-inner"
+    },
+    {
+      "kind": "svg-node",
+      "sourceId": "svg-composer-nested-circle",
+      "ownerSourceId": "svg-composer-nested-outer"
+    }
+  ],
+  "assets": [],
+  "unsupported": {
+    "preserved": [],
+    "lossy": [],
+    "rejected": []
+  },
+  "payload": {
+    "format": "ELI-LAB-SVG-COMPOSER",
+    "formatVersion": 1,
+    "schemaVersion": 1,
+    "id": "svg-composer-nested-project-001",
+    "name": "Nested Transform Fixture",
+    "document": {
+      "width": 640,
+      "height": 360,
+      "background": "#101010",
+      "transparent": true,
+      "viewBox": [
+        0,
+        0,
+        640,
+        360
+      ]
+    },
+    "seed": 22,
+    "palette": "mono",
+    "generatorSettings": {
+      "density": 5,
+      "complexity": 6
+    },
+    "layers": [
+      {
+        "id": "svg-composer-nested-layer-001",
+        "name": "Nested Transform Composition",
+        "kind": "vector",
+        "visible": true,
+        "locked": false,
+        "opacity": 1,
+        "transform": {
+          "x": 0,
+          "y": 0,
+          "rotation": 0,
+          "scaleX": 1,
+          "scaleY": 1
+        },
+        "bounds": {
+          "x": 0,
+          "y": 0,
+          "width": 640,
+          "height": 360
+        },
+        "tree": {
+          "tag": "g",
+          "nodeId": "svg-composer-nested-root",
+          "attrs": {
+            "transform": "translate(12 8)"
+          },
+          "children": [
+            {
+              "tag": "g",
+              "nodeId": "svg-composer-nested-outer",
+              "attrs": {
+                "transform": "rotate(4 320 180)",
+                "fill": "none"
+              },
+              "children": [
+                {
+                  "tag": "g",
+                  "nodeId": "svg-composer-nested-inner",
+                  "attrs": {
+                    "transform": "scale(1.1 0.9)"
+                  },
+                  "children": [
+                    {
+                      "tag": "rect",
+                      "nodeId": "svg-composer-nested-rect",
+                      "attrs": {
+                        "x": 80,
+                        "y": 70,
+                        "width": 160,
+                        "height": 90,
+                        "rx": 6,
+                        "fill": "#b5ce82",
+                        "stroke": "#101010",
+                        "stroke-width": 2
+                      },
+                      "children": []
+                    },
+                    {
+                      "tag": "path",
+                      "nodeId": "svg-composer-nested-path",
+                      "attrs": {
+                        "d": "M 64 180 C 150 24 470 336 576 180 A 18 12 22 0 1 596 190",
+                        "fill": "none",
+                        "stroke": "#d0a46d",
+                        "stroke-width": 8,
+                        "stroke-linecap": "round"
+                      },
+                      "children": []
+                    }
+                  ]
+                },
+                {
+                  "tag": "circle",
+                  "nodeId": "svg-composer-nested-circle",
+                  "attrs": {
+                    "cx": 320,
+                    "cy": 180,
+                    "r": 16,
+                    "fill": "#d0a46d"
+                  },
+                  "children": []
+                }
+              ]
+            }
+          ]
+        }
+      }
+    ],
+    "pipeline": [],
+    "definitions": [],
+    "metadata": {
+      "createdAt": "2026-12-29T00:00:00.000Z",
+      "modifiedAt": "2026-12-29T00:00:00.000Z",
+      "provenance": "I2.2 nested group transform fixture"
+    }
+  },
+  "expected": {
+    "hierarchy": [
+      "svg-composer-nested-root",
+      "svg-composer-nested-outer",
+      "svg-composer-nested-inner",
+      "svg-composer-nested-rect",
+      "svg-composer-nested-path",
+      "svg-composer-nested-circle"
+    ],
+    "transforms": [
+      "translate(12 8)",
+      "rotate(4 320 180)",
+      "scale(1.1 0.9)"
+    ],
+    "render": {
+      "documentWidth": 640,
+      "documentHeight": 360,
+      "primitiveCount": 3
+    }
+  }
+}
