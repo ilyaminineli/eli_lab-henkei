@@ -587,7 +587,7 @@ test("clipPath import rejects external or unresolved references and unsupported 
   mask.payload.definitions[0].tag = "mask";
   assert.throws(
     () => prepareSvgComposerVectorImport(session, mask),
-    (error) => error.code === "unsupported-svg-definition",
+    (error) => error.code === "unsupported-mask-attribute",
   );
   assert.equal(session.getRevision(), 0);
 });
