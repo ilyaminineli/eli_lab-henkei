@@ -27,7 +27,41 @@ const allowedAttributes = new Set([
   "stroke-linejoin",
   "transform",
 ]);
-function renderElement(element, layer) {
+function rewriteLocalPaint(value, definitionIds) {
+  if (typeof value !== "string") return value;
+  return value.replace(
+    /url\\(\\s*(['"]?)#([^)'"\\s]+)\\1\\s*\\)/g,
+    (match, _quote, sourceId) => {
+      const targetId = definitionIds.get(sourceId);
+      return targetId ? "url(#" + targetId + ")" : match;
+    },
+  );
+}
+
+function renderDefinitions(definitions, layer) {
+  const ids = new Map();
+  const prefix = "henkei-" + String(layer.id).replace(/[^A-Za-z0-9_-]/g, "-") + "-";
+  for (const definition of definitions ?? [])
+    ids.set(definition.sourceId, prefix + definition.id);
+  if (!ids.size) return { node: null, ids };
+  const defs = createSvgNode("defs", {});
+  for (const definition of definitions) {
+    const gradient = createSvgNode(definition.type, {
+      ...definition.attrs,
+      id: ids.get(definition.sourceId),
+    });
+    for (const stop of definition.stops ?? [])
+      gradient.append(createSvgNode("stop", {
+        offset: stop.offset,
+        "stop-color": stop.stopColor,
+        "stop-opacity": stop.stopOpacity,
+      }));
+    defs.append(gradient);
+  }
+  return { node: defs, ids };
+}
+
+function renderElement(element, layer, definitionIds = new Map()) {
   const tag = element.type === "circle" ? "circle" : element.type === "group" ? "g" : element.type,
     attributes = {};
   for (const [key, value] of Object.entries(element)) {
@@ -36,7 +70,11 @@ function renderElement(element, layer) {
       /[A-Z]/g,
       (letter) => "-" + letter.toLowerCase(),
     );
-    if (allowedAttributes.has(attribute)) attributes[attribute] = value;
+    if (allowedAttributes.has(attribute))
+      attributes[attribute] =
+        attribute === "fill" || attribute === "stroke"
+          ? rewriteLocalPaint(value, definitionIds)
+          : value;
   }
   if (element.role === "ink-fill") attributes.fill = layer.fill;
   if (element.role === "ink-stroke") attributes.stroke = layer.fill;
@@ -45,7 +83,7 @@ function renderElement(element, layer) {
   const node = createSvgNode(tag, attributes);
   if (element.type === "group") {
     for (const child of element.children ?? [])
-      node.append(renderElement(child, layer));
+      node.append(renderElement(child, layer, definitionIds));
   }
   if (element.type === "text") node.textContent = element.text ?? "";
   return node;
@@ -68,11 +106,16 @@ export function renderVectorLayer(layer, selected = false) {
       ")",
     opacity: layer.opacity,
   });
+  const { node: definitions, ids: definitionIds } = renderDefinitions(
+    layer.definitions ?? [],
+    layer,
+  );
+  if (definitions) outer.append(definitions);
   const inner = createSvgNode("g", {
     transform: "scale(" + scaleX + " " + scaleY + ")",
   });
   for (const element of layer.elements ?? [])
-    inner.append(renderElement(element, layer));
+    inner.append(renderElement(element, layer, definitionIds));
   if (selected)
     inner.append(
       createSvgNode("rect", {
