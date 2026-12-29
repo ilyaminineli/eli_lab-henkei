@@ -229,7 +229,7 @@ function validateFixture(fixture, { allowLossy = false } = {}) {
       !payload.document || !Array.isArray(payload.layers) || !payload.layers.length)
     fail("invalid-source-project", "SVG Composer payload is incomplete.");
   if (payload.pipeline?.length || payload.definitions?.length)
-    fail("unsupported-svg-extensions", "SVG definitions and the standalone filter pipeline are not part of native VECTOR v1.");
+    fail("unsupported-svg-extensions", "SVG definitions and the standalone filter pipeline are not part of native VECTOR v2.");
   const document = payload.document;
   if (!Number.isFinite(document.width) || document.width <= 0 ||
       !Number.isFinite(document.height) || document.height <= 0 ||
@@ -244,19 +244,15 @@ function validateFixture(fixture, { allowLossy = false } = {}) {
   const sourceLayer = payload.layers[0];
   if (sourceLayer.kind !== "vector" || !sourceLayer.tree || sourceLayer.tree.tag !== "g" ||
       !Array.isArray(sourceLayer.tree.children) || !sourceLayer.tree.children.length)
-    fail("unsupported-source-layer", "Native VECTOR v1 requires one non-empty vector layer with a root group.");
-  if (!isIdentityTransform(sourceLayer.transform) || sourceLayer.tree.attrs && Object.keys(sourceLayer.tree.attrs).length)
-    fail("unsupported-source-transform", "Layer and root-group transforms must be identity in native VECTOR v1.");
+    fail("unsupported-source-layer", "Native VECTOR v2 requires one non-empty vector layer with a root group.");
+  if (!isIdentityTransform(sourceLayer.transform))
+    fail("unsupported-source-transform", "The SVG Composer layer transform must be identity; node-level transforms are preserved recursively.");
   const bounds = sourceLayer.bounds;
   if (!bounds || bounds.x !== 0 || bounds.y !== 0 ||
       bounds.width !== document.width || bounds.height !== document.height)
-    fail("unsupported-source-bounds", "Native VECTOR v1 requires full-artboard layer bounds.");
-  const ids = new Set([sourceLayer.tree.nodeId]);
-  const elements = sourceLayer.tree.children.map((node, index) => {
-    if (ids.has(node.nodeId)) fail("duplicate-source-node-id", "SVG node IDs must be unique.");
-    ids.add(node.nodeId);
-    return mapElement(node, index);
-  });
+    fail("unsupported-source-bounds", "Native VECTOR v2 requires full-artboard layer bounds.");
+  collectNodeIds(sourceLayer.tree, new Set());
+  const elements = [mapElement(sourceLayer.tree, 0)];
   return { sourceLayer, elements, document };
 }
 
@@ -272,6 +268,7 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
 
   const definitionId = createId("smart-object");
   const layerId = createId("layer");
+  elements[0].id = definitionId;
   const sourcePresetId = "svg-composer:" + fixture.payload.id + ":" + sourceLayer.id;
   const compatibility = clone(fixture.unsupported);
   const definition = {
@@ -288,7 +285,7 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
     sourceRootNodeId: sourceLayer.tree.nodeId,
     sourcePresetId,
     rendererId: "henkei-svg-composer-vector",
-    rendererVersion: 1,
+    rendererVersion: 2,
     defaults: {
       width: document.width,
       height: document.height,
@@ -353,15 +350,15 @@ export function prepareSvgComposerVectorImport(session, fixture, options = {}) {
     identityMap,
     report: {
       status: "prepared",
-      native: ["svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon"],
+      native: ["svg.group", "svg.rect", "svg.circle", "svg.ellipse", "svg.line", "svg.path", "svg.polygon"],
       preserved: clone(compatibility.preserved),
       lossy: clone(compatibility.lossy),
       rejected: clone(compatibility.rejected),
       limitations: [
-        "One source vector layer per operation.",
-        "Only flat primitive children under an identity root group.",
-        "No SVG definitions/references, nested groups, text, filters or non-identity transforms.",
-        "Original sourceTree is retained in the native editable definition for future expansion.",
+        "One source vector layer per operation; the source layer transform itself must be identity.",
+        "Nested SVG groups and validated translate/rotate/scale/matrix/skew transforms are preserved as recursive native vector elements.",
+        "No SVG definitions/references, text, filters, external resources or multi-layer imports.",
+        "Original sourceTree and recursive source-node identity are retained in the native editable definition.",
       ],
     },
   };
