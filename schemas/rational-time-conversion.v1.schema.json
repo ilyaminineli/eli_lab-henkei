@@ -78,7 +78,7 @@
           "const": 2
         },
         "projectFrameRate": {
-          "$ref": "#/$defs/rational"
+          "$ref": "#/$defs/positiveRational"
         }
       }
     },
@@ -132,7 +132,7 @@
             "minimum": 0
           },
           "frameRate": {
-            "$ref": "#/$defs/rational"
+            "$ref": "#/$defs/positiveRational"
           },
           "expectedFramePosition": {
             "$ref": "#/$defs/rational"
@@ -176,7 +176,7 @@
             ]
           },
           "unitsPerSecond": {
-            "$ref": "#/$defs/rational"
+            "$ref": "#/$defs/positiveRational"
           },
           "expectedPosition": {
             "$ref": "#/$defs/rational"
@@ -194,7 +194,7 @@
       ],
       "properties": {
         "sourceUnitsPerSecond": {
-          "$ref": "#/$defs/rational"
+          "$ref": "#/$defs/positiveRational"
         },
         "points": {
           "type": "array",
@@ -261,7 +261,7 @@
       ],
       "properties": {
         "frameRate": {
-          "$ref": "#/$defs/rational"
+          "$ref": "#/$defs/positiveRational"
         },
         "exactFrameDurationExpectedToReject": {
           "const": true
@@ -287,6 +287,23 @@
           "minimum": 1
         }
       }
+    },
+    "positiveRational": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/rational"
+        },
+        {
+          "properties": {
+            "numerator": {
+              "minimum": 1
+            }
+          },
+          "required": [
+            "numerator"
+          ]
+        }
+      ]
     }
   }
 }
