@@ -66,6 +66,12 @@ Automation and motion points are mapped point-by-point, retaining their IDs, val
 - `tests/rational-time-conversion.test.js` exercises exact vectors, reverse remap points, 23.976/29.97 rates, source frames, 44.1/48 kHz samples, rational seconds, non-integral frame boundaries and the source-pinned fixture.
 - The Video Editor source test additionally asserts the 30000/1001 frame tick duration and rejects 29 fps in its fixed tick clock.
 
+## Verification
+
+- **HENKEI:** [CI #52418519066](https://github.com/ilyaminineli/eli_lab-henkei/actions/runs/52418519066) passed 471/471 tests, syntax checks, object-library browser smoke and both OUTPUT browser acceptance suites.
+- **Video Editor:** [CI #52417824516](https://github.com/ilyaminineli/eli_lab-video_editor/actions/runs/52417824516) passed its standalone browser-script/model checks and viewer Chromium acceptance; the run includes the exact 30000/1001 frame-tick assertion and 29/1 rejection.
+
+
 ## I1.3 exit criteria
 
 - [x] One exact, versioned rational conversion contract and source-pinned fixture.
