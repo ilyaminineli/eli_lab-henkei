@@ -2,7 +2,7 @@
 
 **Canonical project:** https://github.com/ilyaminineli/eli_lab-henkei  
 **Working branch:** `main` only
-**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration is at I1.3 (I0/I1.1/I1.2 complete; identity map schema, source-pinned fixtures, reversible lookup and ELIHK extension round-trip tests passed CI). Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
+**Current track:** H2 Motion — native object-centric animation/keyframe authoring on the canonical ELIHK timeline and frame renderer; cross-project integration is at I1.4 (I0/I1.1/I1.2/I1.3 complete; identity and exact rational time conversion contracts passed CI). Read docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md for the sequence, evidence and ownership gates. The numeric property keyframe slice is implemented; dope-sheet, direct manipulation and canvas auto-key remain open. M1.3–M1.12 source lifecycle, media editing/playback, OUTPUT queue recovery and browser delivery acceptance are implemented. See the latest M1.12 acceptance handoff below and `docs/ROADMAP.md` for exact boundaries.  
 **This file is the handoff entry point for every new ChatGPT conversation.**
 
 ## Mandatory start-of-session procedure
@@ -40,7 +40,7 @@ The current system-wide compliance and ownership baseline is [ARCHITECTURE_PRODU
 - Do not continue HENKEI's physical-process/effect foundation while ELI LAB FILTERS owns that foundation. Keep FILTERS development isolated until it is coherent and validated; HENKEI integration is a final-stage adapter task.
 - Do not create a competing vector/geometry-authoring foundation while SVG Composer / VECTOR owns that workflow. Begin only the scheduled I0/I1 audit and adapter-contract work; native VECTOR adoption is governed by I2 in docs/CROSS_PROJECT_INTEGRATION.md.
 - Preserve existing HENKEI implementation as the integration baseline. Do not create parallel renderers, registries, project stores, scene graphs, timelines or application shells. SVG Composer and Video Editor remain independently developed source projects; integration is selective and must not stall their main roadmaps.
-- Cross-project integration is now an explicit parallel track: I0 source audit and I1.1 capability manifests/shared fixture envelope are complete; I1.2 identity mapping is next, followed by I1.3 rational time conversion, I1.4 transactions, I2 (SVG Composer), I3 (Video Editor temporal), I4 (Video Editor editorial) and I5 (unified acceptance). See docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md. H2 continues independently. FILTERS remains isolated until its final-stage adapter gate.
+- Cross-project integration is now an explicit parallel track: I0 and I1.1–I1.3 are complete; I1.4 transactions are next, followed by I2 (SVG Composer), I3 (Video Editor temporal), I4 (Video Editor editorial) and I5 (unified acceptance). See docs/CROSS_PROJECT_INTEGRATION.md and docs/INTEGRATION_CAPABILITY_MATRIX.md. H2 continues independently. FILTERS remains isolated until its final-stage adapter gate.
 - T0 — temporal transport and application Preferences — now provides frame stepping, scrubbing, pause/playback, a persisted half-open timeline.workRange and application-local settings separate from ELIHK. The playhead remains transient and canvas refreshes use the canonical frame renderer. Keyframes, source-time mapping and clip editing remain incomplete.
 - M1.1 media/source lifecycle now defines a nested assets[].source contract while preserving asset.id as the only placement reference. New embedded assets have durable source identity, kind, availability, typed locator, provenance and optional rational timebase. Legacy assets are normalized in ELIHK v1/v2 migration. In-place image relinking preserves both asset and source IDs. A pure rational project-frame/source-frame mapper exists; it does not yet create clip instances or decode media.
 - Latest M1.1 implementation checkpoint `ec7b04f68b7ee25e00aa47472be898675849ed0d` passed CI run #1041 (364/364 unit tests, JavaScript syntax, Chromium smoke).
@@ -210,6 +210,20 @@ I1.2 is complete. Read `docs/SOURCE_IDENTITY_MAPPING.md` and `docs/I1_CONTRACT_B
 - No source-to-native import command was added. Materialization remains I2/I3 after I1.4. Keep all unknown or not-yet-equivalent semantics in the namespaced extension.
 
 **Next atomic task:** I1.3 — define and test exact rational conversion from Video Editor's 141,120,000 ticks/second to HENKEI project frames and source-local units. Start by auditing HENKEI's existing rational source-time mapper and Video Editor's frame/tick conversion; reject non-integral frame boundaries rather than rounding through floating-point seconds.
+
+
+## I1.3 rational time conversion handoff — 2026-12-29
+
+I1.3 is complete. Read `docs/INTERCHANGE_TIME_CONVERSION.md` and its schema/fixture before I1.4.
+
+- The Video Editor clock is fixed at 141,120,000 integer ticks per second.
+- `js/core/media/rational-time-conversion.js` uses BigInt for reduced rational arithmetic, tick/frame conversion, source-unit conversion and point mapping. It rejects fractional exact boundaries, overflow and invalid rates rather than rounding.
+- ELIHK v2 supports optional `settings.frameRate: { numerator, denominator }` as the exact project-rate authority. `settings.fps` remains the compatibility number. Legacy numeric FPS is interpreted from its decimal spelling (e.g. 29.97 = 2997/100), not silently reinterpreted as 30000/1001.
+- The exact rational setting is used in media-track validation, clip creation, editing/splitting, timeline evaluation, preview, video-frame access and audio position requests.
+- Piecewise Video Editor time-remap point IDs, interpolation, local frame positions and rational source positions are retained; mapping is marked extension-required because the present HENKEI media-clip model is affine.
+- HENKEI CI #52418051440 passed 471/471 tests, syntax checks and all three browser acceptance jobs. Video Editor CI #52417824516 passed its model/script checks and viewer browser acceptance.
+
+**Next atomic task:** I1.4 — specify and test preview/validate/commit/cancel/undo/redo/idempotency transaction semantics. Keep adapters headless; no actual I2/I3 bridge until I1 closes.
 
 ## Session handoff record
 
@@ -969,7 +983,7 @@ Next exact implementation task remains: converge geometry providers behind the p
 - Remaining: visible dope-sheet lanes, drag/multi-key selection, direct canvas auto-key, editable Bezier curves, procedural behaviours and MV Titler cue/ruby integration. No parallel timeline store or renderer is introduced.
 
 
-## I0 audit handoff — historical snapshot (superseded by I1.1/I1.2)
+## I0 audit handoff — historical snapshot (superseded by I1.1–I1.3)
 
 I0 is complete. The source-level capability, dependency, ownership and test audit is recorded in `docs/INTEGRATION_CAPABILITY_MATRIX.md`. The exact audited companion commits and CI evidence are embedded there. Known open risks: SVG Composer's latest CI has one strict floating-point assertion failure (56/57 tests); its syntax/browser steps were skipped. Video Editor's latest CI passes 64 model/runtime tests and its existing M2.5 browser acceptance, but newly added M3 path-handle interactions do not yet have dedicated browser acceptance. None of the three audited repositories has a root LICENSE/COPYING file; record intended reuse terms and audit bundled resources before copying code/assets.
 
