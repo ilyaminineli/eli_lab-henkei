@@ -1,0 +1,131 @@
+const SVG_COMPOSER_SOURCE = "https://github.com/ilyaminineli/eli_lab-svg-composer";
+const RENDERER_ID = "henkei-svg-composer-vector";
+const RENDERER_VERSION = 1;
+const ELEMENT_TYPES = new Set(["rect", "circle", "ellipse", "line", "path", "polygon"]);
+const ELEMENT_KEYS = new Set([
+  "id", "sourceNodeId", "type", "x", "y", "width", "height", "rx",
+  "cx", "cy", "r", "rx", "ry", "x1", "y1", "x2", "y2", "d",
+  "points", "fill", "stroke", "strokeWidth", "opacity", "strokeLinecap",
+  "strokeLinejoin", "strokeDasharray",
+]);
+
+function isRecord(value) {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function isJsonCompatible(value, seen = new Set()) {
+  if (value === null || typeof value === "string" || typeof value === "boolean") return true;
+  if (typeof value === "number") return Number.isFinite(value);
+  if (typeof value !== "object" || seen.has(value)) return false;
+  if (!Array.isArray(value) && Object.getPrototypeOf(value) !== Object.prototype) return false;
+  seen.add(value);
+  const valid = Array.isArray(value)
+    ? value.every((item) => isJsonCompatible(item, seen))
+    : Object.values(value).every((item) => isJsonCompatible(item, seen));
+  seen.delete(value);
+  return valid;
+}
+
+function finite(element, keys, label) {
+  for (const key of keys)
+    if (!Number.isFinite(element[key])) throw new Error(label + " requires finite " + key + ".");
+}
+
+function validateElement(element, ids, sourceIds) {
+  if (!isRecord(element) || !ELEMENT_TYPES.has(element.type))
+    throw new Error("SVG Composer vector element type is unsupported.");
+  if (typeof element.id !== "string" || !element.id.trim() || ids.has(element.id))
+    throw new Error("SVG Composer vector element IDs must be non-empty and unique.");
+  if (typeof element.sourceNodeId !== "string" || !element.sourceNodeId.trim() || sourceIds.has(element.sourceNodeId))
+    throw new Error("SVG Composer source node IDs must be non-empty and unique.");
+  ids.add(element.id);
+  sourceIds.add(element.sourceNodeId);
+  for (const key of Object.keys(element))
+    if (!ELEMENT_KEYS.has(key)) throw new Error("Unsupported SVG Composer native element field: " + key);
+  if (element.type === "rect") {
+    finite(element, ["x", "y", "width", "height"], "SVG rect");
+    if (element.width <= 0 || element.height <= 0) throw new Error("SVG rect dimensions must be positive.");
+    if (element.rx != null && (!Number.isFinite(element.rx) || element.rx < 0)) throw new Error("SVG rect rx must be non-negative.");
+  } else if (element.type === "circle") {
+    finite(element, ["cx", "cy", "r"], "SVG circle");
+    if (element.r <= 0) throw new Error("SVG circle radius must be positive.");
+  } else if (element.type === "ellipse") {
+    finite(element, ["cx", "cy", "rx", "ry"], "SVG ellipse");
+    if (element.rx <= 0 || element.ry <= 0) throw new Error("SVG ellipse radii must be positive.");
+  } else if (element.type === "line") {
+    finite(element, ["x1", "y1", "x2", "y2"], "SVG line");
+  } else if (element.type === "path") {
+    if (typeof element.d !== "string" || !element.d.trim() || /[^MmLlHhVvCcSsQqTtAaZz0-9eE+.,\s-]/.test(element.d))
+      throw new Error("SVG path data contains unsupported commands or characters.");
+  } else if (element.type === "polygon") {
+    if (!Array.isArray(element.points) || element.points.length < 3 ||
+        !element.points.every((point) => isRecord(point) && Number.isFinite(point.x) && Number.isFinite(point.y)))
+      throw new Error("SVG polygon requires at least three finite points.");
+  }
+  for (const key of ["fill", "stroke"])
+    if (element[key] != null && (typeof element[key] !== "string" || !element[key].trim() || /url\s*\(/i.test(element[key])))
+      throw new Error("SVG " + key + " must be a non-empty local paint value.");
+  if (element.strokeWidth != null && (!Number.isFinite(element.strokeWidth) || element.strokeWidth < 0))
+    throw new Error("SVG strokeWidth must be non-negative and finite.");
+  if (element.opacity != null && (!Number.isFinite(element.opacity) || element.opacity < 0 || element.opacity > 1))
+    throw new Error("SVG opacity must be between 0 and 1.");
+  if (element.strokeLinecap != null && !["butt", "round", "square"].includes(element.strokeLinecap))
+    throw new Error("SVG strokeLinecap is unsupported.");
+  if (element.strokeLinejoin != null && !["miter", "round", "bevel"].includes(element.strokeLinejoin))
+    throw new Error("SVG strokeLinejoin is unsupported.");
+}
+
+export function validateSvgComposerVectorSmartObject(object) {
+  if (!isRecord(object) || object.kind !== "svg-composer-vector" ||
+      object.sourceLibrary !== "svg-composer" ||
+      object.rendererId !== RENDERER_ID || object.rendererVersion !== RENDERER_VERSION ||
+      typeof object.sourcePresetId !== "string" || !object.sourcePresetId.trim() ||
+      object.sourceRepository !== SVG_COMPOSER_SOURCE ||
+      typeof object.sourceRevision !== "string" || !/^[0-9a-f]{40}$/.test(object.sourceRevision) ||
+      typeof object.sourceProjectId !== "string" || !object.sourceProjectId.trim() ||
+      typeof object.sourceLayerId !== "string" || !object.sourceLayerId.trim() ||
+      typeof object.sourceRootNodeId !== "string" || !object.sourceRootNodeId.trim())
+    throw new Error("SVG Composer vector definition source identity or renderer contract is invalid.");
+  const defaults = object.defaults;
+  if (!isRecord(defaults) || !Number.isFinite(defaults.width) || defaults.width <= 0 ||
+      !Number.isFinite(defaults.height) || defaults.height <= 0 ||
+      !Array.isArray(defaults.elements) || !defaults.elements.length ||
+      !isRecord(defaults.sourceTree) || !isRecord(defaults.sourceDocument) ||
+      !isRecord(defaults.compatibility) || !isJsonCompatible(defaults))
+    throw new Error("SVG Composer vector definition defaults are incomplete or non-JSON data.");
+  if (defaults.sourceDocument.width !== defaults.width || defaults.sourceDocument.height !== defaults.height)
+    throw new Error("SVG Composer vector source dimensions are inconsistent.");
+  for (const bucket of ["preserved", "lossy", "rejected"])
+    if (!Array.isArray(defaults.compatibility[bucket]))
+      throw new Error("SVG Composer compatibility report requires " + bucket + " entries.");
+  const ids = new Set();
+  const sourceIds = new Set();
+  for (const element of defaults.elements) validateElement(element, ids, sourceIds);
+  if (!sourceIds.has(object.sourceRootNodeId) && defaults.sourceTree.nodeId !== object.sourceRootNodeId)
+    throw new Error("SVG Composer root source identity is missing from its source tree.");
+  return true;
+}
+
+export function resolveSvgComposerVectorSmartObject(project, layer) {
+  if (!layer || layer.type !== "vector" || !layer.smartObjectId) return null;
+  const smartObject = (project?.smartObjects ?? []).find((item) =>
+    item.id === layer.smartObjectId && item.kind === "svg-composer-vector");
+  if (!smartObject || smartObject.sourcePresetId !== layer.presetId ||
+      smartObject.rendererId !== RENDERER_ID || smartObject.rendererVersion !== RENDERER_VERSION)
+    return null;
+  const elements = structuredClone(
+    Array.isArray(layer.instanceOverrides?.elements)
+      ? layer.instanceOverrides.elements
+      : smartObject.defaults.elements,
+  );
+  return {
+    smartObject,
+    settings: { elements },
+    layer: {
+      ...layer,
+      elements,
+      sourceWidth: smartObject.defaults.width,
+      sourceHeight: smartObject.defaults.height,
+    },
+  };
+}
