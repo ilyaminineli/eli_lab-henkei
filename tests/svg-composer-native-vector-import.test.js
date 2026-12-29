@@ -332,3 +332,18 @@ test("transform grammar rejects unsupported operations and non-finite parameters
   }
   assert.equal(session.getRevision(), 0);
 });
+
+test("previous flat SVG Composer vector definitions remain readable after renderer v2", () => {
+  const session = createSession();
+  const prepared = prepareSvgComposerVectorImport(session, fixture);
+  const project = prepared.project;
+  const definition = project.smartObjects[0];
+  const rootGroup = definition.defaults.elements[0];
+  definition.rendererVersion = 1;
+  definition.defaults.elements = structuredClone(rootGroup.children);
+
+  validateProject(project);
+  const resolved = resolveEditableDefinition(project, project.scenes[0].layers[0]);
+  assert.equal(resolved.status, "resolved");
+  assert.deepEqual(resolved.effectiveLayer.elements.map((element) => element.type), ["rect", "ellipse", "path"]);
+});
