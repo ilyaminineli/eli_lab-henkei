@@ -4,7 +4,7 @@
   "fixtureId": "svg-composer.native-vector-nested-transform.v1",
   "source": {
     "repository": "https://github.com/ilyaminineli/eli_lab-svg-composer",
-    "revision": "f6809f09fae5a09add682a7265059a28b8a84a12",
+    "revision": "ec622c5ef87c09a5499f3b0e4b47e633e83244ad",
     "projectFormat": "ELI-LAB-SVG-COMPOSER",
     "projectSchemaVersion": 1,
     "adapterContractVersion": "1.2.0",
