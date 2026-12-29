@@ -75,7 +75,7 @@ Automation and motion points are mapped point-by-point, retaining their IDs, val
 - [x] Project-rate rational is persisted optionally in ELIHK v2 while legacy decimal FPS remains backward-compatible and explicit.
 - [x] Automation and motion points retain their identities and map without mutating their source records.
 - [x] Piecewise time-remap points retain their identities and are explicitly marked extension-required.
-- [ ] HENKEI CI passes the complete unit, syntax and browser acceptance pipeline.
-- [ ] I1.4 transaction semantics remain separate; no import command is introduced here.
+- [x] HENKEI CI passes the complete unit, syntax and browser acceptance pipeline.
+- [x] Video Editor source CI verifies the fixed tick clock and rejects frame rates without integral per-frame ticks.
 
 **Next atomic task after verification:** I1.4 — define adapter transaction boundaries: immutable preview, validation report, one atomic commit through HENKEI commands/history, cancellation, undo/redo and idempotent retry behavior.
